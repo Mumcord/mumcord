@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-16
+
 ### Added
 
 - Sound packs and your own sounds (#1113). New installs start with the Lo-fi sounds; existing profiles keep their sound theme. Settings → Notifications shows the sound sources as cards: the built-in themes Rich and Classic, three new built-in packs, Retro Arcade (8-bit tones), Calm (soft, slow tones for long sessions) and Lo-fi (warm electric piano and jazzy chords in lo-fi hip-hop style), and packs you import. "Import sound pack" reads a `.mcsounds` file (a zip with a short description and Ogg/Opus, WAV, MP3 or FLAC files), lists its sounds with a preview and explains anything it leaves out; sounds longer than 3 seconds or larger than 1 MB are left out, never cut, and no sound can be louder than the built-in ones. Sounds a pack doesn't have come from the theme you pick. Each notification also offers "Replace sound" in its ⋯ menu to use a file of your own with a volume trim; your own sounds win over the pack, and "Reset" brings the pack's sound back. "Manage packs" lists and removes imported packs. The wiki page "Creating Sound Packs" explains how to make one.
@@ -1016,6 +1018,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.14.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.14.0
 [0.13.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.13.0
 [0.12.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.12.1
 [0.12.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.12.0

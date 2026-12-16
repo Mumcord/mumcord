@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "name": "Mumcord-0.14.0-1.aarch64.rpm",
+      "sha256": "5563d3153080d7808e3b68a4407fdb0db7e38604d7af937a5f11949fcf1073e7",
+      "size": 94617501
+    },
+    {
+      "name": "Mumcord-0.14.0-1.x86_64.rpm",
+      "sha256": "a3593fe4959cead3188125923e2cd8f08e7f99ee2c75a4dbb44aad12f7d34c24",
+      "size": 96127046
+    },
+    {
+      "name": "Mumcord_0.14.0_aarch64.AppImage",
+      "sha256": "387384b3afbc54f8ff5cc7e1bae737bc0300c8f516a3c057d32d0e9c8475f4a6",
+      "size": 173136392
+    },
+    {
+      "name": "Mumcord_0.14.0_aarch64.AppImage.sig",
+      "sha256": "72b0c619452945eff781888ebf9985d3792db39ba138861bf7a43ac35b321d81",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.14.0_aarch64.app.tar.gz",
+      "sha256": "bd1d9a483209bdb8cdf0b3c38547b78c1e7a3f75479e3fd8d90e6fd7491e62ec",
+      "size": 76619914
+    },
+    {
+      "name": "Mumcord_0.14.0_aarch64.app.tar.gz.sig",
+      "sha256": "a5e56e49aeac821c8096efddcdd0d588a99ae80a3a5b7b9097ad19f272414aec",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.14.0_aarch64.dmg",
+      "sha256": "713c37fba0b25e0f4d661afa29647c7519d3ada5aea7b6d40b57cd1770f4cabf",
+      "size": 77015971
+    },
+    {
+      "name": "Mumcord_0.14.0_amd64.AppImage",
+      "sha256": "6dcc7ee4a649545d36c2bbfbf93a0e9e59cd810f240f5c98df323ae2449045ad",
+      "size": 177080824
+    },
+    {
+      "name": "Mumcord_0.14.0_amd64.AppImage.sig",
+      "sha256": "e2013323f544fc2a27f90d9d8b8fd306f19bdbd27ef043a8184ec4a61e1e8c52",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.0_amd64.deb",
+      "sha256": "29e0344798aed1abce7c84c368bc84b35927de836fd60554cb98bfd5af7e1ee3",
+      "size": 96125538
+    },
+    {
+      "name": "Mumcord_0.14.0_arm64.deb",
+      "sha256": "787d589b32ffa021ba43ed689abdca9fb61bbb7044bd58969de72dac2cbee2d7",
+      "size": 94610944
+    },
+    {
+      "name": "Mumcord_0.14.0_x64-portable.zip",
+      "sha256": "37800da9718ed326e3eae3bdb5db4e27462321116565e4f057fc261ff90b0c83",
+      "size": 73328222
+    },
+    {
+      "name": "Mumcord_0.14.0_x64-setup.exe",
+      "sha256": "c345d6e4a2a69d38150f5950cbde1418bee2650ee106bea4d16a91fabb78b7c4",
+      "size": 60286840
+    },
+    {
+      "name": "Mumcord_0.14.0_x64-setup.exe.sig",
+      "sha256": "89606d1facc1d7f4752f73fda5a76519a977739f7b6afad233655dc0bbfd6728",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.0_x64.app.tar.gz",
+      "sha256": "8885e0d5bbd39140315d1886bc717cfd9b54c852fd5a7412e74e9c6e2b0c8f67",
+      "size": 83680442
+    },
+    {
+      "name": "Mumcord_0.14.0_x64.app.tar.gz.sig",
+      "sha256": "ba0fb636a41cba4ee44dfb9db106ba2eef8e8c16680282b9db71b627c128eb6e",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.0_x64.dmg",
+      "sha256": "0b53bb98c2ec414b90bc2778666ca2994bea46cf655ca07ec8f82ac041bffbfd",
+      "size": 83966037
+    },
+    {
+      "name": "SHA256SUMS",
+      "sha256": "88d45da95f0c1fcf60e20f458b31a79a58c272cbfdf1fc66ad5cc988d03d7c74",
+      "size": 2726
+    },
+    {
+      "name": "install.sh",
+      "sha256": "4eb4f64581ed8ab43b48a7b1a68436d387b1119b87cf83880d6ac75e0547c052",
+      "size": 35597
+    },
+    {
+      "name": "latest.json",
+      "sha256": "c1a780e737267af5a2d78ce24cf9d694fea9d8d0310f77d24d43976ab805f22b",
+      "size": 3140
+    },
+    {
+      "name": "mumcord-0.14.0-appimage-aarch64.cdx.json",
+      "sha256": "d797f9cbab6d9bf4d06bdcbdf1b1b6e50d2c8ea7a8a9b78c0629a099c655a656",
+      "size": 978621
+    },
+    {
+      "name": "mumcord-0.14.0-appimage-x86_64.cdx.json",
+      "sha256": "ef0de3d95ab05d0aa85bfaf8688cf0f927c7a2c20901326932e7b04e04174d09",
+      "size": 979768
+    },
+    {
+      "name": "mumcord-0.14.0-deb-rpm-aarch64.cdx.json",
+      "sha256": "e4a0f79c93d41b2b88c94fc0e049ef4153b75fcea75566eaf14fd46f9ddeb2b3",
+      "size": 927732
+    },
+    {
+      "name": "mumcord-0.14.0-deb-rpm-x86_64.cdx.json",
+      "sha256": "4a5e69f8de68cd8bec39da1573fbf899bdc57af23f271acaba6cd72018340f52",
+      "size": 928879
+    },
+    {
+      "name": "mumcord-0.14.0-freebsd-pkg-x86_64.cdx.json",
+      "sha256": "0c373c3db81bef3c97de84134be97af8fa13cc9b42ad8b12842e25579b8bc7db",
+      "size": 888850
+    },
+    {
+      "name": "mumcord-0.14.0-macos-aarch64.cdx.json",
+      "sha256": "9d6d0c14820f046e28327b3ca873f55022c556796cbe37e2ec54f712c5fc87b1",
+      "size": 806663
+    },
+    {
+      "name": "mumcord-0.14.0-macos-x86_64.cdx.json",
+      "sha256": "aa02904807429ce5c7b25897f1c4a507a0fd345f7f1b3ec4af8f499691ce8962",
+      "size": 807811
+    },
+    {
+      "name": "mumcord-0.14.0-windows-x86_64.cdx.json",
+      "sha256": "646b10dde236839c83faea132410f3c0f716ba96c642623c2f8c0737a266a529",
+      "size": 783267
+    },
+    {
+      "name": "mumcord-0.14.0.intoto.jsonl",
+      "sha256": "16e4a9479ae84864b13fa06598a30d09045def0e6825ff6135061d5a4749c41c",
+      "size": 15181
+    },
+    {
+      "name": "mumcord-0.14.0.pkg",
+      "sha256": "412237f3ac792bc1af8939c61da7721aabf694080501ccc296294d5592db3963",
+      "size": 56267597
+    }
+  ],
+  "changelog": {
+    "sha256": "ed9b10e92c779c0913356205c71c44b196f332e6549549da896d1b9b987fa8f0",
+    "text": "## [0.14.0] - 2026-12-16\n\n### Added\n\n- Sound packs and your own sounds (#1113). New installs start with the Lo-fi sounds; existing profiles keep their sound theme. Settings → Notifications shows the sound sources as cards: the built-in themes Rich and Classic, three new built-in packs, Retro Arcade (8-bit tones), Calm (soft, slow tones for long sessions) and Lo-fi (warm electric piano and jazzy chords in lo-fi hip-hop style), and packs you import. \"Import sound pack\" reads a `.mcsounds` file (a zip with a short description and Ogg/Opus, WAV, MP3 or FLAC files), lists its sounds with a preview and explains anything it leaves out; sounds longer than 3 seconds or larger than 1 MB are left out, never cut, and no sound can be louder than the built-in ones. Sounds a pack doesn't have come from the theme you pick. Each notification also offers \"Replace sound\" in its ⋯ menu to use a file of your own with a volume trim; your own sounds win over the pack, and \"Reset\" brings the pack's sound back. \"Manage packs\" lists and removes imported packs. The wiki page \"Creating Sound Packs\" explains how to make one.\n- Every notification event now has a sound of its own, in both sound themes (#1116). Watch parties, screen shares, people watching your screen, cameras (someone else's and your own), people connecting to or leaving the server and plugin activities and events used to borrow the join, leave, connect and hang-up sounds; now each one sounds different, while starts and arrivals still rise and stops and departures fall. The ▶ preview on the Notifications page plays the new sounds.\n- Mumble plugins can run in a sandbox (#981). Switch on \"Run in a sandbox\" in a plugin's details (off by default) and the plugin can no longer open network connections, start other programs or change your files; on Linux with Landlock and on macOS it can't read your files either. Plugins with \"Positional data\" still read the game's memory, so the sandbox leaves a bit more open for them, and on Windows the network stays open. Plugins with audio access keep changing your audio inside the sandbox. The details list exactly what the sandbox blocks on your computer, the chip reads \"Native · sandboxed\", and a plugin that stops while its sandbox is on tells you the sandbox may be the cause.\n- Help improve Mumcord: an optional data donation with two switches, both off by default (#908). \"Install and update reports\" sends once per install or update the Mumcord version, the operating system, the processor type and whether it was a new install or an update from which version, with no ID per install. \"Usage measurements\" sends one report when a connection ends: the system (operating system with its version and edition, processor and graphics card model, memory rounded), voice quality as numbers, connection length, reconnects and error codes, the server's mumpeer and mumbot versions, and the quality of the screen shares and cameras you sent. Names, server addresses, chat, audio, pictures or video, certificate hashes and anything about plugins are never sent. Setup asks in a new last step, people who update are asked once, and _Settings → Privacy & Connections_ has both switches and \"Show what's sent\" with the real values. Sending never slows Mumcord down: when the service cannot be reached, the report is dropped. The privacy policy describes what is sent, where to and how long it is kept.\n- A new settings page, \"Sharing\", gathers what Mumcord shares with other people and what it loads from other sites (#1118). It holds \"Now listening\" and \"Now playing\" (moved from Account & Identity) and history sync, file sharing and external content with link previews, full-size images and cached previews (moved from Privacy & Connections). In English, what you listen to is now called \"Now listening\" and the game you play \"Now playing\", in Settings and on profile cards. Search, the privacy summary and the links from hidden embeds, Watch together and file cards lead to the new page; every setting keeps its value.\n- Quick settings have a \"Sharing\" group with the same seven switches as the Sharing page: link previews, offer and load full-size images, what you're listening to, the game you're playing, receive files and history sync, followed by a \"Sharing settings\" link to the page (#1068, #1118). The \"Sharing\" and \"Beta\" groups open to the side as a submenu, so the quick settings keep their height, and show the number of their switches next to the name (#1119). A group opens when you click it or rest the pointer on it, and you can move the pointer diagonally into the submenu without it closing; near the right edge of the window it opens to the left. With the keyboard, → or Enter opens a group and moves into it, ↑ and ↓ move inside it, and ← or Esc go back. The Beta group now lists exactly the features of the \"Beta features\" card in the settings: positional audio (with its viewer) and game plugins.\n- Plugin web pages can look like Mumcord without copying its design (#691). Every plugin page gets Mumcord's theme as CSS variables (colours with the same names as the plugin API's theme tokens, corner radii, focus ring, fonts, spacing, the mode dark, light or high contrast, and the text size), and they change along when you switch the theme, without reloading the page. Pages can also link Mumcord's UI kit, a stylesheet that comes with the app (never from the internet) and gives plain HTML Mumcord's buttons, radio buttons, checkboxes, switches, selects, text fields, dialogs and focus ring, including high contrast. Pages that do not use it look as before. Plugin authors: see [docs/plugins/ui-kit.md](docs/plugins/ui-kit.md); the kit and the token names are part of plugin API 1.x and only grow within it.\n- Camera background effects take less CPU and keep accurate colours on cameras that send BT.709 (#1141). Mumcord now reads the colour format each camera reports (on Linux, Windows and macOS) and lets the effects work on the pictures as they are: background images and blur get the same colours as the rest of the picture, without converting every frame. Cameras that report nothing look exactly as before. This comes with versions 0.3.0 and 0.4.0 of [`bgmatte`](https://github.com/Mumcord/bgmatte), the open-source crate behind Mumcord's background blur and background images (#1138). Thanks to @chriexpe for the idea (Mumcord/bgmatte#6) and the contributions to bgmatte (Mumcord/bgmatte#4, Mumcord/bgmatte#5, Mumcord/bgmatte#6, Mumcord/bgmatte#7).\n- The project's governance and roles ([GOVERNANCE.md](GOVERNANCE.md)), a [code of conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1), an overview of what Mumcord protects and what it cannot ([docs/security.md](docs/security.md)) and an [assurance case](docs/assurance-case.md) with the threat model and the known weakness of Mumble's OCB2 voice encryption are now written down (#1079). The test policy is part of [CONTRIBUTING.md](CONTRIBUTING.md).\n- Test coverage of the Rust and UI tests is measured on every pull request and on `main`; the numbers appear in the job summary and as one comment on the pull request (#1078, #1080). Total coverage is now about 93 %. CI fails when new or changed code is covered below 90 % or when the total drops below its floor (Rust 91 %, UI 93 %, total 91 %).\n\n### Changed\n\n- The settings page \"Voice & Audio\" is now two pages, \"Microphone\" and \"Audio\" (#1117). Microphone holds your microphone with its level and test, the talk mode, the sound of your voice (noise suppression, echo cancellation, automatic volume) and whisper and shout targets. Audio holds your speakers or headphones, the voice quality (bitrate, music quality, low-latency mode), other applications and positional audio, which moved here from Gaming & Overlay and stays Beta. Rarely used cards wait in a collapsed \"Advanced\" row at the end of each page: connect muted, remote control and the hotkeys on Microphone, video sound and listened channels on Audio. The Audio page also has the volume of everyone you hear, the same as the volume in the voice bar. Every setting keeps its value; the settings search, the links from the voice bar, the voice quality popover and the hotkey links lead to the new places. The hint of the push-to-talk hotkey now names the Microphone page.\n- Settings → \"Chat & Notifications\" is now two pages, \"Chat\" and \"Notifications\" (#1115). Notifications holds the sounds (moved from Audio), Do Not Disturb and one list of every event that can make a sound or show a notification. For each event you choose Off, Notification, Sound or Both, tick \"System notification\" to also get a notification from your system while Mumcord is in the background, and play its sound with ▶. Your own mute, deafen and quit offer only Off or Sound. New: a notification volume, and events for someone turning their camera on or off and for you starting or stopping your camera. Many events that only had a sound can now notify too, and the other way round. Your existing choices are kept: a sound you had switched off becomes \"Notification\" (or \"Off\"), and \"System only\" becomes a notification with \"System notification\" ticked. Chat keeps private messages, blocked people, message history and read aloud.\n- Quieter notification defaults (#1144). Your own actions (joining voice, switching channel, mute, deafen, hanging up, quitting, your camera) and people coming and going (someone joins or leaves your channel or the watch party, starts or stops watching your screen, turns their camera on or off) now start on \"Sound\" instead of \"Both\", so a new profile no longer shows a pop-up for each of them. Messages, mentions, moderation, plugins and the rest stay on \"Both\". Profiles from 0.13 and older keep their choices: events that only played a sound stay that way.\n- The voice bar has a screen share button instead of the record button (#1108): microphone, headphones, screen share, camera, hang up. It starts and stops sharing just like \"Share screen\" in the Apps menu; when sharing is not possible, its tooltip tells you why. Recording moved to the Apps menu in the chat of your voice channel: \"Start recording\" (with the recording mode, or the reason when recording isn't possible) and \"Stop recording\" with the running time. The voice menu next to hang-up, the recording strip's Stop button and the recording hotkey work as before, and everyone still sees when you record.\n- Full-size images, low-latency mode, the strongest noise suppression \"Advanced (AI)\" and \"Keep other apps' sound out of the microphone\" are no longer Beta (#1068, #1069, #1099). They lose their Beta badge in the settings, the image viewer, the voice quality panel, \"Audio for this channel\" and the quick settings, and left the \"Beta features\" card; in the quick settings, low-latency mode moves from the Beta group to the Voice group. They work reliably now; what they do, their defaults and your settings stay the same.\n- The background cut-out of your camera shows fewer halos and less lag after a pause or a camera format change (#1152). When the camera stalls for a moment, the app wakes from sleep or the camera switches to another size or picture format, the background effects now start their smoothing over instead of blending in the outline from before, so the edge around you is right again from the next frame. Thanks to @chriexpe for the idea from Papo's camera effects (#1152).\n- Menu items, buttons and links no longer end with \"…\" (#1120), in every language: \"All settings\", \"Voice settings\", \"Export\", \"Choose file\", \"Delete channel\", \"Report crash\" and the rest read as plain actions. The \"…\" stays only on texts that describe something ongoing, such as \"Loading…\" or \"Press a key…\", and in search fields.\n- Screen sharing no longer has a \"New\" badge in the settings list (#1121); it has been in Mumcord for several releases. Camera and Recording keep theirs.\n- The Linux in-game overlay's Vulkan layer, OpenGL hook and the local channel to games now live in their own open-source crate, [`ingame-overlay`](https://github.com/Mumcord/ingame-overlay) (MIT OR Apache-2.0), which other programs can use too (#456). Mumcord keeps what the overlay shows and its settings. Nothing changes for you; after updating, games that are already running pick up the overlay again the next time they start.\n\n### Fixed\n\n- Checking for updates while an update is downloading, or while a downloaded update waits for a restart, no longer freezes the updater (#1126). Before, it stopped responding until Mumcord was restarted.\n- Quitting Mumcord within seconds of its first start or of an update, or right after \"Check again\" in Settings → Screen sharing, no longer crashes on the way out (#1125). The check of your graphics card's video encoders could still be running while the app closed. Mumcord now waits for the running check to finish before it exits.\n- Your camera now turns off and frees the camera device as soon as the server kicks or bans you or the connection is lost (#1124). Before, it kept running, with the camera light on, until you connected again.\n- USB webcams that send MJPEG no longer show too much contrast (#1147). Most USB 2 webcams send their picture in the full 0–255 range, but Mumcord sent and showed it as if it used the narrower video range, so dark parts turned black and bright parts white. Mumcord now converts these pictures to the video range before sending them, so your own preview and everyone who watches your camera, also on older Mumcord versions, see the right contrast. Cameras that already send the video range look the same as before.\n- Notification sounds no longer go missing after the plugin-sound player stops unexpectedly (#1128). Mumcord used to believe plugin sounds were still playing and kept handing notification sounds to the stopped player; now it notices, logs it once, and the next plugin sound starts the player again.\n- The audio rating in the connection details no longer shows Fair or Poor with \"high CPU load\" while your computer is idle (#1070). Microphones on Linux sound servers that deliver audio in larger blocks were counted as running late all the time, and a single slow moment kept the rating at Fair for two minutes. Now only repeated delays lower the rating, the text says what was measured (\"Your audio processing sometimes runs late\") and the details name the likely causes. For the first minute after voice starts the rating shows \"Measuring…\", and hiccups while the devices open no longer count. Noise suppression is also warmed up before it is used, so its first moments are less likely to run late.\n- Watch party: people who play in sync are no longer shown as \"behind\" or \"ahead\", their video no longer jumps between two position updates, and going back to the previous video now reaches the others (#1105, #1127). Positions arrive only every few seconds, and the time since the last update was not counted correctly, so a player in sync looked further off the longer the update was ago. Mumcord now works out where everyone should be by now (still while playing, unchanged while paused or buffering) and compares with that, with the same tolerance as before. A real drift is still corrected, and a pause, seek or new video from someone else still applies at once. The party also runs on a clock that ignores changes of the computer's time. \"Previous\" used a field name the others could not read; it now works between clients that both have this fix, and an older Mumcord still ignores it.\n- Turning a plugin on again right after Mumcord turned it off because it kept crashing now really starts it (#1061). Before, switching it on at that very moment looked successful, but the plugin stayed off until you switched it on a second time.\n- Entries that plugins add to the Apps menu and the command palette can be shown in your language (#1064). They always stayed English, even when the rest of the plugin was translated. They change with the language setting, and a plugin without a translation for its entry looks as before. Plugin authors: add the key `app_menu.<id>.label` to your `i18n` files.\n- The chat messages no longer jump up and down while you write (#1111, #1123). Clicking into the message box no longer makes it taller, because the box always keeps the room for the formatting toolbar above the first line. Starting a reply or editing a message no longer pushes the messages up, and closing the strip above the message box no longer pulls them down: the strip now lies over the bottom edge of the message list, and the list leaves room under the newest message so it can still be scrolled above the strip.\n- Opening an emoji picker at the bottom of the chat no longer pushes the messages up (#1110). The picker of the message box and the reaction picker now open over the chat: near the bottom of the window they open upwards, they always stay fully inside the window and above the Members and Activity column, even in a narrow window (#1100), and closing them leaves the chat exactly where it was.\n- When you reply to a message, the formatting toolbar above the message box no longer covers the \"Replying to\" strip (#1102). The strip also shows a card as its title and text instead of the raw card markup, and so do the quote sent with your reply, the delete dialog and reply notifications.\n- The profile card that opens when you point at a person no longer reaches past the edge of the window (#1112). When a picture in the profile comment made the card taller after it opened, its lower part was cut off at the bottom of the window. The card now moves to stay fully inside the window, opens to the left near the right edge, and scrolls inside when it is taller than the window. It uses the same placement as the emoji pickers.\n- An image in the image viewer that fits the window is fitted again when the window is resized, maximised or moved to a screen with a different scale (#1122). Before, it kept its old size, so a smaller window cut it off and a larger one left it smaller than it could be. A zoom you set yourself stays as it is, centred on the same spot.\n- The channel header no longer draws its parts on top of each other in a narrow window or with longer labels such as German (#1098, #1104). The channel name now gets shorter first; when space is still missing, \"Listen in\" and, during a watch party, \"Watch together\", \"Mini player\" and \"Leave party\" show only their icons, with the label as a tooltip and for screen readers. Search, members and notifications always keep their place.\n- The \"Link copied\" note in the chat now appears over the bottom of the message list next to \"Jump to newest\", fully readable and announced to screen readers, instead of half hidden under the message field (#1103). The \"Jump to newest\" button also always stays inside the chat, even when it is narrow.\n- A second click on \"Add reaction\" next to a message now closes the row of quick reactions again (#1129). The click first counted as a click outside the row, which closed it, and then opened it again right away, so the row stayed open until you clicked somewhere else.\n- Keyboard hints such as \"Esc closes · ↑↓ moves · ← → adjusts\" are no longer shown under the voice quality panel, the mention, emoji and plugin command lists and the media area's resize handle (#1106). Screen readers still read them when you reach the list, panel or handle. The estimated bandwidth in the voice quality panel is no longer cut off.\n- The top of the voice quality panel is tidier (#1107): the title and the rating sit in one row, and the server, ping and loss follow in one smaller line below. A long server name is shortened with \"…\" and shows in full as a tooltip.\n\n### Security\n\n- The in-game overlay no longer uses `ttf-parser` 0.25.1 and `owned_ttf_parser` 0.25.3, which are no longer maintained (RUSTSEC-2026-0192) (#1076). The overlay now reads its font with `skrifa` 0.50 (Google Fonts) instead of `ab_glyph`; the text looks exactly as before. No security problem is known in `ttf-parser`, and it only read the font bundled with Mumcord, so users were not affected.\n- The app no longer uses `paste` 1.0.15, which is no longer maintained (RUSTSEC-2024-0436) (#1075). It came in through `specta` and `tauri-specta`, the tools that create the connection between the app window and the Rust core; they are updated to 2.0.0-rc.29 and 2.0.0-rc.30 and no longer need it. The tray icon library `ksni` 0.3.9 already uses the maintained `pastey` instead. No security problem is known in `paste`, and it only ran while building Mumcord, so users were not affected.\n- `semver` 6.3.2 fixes slow parsing of crafted version ranges, which could tie up the process (GHSA-rfgr-cjwv-66j6, CVE-2026-137201) (#1135). Only Mumcord's build and test tools use this version of the package; it is not part of the app, so users are not affected."
+  },
+  "commit": "08e1e25e35c3c8e83d240ec06a1bcc4c6df85a02",
+  "crates.io": {
+    "mumcord-audio": {
+      "cksum": "da2a0373f59e61368a4e6d85cea48867fc34c1c5c6a3096196bd96f3867d9c7e",
+      "yanked": false
+    },
+    "mumcord-codec": {
+      "cksum": "1a929acfdc8d5b217ea9c4324910e1a64912e54760c5add8904f87b75a6688b3",
+      "yanked": false
+    },
+    "mumcord-p2p": {
+      "cksum": "bbac5e34e7b500d172529bf3e9cecd1c243ced8bdbf2a0d4033289ae52b92e07",
+      "yanked": false
+    },
+    "mumcord-protocol": null,
+    "mumcord-store": {
+      "cksum": "2a1fbc91b655616b4128832bf068069b44f05eeabe5602a5bbe81a3f7c00fcbd",
+      "yanked": false
+    }
+  },
+  "sha256sums": "88d45da95f0c1fcf60e20f458b31a79a58c272cbfdf1fc66ad5cc988d03d7c74",
+  "tag": "v0.14.0"
+}
