@@ -285,3 +285,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "stop_connection_tests.rs"]
+mod connection_tests;

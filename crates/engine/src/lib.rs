@@ -63,6 +63,8 @@ pub mod stats;
 pub mod sysinfo;
 pub mod telemetry;
 pub mod test_hooks;
+#[cfg(test)]
+pub mod test_server;
 pub mod voice;
 pub mod watch_party;
 pub mod web;
