@@ -26,6 +26,8 @@
 
 - The project's governance and roles ([GOVERNANCE.md](GOVERNANCE.md)), a [code of conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1), an overview of what Mumcord protects and what it cannot ([docs/security.md](docs/security.md)) and an [assurance case](docs/assurance-case.md) with the threat model and the known weakness of Mumble's OCB2 voice encryption are now written down (#1079). The test policy is part of [CONTRIBUTING.md](CONTRIBUTING.md).
 - Test coverage of the Rust and UI tests is measured on every pull request and on `main`; the numbers appear in the job summary and as one comment on the pull request, and CI fails when coverage drops (#1078).
+- Quieter notification defaults (#1144). Your own actions (joining voice, switching channel, mute, deafen, hanging up, quitting, your camera) and people coming and going (someone joins or leaves your channel or the watch party, starts or stops watching your screen, turns their camera on or off) now start on "Sound" instead of "Both", so a new profile no longer shows a pop-up for each of them. Messages, mentions, moderation, plugins and the rest stay on "Both". Profiles from 0.13 and older keep their choices: events that only played a sound stay that way.
+- Every notification event now has a sound of its own, in both sound themes (#1116). Watch parties, screen shares, people watching your screen, cameras (someone else's and your own), people connecting to or leaving the server and plugin activities and events used to borrow the join, leave, connect and hang-up sounds; now each one sounds different, while starts and arrivals still rise and stops and departures fall. The ▶ preview on the Notifications page plays the new sounds.
 
 ### Fixed
 

@@ -341,7 +341,10 @@ describe("SettingsScreen", () => {
     expect(within(mute).getByRole("radio", { name: "Sound" })).toBeChecked();
     const join = within(events).getByRole("radiogroup", { name: "You join a channel for voice" });
     expect(within(join).getAllByRole("radio")).toHaveLength(4);
-    expect(within(join).getByRole("radio", { name: "Both" })).toBeChecked();
+    // Your own actions start on Sound only (#1144), messages on Both.
+    expect(within(join).getByRole("radio", { name: "Sound" })).toBeChecked();
+    const messages = screen.getByRole("group", { name: "Messages" });
+    expect(within(messages).getAllByRole("radio", { name: "Both", checked: true })).toHaveLength(2);
     expect(screen.getAllByRole("radiogroup")).toHaveLength(25 + 1);
     for (const name of [
       "Messages",
@@ -362,7 +365,13 @@ describe("SettingsScreen", () => {
     const label = "Someone joins or leaves your channel";
     const choice = screen.getByRole("radiogroup", { name: label });
     const system = screen.getByRole("checkbox", { name: `${label} System notification` });
-    expect(system).toBeEnabled();
+    // People joining and leaving start on Sound only (#1144), so the checkbox waits for a
+    // notification.
+    expect(system).toBeDisabled();
+    fireEvent.click(within(choice).getByRole("radio", { name: "Both" }));
+    await waitFor(() => {
+      expect(system).toBeEnabled();
+    });
     expect(system).not.toBeChecked();
     fireEvent.click(system);
     await waitFor(() => {
