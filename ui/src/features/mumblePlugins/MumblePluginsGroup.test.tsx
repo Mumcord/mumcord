@@ -56,6 +56,19 @@ async function renderGroup(allowed = true) {
   return render(<Harness initial={allowed} />);
 }
 
+/**
+ * The install button once the plugin list has loaded. It is there, but disabled, while the list
+ * loads, and a click on it then does nothing. Under load React can commit the loaded list after a
+ * plain `findByRole` already returned the disabled button, so wait for it to be enabled.
+ */
+async function installButton() {
+  const button = screen.getByRole("button", { name: "Install from file" });
+  await waitFor(() => {
+    expect(button).toBeEnabled();
+  });
+  return button;
+}
+
 const CHIP = "Native · full access";
 const SANDBOXED_CHIP = "Native · sandboxed";
 
@@ -260,7 +273,7 @@ describe("MumblePluginsGroup", () => {
       replaces: null,
     });
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
+    fireEvent.click(await installButton());
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("It can additionally ask for: none.");
     expect(within(dialog).queryByText("Version")).not.toBeInTheDocument();
@@ -270,7 +283,7 @@ describe("MumblePluginsGroup", () => {
     const cancel = vi.spyOn(api, "mumblePluginsCancel");
     const install = vi.spyOn(api, "mumblePluginsInstall");
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
+    fireEvent.click(await installButton());
     fireEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }),
     );
@@ -287,7 +300,7 @@ describe("MumblePluginsGroup", () => {
 
   it("shows a failed install inside the open dialog", async () => {
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
+    fireEvent.click(await installButton());
     const dialog = await screen.findByRole("dialog");
     api.mock.failNext("mumblePluginsInstall", "mumblePlugin", "io");
     fireEvent.click(within(dialog).getByRole("checkbox"));
@@ -301,7 +314,7 @@ describe("MumblePluginsGroup", () => {
   it("does nothing when the file picker is closed without a file", async () => {
     vi.spyOn(api, "mumblePluginsPick").mockResolvedValue(null);
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
+    fireEvent.click(await installButton());
     await act(async () => {
       await Promise.resolve();
     });
@@ -468,7 +481,7 @@ describe("MumblePluginsGroup", () => {
       replaces: null,
     });
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
+    fireEvent.click(await installButton());
     const dialog = await screen.findByRole("dialog", {
       name: `Install the Mumble plugin "${name}"?`,
     });
@@ -809,7 +822,7 @@ describe("MumblePluginsGroup", () => {
   it("asks a fresh install nothing about keeping switches", async () => {
     const install = vi.spyOn(api, "mumblePluginsInstall");
     await renderGroup();
-    fireEvent.click(await screen.findByRole("button", { name: "Install from file" }));
+    fireEvent.click(await installButton());
     const dialog = await screen.findByRole("dialog");
     expect(
       within(dialog).queryByRole("checkbox", { name: en.mumblePlugins.consent.keepSettings }),

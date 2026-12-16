@@ -1,10 +1,17 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach } from "vitest";
 
 afterEach(() => {
   cleanup();
 });
+
+// `findBy…` and `waitFor` wait for a condition and return as soon as it holds, so a longer limit
+// costs a passing test nothing. Testing Library's default of 1 s is too short when the whole suite
+// runs its files in parallel on a busy CI runner: a dialog that opens in a few milliseconds alone
+// then sometimes takes longer than a second. 3 s stays below Vitest's 5 s test timeout, so a
+// condition that never holds still fails with Testing Library's readable "Unable to find" message.
+configure({ asyncUtilTimeout: 3000 });
 
 // Since 31.2 jsdom has matchMedia and always reports a light system. Tests expect a system without a
 // preference (Mumcord is then dark); a test that needs one stubs matchMedia itself.
