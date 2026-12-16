@@ -794,6 +794,32 @@ export const commands = {
 	 * #1114, #1115). A new preview stops the previous one; only audible while voice audio runs.
 	 */
 	audioPreviewEventSound: (event: NotifyEvent, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("audio_preview_event_sound", { event }, options)),
+	/** The bundled packs, then the imported ones. */
+	soundPacksList: (options?: InvokeOptions) => typedError<PackInfo[], ApiError>(__TAURI_INVOKE("sound_packs_list", undefined, options)),
+	/**
+	 * "Import sound pack": asks for a pack file and reads it for the import dialog; `null` when
+	 * the user cancelled. `title` and `filter_name` are the translated picker texts.
+	 */
+	soundPackPick: (title: string, filterName: string, options?: InvokeOptions) => typedError<PackReport | null, ApiError>(__TAURI_INVOKE("sound_pack_pick", { title, filterName }, options)),
+	/** ▶ next to a sound in the import dialog. */
+	soundPackPreviewPending: (name: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("sound_pack_preview_pending", { name }, options)),
+	/** "Install" in the import dialog: installs the pack and chooses it. Returns its id. */
+	soundPackInstall: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("sound_pack_install", undefined, options)),
+	/** "Remove" in the manage dialog; only for imported packs. */
+	soundPackRemove: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("sound_pack_remove", { id }, options)),
+	/** ▶ on a pack card: the pack's join sound at the notification volume. */
+	soundPackPreview: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("sound_pack_preview", { id }, options)),
+	/**
+	 * "Replace sound" and "Choose another file": asks for an audio file and reads it for the
+	 * replace dialog; `null` when the user cancelled.
+	 */
+	customSoundPick: (title: string, filterName: string, options?: InvokeOptions) => typedError<CustomReport | null, ApiError>(__TAURI_INVOKE("custom_sound_pick", { title, filterName }, options)),
+	/** ▶ in the replace dialog, with the volume trim in dB. */
+	customSoundPreview: (trimDb: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("custom_sound_preview", { trimDb }, options)),
+	/** "Use this sound": the picked file becomes the own sound of `event`. */
+	customSoundSave: (event: NotifyEvent, trimDb: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("custom_sound_save", { event, trimDb }, options)),
+	/** "Reset" in a row's ⋯ menu (one event) or "Reset all" in the manage dialog. */
+	customSoundReset: (events: NotifyEvent[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("custom_sound_reset", { events }, options)),
 	/** Ends the test wherever it is (recording or playback). */
 	micTestStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mic_test_stop", undefined, options)),
 	/** The saved whisper targets and whether their keys work here. */
@@ -2084,6 +2110,9 @@ export type AudioIssue =
 /**  The audio device reported dropouts. */
 "device";
 
+/**  The audio file types a pack or an own sound may use. */
+export type AudioKind = "oggOpus" | "wav" | "mp3" | "flac";
+
 /**  Overall audio rating over the recent window (issue #152). */
 export type AudioRating = 
 /**  Not enough data yet: voice started less than a minute ago. */
@@ -2866,6 +2895,27 @@ export type CrashReport = {
 	cause: string,
 	/**  Sent with the Upload button. */
 	uploaded: boolean,
+};
+
+/**  What the replace dialog shows about a picked file. */
+export type CustomReport = {
+	fileName: string,
+	kind: AudioKind | null,
+	bytes: number,
+	/**  Length, if the file could be decoded. */
+	ms: number | null,
+	/**  Peaks 0–100 across the sound. */
+	waveform: number[],
+	/**  Why the file cannot be used; `None` if it can. */
+	problem: SoundProblem | null,
+};
+
+/**  An own sound file replacing the sounds of one event (#1113). */
+export type CustomSoundView = {
+	event: NotifyEvent,
+	/**  The name of the file the user picked. */
+	fileName: string,
+	trimDb: number,
 };
 
 /**  A `mumble://` link was opened from outside (startup argument or second launch). */
@@ -3947,6 +3997,18 @@ export type LogLevel = "error" | "warn" | "info" | "debug";
 /**  Why the share runs below the sharer's pick. */
 export type LoweredReason = "uploadTooSlow" | "encoderTooSlow" | "manyViewers";
 
+/**  What `manifest.json` says about a pack. */
+export type Manifest = {
+	format: number,
+	name: string,
+	author: string,
+	version: string,
+	description: string | null,
+};
+
+/**  Which manifest field is wrong. */
+export type ManifestField = "format" | "name" | "author" | "version" | "description";
+
 /**  What a mass move produced (FR-10.17, FR-10.18). */
 export type MassMoveResult = 
 /**  All moves were sent; `moved` of `total` people arrived in the target channel. */
@@ -4645,6 +4707,63 @@ export type P2pMode =
  *  "Via relay (TCP 443)".
  */
 export type P2pPath = "direct" | "relayUdp" | "relayTcp";
+
+/**  An installed or built-in pack, as the settings list it. */
+export type PackInfo = {
+	id: string,
+	manifest: Manifest,
+	/**  Shipped with Mumcord; cannot be removed. */
+	builtIn: boolean,
+	/**  The sound names it brings, in the order of [`SOUND_NAMES`]. */
+	sounds: string[],
+	/**  Size on disk (or of the bundled file). */
+	bytes: number,
+};
+
+/**  What the import dialog shows about a readable pack. */
+export type PackPreview = {
+	id: string,
+	manifest: Manifest,
+	sounds: PreviewSound[],
+	/**  Left out: too long or too big. */
+	rejected: RejectedSound[],
+	/**  Files with an unknown sound name. */
+	skipped: string[],
+	/**  Sounds the pack does not have; they come from the fallback theme. */
+	missing: string[],
+	/**  The version of the installed pack this one replaces. */
+	replaces: string | null,
+};
+
+/**  Why a whole pack is refused; nothing of it is installed. */
+export type PackProblem = 
+/**  Not a zip file (or a damaged one). */
+{ kind: "notZip" } | 
+/**  Larger than 40 MiB. */
+{ kind: "tooLarge" } | 
+/**  More than 100 entries. */
+{ kind: "tooManyEntries" } | 
+/**  An entry is encrypted, a link, in a folder or has a path that leaves the pack. */
+{ kind: "badEntry"; file: string } | 
+/**  `manifest.json` is missing. */
+{ kind: "manifestMissing" } | 
+/**  `manifest.json` is not valid JSON of the expected shape. */
+{ kind: "manifestInvalid" } | 
+/**  A manifest field is missing, empty, too long or has control characters. */
+{ kind: "manifestField"; field: ManifestField } | 
+/**  The pack is made for a newer Mumcord. */
+{ kind: "newerFormat"; format: number } | 
+/**  A sound file has a type Mumcord does not play. */
+{ kind: "unsupported"; file: string } | 
+/**  A sound file cannot be decoded. */
+{ kind: "unreadable"; file: string } | 
+/**  Two files are for the same sound. */
+{ kind: "duplicate"; sound: string } | 
+/**  No usable sound is left. */
+{ kind: "noSounds" };
+
+/**  The result of reading a pack file for the import dialog. */
+export type PackReport = { status: "ok"; file_name: string; preview: PackPreview } | { status: "invalid"; file_name: string; problems: PackProblem[] };
 
 /**
  *  One captured control-channel packet. Everything except `id`, `atMs`, `direction`, `size`
@@ -5729,6 +5848,13 @@ export type PreviewPath =
 /**  "one copy per viewer, up to {maxViewers}". */
 { kind: "copies"; maxViewers: number };
 
+/**  One sound of a pack in the import dialog. */
+export type PreviewSound = {
+	name: string,
+	ms: number,
+	madeQuieter: boolean,
+};
+
 /**
  *  A stored private conversation: its newest message (with the conversation) and the name the
  *  other person last wrote under, `null` when only own messages are stored.
@@ -6035,6 +6161,12 @@ export type RegisteredUserEntry = {
 	/**  Whether one of their accounts is connected right now. */
 	online: boolean,
 	certHash: string | null,
+};
+
+/**  A sound file of a pack that is left out, with the reason. */
+export type RejectedSound = {
+	name: string,
+	problem: SoundProblem,
 };
 
 /**  The relay of a server changed (FR-4.20). */
@@ -6621,10 +6753,20 @@ export type Settings = {
 	otherAppsDuckingSelf: boolean,
 	/**  "Never lower these apps": shown or program names. */
 	otherAppsDuckingExclusions: string[],
-	/**  "Sound theme: Classic / Rich" (default classic, #339). */
+	/**
+	 *  "Sound theme: Classic / Rich" (#339); new profiles start with Rich as the fallback of
+	 *  the Lo-fi pack (#1113).
+	 */
 	soundTheme: SoundTheme,
 	/**  "Notification volume" in percent, 0–100 (default 100, #1115). */
 	notificationVolume: number,
+	/**
+	 *  The chosen sound pack's id (#1113); `null` plays the sound theme alone, which is then
+	 *  also the fallback of a pack.
+	 */
+	soundPack: string | null,
+	/**  The own sounds (#1113). Read-only here: the `custom_sound_*` commands change them. */
+	customSounds: CustomSoundView[],
 	/**  Read aloud (spec 22). */
 	readAloud: ReadAloudSettings,
 	/**
@@ -6980,6 +7122,17 @@ export type SoundApp = {
 	 */
 	icon: string | null,
 };
+
+/**  Why a single sound is not used. */
+export type SoundProblem = 
+/**  Longer than 3 seconds; `ms` is its length, at most 10 000 (decoding stops there). */
+{ kind: "tooLong"; ms: number } | 
+/**  The file is larger than 1 MiB. */
+{ kind: "tooLarge"; bytes: number } | 
+/**  The file type is not one of the supported ones. */
+{ kind: "unsupported" } | 
+/**  The file cannot be decoded as its type. */
+{ kind: "unreadable" };
 
 /**  Which set of notification sounds plays (#325). */
 export type SoundTheme = 

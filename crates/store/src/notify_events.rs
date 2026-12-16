@@ -82,8 +82,10 @@ impl EventNotify {
     }
 }
 
-/// One event of the list, in the order of Settings → Notifications.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+/// One event of the list, in the order of Settings → Notifications. Stored by its snake_case
+/// name, like the fields of [`EventSettings`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum NotifyEvent {
     Message,
     Mention,

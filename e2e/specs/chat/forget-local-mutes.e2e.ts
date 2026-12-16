@@ -343,7 +343,7 @@ describe("chat: forget local mutes on start (AC-15.1 – AC-15.7)", function () 
     await app.restart({
       audio: `file:${silentWav("forget-mutes-silence.wav", 600)}:${out.path}`,
     });
-    // The rich sound theme's long tones would spill into the measurement windows.
+    // The default Lo-fi sounds' long tones would spill into the measurement windows.
     await app.useClassicSounds();
     await finishWizard(USER);
     await $("button[aria-label='Add a server']").waitForDisplayed({ timeout: 30_000 });

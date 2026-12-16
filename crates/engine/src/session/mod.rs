@@ -46,6 +46,7 @@ mod recording;
 #[cfg(test)]
 mod recording_tests;
 mod snapshot;
+mod sound_packs;
 mod supervisor;
 #[cfg(test)]
 mod supervisor_tests;
@@ -582,7 +583,10 @@ impl Engine {
         };
         let events = Events {
             tx,
-            sounds: SoundHub::from_store(store.clone()),
+            sounds: SoundHub::from_store(
+                store.clone(),
+                crate::sound_packs::SoundLibrary::new(data_dir),
+            ),
             read_aloud,
             friends: FriendHub::new(store.clone(), rt.clone()),
             plugins: Arc::default(),
@@ -722,23 +726,27 @@ impl Engine {
     /// while voice audio runs (the popover is only reachable then).
     pub fn audio_test_sound(&self) {
         let sounds = self.inner.events.sounds();
-        sounds.play_test(crate::sounds::Sound::Message, sounds.theme());
+        sounds.play_test(crate::sounds::Sound::Message, &sounds.sound_settings());
     }
 
     /// Plays the connect sound of `theme` for the sound theme preview (#325), whether or not
     /// that theme is saved yet. Like the test sound, only audible while voice audio runs.
     pub fn preview_sound_theme(&self, theme: mumcord_store::SoundTheme) {
-        self.inner
-            .events
-            .sounds()
-            .preview(mumcord_store::NotifyEvent::VoiceJoin, theme);
+        let sounds = self.inner.events.sounds();
+        let theme_only = mumcord_store::SoundSettings {
+            theme,
+            pack: None,
+            custom: Vec::new(),
+            ..sounds.sound_settings()
+        };
+        sounds.preview(mumcord_store::NotifyEvent::VoiceJoin, &theme_only);
     }
 
     /// The ▶ preview of one event's sound in the saved theme (#1114, #1115). A new preview stops
     /// the previous one; only audible while voice audio runs.
     pub fn preview_event_sound(&self, event: mumcord_store::NotifyEvent) {
         let sounds = self.inner.events.sounds();
-        sounds.preview(event, sounds.theme());
+        sounds.preview(event, &sounds.sound_settings());
     }
 
     /// Plays the sound of an event the UI notifies about (#1115: the server-wide presence and

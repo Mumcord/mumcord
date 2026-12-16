@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::db::Store;
 use crate::error::Result;
-use crate::notify_events::EventSettings;
+use crate::notify_events::{EventSettings, NotifyEvent};
 use crate::servers::ServerId;
 use crate::settings_compat;
 
@@ -340,18 +340,80 @@ impl ReadAloudSettings {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SoundSettings {
-    /// Which set of sounds plays (#325).
+    /// Which set of sounds plays (#325); with a [`pack`](Self::pack) the theme the pack's
+    /// missing sounds come from (#1113). A stored record without it had the old default,
+    /// Classic.
+    #[serde(default)]
     pub theme: SoundTheme,
     /// "Notification volume" (#1115): loudness of the notification sounds in percent, 0–100,
     /// separate from voices. Clamped on load.
     pub volume_percent: u8,
+    /// The id of the chosen sound pack (#1113, FR-1.27b); `None` plays the theme alone. An id
+    /// whose pack is gone also plays the theme. New profiles start with [`DEFAULT_SOUND_PACK`];
+    /// a stored record without it predates packs and keeps playing its theme.
+    #[serde(default)]
+    pub pack: Option<String>,
+    /// Own sound files replacing the sounds of single events (#1113), at most one per event.
+    pub custom: Vec<CustomSound>,
 }
 
+/// The sound pack of new profiles (#1113): the bundled Lo-fi pack, with Rich as its fallback.
+pub const DEFAULT_SOUND_PACK: &str = "lo-fi";
+
 impl Default for SoundSettings {
+    /// The sounds of a new profile. Stored records fill missing fields from the field defaults
+    /// instead (Classic, no pack), so existing profiles keep what they had.
     fn default() -> Self {
         Self {
-            theme: SoundTheme::default(),
+            theme: SoundTheme::Rich,
             volume_percent: 100,
+            pack: Some(DEFAULT_SOUND_PACK.to_owned()),
+            custom: Vec::new(),
+        }
+    }
+}
+
+/// Quietest and loudest volume trim of an own sound in dB (#1113).
+pub const MIN_CUSTOM_SOUND_TRIM_DB: i8 = -12;
+pub const MAX_CUSTOM_SOUND_TRIM_DB: i8 = 6;
+
+/// Longest file name of an own sound kept for display, in characters.
+const MAX_CUSTOM_SOUND_NAME: usize = 120;
+
+/// An own file that replaces every sound of one event (#1113, FR-1.27b). The engine keeps the
+/// decoded copy; the settings remember what to show.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CustomSound {
+    pub event: NotifyEvent,
+    /// Name of the file the user picked, shown in the event's row.
+    pub file_name: String,
+    /// Volume trim in dB, [`MIN_CUSTOM_SOUND_TRIM_DB`]–[`MAX_CUSTOM_SOUND_TRIM_DB`].
+    pub trim_db: i8,
+}
+
+impl SoundSettings {
+    /// The own sound of `event`, if the user replaced it.
+    pub fn custom(&self, event: NotifyEvent) -> Option<&CustomSound> {
+        self.custom.iter().find(|c| c.event == event)
+    }
+
+    /// Keeps stored values in range: volume and trims clamped, one own sound per event, file
+    /// names cut to a sane length.
+    fn normalize(&mut self) {
+        self.volume_percent = self.volume_percent.min(100);
+        let mut seen = Vec::new();
+        self.custom.retain(|c| {
+            let first = !seen.contains(&c.event);
+            seen.push(c.event);
+            first
+        });
+        for custom in &mut self.custom {
+            custom.trim_db = custom
+                .trim_db
+                .clamp(MIN_CUSTOM_SOUND_TRIM_DB, MAX_CUSTOM_SOUND_TRIM_DB);
+            if let Some((cut, _)) = custom.file_name.char_indices().nth(MAX_CUSTOM_SOUND_NAME) {
+                custom.file_name.truncate(cut);
+            }
         }
     }
 }
@@ -1472,8 +1534,17 @@ impl Store {
                     // #1115: sounds and notifications became one list of events.
                     settings.events = EventSettings::migrate(&old);
                 }
+                if !has_key(&json, "sounds") {
+                    // A profile from before the sound settings kept the old default sounds;
+                    // only new profiles start with the Lo-fi pack (#1113).
+                    settings.sounds = SoundSettings {
+                        theme: SoundTheme::Classic,
+                        pack: None,
+                        ..SoundSettings::default()
+                    };
+                }
                 settings.events.normalize();
-                settings.sounds.volume_percent = settings.sounds.volume_percent.min(100);
+                settings.sounds.normalize();
                 if settings.music_quality && !has_key(&json, "bitrate_kbps") {
                     // Music quality used to lift the cap; keep those users at "Max".
                     settings.bitrate_kbps = None;
@@ -2427,11 +2498,67 @@ mod tests {
     }
 
     #[test]
+    fn new_profiles_start_with_lo_fi_and_old_ones_keep_their_sounds() {
+        let (_dir, store) = temp_store();
+        let fresh = store.settings().expect("load").sounds;
+        assert_eq!(fresh.pack.as_deref(), Some(DEFAULT_SOUND_PACK));
+        assert_eq!(fresh.theme, SoundTheme::Rich);
+
+        for (stored, theme) in [
+            (
+                r#"{"sounds":{"theme":"rich","volume_percent":80}}"#,
+                SoundTheme::Rich,
+            ),
+            (r#"{"sounds":{"volume_percent":80}}"#, SoundTheme::Classic),
+            (r#"{"keep_activity_history":true}"#, SoundTheme::Classic),
+        ] {
+            store
+                .conn
+                .execute(
+                    "INSERT OR REPLACE INTO settings (id, data) VALUES (1, ?1)",
+                    params![stored],
+                )
+                .expect("store");
+            let loaded = store.settings().expect("load").sounds;
+            assert_eq!(loaded.pack, None, "{stored}");
+            assert_eq!(loaded.theme, theme, "{stored}");
+        }
+    }
+
+    #[test]
+    fn sound_packs_need_no_migration_and_load_normalized() {
+        let old: Settings =
+            serde_json::from_str(r#"{"sounds":{"theme":"rich","volume_percent":60}}"#)
+                .expect("parse");
+        assert_eq!(old.sounds.pack, None);
+        assert!(old.sounds.custom.is_empty());
+        assert_eq!(old.sounds.theme, SoundTheme::Rich);
+
+        let mut stored: SoundSettings = serde_json::from_str(&format!(
+            r#"{{"pack":"calm","custom":[
+                {{"event":"channel_joins","file_name":"{}","trim_db":40}},
+                {{"event":"channel_joins","file_name":"second.ogg","trim_db":0}},
+                {{"event":"message","file_name":"pling.wav","trim_db":-90}}]}}"#,
+            "a".repeat(300)
+        ))
+        .expect("parse");
+        stored.normalize();
+        assert_eq!(stored.pack.as_deref(), Some("calm"));
+        assert_eq!(stored.custom.len(), 2);
+        let joins = stored.custom(NotifyEvent::ChannelJoins).expect("joins");
+        assert_eq!(joins.trim_db, MAX_CUSTOM_SOUND_TRIM_DB);
+        assert_eq!(joins.file_name.chars().count(), MAX_CUSTOM_SOUND_NAME);
+        let message = stored.custom(NotifyEvent::Message).expect("message");
+        assert_eq!(message.trim_db, MIN_CUSTOM_SOUND_TRIM_DB);
+        assert!(stored.custom(NotifyEvent::Mention).is_none());
+    }
+
+    #[test]
     fn stored_rich_sound_theme_is_kept() {
         let parsed: Settings =
             serde_json::from_str(r#"{"sounds":{"theme":"rich"}}"#).expect("parse");
         assert_eq!(parsed.sounds.theme, SoundTheme::Rich);
-        assert_eq!(Settings::default().sounds.theme, SoundTheme::Classic);
+        assert_eq!(Settings::default().sounds.theme, SoundTheme::Rich);
     }
 
     #[test]

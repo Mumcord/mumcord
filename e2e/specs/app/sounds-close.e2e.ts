@@ -127,6 +127,9 @@ describe("AC-1.24 join/leave sounds", () => {
       dumpAppLogs(app.profile());
       throw e;
     }
+    // The measurement windows are tuned to the classic tones; the default Lo-fi sounds (#1113)
+    // ring longer and would spill into them.
+    await app.useClassicSounds();
     await connectFromEmptyState(undefined, `localhost:${String(PORT)}`);
     await joinChannel(CHANNEL);
     await bot(["expect", "user", me, "--in", CHANNEL], { name: peer, port: PORT, timeout: 20 });
@@ -154,7 +157,7 @@ describe("AC-1.24 join/leave sounds", () => {
     for (const burst of found) {
       expect(burst.peakDb).toBeLessThanOrEqual(-12);
       expect(burst.peakDb).toBeGreaterThan(-40);
-      // The default rich join and leave sounds are 0.8 s long (#325), the classic ones 0.24 s.
+      // The classic join and leave sounds are 0.24 s long (#325), the rich ones 0.8 s.
       expect(burst.durationMs).toBeLessThanOrEqual(1000);
     }
     // The two cues are ~3 s apart (join, hold 3 s, leave).
@@ -168,7 +171,7 @@ describe("AC-1.24 join/leave sounds", () => {
     log.otherChannel = bursts(a, b);
     expect(bursts(a, b)).toEqual([]);
     // No speech: every sound in the whole recording is a short cue, never a long utterance.
-    // The longest cue is the default rich connect sound (1.2 s, #325); cues played back to back
+    // The longest classic cue is the connect sound (#325); cues played back to back
     // (the explicit join's undeafen + unmute) merge into one burst. A spoken announcement of a
     // join ("Bot joined the channel") takes about two seconds.
     const all = bursts(0, sampleCount());

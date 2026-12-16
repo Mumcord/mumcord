@@ -133,6 +133,14 @@ import {
   MOCK_POSITIONAL_SETTINGS,
   positionalVariant,
 } from "./mockPositional";
+import {
+  createMockSoundPacks,
+  DEMO_CUSTOM_SOUNDS,
+  DEMO_PACK,
+  soundPacksVariant,
+  type MockCustomPick,
+  type MockPackPick,
+} from "./mockSoundPacks";
 import { createMockUpdater } from "./mockUpdater";
 
 export interface MockOptions {
@@ -260,6 +268,10 @@ export interface MockControls {
   offerRejoin(serverId: number, channelPath: string[]): void;
   /** Whether the main window counts as focused for message notifications (default true). */
   setWindowFocused(focused: boolean): void;
+  /** What the next "Import sound pack" picker answers: a valid pack (default), an invalid one or nothing. */
+  setSoundPackPick(pick: MockPackPick): void;
+  /** What the next "Replace sound" picker answers: a usable file (default), a too long one or nothing. */
+  setCustomSoundPick(pick: MockCustomPick): void;
   /** Simulates the desktop's own Do Not Disturb (FR-3.112). */
   setSystemDnd(system: SystemDnd): void;
   /**
@@ -446,8 +458,10 @@ const DEFAULT_SETTINGS: Settings = {
 
   closeBehaviour: "ask",
   chatDisplay: "cozy",
-  soundTheme: "classic",
+  soundTheme: "rich",
   notificationVolume: 100,
+  soundPack: "lo-fi",
+  customSounds: [],
   events: defaultEvents(),
 
   keepActivityHistory: false,
@@ -1587,7 +1601,25 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     ...(mockUpdate || mockCompanions ? { updateCheck: "yes" } : {}),
     mumblePluginsAllowed: mumblePluginsSeed !== null,
     ...(positionalSeed === null ? {} : { positional: MOCK_POSITIONAL_SETTINGS }),
+    // The demo plays an imported pack with two own sounds, as in the mockup of #1113.
+    ...(demo
+      ? {
+          soundTheme: "rich",
+          notificationVolume: 80,
+          soundPack: DEMO_PACK.id,
+          customSounds: DEMO_CUSTOM_SOUNDS,
+        }
+      : {}),
   };
+  const soundPacks = createMockSoundPacks({
+    demo,
+    invalid:
+      soundPacksVariant(typeof window === "undefined" ? "" : window.location.search) === "invalid",
+    sound: () => settings,
+    setSound: (patch) => {
+      settings = { ...settings, ...patch };
+    },
+  });
   // The command line and D-Bus are ready exactly while remote control is allowed; the mock never
   // fails them.
   const remoteControlState = (): RemoteControlState => ({
@@ -4673,7 +4705,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       const positionalSwitched = next.positional.enabled !== settings.positional.enabled;
       const mumblePluginsSwitched = next.mumblePluginsAllowed !== settings.mumblePluginsAllowed;
       const remoteSwitched = next.remoteControl !== settings.remoteControl;
-      settings = { ...next };
+      // The own sounds are read-only here, as in the engine: the custom_sound commands change them.
+      settings = { ...next, customSounds: settings.customSounds };
       emit("readAloudChanged", { status: readAloudStatus() });
       if (remoteSwitched) emit("remoteControlState", remoteControlState());
       if (mumblePluginsSwitched) mumblePlugins.allowedChanged();
@@ -4732,6 +4765,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     audioTestSound: () => Promise.resolve(null),
     audioPreviewSoundTheme: () => Promise.resolve(null),
     audioPreviewEventSound: () => Promise.resolve(null),
+    ...soundPacks.commands,
     micTestStop: () => {
       clearInterval(micTimer);
       clearTimeout(micPhaseTimer);
@@ -6193,6 +6227,12 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     setGamePluginManagedElsewhere: (id, managed) => {
       gamePlugins.setManagedElsewhere(id, managed);
       emit("gamePluginsChanged", {});
+    },
+    setSoundPackPick: (pick) => {
+      soundPacks.setPackPick(pick);
+    },
+    setCustomSoundPick: (pick) => {
+      soundPacks.setCustomPick(pick);
     },
     setGamePluginsNotice: (on) => {
       gamePlugins.setNotice(on);

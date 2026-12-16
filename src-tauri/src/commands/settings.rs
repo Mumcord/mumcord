@@ -487,6 +487,26 @@ pub enum LogLevel {
     Debug,
 }
 
+/// An own sound file replacing the sounds of one event (#1113).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct CustomSoundView {
+    pub event: super::events::NotifyEvent,
+    /// The name of the file the user picked.
+    pub file_name: String,
+    pub trim_db: i8,
+}
+
+impl From<&store::CustomSound> for CustomSoundView {
+    fn from(custom: &store::CustomSound) -> Self {
+        Self {
+            event: custom.event.into(),
+            file_name: custom.file_name.clone(),
+            trim_db: custom.trim_db,
+        }
+    }
+}
+
 /// Which set of notification sounds plays (#325).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
@@ -741,10 +761,16 @@ pub struct Settings {
     pub other_apps_ducking_self: bool,
     /// "Never lower these apps": shown or program names.
     pub other_apps_ducking_exclusions: Vec<String>,
-    /// "Sound theme: Classic / Rich" (default classic, #339).
+    /// "Sound theme: Classic / Rich" (#339); new profiles start with Rich as the fallback of
+    /// the Lo-fi pack (#1113).
     pub sound_theme: SoundTheme,
     /// "Notification volume" in percent, 0–100 (default 100, #1115).
     pub notification_volume: u8,
+    /// The chosen sound pack's id (#1113); `null` plays the sound theme alone, which is then
+    /// also the fallback of a pack.
+    pub sound_pack: Option<String>,
+    /// The own sounds (#1113). Read-only here: the `custom_sound_*` commands change them.
+    pub custom_sounds: Vec<CustomSoundView>,
     /// Read aloud (spec 22).
     pub read_aloud: super::read_aloud::ReadAloudSettings,
     /// How each event notifies: Off, Notification, Sound or Both, and whether as a system
@@ -979,6 +1005,8 @@ impl Settings {
             read_aloud: (&s.read_aloud).into(),
             sound_theme: s.sounds.theme.into(),
             notification_volume: s.sounds.volume_percent,
+            sound_pack: s.sounds.pack.clone(),
+            custom_sounds: s.sounds.custom.iter().map(Into::into).collect(),
             events: (&s.events).into(),
             keep_activity_history: s.keep_activity_history,
             close_behaviour: match s.close_behaviour {
@@ -1161,6 +1189,7 @@ impl Settings {
         s.read_aloud = self.read_aloud.to_store();
         s.sounds.theme = self.sound_theme.into();
         s.sounds.volume_percent = self.notification_volume.min(100);
+        s.sounds.pack.clone_from(&self.sound_pack);
         s.events = self.events.into();
         s.keep_activity_history = self.keep_activity_history;
         s.close_behaviour = match self.close_behaviour {
@@ -1669,7 +1698,7 @@ mod tests {
         );
         assert_eq!(ui.notification_volume, 100);
         assert!(!ui.keep_activity_history);
-        assert_eq!(ui.sound_theme, SoundTheme::Classic);
+        assert_eq!(ui.sound_theme, SoundTheme::Rich);
 
         ui.wizard_completed = true;
         ui.talk_mode = TalkMode::PushToTalk;
@@ -1679,8 +1708,11 @@ mod tests {
         ui.events.channel_joins.with = super::super::events::NotifyWith::Notification;
         ui.events.hang_up.with = super::super::events::NotifyWith::Off;
         ui.events.quit.system = true;
+        assert_eq!(ui.sound_pack.as_deref(), Some(store::DEFAULT_SOUND_PACK));
+        assert!(ui.custom_sounds.is_empty());
         ui.notification_volume = 140;
         ui.sound_theme = SoundTheme::Classic;
+        ui.sound_pack = Some("calm".into());
         ui.log_level = LogLevel::Debug;
         assert!(ui.log_to_disk && ui.durable_saves);
         assert!(ui.link_previews_on_disk && ui.plugin_registry_cache);
@@ -1742,6 +1774,7 @@ mod tests {
         assert!(stored.events.quit.system && !stored.events.kicked.system);
         assert_eq!(stored.sounds.theme, store::SoundTheme::Classic);
         assert_eq!(stored.sounds.volume_percent, 100, "clamped");
+        assert_eq!(stored.sounds.pack.as_deref(), Some("calm"));
         assert_eq!(stored.log_level, store::LogLevel::Debug);
         assert_eq!(
             stored.input_device, None,

@@ -121,3 +121,43 @@ fade-in, fade-out as listed, normalized to a -18 dBFS peak.
 
 Loudness: like the other rich sounds, every file peaks at -18 dBFS; the RMS of the audible part
 (10 ms frames above -50 dBFS) lies between -27 and -36 dBFS, the range of the existing rich sounds.
+
+## Sound packs: Retro Arcade, Calm and Lo-fi
+
+Mumcord ships three sound packs in the `.mcsounds` format of FR-1.27b (#1113), in `packs/`:
+
+- `retro-arcade.mcsounds` ("Retro Arcade"): 8-bit square, pulse and triangle waves, NES-style
+  noise and short arpeggios. Joins and starts rise, leaves and stops fall, mute/deafen step down
+  and unmute/undeafen step up, the mention is a bright double "coin" pickup, kicked is a harsh
+  noise hit with a falling buzz and banned three heavier falling hits ending low (about 1 s).
+- `calm.mcsounds` ("Calm"): soft sine, bell and marimba-like tones (sine partials with
+  exponential decay) with a 25 ms rounded attack and no sharp transients, for long sessions.
+  Same rising/falling logic, gentler.
+- `lo-fi.mcsounds` ("Lo-fi"): lo-fi hip-hop / chillhop. A warm electric piano (FM with a quickly
+  fading bright "tine" strike over a soft sine body), a palm-muted guitar pluck (Karplus-Strong
+  string) and a vibraphone with a gentle tremolo, playing short maj7, min7 and 9th arpeggios
+  through a gentle low-pass. A slight tape wow and flutter bends the pitch, and a very quiet,
+  sparse vinyl crackle (fixed seed, no hiss) sits underneath, about 30 to 45 dB below the notes.
+  Electric piano for people and voice, muted guitar for mute, deafen and the camera, vibraphone
+  for messages and the watch party. Same rising/falling logic; the mention is a high vibraphone
+  run over an electric-piano 9th, kicked is a soft kick drum under a dark falling minor line and
+  banned two kicks, a slower, lower fall and a long low chord (about 1.4 s).
+
+Each pack is a zip with `manifest.json` and one 48 kHz mono 16-bit WAV per sound for all 29
+sounds. All three are synthesized from scratch by `packs/generate.py` (stdlib only, no third-party
+audio), so there is nothing to attribute; they are dedicated to the public domain under CC0 1.0,
+like the classic sounds. Regenerate them with `python3 packs/generate.py`; it writes all three
+packs next to itself. The output is byte-for-byte reproducible (fixed zip dates, permissions
+and entry order).
+
+Loudness: every sound peaks at -18 dBFS like the built-in themes, and the loudest 100 ms stay
+under the app's cap of -22 dBFS RMS (the script fails if a sound does not), so the app never turns
+them down.
+
+| Pack         | Loudest 100 ms RMS (median) | Audible RMS (median)        | Length         |
+| ------------ | --------------------------- | --------------------------- | -------------- |
+| Retro Arcade | -31.1 to -25.6 dBFS (-27.9) | -32.0 to -26.3 dBFS (-29.1) | 0.14 to 1.04 s |
+| Calm         | -28.6 to -26.1 dBFS (-26.8) | -31.5 to -29.1 dBFS (-30.0) | 0.41 to 1.44 s |
+| Lo-fi        | -31.1 to -25.4 dBFS (-27.2) | -34.6 to -30.1 dBFS (-31.3) | 0.37 to 1.43 s |
+
+Audible RMS is measured like for the rich sounds: 10 ms frames above -50 dBFS.

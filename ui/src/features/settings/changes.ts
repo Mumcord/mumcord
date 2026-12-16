@@ -168,7 +168,7 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   top("audio", "audio.ducking", ["videoDucking"]),
   top("audio", "audio.duckingLevel", ["videoDuckingPercent"]),
   top("audio", "audio.listenLevel", ["listenDuckingPercent"]),
-  top("notifications", "sounds.theme", ["soundTheme"]),
+  top("notifications", "sounds.theme", ["soundTheme", "soundPack"]),
   top("notifications", "sounds.volume", ["notificationVolume"]),
   ...ALL_EVENTS.map(event),
   top("privacy", "activityHistory.keep", ["keepActivityHistory"], {

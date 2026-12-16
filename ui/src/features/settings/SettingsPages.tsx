@@ -50,6 +50,7 @@ import { RecordingCard } from "./sections/RecordingSection";
 import { BackgroundCard, CameraCard, CameraPrivacyCard, OthersCamerasCard } from "./camera";
 import { ServerConnectionsCard } from "./sections/ServersSection";
 import { EventsCard, SoundsCard } from "./sections/NotificationsSection";
+import { SoundPacksProvider } from "./sections/sounds/SoundPacksProvider";
 import { ReadAloudCard } from "./sections/ReadAloudCard";
 import type { SettingsSectionProps } from "./sections/types";
 import { UpdatesCard } from "./sections/UpdatesSection";
@@ -145,11 +146,11 @@ export function SettingsPageCards({
       );
     case "notifications":
       return (
-        <>
+        <SoundPacksProvider>
           <SoundsCard {...props} />
           <DndGroup />
           <EventsCard {...props} />
-        </>
+        </SoundPacksProvider>
       );
     case "sharing":
       return (

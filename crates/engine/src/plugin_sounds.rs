@@ -527,7 +527,7 @@ pub fn decode_file(file: &Path) -> Result<Vec<f32>, DecodeError> {
 }
 
 /// Mono samples and their rate.
-fn decode_wav(data: &[u8]) -> Option<(Vec<f32>, u32)> {
+pub(crate) fn decode_wav(data: &[u8]) -> Option<(Vec<f32>, u32)> {
     let reader = hound::WavReader::new(Cursor::new(data)).ok()?;
     let spec = reader.spec();
     let channels = usize::from(spec.channels);
@@ -570,7 +570,7 @@ fn decode_ogg(data: &[u8]) -> Option<(Vec<f32>, u32)> {
     Some((downmix(&interleaved, channels), rate))
 }
 
-fn downmix(interleaved: &[f32], channels: usize) -> Vec<f32> {
+pub(crate) fn downmix(interleaved: &[f32], channels: usize) -> Vec<f32> {
     if channels == 1 {
         return interleaved.to_vec();
     }
@@ -583,7 +583,7 @@ fn downmix(interleaved: &[f32], channels: usize) -> Vec<f32> {
 }
 
 /// Linear resampling to [`SAMPLE_RATE`]; short effects do not need more.
-fn resample(samples: &[f32], rate: u32) -> Vec<f32> {
+pub(crate) fn resample(samples: &[f32], rate: u32) -> Vec<f32> {
     if rate == SAMPLE_RATE || samples.is_empty() {
         return samples.to_vec();
     }

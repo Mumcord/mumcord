@@ -52,6 +52,7 @@ use crate::camera::session::CameraState;
 
 use crate::plugin_sounds::PluginSounds;
 use crate::session::EngineEvent;
+use crate::sound_packs::SoundLibrary;
 
 /// Mix-in gain of the sounds on top of their already low level.
 pub const SOUND_GAIN: f32 = 1.0;
@@ -199,8 +200,42 @@ fn resolve(
 }
 
 impl Sound {
-    /// The bundled file this sound plays; every sound has its own (#1116).
-    fn file(self) -> &'static str {
+    /// Every sound.
+    pub const ALL: [Self; 29] = [
+        Self::UserJoined,
+        Self::UserLeft,
+        Self::Mute,
+        Self::Unmute,
+        Self::Deafen,
+        Self::Undeafen,
+        Self::Message,
+        Self::Mention,
+        Self::VoiceJoin,
+        Self::HangUp,
+        Self::Quit,
+        Self::ChannelSwitch,
+        Self::PartyStarted,
+        Self::PartyJoined,
+        Self::PartyLeft,
+        Self::ShareStarted,
+        Self::ShareStopped,
+        Self::ViewerStarted,
+        Self::ViewerStopped,
+        Self::Kicked,
+        Self::Banned,
+        Self::CameraStarted,
+        Self::CameraStopped,
+        Self::OwnCameraStarted,
+        Self::OwnCameraStopped,
+        Self::ServerJoined,
+        Self::ServerLeft,
+        Self::PluginActivity,
+        Self::PluginEvent,
+    ];
+
+    /// The bundled file this sound plays; every sound has its own (#1116). Sound packs use the
+    /// same names (#1113).
+    pub fn file(self) -> &'static str {
         match self {
             Self::UserJoined => "user_joined",
             Self::UserLeft => "user_left",
@@ -354,17 +389,6 @@ impl Sound {
         decode_wav(self.wav(theme))
     }
 
-    /// Samples in `theme` with the mix-in gain and the notification volume (percent) applied.
-    fn mixed(self, theme: SoundTheme, volume_percent: u8) -> Vec<f32> {
-        let gain = SOUND_GAIN * f32::from(volume_percent.min(100)) / 100.0;
-        self.samples(theme).into_iter().map(|s| s * gain).collect()
-    }
-
-    /// [`mixed`](Self::mixed) with the theme and volume of `prefs`.
-    fn mixed_for(self, prefs: &SoundPrefs) -> Vec<f32> {
-        self.mixed(prefs.sounds.theme, prefs.sounds.volume_percent)
-    }
-
     /// A notification about messages or activity, which Do Not Disturb silences (FR-3.111).
     /// Voice presence (people joining or leaving) and feedback for the user's own actions
     /// keep playing: voice keeps working during Do Not Disturb.
@@ -396,6 +420,12 @@ impl Sound {
             Self::Undeafen | Self::VoiceJoin | Self::ChannelSwitch | Self::HangUp
         )
     }
+}
+
+/// `samples` with the mix-in gain and the notification volume (percent) applied.
+fn with_volume(samples: &[f32], volume_percent: u8) -> Vec<f32> {
+    let gain = SOUND_GAIN * f32::from(volume_percent.min(100)) / 100.0;
+    samples.iter().map(|s| s * gain).collect()
 }
 
 /// Decodes the embedded 16-bit mono WAV files (RIFF chunks as written by ffmpeg or
@@ -713,11 +743,22 @@ pub struct SoundHub {
     do_not_disturb: AtomicBool,
     /// Plugin sound effects (spec 09), mixed into this hub's output.
     plugins: PluginSounds,
+    /// Sound packs and own sounds (#1113): where each sound's samples come from.
+    library: Arc<SoundLibrary>,
 }
 
 impl SoundHub {
     /// `settings` returns the current theme, volume and per-event choices.
+    /// The hub plays the built-in themes and packs only; see [`with_library`](Self::with_library).
     pub fn new(settings: impl Fn() -> SoundPrefs + Send + Sync + 'static) -> Arc<Self> {
+        Self::with_library(settings, SoundLibrary::built_in_only())
+    }
+
+    /// A hub whose sounds come from `library` (#1113).
+    pub fn with_library(
+        settings: impl Fn() -> SoundPrefs + Send + Sync + 'static,
+        library: Arc<SoundLibrary>,
+    ) -> Arc<Self> {
         Arc::new_cyclic(|hub: &std::sync::Weak<Self>| {
             let hub = hub.clone();
             Self::with_plugin_sounds(
@@ -725,6 +766,7 @@ impl SoundHub {
                 PluginSounds::new(Box::new(move |samples| {
                     hub.upgrade().is_some_and(|hub| hub.push_out(samples))
                 })),
+                library,
             )
         })
     }
@@ -732,8 +774,10 @@ impl SoundHub {
     fn with_plugin_sounds(
         settings: impl Fn() -> SoundPrefs + Send + Sync + 'static,
         plugins: PluginSounds,
+        library: Arc<SoundLibrary>,
     ) -> Self {
         Self {
+            library,
             settings: Box::new(settings),
             notices: std::sync::OnceLock::new(),
             state: Mutex::new(State {
@@ -750,25 +794,28 @@ impl SoundHub {
 
     /// A hub reading the toggles from the store. Emitting can happen while the store is
     /// locked on the same thread; then the last read value is used instead of blocking.
-    pub fn from_store(store: Arc<Mutex<Store>>) -> Arc<Self> {
+    pub fn from_store(store: Arc<Mutex<Store>>, library: Arc<SoundLibrary>) -> Arc<Self> {
         // Seeds the plugin-sound volume and mute; the app updates them when the settings change.
         let plugin_settings = store
             .try_lock()
             .ok()
             .map(|s| s.settings().map(|s| s.plugins));
         let cache = Mutex::new(SoundPrefs::default());
-        let hub = Self::new(move || {
-            let mut cached = cache.lock().unwrap_or_else(PoisonError::into_inner);
-            if let Ok(store) = store.try_lock()
-                && let Ok(settings) = store.settings()
-            {
-                *cached = SoundPrefs {
-                    sounds: settings.sounds,
-                    events: settings.events,
-                };
-            }
-            cached.clone()
-        });
+        let hub = Self::with_library(
+            move || {
+                let mut cached = cache.lock().unwrap_or_else(PoisonError::into_inner);
+                if let Ok(store) = store.try_lock()
+                    && let Ok(settings) = store.settings()
+                {
+                    *cached = SoundPrefs {
+                        sounds: settings.sounds,
+                        events: settings.events,
+                    };
+                }
+                cached.clone()
+            },
+            library,
+        );
         match plugin_settings {
             Some(Ok(p)) => {
                 hub.plugins.set_volume(p.sound_volume);
@@ -803,6 +850,30 @@ impl SoundHub {
         {
             sink(notice);
         }
+    }
+
+    /// Sound packs and own sounds (#1113).
+    pub fn library(&self) -> &Arc<SoundLibrary> {
+        &self.library
+    }
+
+    /// The samples of `sound` with `sounds` (source and volume) applied.
+    fn mixed(&self, sound: Sound, sounds: &SoundSettings) -> Vec<f32> {
+        with_volume(&self.library.samples(sound, sounds), sounds.volume_percent)
+    }
+
+    /// [`mixed`](Self::mixed) with the settings of `prefs`.
+    fn mixed_for(&self, sound: Sound, prefs: &SoundPrefs) -> Vec<f32> {
+        self.mixed(sound, &prefs.sounds)
+    }
+
+    /// Plays `samples` (already from a source, without the volume) as a settings preview.
+    pub fn preview_samples(&self, samples: &[f32]) {
+        if self.state().out.is_none() {
+            return;
+        }
+        let volume = (self.settings)().sounds.volume_percent;
+        self.plugins.preview(with_volume(samples, volume));
     }
 
     /// Plugin sound effects (spec 09): play requests from the plugin host, the plugin-sound
@@ -907,23 +978,27 @@ impl SoundHub {
     /// the event's choice and the deaf state say. It goes through the plugin-sound worker,
     /// which drops the previous preview, so a new preview stops the one still playing. Only
     /// audible while voice audio runs.
-    pub fn preview(&self, event: NotifyEvent, theme: SoundTheme) {
+    pub fn preview(&self, event: NotifyEvent, sounds: &SoundSettings) {
         if self.state().out.is_none() {
             return;
         }
-        let volume = (self.settings)().sounds.volume_percent;
-        self.plugins
-            .preview(Sound::of_event(event).mixed(theme, volume));
+        let sound = Sound::of_event(event);
+        self.plugins.preview(self.mixed(sound, sounds));
+    }
+
+    /// The saved sound settings.
+    pub fn sound_settings(&self) -> SoundSettings {
+        (self.settings)().sounds
     }
 
     /// Plays `sound` now whatever the toggles and the deaf state say: the "Test sound" button
     /// of the output popover must be audible so the user can judge the chosen device and volume.
     /// `theme` is the one to hear, which may not be saved yet (the sound theme preview).
-    pub fn play_test(&self, sound: Sound, theme: SoundTheme) {
+    pub fn play_test(&self, sound: Sound, sounds: &SoundSettings) {
+        let samples = self.mixed(sound, sounds);
         let mut state = self.state();
-        let volume = (self.settings)().sounds.volume_percent;
         if let Some(out) = state.out.as_mut()
-            && !out(&sound.mixed(theme, volume))
+            && !out(&samples)
         {
             tracing::debug!("test sound skipped: mixer input is full");
         }
@@ -976,7 +1051,7 @@ impl SoundHub {
         let prefs = (self.settings)();
         self.notice(&prefs, Sound::HangUp, None);
         (state.out.is_some() && Sound::HangUp.enabled(&prefs))
-            .then(|| Sound::HangUp.mixed_for(&prefs))
+            .then(|| self.mixed_for(Sound::HangUp, &prefs))
     }
 
     /// The user quits Mumcord (#325). Returns the quit samples (gain applied) if `in_voice` (a
@@ -991,7 +1066,7 @@ impl SoundHub {
             && state.out.is_some()
             && !state.tracker.own_deaf()
             && Sound::Quit.enabled(&prefs))
-        .then(|| Sound::Quit.mixed_for(&prefs))
+        .then(|| self.mixed_for(Sound::Quit, &prefs))
     }
 
     /// The server removed the own session (#205). Returns the kick or ban samples (gain
@@ -1007,7 +1082,7 @@ impl SoundHub {
         let prefs = (self.settings)();
         self.notice(&prefs, sound, None);
         (state.out.is_some() && !state.tracker.own_deaf() && sound.enabled(&prefs))
-            .then(|| sound.mixed_for(&prefs))
+            .then(|| self.mixed_for(sound, &prefs))
     }
 
     /// Whether a rate-limited `sound` is not too close to the last one. A sound that would
@@ -1037,9 +1112,9 @@ impl SoundHub {
         }
         if self.plugins.mixing() {
             // Plugin sounds play: the plugin-sound worker sums this in (spec 09).
-            self.plugins.notification(&sound.mixed_for(&prefs));
+            self.plugins.notification(&self.mixed_for(sound, &prefs));
         } else if let Some(out) = state.out.as_mut()
-            && !out(&sound.mixed_for(&prefs))
+            && !out(&self.mixed_for(sound, &prefs))
         {
             tracing::debug!("notification sound skipped: mixer input is full");
         }
@@ -1054,37 +1129,7 @@ mod tests {
     use mumcord_audio::mixer::{Playback, PlaybackConfig, PlaybackSink};
     use mumcord_audio::{FRAME_SAMPLES, Frame};
 
-    const ALL: [Sound; 29] = [
-        Sound::UserJoined,
-        Sound::UserLeft,
-        Sound::Mute,
-        Sound::Unmute,
-        Sound::Deafen,
-        Sound::Undeafen,
-        Sound::Message,
-        Sound::Mention,
-        Sound::VoiceJoin,
-        Sound::HangUp,
-        Sound::Quit,
-        Sound::ChannelSwitch,
-        Sound::PartyStarted,
-        Sound::PartyJoined,
-        Sound::PartyLeft,
-        Sound::ShareStarted,
-        Sound::ShareStopped,
-        Sound::ViewerStarted,
-        Sound::ViewerStopped,
-        Sound::Kicked,
-        Sound::Banned,
-        Sound::CameraStarted,
-        Sound::CameraStopped,
-        Sound::OwnCameraStarted,
-        Sound::OwnCameraStopped,
-        Sound::ServerJoined,
-        Sound::ServerLeft,
-        Sound::PluginActivity,
-        Sound::PluginEvent,
-    ];
+    const ALL: [Sound; 29] = Sound::ALL;
 
     fn user(session: u32, channel_id: u32, mute: bool, deaf: bool) -> UserView {
         UserView {
@@ -1232,7 +1277,7 @@ mod tests {
 
     /// The default choices with the sound of `events` switched off.
     fn without(events: &[NotifyEvent]) -> SoundPrefs {
-        let mut prefs = SoundPrefs::default();
+        let mut prefs = test_prefs();
         for event in events {
             prefs.events.get_mut(*event).with = mumcord_store::NotifyWith::Off;
         }
@@ -1243,16 +1288,13 @@ mod tests {
     fn every_sound_belongs_to_one_event_and_its_choice_gates_it() {
         let off = without(&NotifyEvent::ALL);
         for s in ALL {
-            assert!(
-                s.enabled(&SoundPrefs::default()) || s.event().sound_only(),
-                "{s:?}"
-            );
+            assert!(s.enabled(&test_prefs()) || s.event().sound_only(), "{s:?}");
             assert!(!s.enabled(&off), "{s:?}");
         }
         let only_mute = without(&[NotifyEvent::SelfDeafen]);
         assert!(Sound::Mute.enabled(&only_mute) && Sound::Unmute.enabled(&only_mute));
         assert!(!Sound::Deafen.enabled(&only_mute) && !Sound::Undeafen.enabled(&only_mute));
-        let mut notification = SoundPrefs::default();
+        let mut notification = test_prefs();
         notification.events.message.with = mumcord_store::NotifyWith::Notification;
         assert!(!Sound::Message.enabled(&notification));
         for event in NotifyEvent::ALL {
@@ -1277,13 +1319,13 @@ mod tests {
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         hub.play(Sound::Message);
         assert!(log.lock().unwrap().is_empty());
-        hub.play_test(Sound::Message, SoundTheme::default());
+        hub.play_test(Sound::Message, &SoundSettings::default());
         assert_eq!(log.lock().unwrap().len(), 1);
     }
 
     #[test]
     fn deafened_suppresses_all_but_undeafen() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![
             user(1, 10, false, false),
             user(2, 10, false, false),
@@ -1307,7 +1349,7 @@ mod tests {
 
     #[test]
     fn do_not_disturb_silences_notifications_but_not_voice_or_own_actions() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.set_do_not_disturb(true);
         for sound in ALL {
             log.lock().unwrap().clear();
@@ -1448,9 +1490,10 @@ mod tests {
             let (hub, log) = hub_with_log(SoundPrefs {
                 sounds: SoundSettings {
                     theme,
+                    pack: None,
                     ..SoundSettings::default()
                 },
-                ..SoundPrefs::default()
+                ..test_prefs()
             });
             hub.observe(&synced(vec![user(1, 10, false, false)]));
             hub.play(Sound::Message);
@@ -1463,13 +1506,18 @@ mod tests {
             assert_eq!(quit.len(), Sound::Quit.samples(theme).len(), "{theme:?}");
             assert_eq!(hub.theme(), theme);
         }
-        assert_eq!(SoundSettings::default().theme, SoundTheme::Classic);
+        assert_eq!(SoundSettings::default().theme, SoundTheme::Rich);
     }
 
     #[test]
     fn the_test_sound_plays_the_previewed_theme() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
-        hub.play_test(Sound::VoiceJoin, SoundTheme::Classic);
+        let (hub, log) = hub_with_log(test_prefs());
+        let classic = SoundSettings {
+            theme: SoundTheme::Classic,
+            pack: None,
+            ..SoundSettings::default()
+        };
+        hub.play_test(Sound::VoiceJoin, &classic);
         assert_eq!(
             played(&log),
             vec![Sound::VoiceJoin.samples(SoundTheme::Classic).len()]
@@ -1486,9 +1534,22 @@ mod tests {
         sounds.iter().map(|s| len(*s)).collect()
     }
 
-    /// Sample count of `s` in the default theme, which the hubs in these tests play.
+    /// Sample count of `s` in the Classic theme, which the hubs in these tests play.
     fn len(s: Sound) -> usize {
-        s.samples(SoundTheme::default()).len()
+        s.samples(SoundTheme::Classic).len()
+    }
+
+    /// The settings of these tests: the Classic theme without a pack, whose sounds all differ in
+    /// length, so the played lengths tell the sounds apart.
+    fn test_prefs() -> SoundPrefs {
+        SoundPrefs {
+            sounds: SoundSettings {
+                theme: SoundTheme::Classic,
+                pack: None,
+                ..SoundSettings::default()
+            },
+            events: EventSettings::default(),
+        }
     }
 
     #[test]
@@ -1516,7 +1577,7 @@ mod tests {
     /// replaces the undeafen and unmute cues of the server's two-step echo.
     #[test]
     fn join_from_read_only_plays_join_instead_of_echo_cues() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![
             user(1, 10, true, true),
             user(2, 11, false, false),
@@ -1546,7 +1607,7 @@ mod tests {
     /// server confirms the move; a refused switch stays silent (#325).
     #[test]
     fn channel_switch_sound_waits_for_the_confirmed_move() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.channel_switch(12, false, false);
         assert!(played(&log).is_empty(), "not before the server confirms");
@@ -1567,7 +1628,7 @@ mod tests {
     /// The switch is the user's own action: it plays while deafened, but its toggle silences it.
     #[test]
     fn channel_switch_follows_its_toggle_not_deafness() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         hub.channel_switch(12, true, true);
         hub.observe(&EngineEvent::UserUpserted(user(1, 12, true, true)));
@@ -1578,12 +1639,12 @@ mod tests {
         off.channel_switch(12, false, false);
         off.observe(&EngineEvent::UserUpserted(user(1, 12, false, false)));
         assert!(played(&log).is_empty(), "toggle off");
-        assert!(Sound::ChannelSwitch.enabled(&SoundPrefs::default()));
+        assert!(Sound::ChannelSwitch.enabled(&test_prefs()));
     }
 
     #[test]
     fn join_sound_waits_for_the_confirmed_move() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.voice_join(Some(12), false, false);
         assert!(played(&log).is_empty(), "not before the server confirms");
@@ -1598,7 +1659,7 @@ mod tests {
 
     #[test]
     fn a_new_connection_drops_an_unconfirmed_join() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.voice_join(Some(12), false, false);
         hub.observe(&synced(vec![user(1, 10, false, false)]));
@@ -1608,7 +1669,7 @@ mod tests {
 
     #[test]
     fn join_without_voice_change_keeps_later_cues() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.voice_join(Some(12), false, false);
         hub.observe(&EngineEvent::UserUpserted(user(1, 12, false, false)));
@@ -1618,7 +1679,7 @@ mod tests {
 
     #[test]
     fn unreached_join_stops_swallowing_after_two_echoes() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         hub.voice_join(None, false, false);
         hub.observe(&EngineEvent::UserUpserted(user(1, 10, true, false)));
@@ -1631,18 +1692,18 @@ mod tests {
     /// fresh connect and the restore of channel and mute state after a reconnect.
     #[test]
     fn no_join_sound_for_read_only_landing_or_reconnect_restore() {
-        let (hub, log) = hub_with_log(SoundPrefs::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.observe(&EngineEvent::UserUpserted(user(1, 10, true, true)));
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.observe(&EngineEvent::UserUpserted(user(1, 14, false, false)));
         hub.observe(&EngineEvent::UserUpserted(user(1, 14, true, false)));
-        assert!(!played(&log).contains(&Sound::VoiceJoin.samples(SoundTheme::default()).len()));
+        assert!(!played(&log).contains(&len(Sound::VoiceJoin)));
     }
 
     #[test]
     fn join_sound_waits_for_starting_audio() {
-        let hub = SoundHub::new(SoundPrefs::default);
+        let hub = SoundHub::new(test_prefs);
         let log = Arc::new(Mutex::new(Vec::new()));
         let attach = |hub: &SoundHub| {
             let l = log.clone();
@@ -1688,13 +1749,10 @@ mod tests {
 
     #[test]
     fn hang_up_needs_voice_and_toggle() {
-        let (hub, _log) = hub_with_log(SoundPrefs::default());
+        let (hub, _log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         let samples = hub.hang_up().expect("voice on, toggle on, also read-only");
-        assert_eq!(
-            samples.len(),
-            Sound::HangUp.samples(SoundTheme::default()).len()
-        );
+        assert_eq!(samples.len(), len(Sound::HangUp));
 
         let (off, _log) = hub_with_log(without(&[NotifyEvent::HangUp]));
         assert!(off.hang_up().is_none(), "toggle off");
@@ -1714,13 +1772,10 @@ mod tests {
     /// does, like the other sounds that are not the user's own deafen action.
     #[test]
     fn quit_needs_voice_toggle_and_hearing() {
-        let (hub, _log) = hub_with_log(SoundPrefs::default());
+        let (hub, _log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, true, false)]));
         let samples = hub.quit(true).expect("in voice, toggle on, muted");
-        assert_eq!(
-            samples.len(),
-            Sound::Quit.samples(SoundTheme::default()).len()
-        );
+        assert_eq!(samples.len(), len(Sound::Quit));
         assert!(hub.quit(false).is_none(), "read-only, not in voice");
 
         let (off, _log) = hub_with_log(without(&[NotifyEvent::Quit]));
@@ -1738,7 +1793,7 @@ mod tests {
     #[test]
     fn quit_waits_for_the_sound_but_never_long() {
         assert_eq!(quit_wait(0), Duration::ZERO, "no sound, no wait");
-        let quit = Sound::Quit.samples(SoundTheme::default()).len();
+        let quit = len(Sound::Quit);
         let wait = quit_wait(quit);
         assert!(
             wait > Duration::from_secs_f64(quit as f64 / 48_000.0),
@@ -1766,25 +1821,19 @@ mod tests {
 
     #[test]
     fn removed_needs_voice_toggle_and_hearing() {
-        let (hub, _log) = hub_with_log(SoundPrefs::default());
+        let (hub, _log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         let kicked = hub.removed(Some(2), false).expect("kicked");
-        assert_eq!(
-            kicked.len(),
-            Sound::Kicked.samples(SoundTheme::default()).len()
-        );
+        assert_eq!(kicked.len(), len(Sound::Kicked));
         let banned = hub.removed(Some(2), true).expect("banned");
-        assert_eq!(
-            banned.len(),
-            Sound::Banned.samples(SoundTheme::default()).len()
-        );
+        assert_eq!(banned.len(), len(Sound::Banned));
         assert!(hub.removed(None, false).is_none(), "no kick, no sound");
 
         let (off, _log) = hub_with_log(without(&[NotifyEvent::Kicked]));
         assert!(off.removed(Some(2), false).is_none(), "kick toggle off");
         assert!(off.removed(Some(2), true).is_some(), "ban toggle stays on");
 
-        let (deaf, _log) = hub_with_log(SoundPrefs::default());
+        let (deaf, _log) = hub_with_log(test_prefs());
         deaf.observe(&synced(vec![user(1, 10, true, true)]));
         assert!(deaf.removed(Some(2), true).is_none(), "deafened");
 
@@ -1794,7 +1843,7 @@ mod tests {
 
     #[test]
     fn hang_up_drops_a_pending_join() {
-        let hub = SoundHub::new(SoundPrefs::default);
+        let hub = SoundHub::new(test_prefs);
         hub.voice_join(None, false, false);
         assert!(hub.hang_up().is_none());
         let log = Arc::new(Mutex::new(Vec::new()));
@@ -1824,7 +1873,7 @@ mod tests {
         let (_playback, ports) =
             Playback::start(Capture(out.clone()), PlaybackConfig::default()).expect("playback");
         let mut mix_in = ports.mix_in;
-        let hub = SoundHub::new(SoundPrefs::default);
+        let hub = SoundHub::new(test_prefs);
         hub.attach(Box::new(move |samples| {
             if mix_in.slots() < samples.len() {
                 return false;
@@ -1904,7 +1953,7 @@ mod tests {
 
     #[test]
     fn party_events_of_others_play_sounds() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&party(&[2], false));
         assert_eq!(played(&log), lens(&[Sound::PartyStarted]));
         log.lock().unwrap().clear();
@@ -1918,7 +1967,7 @@ mod tests {
 
     #[test]
     fn own_party_actions_are_silent() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&party(&[1], true));
         hub.observe(&party(&[1, 2], true));
         assert_eq!(
@@ -1936,7 +1985,7 @@ mod tests {
 
     #[test]
     fn share_events_play_sounds() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&shares(&[(2, &[])]));
         assert_eq!(played(&log), lens(&[Sound::ShareStarted]));
         log.lock().unwrap().clear();
@@ -1946,7 +1995,7 @@ mod tests {
 
     #[test]
     fn own_share_and_its_viewers() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&shares(&[(1, &[])]));
         assert!(played(&log).is_empty(), "own share start is silent");
         hub.observe(&shares(&[(1, &[2])]));
@@ -1971,7 +2020,7 @@ mod tests {
 
     #[test]
     fn deafened_user_hears_no_activity() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&EngineEvent::UserUpserted(user(1, 10, true, true)));
         log.lock().unwrap().clear();
         hub.observe(&party(&[2], false));
@@ -1981,7 +2030,7 @@ mod tests {
 
     #[test]
     fn joins_and_leaves_are_rate_limited_to_one_per_second() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&party(&[1], true));
         hub.observe(&party(&[1, 2, 3], true));
         assert_eq!(
@@ -2006,7 +2055,7 @@ mod tests {
 
     #[test]
     fn changing_channel_ends_activity_silently() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&shares(&[(2, &[])]));
         log.lock().unwrap().clear();
         hub.observe(&EngineEvent::UserUpserted(user(1, 11, false, false)));
@@ -2054,7 +2103,7 @@ mod tests {
 
     #[test]
     fn cameras_of_others_sound_after_the_baseline() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&room(&[2]));
         assert!(
             played(&log).is_empty(),
@@ -2073,7 +2122,7 @@ mod tests {
 
     #[test]
     fn the_own_camera_sounds_on_air_and_off() {
-        let (hub, log) = activity_hub(SoundPrefs::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&own_camera(CameraState::Preview));
         hub.observe(&own_camera(CameraState::Requesting));
         assert!(played(&log).is_empty());
@@ -2088,7 +2137,7 @@ mod tests {
     #[test]
     fn notices_follow_the_notification_part_of_the_choice() {
         // People coming and going start on Sound only (#1144); these two notify here.
-        let mut prefs = SoundPrefs::default();
+        let mut prefs = test_prefs();
         prefs.events.channel_joins.with = mumcord_store::NotifyWith::Both;
         prefs.events.camera_started.with = mumcord_store::NotifyWith::Both;
         let (observe, notices) = noticing(prefs);
@@ -2119,7 +2168,7 @@ mod tests {
             "own mute never notifies"
         );
 
-        let mut sound_only = SoundPrefs::default();
+        let mut sound_only = test_prefs();
         sound_only.events.channel_joins.with = mumcord_store::NotifyWith::Sound;
         let (observe, notices) = noticing(sound_only);
         observe(&EngineEvent::UserUpserted(user(4, 10, false, false)));
@@ -2128,7 +2177,7 @@ mod tests {
 
     #[test]
     fn a_notification_only_event_notifies_without_a_sound() {
-        let mut prefs = SoundPrefs::default();
+        let mut prefs = test_prefs();
         prefs.events.channel_joins.with = mumcord_store::NotifyWith::Notification;
         prefs.events.hang_up.with = mumcord_store::NotifyWith::Both;
         let (hub, log) = activity_hub(prefs.clone());
@@ -2153,18 +2202,36 @@ mod tests {
 
     #[test]
     fn the_notification_volume_scales_every_sound() {
-        let full = Sound::Message.mixed(SoundTheme::Rich, 100);
-        let half = Sound::Message.mixed(SoundTheme::Rich, 50);
+        let rich = Sound::Message.samples(SoundTheme::Rich);
+        let full = with_volume(&rich, 100);
+        let half = with_volume(&rich, 50);
         assert_eq!(full.len(), half.len());
         for (f, h) in full.iter().zip(&half) {
             assert!((f * 0.5 - h).abs() < 1e-6);
         }
-        assert!(
-            Sound::Message
-                .mixed(SoundTheme::Rich, 0)
-                .iter()
-                .all(|s| *s == 0.0)
+        assert!(with_volume(&rich, 0).iter().all(|s| *s == 0.0));
+        assert_eq!(with_volume(&rich, 250), full);
+    }
+
+    #[test]
+    fn the_hub_plays_the_chosen_pack_and_previews_its_samples() {
+        let prefs = SoundPrefs {
+            sounds: SoundSettings {
+                pack: Some("calm".into()),
+                ..SoundSettings::default()
+            },
+            ..test_prefs()
+        };
+        let (hub, log) = hub_with_log(prefs.clone());
+        let calm = hub.library().samples(Sound::Message, &prefs.sounds);
+        assert_ne!(
+            &*calm,
+            Sound::Message.samples(SoundTheme::Classic).as_slice()
         );
-        assert_eq!(Sound::Message.mixed(SoundTheme::Rich, 250), full);
+        hub.play(Sound::Message);
+        assert_eq!(played(&log), vec![calm.len()]);
+        assert_eq!(hub.sound_settings().pack.as_deref(), Some("calm"));
+        hub.preview_samples(&calm);
+        hub.preview(NotifyEvent::Message, &prefs.sounds);
     }
 }
