@@ -880,6 +880,9 @@ mod tests {
             .send(video(Codec::Vp9, true, vec![1, 2, 3]))
             .await
             .expect("sent");
+        // FreeBSD always decodes here (`forced_decode_codecs`), so no frame reaches the sink
+        // encoded there.
+        #[cfg(not(target_os = "freebsd"))]
         assert_eq!(next(&mut p.got).await, Got::Encoded(7, true));
 
         // Switching to decoding here asks for a keyframe for the new decoder; one that cannot
