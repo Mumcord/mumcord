@@ -609,6 +609,7 @@ mod tests {
         assert!(Box::new(Lost).close().is_none());
     }
 
+    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
     #[test]
     fn availability_is_a_plain_yes_or_the_missing_daemon() {
         assert!(matches!(
@@ -619,6 +620,7 @@ mod tests {
 
     /// The platform capture either runs, or fails with a reason and hands the ring end back;
     /// a ring end is never lost, whether or not this machine has the sound server.
+    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
     #[test]
     fn the_platform_capture_gives_the_ring_end_back() {
         let (producer, _consumer) = echo_reference();
@@ -636,5 +638,25 @@ mod tests {
                 assert_eq!(producer.dropped_counter().load(Ordering::Relaxed), 0);
             }
         }
+    }
+
+    /// Other systems (FreeBSD) have no system sound capture: it says so and the ring end comes
+    /// back for the next try.
+    #[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
+    #[test]
+    fn other_platforms_have_no_capture_and_get_the_ring_end_back() {
+        assert!(matches!(
+            availability(),
+            Err(CaptureUnavailable::UnsupportedPlatform)
+        ));
+        let (producer, _consumer) = echo_reference();
+        let Err((producer, error)) = SystemCapture::open(producer, None) else {
+            panic!("no capture on this platform");
+        };
+        assert!(matches!(
+            error,
+            CaptureError::Unavailable(CaptureUnavailable::UnsupportedPlatform)
+        ));
+        assert_eq!(producer.dropped_counter().load(Ordering::Relaxed), 0);
     }
 }
