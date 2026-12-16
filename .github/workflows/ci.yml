@@ -691,9 +691,12 @@ jobs:
         run: echo "value=dev~${SHA::7}" >> "$GITHUB_OUTPUT"
 
       # The same package and crate caches as the FreeBSD build in build-and-smoke.yml (see there):
-      # one key over both package lists, so the two workflows share one package cache. Only main
-      # and manual runs save, like the other caches here: pull request caches are unreadable by
-      # other pull requests and would push the repository over its 10 GB cache limit.
+      # one key over both package lists, so the two workflows share one package cache, which this
+      # job saves for both. Only pushes to main and the milestone branches save the package cache
+      # (main and manual runs the crate cache): a pull request reads its base branch's cache, but a
+      # copy of its own would be unreadable by other pull requests and would push the repository
+      # over its 10 GB cache limit. A new week or package list starts from the newest older package
+      # set, so only the packages that changed are downloaded.
       - name: FreeBSD cache keys
         id: keys
         env:
@@ -709,6 +712,7 @@ jobs:
         with:
           path: .freebsd-pkg-cache
           key: ${{ steps.keys.outputs.pkg }}
+          restore-keys: freebsd-pkg-${{ env.FREEBSD_RELEASE }}-
 
       # Both lists, so the cache holds the same files whichever workflow saves it. A failed
       # download only leaves more for pkg in the VM to fetch.
@@ -739,6 +743,10 @@ jobs:
           # 0.11.0 made the app crate's test build too big for 8 GB (rustc was killed).
           mem: 12288
           cpu: 4
+          # The action caches the VM image (1 GB) and its apt packages itself and saves them
+          # whenever it found none, in a pull request too. Pull requests download the image
+          # instead (about 30 s longer), so they never store a copy of their own.
+          disable-cache: ${{ github.event_name == 'pull_request' }}
 
       # The list and why each package is there: scripts/ci/freebsd-build-packages.txt. A stalled
       # package mirror is retried after 30 and 60 seconds.
@@ -753,7 +761,7 @@ jobs:
           sh scripts/ci/retry.sh 3 30 pkg install -y $(sed 's/#.*//' scripts/ci/freebsd-build-packages.txt)
 
       - name: Save FreeBSD packages
-        if: steps.pkg-cache.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        if: steps.pkg-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/milestone/'))
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .freebsd-pkg-cache

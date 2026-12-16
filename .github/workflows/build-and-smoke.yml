@@ -694,9 +694,12 @@ jobs:
       # pkg in the VM keeps its downloads in .freebsd-pkg-cache in the work directory, which the
       # action syncs into the VM. The runner fills it first over its own network, much faster than
       # the VM's; pkg then downloads only what is missing or changed. The cache is kept per package
-      # list and week, so security updates still arrive, and the smoke job reads it too. Crate
-      # downloads are kept per lock file; the target folder is not cached (several GB, and the
-      # version stamp rebuilds the app anyway).
+      # list and week, so security updates still arrive, and the smoke job reads it too. Only the
+      # FreeBSD job in ci.yml saves it, on pushes to main and the milestone branches: the runs here
+      # (release tags, test builds) read that copy, and one of their own would only be visible to
+      # them. When this week's set is missing, the newest older one is restored and only the
+      # packages that changed are downloaded. Crate downloads are kept per lock file; the target
+      # folder is not cached (several GB, and the version stamp rebuilds the app anyway).
       - name: FreeBSD cache keys
         id: keys
         env:
@@ -707,11 +710,11 @@ jobs:
           echo "cargo=freebsd-cargo-$FREEBSD_RELEASE-$LOCKS_HASH" >> "$GITHUB_OUTPUT"
 
       - name: Restore FreeBSD packages
-        id: pkg-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .freebsd-pkg-cache
           key: ${{ steps.keys.outputs.pkg }}
+          restore-keys: freebsd-pkg-${{ env.FREEBSD_RELEASE }}-
 
       # A failed download only leaves more for pkg in the VM to fetch.
       - name: Download FreeBSD packages on the runner
@@ -770,14 +773,6 @@ jobs:
           # The package names are one word each and must be split into arguments.
           # shellcheck disable=SC2046
           sh scripts/ci/retry.sh 3 30 pkg install -y $(sed 's/#.*//' scripts/ci/freebsd-build-packages.txt)
-
-      # Branch runs only: a cache saved by a tag (a release) is visible to that tag alone.
-      - name: Save FreeBSD packages
-        if: steps.pkg-cache.outputs.cache-hit != 'true' && github.ref_type == 'branch'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .freebsd-pkg-cache
-          key: ${{ steps.keys.outputs.pkg }}
 
       - name: Build the package
         shell: freebsd {0}
@@ -868,6 +863,7 @@ jobs:
         with:
           path: .freebsd-pkg-cache
           key: ${{ steps.keys.outputs.pkg }}
+          restore-keys: freebsd-pkg-${{ env.FREEBSD_RELEASE }}-
 
       # The dependencies the package declares (its +COMPACT_MANIFEST) and the test packages. A
       # failed download only leaves more for pkg in the VM to fetch.
