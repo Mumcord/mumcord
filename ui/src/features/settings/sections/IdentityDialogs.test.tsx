@@ -130,7 +130,7 @@ describe("ImportIdentityDialog", () => {
         onDone={onDone}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
     await waitFor(() => {
       expect(onDone).toHaveBeenCalled();
     });
@@ -149,7 +149,7 @@ describe("ImportIdentityDialog", () => {
     );
     type(/File password/, "secret");
     type("Label", " Office ");
-    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
     await waitFor(() => {
       expect(imp).toHaveBeenCalledWith("/home/me/work.p12", "secret", "Office");
     });
@@ -163,10 +163,10 @@ describe("ImportIdentityDialog", () => {
       <ImportIdentityDialog path="/x.p12" defaultLabel="x" onCancel={vi.fn()} onDone={vi.fn()} />,
     );
     type("Label", " ");
-    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
     expect(screen.getByRole("alert").textContent).toBe("Enter a label.");
     type("Label", "x");
-    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
     await waitFor(() => {
       expect(screen.getByRole("alert").textContent).not.toBe("");
     });

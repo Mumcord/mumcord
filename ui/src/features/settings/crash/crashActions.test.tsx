@@ -108,7 +108,7 @@ describe("crash report actions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^Show details of report/ }));
     dialog = await screen.findByRole("dialog", { name: /^Crash report from/ });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Report crash…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Report crash" }));
     expect(
       await screen.findByRole("dialog", { name: "Send crash report to the Mumcord team?" }),
     ).toBeTruthy();
@@ -119,7 +119,7 @@ describe("crash report actions", () => {
     vi.spyOn(window, "prompt").mockReturnValue("/tmp/one.zip");
     const exportTo = vi.spyOn(api, "crashExport").mockResolvedValue(null);
     fireEvent.click(screen.getByRole("button", { name: /^Show details of report/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Export…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Export" }));
     expect(await screen.findByText("Saved to /tmp/one.zip")).toBeTruthy();
     expect(exportTo).toHaveBeenCalledWith(["a"], "/tmp/one.zip");
   });
@@ -128,14 +128,14 @@ describe("crash report actions", () => {
     await open([report("a"), report("b")]);
     const prompt = vi.spyOn(window, "prompt").mockReturnValue(null);
     const exportTo = vi.spyOn(api, "crashExport").mockResolvedValue(null);
-    fireEvent.click(screen.getByRole("button", { name: "Export all…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export all" }));
     await waitFor(() => {
       expect(prompt).toHaveBeenCalled();
     });
     expect(exportTo).not.toHaveBeenCalled();
 
     prompt.mockReturnValue("/tmp/all.zip");
-    fireEvent.click(screen.getByRole("button", { name: "Export all…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export all" }));
     await waitFor(() => {
       expect(exportTo).toHaveBeenCalledWith([], "/tmp/all.zip");
     });
@@ -146,7 +146,7 @@ describe("crash report actions", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(window, "prompt").mockReturnValue("/tmp/all.zip");
     vi.spyOn(api, "crashExport").mockRejectedValue(new Error("disk full"));
-    fireEvent.click(screen.getByRole("button", { name: "Export all…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export all" }));
     expect(await screen.findByText("Something went wrong. Please try again.")).toBeTruthy();
   });
 

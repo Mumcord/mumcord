@@ -73,9 +73,9 @@ const channelHotkey: Hotkey = {
 describe("HotkeysCard", () => {
   it("lists a saved channel shortcut with its channel and clears it", () => {
     open({ hotkeys: [channelHotkey] });
-    const row = rowOf("Switch to channel…");
+    const row = rowOf("Switch to channel");
     expect(within(row).getByText("General / Lobby")).toBeTruthy();
-    fireEvent.click(within(row).getByRole("button", { name: "Clear Switch to channel…" }));
+    fireEvent.click(within(row).getByRole("button", { name: "Clear Switch to channel" }));
     expect(updates.at(-1)).toEqual({ hotkeys: [] });
   });
 
@@ -83,7 +83,7 @@ describe("HotkeysCard", () => {
     open({
       hotkeys: [{ ...channelHotkey, action: { kind: "switchChannel", serverId: 99, path: [] } }],
     });
-    expect(within(rowOf("Switch to channel…")).getByText("Root channel")).toBeTruthy();
+    expect(within(rowOf("Switch to channel")).getByText("Root channel")).toBeTruthy();
   });
 
   it("records a push-to-talk key through the engine and stores what it returns", async () => {
@@ -257,7 +257,7 @@ describe("HotkeysCard", () => {
 
   it("says there is no channel to pick while not connected", () => {
     open();
-    fireEvent.click(screen.getByRole("button", { name: 'Add "switch to channel" shortcut…' }));
+    fireEvent.click(screen.getByRole("button", { name: 'Add "switch to channel" shortcut' }));
     expect(screen.getByText("Connect to a server to choose one of its channels.")).toBeTruthy();
   });
 

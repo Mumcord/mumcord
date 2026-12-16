@@ -27,7 +27,7 @@ afterEach(() => {
 describe("DiagnosticsCard actions", () => {
   it("saves the diagnostic file and confirms", async () => {
     const save = vi.spyOn(api, "diagnosticsSave").mockResolvedValue(true);
-    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file" }));
     expect(await screen.findByText("Diagnostic file saved.")).toBeTruthy();
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({ defaultName: "mumcord-diagnostics.txt", extensions: ["txt"] }),
@@ -36,7 +36,7 @@ describe("DiagnosticsCard actions", () => {
 
   it("says nothing when the save dialog is cancelled", async () => {
     const save = vi.spyOn(api, "diagnosticsSave").mockResolvedValue(false);
-    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file" }));
     await vi.waitFor(() => {
       expect(save).toHaveBeenCalled();
     });
@@ -45,7 +45,7 @@ describe("DiagnosticsCard actions", () => {
 
   it("explains a failed save in plain words", async () => {
     vi.spyOn(api, "diagnosticsSave").mockRejectedValue(new Error("disk"));
-    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file" }));
     expect(await screen.findByText("Something went wrong. Please try again.")).toBeTruthy();
   });
 

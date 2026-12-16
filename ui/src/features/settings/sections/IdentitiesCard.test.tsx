@@ -58,10 +58,10 @@ describe("IdentitiesCard", () => {
   it("imports a file and confirms with its label", async () => {
     await open();
     vi.spyOn(window, "prompt").mockReturnValue("/home/me/laptop.p12");
-    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
     const dialog = await screen.findByRole("dialog", { name: "Import identity" });
     expect(within(dialog).getByLabelText<HTMLInputElement>("Label").value).toBe("laptop");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Import…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
     expect(await screen.findByText('Identity "laptop" imported.')).toBeTruthy();
     expect(await screen.findByText("laptop", { selector: "strong" })).toBeTruthy();
   });
@@ -69,7 +69,7 @@ describe("IdentitiesCard", () => {
   it("does nothing when the import file dialog is cancelled", async () => {
     await open();
     const prompt = vi.spyOn(window, "prompt").mockReturnValue(null);
-    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
     await waitFor(() => {
       expect(prompt).toHaveBeenCalled();
     });
@@ -81,7 +81,7 @@ describe("IdentitiesCard", () => {
     vi.spyOn(window, "prompt").mockImplementation(() => {
       throw new Error("no dialog");
     });
-    fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
     expect(await screen.findByText("Something went wrong. Please try again.")).toBeTruthy();
   });
 
@@ -181,7 +181,7 @@ describe("IdentitiesCard", () => {
 
   it("opens the send-to-phone dialog", async () => {
     await open();
-    fireEvent.click(screen.getByRole("button", { name: "Send to your phone…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send to your phone" }));
     expect(await screen.findByRole("dialog", { name: "Send to your phone" })).toBeTruthy();
   });
 });
