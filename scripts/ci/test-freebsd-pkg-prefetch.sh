@@ -66,12 +66,12 @@ check "$(stat -c %Y "$cache/lib-2.1_3~2\$mmdwowmo.pkg")" "$(date -d 2000-01-01 +
 output=$(bash "$root/scripts/ci/freebsd-pkg-prefetch.sh" "file://$repo" "$cache" app)
 check "$output" "3 packages needed, 0 to download (0 MiB), 0 old files removed" "second run"
 
-# A download that never matches its checksum is tried three times, then left to pkg in the VM; the
+# A download that never matches its checksum is tried four times, then left to pkg in the VM; the
 # other packages still arrive, no partial file stays behind, and the script reports the failure.
 status=0
 output=$(bash "$root/scripts/ci/freebsd-pkg-prefetch.sh" "file://$repo" "$cache" bad extra 2> "$work/stderr") || status=$?
 check "$status" 1 "exit status with a bad download"
-check "$(grep -c 'checksum does not match' "$work/stderr")" 3 "attempts for a bad download"
+check "$(grep -c 'checksum does not match' "$work/stderr")" 4 "attempts for a bad download"
 check "$(tail -n 2 "$work/stderr" | head -n 1)" \
   "freebsd-pkg-prefetch.sh: bad-1~2\$g4fujzky.pkg: giving up; pkg in the VM has to fetch it" "bad download"
 check "$(find "$cache" -mindepth 1 -printf '%f\n' | sort | tr '\n' ' ')" "extra-5~2\$75gr68ma.pkg " "files after a bad download"
