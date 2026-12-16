@@ -1,0 +1,152 @@
+import { useId } from "react";
+import { useTranslation } from "react-i18next";
+import { getApi, type PackInfo, type SoundTheme } from "../../../../api";
+import { Select } from "../../../../components/Select";
+import type { SettingsSectionProps } from "../types";
+import { PlayButton } from "./PlayButton";
+import { preview } from "./soundPacks";
+import { chosenPack } from "./soundSources";
+import { packMeta, SOUND_THEMES, THEME_LABELS } from "./soundTexts";
+
+interface CardProps {
+  group: string;
+  name: string;
+  meta: string;
+  on: boolean;
+  onChoose: () => void;
+  onPreview: () => void;
+  onRemove?: (() => void) | undefined;
+}
+
+function SourceCard({ group, name, meta, on, onChoose, onPreview, onRemove }: CardProps) {
+  const { t } = useTranslation("settings");
+  return (
+    <div className={`ntf-theme-card${on ? " ntf-theme-card--on" : ""}`}>
+      <label className="ntf-theme-card__name">
+        <input
+          type="radio"
+          className="ntf-theme-card__radio"
+          name={group}
+          checked={on}
+          onChange={onChoose}
+        />
+        {name}
+      </label>
+      <span className="ntf-theme-card__meta">{meta}</span>
+      <PlayButton label={t("sounds.previewTheme", { theme: name })} onClick={onPreview} />
+      {onRemove && (
+        <button
+          type="button"
+          className="snd-card-remove"
+          aria-label={t("sounds.removeLabel", { pack: name })}
+          onClick={onRemove}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The sources of the Sounds card (FR-1.27b): Rich and Classic, the bundled packs, then the
+ * imported ones, each a radio with its ▶ preview; imported cards can be removed right there.
+ */
+export function SoundSourceCards({
+  settings,
+  update,
+  packs,
+  labelledBy,
+  describedBy,
+  onRemove,
+}: SettingsSectionProps & {
+  packs: readonly PackInfo[];
+  labelledBy: string;
+  describedBy: string;
+  onRemove: (pack: PackInfo) => void;
+}) {
+  const { t } = useTranslation("settings");
+  const group = useId();
+  return (
+    <div
+      className="ntf-theme__cards"
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+    >
+      {SOUND_THEMES.map((theme) => (
+        <SourceCard
+          key={theme}
+          group={group}
+          name={t(THEME_LABELS[theme])}
+          meta={t("sounds.builtIn")}
+          on={settings.soundPack === null && settings.soundTheme === theme}
+          onChoose={() => {
+            update({ soundTheme: theme, soundPack: null });
+          }}
+          onPreview={() => {
+            preview(() => getApi().audioPreviewSoundTheme(theme), "the sound theme");
+          }}
+        />
+      ))}
+      {packs.map((pack) => (
+        <SourceCard
+          key={pack.id}
+          group={group}
+          name={pack.manifest.name}
+          meta={packMeta(pack, t)}
+          on={settings.soundPack === pack.id}
+          onChoose={() => {
+            update({ soundPack: pack.id });
+          }}
+          onPreview={() => {
+            preview(() => getApi().soundPackPreview(pack.id), "a sound pack");
+          }}
+          onRemove={
+            pack.builtIn
+              ? undefined
+              : () => {
+                  onRemove(pack);
+                }
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+/** "Sounds that <pack> doesn't have come from [Rich | Classic]", while a pack is chosen. */
+export function FallbackLine({
+  settings,
+  update,
+  packs,
+}: SettingsSectionProps & {
+  packs: readonly PackInfo[];
+}) {
+  const { t } = useTranslation("settings");
+  const id = useId();
+  const pack = chosenPack(settings, packs);
+  if (pack === null) return null;
+  return (
+    <div className="settings-control-row snd-fallback">
+      <span className="snd-fallback__text">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
+        </svg>
+        <label htmlFor={id}>{t("sounds.fallback", { pack: pack.manifest.name })}</label>
+      </span>
+      <Select
+        id={id}
+        className="snd-fallback__select"
+        value={settings.soundTheme}
+        options={SOUND_THEMES.map((theme) => ({ value: theme, label: t(THEME_LABELS[theme]) }))}
+        onChange={(theme) => {
+          update({ soundTheme: theme as SoundTheme });
+        }}
+      />
+    </div>
+  );
+}

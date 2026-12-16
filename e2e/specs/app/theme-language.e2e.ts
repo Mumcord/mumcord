@@ -129,8 +129,10 @@ const neutral = (t: string) =>
   // "Apps" and "Plugin(s)" are also the German and Spanish words, "Bitrate", "Format", "Status", "Updates" and
   // "Moderation" (an event group of Settings → Notifications, #1115) the German ones;
   // "Push-to-talk" stays English in every language (ui/src/locales/GLOSSARY.md);
-  // preset theme names are names, not translated.
-  /^(Apps|Plugins?|Push-to-talk|Bitrate|Format|Status|Updates|Moderation|Deep Ocean|Forest|Paper)$/.test(t) ||
+  // preset theme names and the bundled sound pack names (#1113) are names, not translated.
+  /^(Apps|Plugins?|Push-to-talk|Bitrate|Format|Status|Updates|Moderation|Deep Ocean|Forest|Paper|Lo-fi|Retro Arcade|Calm)$/.test(
+    t,
+  ) ||
   // "Standard" is the German default-identity badge ("Default"), which only matches the English
   // noise suppression level by chance.
   /^Standard$/.test(t) ||
