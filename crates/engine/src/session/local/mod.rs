@@ -148,6 +148,8 @@ impl Engine {
             settings
                 .last_run_version
                 .clone_from(&previous.last_run_version);
+            // The engine keeps the own sounds with their files (#1113).
+            settings.sounds.custom.clone_from(&previous.sounds.custom);
             store.save_settings(&settings).map_err(store_error)?;
             previous
         };
@@ -252,7 +254,7 @@ impl Engine {
 }
 
 #[cfg(test)]
-mod tests {
+pub(in crate::session) mod tests {
     use super::*;
     use crate::session::{PasswordChange, ServerFields};
 
@@ -331,7 +333,7 @@ mod tests {
         assert_eq!(controls.suppression_level(), DspSuppressionLevel::Moderate);
     }
 
-    pub(super) async fn engine() -> (tempfile::TempDir, Engine) {
+    pub(in crate::session) async fn engine() -> (tempfile::TempDir, Engine) {
         let dir = tempfile::tempdir().expect("tempdir");
         let (engine, _rx) = Engine::new(
             dir.path(),

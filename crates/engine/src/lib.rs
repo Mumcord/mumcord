@@ -57,6 +57,7 @@ pub mod registered;
 pub mod screen_share;
 pub mod server_query;
 pub mod session;
+pub mod sound_packs;
 pub mod sounds;
 pub mod srv;
 pub mod stats;

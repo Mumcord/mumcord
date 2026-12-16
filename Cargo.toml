@@ -146,6 +146,8 @@ audio_thread_priority = { version = "0.35", default-features = false }
 opus = "0.4"
 # Ogg container for Opus call recordings; already in the tree through lewton.
 ogg = "0.9"
+# MP3 and FLAC files of sound packs (#1113); pure Rust, already in the tree through mumbot.
+symphonia = { version = "0.6", default-features = false, features = ["mp3", "flac"] }
 nnnoiseless = { version = "0.5", default-features = false }
 # rnnoise-rs is not published on crates.io, so Mumcord pins its own fork (BSD-3-Clause, no
 # dependencies). The library name is `rnnoise`, and the build needs network for it. It is used by
