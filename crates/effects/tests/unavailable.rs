@@ -49,6 +49,7 @@ fn without_onnx_runtime_effects_are_off_with_a_reason() {
         height: 720,
         timestamp: Duration::ZERO,
         encoding: ColorEncoding::default(),
+        format: mumcord_camera::PixelFormat::Nv12,
         data,
     });
     let start = Instant::now();

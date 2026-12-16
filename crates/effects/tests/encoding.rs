@@ -59,6 +59,7 @@ fn process(
         height: H as u32,
         timestamp: Duration::from_secs_f64(n as f64 / f64::from(FPS)),
         encoding,
+        format: mumcord_camera::PixelFormat::Nv12,
         data,
     });
     let start = Instant::now();

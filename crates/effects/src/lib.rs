@@ -15,6 +15,7 @@
 #[cfg(test)]
 mod artifact_dir;
 mod background;
+mod discontinuity;
 pub mod hooks;
 mod runtime;
 mod segmenter;

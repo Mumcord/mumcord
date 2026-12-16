@@ -242,6 +242,7 @@ impl CameraBackend for TestCamera {
                             height: HEIGHT,
                             timestamp: start.elapsed(),
                             encoding: ColorEncoding::default(),
+                            format: crate::PixelFormat::Nv12,
                             data,
                         });
                     }

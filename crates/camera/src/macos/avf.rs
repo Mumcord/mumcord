@@ -379,6 +379,7 @@ fn copy_frame(delivery: &Delivery, buffer: &CMSampleBuffer) -> Copied {
         height: delivery.geometry.height,
         timestamp: delivery.started.elapsed(),
         encoding,
+        format: crate::PixelFormat::Nv12,
         data: out,
     })
 }

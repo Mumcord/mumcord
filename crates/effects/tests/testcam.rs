@@ -180,6 +180,7 @@ fn feed(input: &mut Box<dyn FrameSink>, collector: &Collector, wanted: usize) {
                 height: H as u32,
                 timestamp: start.elapsed(),
                 encoding: ColorEncoding::default(),
+                format: mumcord_camera::PixelFormat::Nv12,
                 data,
             });
         }

@@ -111,6 +111,15 @@ pub fn nv12_len(width: u32, height: u32) -> usize {
     w * h + w * h / 2
 }
 
+/// Pixel formats Mumcord reads from a camera.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PixelFormat {
+    Nv12,
+    /// Packed 4:2:2, `Y0 U Y1 V`.
+    Yuy2,
+    Mjpeg,
+}
+
 /// One captured picture in NV12 without row padding: `width × height` luma bytes, then
 /// `width × height / 2` bytes of interleaved U and V.
 pub struct CameraFrame {
@@ -121,6 +130,8 @@ pub struct CameraFrame {
     /// How the YUV values encode colours: the negotiated format's, BT.601 limited range when
     /// the camera reports nothing.
     pub encoding: ColorEncoding,
+    /// The pixel format the camera delivers; frames are converted to NV12 whatever it is.
+    pub format: PixelFormat,
     /// Holds [`nv12_len`] bytes; dropping the frame returns the buffer to its pool.
     pub data: PooledBuffer,
 }
@@ -220,6 +231,7 @@ mod tests {
             height: 2,
             timestamp: Duration::ZERO,
             encoding: ColorEncoding::JPEG,
+            format: PixelFormat::Mjpeg,
             data,
         };
         frame.limit_range();
@@ -290,6 +302,7 @@ mod tests {
                 height,
                 timestamp: Duration::from_millis(33 * index),
                 encoding: ColorEncoding::default(),
+                format: PixelFormat::Nv12,
                 data,
             });
         }

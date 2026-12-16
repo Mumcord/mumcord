@@ -8,7 +8,9 @@
 //!
 //! Each frame carries the colour encoding of the camera's negotiated format; the effects follow
 //! it, so they work on BT.709 or full-range frames as they are and replaced backgrounds get the
-//! camera's colours. A camera switch starts a new thread, so its temporal history starts empty.
+//! camera's colours. A camera switch starts a new thread, so its temporal history starts empty;
+//! within a session the history starts afresh after a stall, a timestamp jump or a format change
+//! ([`Discontinuity`]).
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -21,6 +23,7 @@ use bgmatte::{
 use mumcord_camera::{CameraError, CameraFrame, ColorEncoding, ColorMatrix, ColorRange, FrameSink};
 use mumcord_store::CameraEffectQuality;
 
+use crate::discontinuity::Discontinuity;
 use crate::segmenter::{FixtureSegmenter, SlowSegmenter};
 use crate::{EffectStats, hooks, runtime};
 
@@ -139,6 +142,7 @@ struct Worker {
     effects: bgmatte::Effects,
     on_battery: BatteryProbe,
     battery_read_at: Instant,
+    discontinuity: Discontinuity,
     unsupported_logged: bool,
     model_error_logged: bool,
     stats: Arc<Mutex<EffectStats>>,
@@ -159,6 +163,7 @@ impl Worker {
             effects,
             on_battery: config.on_battery,
             battery_read_at: Instant::now(),
+            discontinuity: Discontinuity::default(),
             unsupported_logged: false,
             model_error_logged: false,
             stats,
@@ -217,6 +222,9 @@ impl Worker {
                 "camera colour encoding for the background effects"
             );
             self.effects.set_encoding(encoding);
+        }
+        if self.discontinuity.breaks(frame) {
+            self.effects.reset_history();
         }
         let (width, height) = (frame.width, frame.height);
         match self
@@ -366,6 +374,7 @@ mod tests {
             height,
             timestamp: Duration::ZERO,
             encoding: ColorEncoding::default(),
+            format: mumcord_camera::PixelFormat::Nv12,
             data,
         }
     }

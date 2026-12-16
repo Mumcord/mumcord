@@ -71,6 +71,7 @@ fn bringing_full_range_frames_into_limited_range_does_not_allocate() {
             height: 720,
             timestamp: Duration::ZERO,
             encoding: ColorEncoding::JPEG,
+            format: mumcord_camera::PixelFormat::Mjpeg,
             data,
         };
         frame.limit_range();
