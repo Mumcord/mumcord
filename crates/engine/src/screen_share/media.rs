@@ -2054,15 +2054,16 @@ mod tests {
                 .write_all(&[0x7f, wire::KEYFRAME_REQUEST])
                 .await
                 .expect("request");
+            // A keyframe encoded before `before` was read can still be on its way; the requested
+            // one is counted before it is sent, so it is the first that arrives with a higher count.
             let deadline = Instant::now() + Duration::from_secs(10);
             loop {
                 let frame = next_frame(&mut reader).await;
-                if frame.header.keyframe || Instant::now() > deadline {
-                    assert!(frame.header.keyframe, "the requested keyframe");
+                if frame.header.keyframe && media.stats().keyframes > before {
                     break;
                 }
+                assert!(Instant::now() < deadline, "the requested keyframe");
             }
-            assert!(media.stats().keyframes > before);
             requests.finish().expect("finish");
             drop(link);
             assert!(
