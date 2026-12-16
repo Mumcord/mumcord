@@ -73,7 +73,6 @@ pub use macos::{MacCamera, PRIVACY_SETTINGS_URL};
 
 #[cfg(target_os = "linux")]
 pub use linux::LinuxCamera;
-pub use mode::PixelFormat;
 pub use pool::{FramePool, PooledBuffer};
 pub use testcam::{TEST_CAMERA_NAME, TestCamera, TestCameraMode};
 #[cfg(windows)]
@@ -110,6 +109,15 @@ impl Default for CaptureRequest {
 pub fn nv12_len(width: u32, height: u32) -> usize {
     let (w, h) = (width as usize, height as usize);
     w * h + w * h / 2
+}
+
+/// Pixel formats Mumcord reads from a camera.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PixelFormat {
+    Nv12,
+    /// Packed 4:2:2, `Y0 U Y1 V`.
+    Yuy2,
+    Mjpeg,
 }
 
 /// One captured picture in NV12 without row padding: `width × height` luma bytes, then

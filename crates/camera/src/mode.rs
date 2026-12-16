@@ -5,15 +5,7 @@
 //! "NV12/YUY2 first, MJPEG only when 720p30 needs it" lives in one place.
 
 use crate::CaptureRequest;
-
-/// Pixel formats Mumcord reads from a camera.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PixelFormat {
-    Nv12,
-    /// Packed 4:2:2, `Y0 U Y1 V`.
-    Yuy2,
-    Mjpeg,
-}
+pub use crate::PixelFormat;
 
 impl PixelFormat {
     fn is_raw(self) -> bool {
