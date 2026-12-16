@@ -128,6 +128,8 @@ fn next_frame(rt: &tokio::runtime::Runtime, frames: &CameraFrames) -> Arc<Frame>
 
 /// Sends the camera's colour through the real pipeline and returns the centre of the decoded
 /// first keyframe (Y, U, V) and of the preview picture (R, G, B).
+// Without `camera-effects` the preview is the only stage.
+#[cfg_attr(not(feature = "camera-effects"), allow(clippy::needless_update))]
 fn through_the_pipeline(colour: (u8, u8, u8)) -> ((u8, u8, u8), [u8; 3]) {
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_time()
