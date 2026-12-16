@@ -147,10 +147,34 @@ impl NotifyEvent {
     pub fn sound_only(self) -> bool {
         matches!(self, Self::SelfMute | Self::SelfDeafen | Self::Quit)
     }
+
+    /// Events that start on "Sound" rather than "Both" (#1144): the user's own actions and
+    /// people coming and going near them, which used to only play a sound.
+    pub fn quiet_by_default(self) -> bool {
+        matches!(
+            self,
+            Self::VoiceJoin
+                | Self::ChannelSwitch
+                | Self::SelfMute
+                | Self::SelfDeafen
+                | Self::HangUp
+                | Self::Quit
+                | Self::OwnCameraStarted
+                | Self::OwnCameraStopped
+                | Self::ChannelJoins
+                | Self::PartyJoined
+                | Self::PartyLeft
+                | Self::ViewerStarted
+                | Self::ViewerStopped
+                | Self::CameraStarted
+                | Self::CameraStopped
+        )
+    }
 }
 
 /// The choice for every event (#1115). New events and new profiles start with Both, the own
-/// actions with Sound; the system notification starts unticked, as the in-app default of #660.
+/// actions and people coming and going with Sound (#1144); the system notification starts
+/// unticked, as the in-app default of #660.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct EventSettings {
@@ -188,7 +212,10 @@ pub struct EventSettings {
 impl Default for EventSettings {
     fn default() -> Self {
         let mut settings = Self::uniform(EventNotify::new(NotifyWith::Both, false));
-        for event in NotifyEvent::ALL.into_iter().filter(|e| e.sound_only()) {
+        for event in NotifyEvent::ALL
+            .into_iter()
+            .filter(|e| e.quiet_by_default())
+        {
             *settings.get_mut(event) = EventNotify::new(NotifyWith::Sound, false);
         }
         settings
@@ -433,27 +460,50 @@ mod tests {
     }
 
     #[test]
-    fn defaults_are_both_and_sound_for_own_actions() {
+    fn defaults_are_sound_for_own_actions_and_comings_and_goings() {
         let defaults = EventSettings::default();
         for event in NotifyEvent::ALL {
-            let expected = if event.sound_only() {
+            let expected = if event.quiet_by_default() {
                 NotifyWith::Sound
             } else {
                 NotifyWith::Both
             };
             assert_eq!(defaults.get(event), on(expected, false), "{event:?}");
+            // Events limited to a sound always start quiet.
+            assert!(!event.sound_only() || event.quiet_by_default(), "{event:?}");
         }
+        let both: Vec<_> = NotifyEvent::ALL
+            .into_iter()
+            .filter(|e| !e.quiet_by_default())
+            .collect();
         assert_eq!(
-            NotifyEvent::ALL
-                .iter()
-                .filter(|e| e.sound_only())
-                .collect::<Vec<_>>(),
+            both,
             [
-                &NotifyEvent::SelfMute,
-                &NotifyEvent::SelfDeafen,
-                &NotifyEvent::Quit
+                NotifyEvent::Message,
+                NotifyEvent::Mention,
+                NotifyEvent::ServerPresence,
+                NotifyEvent::PartyStarted,
+                NotifyEvent::ShareStarted,
+                NotifyEvent::ShareStopped,
+                NotifyEvent::PluginActivity,
+                NotifyEvent::PluginEvent,
+                NotifyEvent::Kicked,
+                NotifyEvent::Banned,
             ]
         );
+    }
+
+    #[test]
+    fn events_that_only_had_a_sound_stay_sound_only_after_migration() {
+        // A profile from 0.13 with the default sound switches and message pop-ups: nothing that
+        // only played a sound starts to show a pop-up (#1144), the new cameras included.
+        let events = migrate(r#"{"notifications":"in_app","sounds":{}}"#);
+        for event in NotifyEvent::ALL
+            .into_iter()
+            .filter(|e| e.quiet_by_default())
+        {
+            assert_eq!(events.get(event), on(NotifyWith::Sound, false), "{event:?}");
+        }
     }
 
     #[test]

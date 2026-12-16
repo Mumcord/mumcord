@@ -70,11 +70,32 @@ export function hasSound(with_: NotifyWith): boolean {
   return with_ === "sound" || with_ === "both";
 }
 
-/** The defaults of a new profile: Both, the own actions Sound, no system notifications. */
+/** Events that start on Sound rather than Both (#1144): your own actions and people coming and
+ * going near you, which used to only play a sound. Matches the engine's defaults. */
+const QUIET_BY_DEFAULT: ReadonlySet<NotifyEvent> = new Set<NotifyEvent>([
+  "voiceJoin",
+  "channelSwitch",
+  "selfMute",
+  "selfDeafen",
+  "hangUp",
+  "quit",
+  "ownCameraStarted",
+  "ownCameraStopped",
+  "channelJoins",
+  "partyJoined",
+  "partyLeft",
+  "viewerStarted",
+  "viewerStopped",
+  "cameraStarted",
+  "cameraStopped",
+]);
+
+/** The defaults of a new profile: Both, your own actions and people coming and going Sound, no
+ * system notifications. */
 export function defaultEvents(): EventSettings {
   const events = {} as Record<NotifyEvent, EventNotify>;
   for (const event of ALL_EVENTS) {
-    events[event] = { with: soundOnly(event) ? "sound" : "both", system: false };
+    events[event] = { with: QUIET_BY_DEFAULT.has(event) ? "sound" : "both", system: false };
   }
   return events;
 }
