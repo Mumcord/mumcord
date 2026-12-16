@@ -5,14 +5,20 @@
 //! sink (the encoder).
 //! When the effects fall behind, new frames are dropped at the input (their buffers go straight
 //! back to the camera's pool), so the camera runs at the rate the effects can deliver.
+//!
+//! Each frame carries the colour encoding of the camera's negotiated format; the effects follow
+//! it, so they work on BT.709 or full-range frames as they are and replaced backgrounds get the
+//! camera's colours. A camera switch starts a new thread, so its temporal history starts empty.
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use bgmatte::{Background, Config, Frame, ModelShape, OnnxSegmenter, Quality, Segmenter};
-use mumcord_camera::{CameraError, CameraFrame, FrameSink};
+use bgmatte::{
+    Background, Config, Frame, ModelShape, OnnxSegmenter, Quality, Segmenter, YuvEncoding,
+};
+use mumcord_camera::{CameraError, CameraFrame, ColorEncoding, ColorMatrix, ColorRange, FrameSink};
 use mumcord_store::CameraEffectQuality;
 
 use crate::segmenter::{FixtureSegmenter, SlowSegmenter};
@@ -202,6 +208,16 @@ impl Worker {
             self.effects.set_on_battery((self.on_battery)());
             self.battery_read_at = Instant::now();
         }
+        // A copy and a compare per frame; a new encoding (once per negotiation) makes bgmatte
+        // build a new pipeline with fresh history on this frame.
+        let encoding = yuv_encoding(frame.encoding);
+        if encoding != self.effects.encoding() {
+            tracing::debug!(
+                ?encoding,
+                "camera colour encoding for the background effects"
+            );
+            self.effects.set_encoding(encoding);
+        }
         let (width, height) = (frame.width, frame.height);
         match self
             .effects
@@ -244,6 +260,15 @@ fn quality(setting: CameraEffectQuality) -> Quality {
     }
 }
 
+fn yuv_encoding(encoding: ColorEncoding) -> YuvEncoding {
+    match (encoding.matrix, encoding.range) {
+        (ColorMatrix::Bt601, ColorRange::Limited) => YuvEncoding::Bt601Limited,
+        (ColorMatrix::Bt601, ColorRange::Full) => YuvEncoding::Bt601Full,
+        (ColorMatrix::Bt709, ColorRange::Limited) => YuvEncoding::Bt709Limited,
+        (ColorMatrix::Bt709, ColorRange::Full) => YuvEncoding::Bt709Full,
+    }
+}
+
 /// Makes the segmenter for each model shape: the fixture outline under
 /// `MUMCORD_TEST_SEGMENT_MASK=fixture`, otherwise the real model with the ONNX Runtime Mumcord
 /// ships; slowed down under `MUMCORD_TEST_EFFECT_SLOW`.
@@ -279,5 +304,27 @@ mod tests {
         assert_eq!(quality(CameraEffectQuality::Auto), Quality::Auto);
         assert_eq!(quality(CameraEffectQuality::Best), Quality::Best);
         assert_eq!(quality(CameraEffectQuality::Light), Quality::Light);
+    }
+
+    #[test]
+    fn maps_every_camera_encoding() {
+        let of = |matrix, range| yuv_encoding(ColorEncoding { matrix, range });
+        assert_eq!(
+            yuv_encoding(ColorEncoding::default()),
+            YuvEncoding::default(),
+            "a camera that reports nothing keeps bgmatte's default"
+        );
+        assert_eq!(
+            of(ColorMatrix::Bt601, ColorRange::Full),
+            YuvEncoding::Bt601Full
+        );
+        assert_eq!(
+            of(ColorMatrix::Bt709, ColorRange::Limited),
+            YuvEncoding::Bt709Limited
+        );
+        assert_eq!(
+            of(ColorMatrix::Bt709, ColorRange::Full),
+            YuvEncoding::Bt709Full
+        );
     }
 }

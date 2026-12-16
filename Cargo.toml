@@ -56,7 +56,7 @@ hwcodec = { version = "0.1", default-features = false }
 # and image backgrounds. ONNX Runtime is loaded at run time from the library that
 # crates/effects/build.rs fetches, so a missing or broken runtime disables the effects instead
 # of stopping Mumcord.
-bgmatte = "0.3"
+bgmatte = "0.4"
 mumcord-camera = { path = "crates/camera" }
 mumcord-effects = { path = "crates/effects" }
 mumcord-plugins = { path = "crates/plugins", version = "0.13" }
