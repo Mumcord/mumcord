@@ -1,8 +1,13 @@
-//! Pure parts of the macOS backend: picking the camera mode and the frame rate (FR-8.26). Kept
-//! free of AVFoundation so they are unit tested on every platform.
+//! Pure parts of the macOS backend: picking the camera mode and the frame rate (FR-8.26) and
+//! the colour encoding of a picture. Kept free of AVFoundation so they are unit tested on every
+//! platform.
 
-use crate::CaptureRequest;
 use crate::mode::Geometry;
+use crate::{CaptureRequest, ColorEncoding, ColorMatrix, ColorRange};
+
+/// `kCVPixelFormatType_420YpCbCr8BiPlanarFullRange` ('420f'): NV12 in full range. Its sibling
+/// '420v', the format Mumcord asks the video output for, is video (limited) range.
+const NV12_FULL_RANGE: u32 = u32::from_be_bytes(*b"420f");
 
 /// One capture format a camera offers, as AVFoundation reports it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -128,9 +133,54 @@ fn even(value: u32) -> u32 {
     value & !1
 }
 
+/// The colour encoding of one picture: the range from its CoreVideo pixel format, the matrix
+/// from its `kCVImageBufferYCbCrMatrixKey` attachment (BT.601 when it is missing or one the
+/// effects can't use).
+pub fn encoding(pixel_format: u32, matrix: ColorMatrix) -> ColorEncoding {
+    ColorEncoding {
+        matrix,
+        range: if pixel_format == NV12_FULL_RANGE {
+            ColorRange::Full
+        } else {
+            ColorRange::Limited
+        },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange` ('420v').
+    const NV12_VIDEO_RANGE: u32 = 0x3432_3076;
+
+    #[test]
+    fn pixel_format_and_matrix_attachment_become_the_encoding() {
+        assert_eq!(NV12_FULL_RANGE, 0x3432_3066);
+        assert_eq!(
+            encoding(NV12_VIDEO_RANGE, ColorMatrix::Bt709),
+            ColorEncoding {
+                matrix: ColorMatrix::Bt709,
+                range: ColorRange::Limited,
+            }
+        );
+        assert_eq!(
+            encoding(NV12_FULL_RANGE, ColorMatrix::Bt709),
+            ColorEncoding {
+                matrix: ColorMatrix::Bt709,
+                range: ColorRange::Full,
+            }
+        );
+        assert_eq!(
+            encoding(NV12_FULL_RANGE, ColorMatrix::Bt601),
+            ColorEncoding::JPEG
+        );
+        assert_eq!(
+            encoding(NV12_VIDEO_RANGE, ColorMatrix::Bt601),
+            ColorEncoding::default(),
+            "a picture without a matrix attachment"
+        );
+    }
 
     fn mode(width: u32, height: u32, max_fps: f64) -> Mode {
         Mode {

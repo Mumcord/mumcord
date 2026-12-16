@@ -29,6 +29,7 @@
 //! [`TestCamera`] is the debug-build `MUMCORD_TEST_CAMERA` fixture (FR-8.31); it implements the
 //! same trait, so all later pipeline stages run unchanged.
 
+mod color;
 // Format choice, 16:9 crop, conversion to NV12 and MJPEG decoding for the backends that
 // negotiate camera formats themselves. AVFoundation converts and scales on its own, so macOS
 // only uses the crop geometry and the NV12 path.
@@ -65,6 +66,7 @@ mod windows;
 use std::sync::Arc;
 use std::time::Duration;
 
+pub use color::{ColorEncoding, ColorMatrix, ColorRange};
 pub use device::{CameraDevice, DeviceEvent, DeviceId, DeviceList};
 #[cfg(target_os = "macos")]
 pub use macos::{MacCamera, PRIVACY_SETTINGS_URL};
@@ -116,6 +118,9 @@ pub struct CameraFrame {
     pub height: u32,
     /// Time since the session started.
     pub timestamp: Duration,
+    /// How the YUV values encode colours: the negotiated format's, BT.601 limited range when
+    /// the camera reports nothing.
+    pub encoding: ColorEncoding,
     /// Holds [`nv12_len`] bytes; dropping the frame returns the buffer to its pool.
     pub data: PooledBuffer,
 }
@@ -222,6 +227,7 @@ mod tests {
                 width,
                 height,
                 timestamp: Duration::from_millis(33 * index),
+                encoding: ColorEncoding::default(),
                 data,
             });
         }

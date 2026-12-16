@@ -33,11 +33,12 @@ use pw::spa::pod::{
 use pw::spa::utils::{Choice, ChoiceEnum, Fraction, Id, Rectangle, SpaTypes};
 use pw::stream::{StreamFlags, StreamState};
 
-use super::ranges;
+use super::{colorimetry, ranges};
 use crate::mode::{self, Geometry, Mode, PixelFormat, Rate};
 use crate::pump::{Pump, Raw};
 use crate::{
-    CameraDevice, CameraError, CaptureRequest, CaptureSession, DeviceId, FrameSink, HotplugCallback,
+    CameraDevice, CameraError, CaptureRequest, CaptureSession, ColorEncoding, DeviceId, FrameSink,
+    HotplugCallback,
 };
 
 /// Backend name in [`DeviceId::from_os_key`].
@@ -739,6 +740,9 @@ fn adopt(pump: &mut Pump, format: &Pod, requested: Mode, limits: (u32, u32)) -> 
         );
         pump.renegotiate(negotiated, geometry);
     }
+    let encoding = negotiated_encoding(format);
+    tracing::debug!(?encoding, "camera colour encoding");
+    pump.set_encoding(encoding);
     true
 }
 
@@ -1005,6 +1009,25 @@ fn negotiated_mode(param: &Pod, requested: Mode) -> Option<Mode> {
     })
 }
 
+/// The colour matrix and range of the negotiated format; BT.601 limited range when the
+/// producer leaves them out.
+fn negotiated_encoding(param: &Pod) -> ColorEncoding {
+    let Ok((_, Value::Object(object))) = PodDeserializer::deserialize_any_from(param.as_bytes())
+    else {
+        return ColorEncoding::default();
+    };
+    let id = |key: FormatProperties| {
+        object.properties.iter().find_map(|p| match p.value {
+            Value::Id(Id(value)) if p.key == key.as_raw() => Some(value),
+            _ => None,
+        })
+    };
+    colorimetry::spa(
+        id(FormatProperties::VideoColorMatrix),
+        id(FormatProperties::VideoColorRange),
+    )
+}
+
 /// Pixel formats Mumcord can read, picture sizes and frame rates of a format param.
 type FormatParts = (Vec<PixelFormat>, Vec<(u32, u32)>, Vec<Rate>);
 
@@ -1159,6 +1182,7 @@ fn rates(value: Option<&Value>) -> Vec<Rate> {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+    use crate::{ColorMatrix, ColorRange};
 
     fn view(mapped: &[u8], offset: usize, size: usize, stride: usize) -> PlaneView<'_> {
         PlaneView {
@@ -1579,6 +1603,54 @@ mod tests {
         assert_eq!(
             negotiated_mode(Pod::from_bytes(&negotiated).unwrap(), requested),
             None
+        );
+    }
+
+    #[test]
+    fn the_negotiated_colorimetry_becomes_the_encoding() {
+        let negotiated = enum_format(
+            MediaSubtype::Raw,
+            vec![
+                property(
+                    FormatProperties::VideoFormat,
+                    Value::Id(Id(VideoFormat::NV12.as_raw())),
+                ),
+                property(
+                    FormatProperties::VideoColorMatrix,
+                    Value::Id(Id(spa::sys::SPA_VIDEO_COLOR_MATRIX_BT709)),
+                ),
+                property(
+                    FormatProperties::VideoColorRange,
+                    Value::Id(Id(spa::sys::SPA_VIDEO_COLOR_RANGE_0_255)),
+                ),
+            ],
+        );
+        assert_eq!(
+            negotiated_encoding(Pod::from_bytes(&negotiated).unwrap()),
+            ColorEncoding {
+                matrix: ColorMatrix::Bt709,
+                range: ColorRange::Full,
+            }
+        );
+    }
+
+    #[test]
+    fn a_format_without_colorimetry_stays_bt601_limited() {
+        let negotiated = enum_format(
+            MediaSubtype::Raw,
+            vec![property(
+                FormatProperties::VideoFormat,
+                Value::Id(Id(VideoFormat::YUY2.as_raw())),
+            )],
+        );
+        assert_eq!(
+            negotiated_encoding(Pod::from_bytes(&negotiated).unwrap()),
+            ColorEncoding::default()
+        );
+        assert_eq!(
+            negotiated_encoding(Pod::from_bytes(&[0; 8]).unwrap()),
+            ColorEncoding::default(),
+            "not an object"
         );
     }
 }

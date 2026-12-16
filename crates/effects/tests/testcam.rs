@@ -9,7 +9,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bgmatte::{Frame, ModelShape, OnnxSegmenter, Pipeline, Segmenter};
-use mumcord_camera::{CameraError, CameraFrame, FramePool, FrameSink, TestCamera, nv12_len};
+use mumcord_camera::{
+    CameraError, CameraFrame, ColorEncoding, FramePool, FrameSink, TestCamera, nv12_len,
+};
 use mumcord_effects::{Background, EffectStats, Effects, EffectsConfig, FixtureSegmenter, Level};
 use mumcord_store::CameraEffectQuality;
 
@@ -177,6 +179,7 @@ fn feed(input: &mut Box<dyn FrameSink>, collector: &Collector, wanted: usize) {
                 width: W as u32,
                 height: H as u32,
                 timestamp: start.elapsed(),
+                encoding: ColorEncoding::default(),
                 data,
             });
         }

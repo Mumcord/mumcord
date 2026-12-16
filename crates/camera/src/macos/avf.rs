@@ -22,10 +22,11 @@ use objc2_av_foundation::{
 };
 use objc2_core_media::{CMSampleBuffer, CMTime, CMVideoFormatDescriptionGetDimensions};
 use objc2_core_video::{
-    CVPixelBufferGetBaseAddressOfPlane, CVPixelBufferGetBytesPerRowOfPlane, CVPixelBufferGetHeight,
-    CVPixelBufferGetHeightOfPlane, CVPixelBufferGetPixelFormatType, CVPixelBufferGetPlaneCount,
-    CVPixelBufferGetWidth, CVPixelBufferLockBaseAddress, CVPixelBufferLockFlags,
-    CVPixelBufferUnlockBaseAddress, kCVPixelBufferHeightKey, kCVPixelBufferPixelFormatTypeKey,
+    CVPixelBuffer, CVPixelBufferGetBaseAddressOfPlane, CVPixelBufferGetBytesPerRowOfPlane,
+    CVPixelBufferGetHeight, CVPixelBufferGetHeightOfPlane, CVPixelBufferGetPixelFormatType,
+    CVPixelBufferGetPlaneCount, CVPixelBufferGetWidth, CVPixelBufferLockBaseAddress,
+    CVPixelBufferLockFlags, CVPixelBufferUnlockBaseAddress, kCVImageBufferYCbCrMatrix_ITU_R_709_2,
+    kCVImageBufferYCbCrMatrixKey, kCVPixelBufferHeightKey, kCVPixelBufferPixelFormatTypeKey,
     kCVPixelBufferWidthKey, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, kCVReturnSuccess,
 };
 use objc2_foundation::{
@@ -38,7 +39,8 @@ use crate::convert::{Picture, to_nv12};
 use crate::mode::Geometry;
 use crate::{
     CameraBackend, CameraDevice, CameraError, CameraFrame, CaptureRequest, CaptureSession,
-    DeviceId, FramePool, FrameSink, HotplugCallback, HotplugWatch, POOL_BUFFERS, nv12_len,
+    ColorMatrix, DeviceId, FramePool, FrameSink, HotplugCallback, HotplugWatch, POOL_BUFFERS,
+    nv12_len,
 };
 
 /// Backend name in the device ids (`DeviceId::from_os_key`).
@@ -330,11 +332,13 @@ fn copy_frame(delivery: &Delivery, buffer: &CMSampleBuffer) -> Copied {
     let Some(pixels) = (unsafe { buffer.image_buffer() }) else {
         return Copied::Unreadable;
     };
-    if CVPixelBufferGetPixelFormatType(&pixels) != kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+    let pixel_format = CVPixelBufferGetPixelFormatType(&pixels);
+    if pixel_format != kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
         || CVPixelBufferGetPlaneCount(&pixels) != 2
     {
         return Copied::Unreadable;
     }
+    let encoding = mode::encoding(pixel_format, ycbcr_matrix(&pixels));
     let Some(mut out) = delivery.pool.acquire() else {
         return Copied::NoBuffer;
     };
@@ -374,8 +378,25 @@ fn copy_frame(delivery: &Delivery, buffer: &CMSampleBuffer) -> Copied {
         width: delivery.geometry.width,
         height: delivery.geometry.height,
         timestamp: delivery.started.elapsed(),
+        encoding,
         data: out,
     })
+}
+
+/// The matrix AVFoundation's converter tagged the picture with. Read per picture because the
+/// output converts on its own; comparing two CFStrings allocates nothing.
+fn ycbcr_matrix(pixels: &CVPixelBuffer) -> ColorMatrix {
+    // `CVBufferCopyAttachment` needs macOS 12; the older call is fine for a read-only peek.
+    // SAFETY: a valid buffer and CoreVideo's own key; the mode out-pointer may be null.
+    #[allow(deprecated)]
+    let value =
+        unsafe { pixels.get_attachment(kCVImageBufferYCbCrMatrixKey, std::ptr::null_mut()) };
+    // SAFETY: CoreVideo's extern static.
+    let bt709 = unsafe { kCVImageBufferYCbCrMatrix_ITU_R_709_2 };
+    match value {
+        Some(value) if *value == **bt709 => ColorMatrix::Bt709,
+        _ => ColorMatrix::Bt601,
+    }
 }
 
 /// A running AVFoundation capture.
