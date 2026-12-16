@@ -23,7 +23,7 @@
     },
     "talk": {
       "title": "Így beszélsz",
-      "body": "Push-to-talk vagy hangaktiválás? Válassz a Beállítások → Beszéd és hang részben, vagy nyisd meg a Hangbeállítások… lehetőséget a mikrofon melletti kis nyíllal. A Push-to-talk egérgombokkal is működik."
+      "body": "Push-to-talk vagy hangaktiválás? Válassz a Beállítások → Mikrofon részben, vagy nyisd meg a Hangbeállítások… lehetőséget a mikrofon melletti kis nyíllal. A Push-to-talk egérgombokkal is működik."
     },
     "panel": {
       "title": "A felhasználói paneled",

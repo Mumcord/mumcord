@@ -46,8 +46,10 @@ async function openHotkeys() {
       </ViewContext.Provider>
     </PreferencesContext.Provider>,
   );
-  fireEvent.click(await screen.findByRole("tab", { name: "Voice & Audio" }));
+  fireEvent.click(await screen.findByRole("tab", { name: "Microphone" }));
   await screen.findByRole("heading", { name: "Actions" });
+  // The hotkeys sit in the page's collapsed "Advanced" fold (#1117).
+  fireEvent.click(screen.getByText("Advanced"));
   return view;
 }
 
@@ -76,7 +78,7 @@ function record(action: string, code: string, modifiers: { ctrlKey?: boolean } =
 
 // These tests render big lists and pass in seconds alone, but can exceed the default 5 s timeout
 // when the whole suite runs in parallel on a loaded machine.
-describe("Settings → Voice & Audio → Hotkeys (#64)", { timeout: 30_000 }, () => {
+describe("Settings → Microphone → Advanced → Hotkeys (#64)", { timeout: 30_000 }, () => {
   it("shows a default under every action and works in the background by default", async () => {
     const { container } = await openHotkeys();
     // No key is stored: the fields show the defaults (issue #584).

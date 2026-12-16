@@ -104,7 +104,7 @@
     "voiceActivationDesc": "Dein Mikrofon öffnet sich, wenn du sprichst. Nichts zu halten oder zu drücken.",
     "pushToTalkDesc": "Am besten für laute Umgebungen. Du wählst die Taste.",
     "sensitivity": "Empfindlichkeit",
-    "changeLater": "Du kannst all das später unter Einstellungen → Sprache & Audio ändern."
+    "changeLater": "Du kannst all das später unter Einstellungen → Mikrofon ändern."
   },
   "style": {
     "title": "Wie viel möchtest du teilen?",

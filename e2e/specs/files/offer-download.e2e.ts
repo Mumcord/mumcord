@@ -84,7 +84,7 @@ async function connect(name: string, port: number): Promise<void> {
 
   it("default folder: received files go to <Downloads>/Mumcord", async () => {
     await apps.onB(async () => {
-      await openSettingsGroup("Privacy & Connections");
+      await openSettingsGroup("Sharing");
       const folder = $("#files-save-folder");
       await folder.waitForDisplayed();
       expect(await folder.getProperty("textContent")).toBe(join(app.downloadsDir("b"), "Mumcord"));

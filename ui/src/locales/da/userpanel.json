@@ -74,6 +74,10 @@
     "theme_light": "Lyst",
     "nowGaming": "Del det spil, jeg spiller",
     "nowGamingHint": "Andre kan se dit aktuelle spil",
+    "receiveFiles": "Modtag filer",
+    "receiveFilesHint": "Andre Mumcord-brugere kan sende dig filer",
+    "historySharing": "Del min kanalhistorik",
+    "historySharingHint": "Andre kan hente dine kanalbeskeder",
     "unavailable": "Ikke tilgængelig på dette system",
     "editProfile": "Redigér profil",
     "editProfileHint": "Navn, avatar og kommentar",
@@ -109,6 +113,7 @@
     "talk_continuous": "Altid til",
     "notifications": "Notifikationer",
     "sharing": "Deling",
+    "sharingSettings": "Delingsindstillinger",
     "appearance": "Udseende",
     "account": "Konto"
   },

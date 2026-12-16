@@ -134,7 +134,6 @@
   },
   "settings": {
     "title": "檔案分享",
-    "new": "新功能",
     "receive": "接收其他 Mumcord 使用者的檔案",
     "receiveHint": "檔案會在傳送者在線上時從對方傳來。被封鎖的人無法傳送檔案給你。",
     "maxSize": "檔案大小上限",

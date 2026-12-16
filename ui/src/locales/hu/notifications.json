@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "A zajszűrés túl lassú",
     "text": "Ezen a számítógépen most túl lassú. Amíg nem bírja, a(z) „{{standard}}” beállítás működik."
+  },
+  "event": {
+    "someone": "Valaki",
+    "userJoined": "{{name}} belépett a csatornádba",
+    "userLeft": "{{name}} elhagyta a csatornádat",
+    "voiceJoin": "Beléptél ide: {{channel}}",
+    "channelSwitch": "Átváltottál ide: {{channel}}",
+    "hangUp": "Bontottad a kapcsolatot",
+    "partyJoined": "{{name}} csatlakozott a közös nézéshez",
+    "partyLeft": "{{name}} elhagyta a közös nézést",
+    "shareStopped": "{{name}} leállította a képernyőmegosztást",
+    "viewerStarted": "{{name}} nézni kezdte a képernyőmegosztásodat",
+    "viewerStopped": "{{name}} abbahagyta a képernyőmegosztásod nézését",
+    "cameraStarted": "{{name}} bekapcsolta a kameráját",
+    "cameraStopped": "{{name}} kikapcsolta a kameráját",
+    "ownCameraStarted": "Elkezdted megosztani a kameradat",
+    "ownCameraStopped": "Abbahagytad a kameradat megosztását",
+    "kicked": "Kirúgtak a szerverről",
+    "banned": "Kitiltottak a szerverről"
   }
 }

@@ -6,8 +6,9 @@
   "sections": {
     "general": "Általános",
     "account": "Fiók és identitás",
-    "voiceAudio": "Beszéd és hang",
-    "chatNotifications": "Csevegés és értesítések",
+    "microphone": "Mikrofon",
+    "audio": "Hang",
+    "sharing": "Megosztás",
     "privacy": "Adatvédelem és kapcsolatok",
     "appearance": "Megjelenés",
     "servers": "Szerverek",
@@ -19,23 +20,28 @@
     "plugins": "Bővítmények",
     "screenSharing": "Képernyőmegosztás",
     "camera": "Kamera",
-    "recording": "Felvétel"
+    "recording": "Felvétel",
+    "chat": "Csevegés",
+    "notifications": "Értesítések"
   },
   "sectionDescriptions": {
     "general": "Indítás, nyelv, frissítések és kisegítő lehetőségek.",
-    "account": "Az identitásaid, a profilod és amit megosztasz.",
-    "voiceAudio": "Mikrofon, hangszórók, hogyan beszélsz és hogyan hangzol.",
-    "chatNotifications": "Értesítések, privát üzenetek, letiltott személyek és az üzenetelőzmények.",
-    "privacy": "Hogyan kapcsolódsz másokhoz, és mit tölt be a Mumcord kívülről.",
+    "account": "Az identitásaid és a profilod.",
+    "microphone": "A mikrofonod, hogyan beszélsz és hogyan hangzol.",
+    "audio": "Hangszórók vagy fejhallgató, hangerő és hangminőség.",
+    "sharing": "Mit oszt meg a Mumcord másokkal, és mit tölt be más oldalakról.",
+    "privacy": "Hogyan kapcsolódsz másokhoz, a tevékenységi előzményeid és a Mumcord fejlesztésének segítése.",
     "appearance": "Téma, elrendezés és a csatornalista.",
     "servers": "Kapcsolatok több szerverhez és szerverenkénti beállítások.",
-    "gaming": "A játékon belüli overlay, a térhatású hang és a játékbővítmények.",
+    "gaming": "A játékon belüli átfedés és a játékbővítmények.",
     "advanced": "Fejlesztői eszközök, diagnosztika, tárhely és licencek.",
     "about": "Verzió, támogatás és a beállítási varázsló.",
     "plugins": "A bővítmények elszigetelt környezetben futnak, és csak azt kapják meg, amit engedélyezel. Soha nem látják a hangodat, a fájljaidat vagy a tanúsítványodat.",
     "screenSharing": "Minőség, kodek és hardver a képernyőd megosztásához. A nézők mindig azt látják, amit a kezdés előtt kiválasztasz.",
     "camera": "A kamerád, a háttéreffektek és az, hogyan látod mások kameráit. A kamera megosztásához mumpeer-átjátszóval rendelkező szerver kell.",
-    "recording": "Alapértelmezések a hívások felvételéhez ezen a számítógépen."
+    "recording": "Alapértelmezések a hívások felvételéhez ezen a számítógépen.",
+    "chat": "Privát üzenetek, letiltott személyek, üzenetelőzmények és felolvasás.",
+    "notifications": "Hangok és felugró ablakok az üzenetekhez és a szervereiden történtekhez."
   },
   "breadcrumb": "Beállítások / {{section}}",
   "moreInfo": "További információ: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "felvétel rögzítés hívás podcast mentés hang fájl opus wav",
     "readAloud": "felolvasás beszéd hang szövegfelolvasás képernyőolvasó TTS text to speech",
     "remoteControl": "távirányítás távvezérlés parancssor rpc szkript Stream Deck",
-    "helpImprove": "telemetria statisztika használati adatok analitika diagnosztika jelentések"
+    "helpImprove": "telemetria statisztika használati adatok analitika diagnosztika jelentések",
+    "sounds": "hang hangok riasztás sípolás csengő hangerő téma előnézet sound ping"
   },
   "search": {
     "label": "Beállítások keresése",
@@ -166,9 +173,12 @@
     "phoneTooLarge": "Ez túl sok egy átvitelhez. Válassz kevesebb elemet."
   },
   "audio": {
-    "devices": "Eszközök",
     "input": "Mikrofon",
     "output": "Hangszóró vagy fejhallgató",
+    "outputDevice": "Kimeneti eszköz",
+    "volume": "Hangerő",
+    "volumeHint": "Mindenki hangereje, akit hallasz. Ugyanaz, mint a hangsáv hangereje.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Rendszer alapértelmezése",
     "unavailableDevice": "Mentett eszköz (nincs csatlakoztatva)",
     "test": "Mikrofonteszt",
@@ -180,6 +190,7 @@
     "testPlaying": "A hangod visszajátszása…",
     "musicQuality": "Zenei minőség",
     "musicQualityHint": "Zenére hangolja a kódolót, és kikapcsolja a zajszűrést és az automatikus hangerőt. Push-to-talkkal működik a legjobban.",
+    "voiceQuality": "Hangminőség",
     "bitrate": "Bitráta",
     "bitrateMax": "Max.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +275,7 @@
     "keyMissing": "Állíts be egy billentyűt, különben senki sem hall.",
     "keyRejected": "Ez a billentyű nem használható. Próbálj másikat, akár Ctrl, Alt vagy Shift billentyűvel együtt.",
     "keyNotConfirmed": "Az asztali környezet nem erősítette meg a gyorsbillentyűt. Próbáld újra, és fogadd el a rendszer párbeszédablakát, vagy rendeld hozzá a billentyűt az asztali környezet gyorsbillentyű-beállításaiban.",
-    "processing": "Feldolgozás és minőség",
+    "soundOfVoice": "A hangod hangzása",
     "noiseSuppression": "Zajszűrés",
     "noiseSuppressionHint": "Kiszűri a háttérzajt, például a billentyűzetet és a ventilátorokat.",
     "noiseChoice": {
@@ -508,52 +519,69 @@
   },
   "sounds": {
     "title": "Hangok",
-    "explanation": "Rövid hangok, amelyek ezeknél az eseményeknél szólnak.",
     "theme": "Hangtéma",
     "themeClassic": "Klasszikus",
     "themeRich": "Gazdag",
-    "preview": "Meghallgatás",
     "previewHint": "A Gazdag teltebb hangokat, a Klasszikus rövid, egyszerű hangokat ad. A meghallgatás csak akkor hallható, ha hangcsatornában vagy.",
-    "joinLeave": "Valaki belép a csatornádba vagy elhagyja",
-    "voiceJoin": "Belépsz egy hangcsatornába",
-    "selfMute": "Némítod magad vagy feloldod a némítást",
-    "selfDeaf": "Süketíted magad vagy feloldod a süketítést",
-    "hangUp": "Lecsatlakozol egy szerverről",
-    "quit": "Kilépsz a Mumcordból, miközben hangcsatornában vagy",
-    "channelSwitch": "Másik csatornára váltasz, miközben hangcsatornában vagy",
-    "kicked": "Kirúgnak egy szerverről",
-    "banned": "Kitiltanak egy szerverről",
-    "messages": "Új üzenet egy követett csatornában vagy privát csevegésben",
-    "mention": "Hang említéskor",
-    "mentionNotify": "Értesítés említéskor",
-    "partyStarted": "Valaki közös nézést indít a csatornádban",
-    "partyJoined": "Valaki csatlakozik a közös nézésedhez",
-    "partyLeft": "Valaki kilép a közös nézésedből",
-    "shareStarted": "Valaki képernyőmegosztást indít a csatornádban",
-    "shareStopped": "Véget ér egy képernyőmegosztás a csatornádban",
-    "viewerStarted": "Valaki elkezdi nézni a képernyőmegosztásodat",
-    "viewerStopped": "Valaki abbahagyja a képernyőmegosztásod nézését"
+    "builtIn": "Beépített",
+    "previewTheme": "{{theme}} meghallgatása",
+    "volume": "Értesítések hangereje",
+    "volumeHint": "Ezeknek a hangoknak a hangereje, a hangoktól függetlenül."
   },
-  "notifications": {
-    "title": "Értesítések",
-    "explanation": "Hogyan értesít a Mumcord az új üzenetekről és a szervereiden történtekről. Minden fajtának saját választása van.",
-    "messages": "Új üzenetek",
-    "messagesHint": "A csatornád, a követett csatornák és a privát csevegések",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Ki",
-      "inApp": "Alkalmazáson belül",
-      "desktop": "Rendszer",
-      "both": "Mindkettő"
+      "both": "Mindkettő",
+      "notification": "Értesítés",
+      "sound": "Hang"
     },
-    "modesHint": "Alkalmazáson belül: kis felugró ablak a Mumcordban, amíg az előtérben van. Rendszer: az operációs rendszered értesítése. Mindkettő: a felugró ablak, amíg a Mumcord előtérben van, egyébként rendszerértesítés. A jelenleg nézett csevegésnél és a Ne zavarjanak mód alatt semmi sem jelenik meg.",
-    "activityTitle": "Tevékenységi értesítések",
-    "activity": {
-      "screenShare": "Valaki képernyőmegosztást indít",
-      "watchParty": "Valaki közös nézést indít",
+    "label": {
+      "channelJoins": "Valaki belép a csatornádba vagy elhagyja",
+      "voiceJoin": "Belépsz egy hangcsatornába",
+      "channelSwitch": "Másik csatornára váltasz, miközben hangcsatornában vagy",
+      "selfMute": "Némítod magad vagy feloldod a némítást",
+      "selfDeafen": "Süketíted magad vagy feloldod a süketítést",
+      "hangUp": "Lecsatlakozol egy szerverről",
+      "quit": "Kilépsz a Mumcordból, miközben hangcsatornában vagy",
+      "partyStarted": "Valaki közös nézést indít a csatornádban",
+      "partyJoined": "Valaki csatlakozik a közös nézésedhez",
+      "partyLeft": "Valaki kilép a közös nézésedből",
+      "shareStarted": "Valaki képernyőmegosztást indít a csatornádban",
+      "shareStopped": "Véget ér egy képernyőmegosztás a csatornádban",
+      "viewerStarted": "Valaki elkezdi nézni a képernyőmegosztásodat",
+      "viewerStopped": "Valaki abbahagyja a képernyőmegosztásod nézését",
+      "kicked": "Kirúgnak egy szerverről",
+      "banned": "Kitiltanak egy szerverről",
       "pluginActivity": "Valaki bővítménytevékenységet indít",
       "pluginEvent": "Bővítményesemények",
-      "joins": "Valaki csatlakozik, kilép vagy csatornát vált"
+      "message": "Új üzenet a csatornádon, egy követett csatornán vagy privát csevegésben",
+      "mention": "Valaki megemlít téged",
+      "serverPresence": "Valaki csatlakozik a szerverhez, kilép belőle vagy csatornát vált",
+      "cameraStarted": "Valaki bekapcsolja a kameráját a csatornádon",
+      "cameraStopped": "Valaki kikapcsolja a kameráját a csatornádon",
+      "ownCameraStarted": "Elkezded megosztani a kameradat",
+      "ownCameraStopped": "Abbahagyod a kameradat megosztását"
+    },
+    "title": "Események",
+    "reset": "Alapértelmezések visszaállítása",
+    "hint": "Minden eseményhez: felugró ablak a Mumcordon belül (Értesítés), rövid hang, mindkettő vagy semmi. A(z) „Rendszerértesítés” akkor is megjeleníti az operációs rendszeredből, amikor a Mumcord a háttérben van. Arról a csevegésről, amelyet éppen nézel, nem jelenik meg semmi.",
+    "headEvent": "Esemény",
+    "headWith": "Értesítés módja",
+    "headSystem": "A Mumcordon kívül",
+    "system": "Rendszerértesítés",
+    "preview": "Előnézet: {{event}}",
+    "groups": {
+      "messages": "Üzenetek",
+      "people": "Emberek",
+      "voice": "A hangod",
+      "watchParty": "Közös nézés",
+      "sharing": "Képernyő- és kameramegosztás",
+      "plugins": "Bővítmények",
+      "moderation": "Moderálás"
     }
+  },
+  "notifications": {
+    "title": "Értesítések"
   },
   "overlay": {
     "corner": {
@@ -1518,7 +1546,7 @@
       "stopReading": "Felolvasás leállítása"
     },
     "pushToTalkHint": "Küld, amíg a billentyűk lenyomva vannak",
-    "pushToTalkOff": "Akkor használatos, ha a beszédmód push-to-talk",
+    "pushToTalkOff": "Akkor használatos, ha a Mikrofon oldalon a beszédmód push-to-talk",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Gyökércsatorna",
     "notSet": "Nincs beállítva",
@@ -1922,5 +1950,10 @@
       "seconds": "{{seconds}} mp",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Speciális",
+    "microphone": "Némítva csatlakozás, amíg be nem lépek egy csatornába · Gyorsbillentyűk · Távirányítás",
+    "audio": "Videó hangja (halkítás, amíg mások beszélnek) · Hallgatott csatornák (szint, amíg a csatornám beszél)"
   }
 }

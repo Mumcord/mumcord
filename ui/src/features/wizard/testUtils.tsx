@@ -52,7 +52,7 @@ export function renderInWizard(harness: Harness, ui: ReactNode, nav: StepNav = T
     openSettings: vi.fn(),
     openOverlaySettings: vi.fn(),
     openAudioSettings: vi.fn(),
-    openPrivacySettings: vi.fn(),
+    openSharingSettings: vi.fn(),
     openRerunWizard: vi.fn(),
     closeRerunWizard: vi.fn(),
     rerunWizard: false,

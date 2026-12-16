@@ -74,6 +74,10 @@
     "theme_light": "Létt",
     "nowGaming": "Deila leiknum sem ég spila",
     "nowGamingHint": "Aðrir sjá leikinn sem þú spilar",
+    "receiveFiles": "Taka við skrám",
+    "receiveFilesHint": "Aðrir Mumcord-notendur geta sent þér skrár",
+    "historySharing": "Deila rásarferli mínum",
+    "historySharingHint": "Aðrir geta sótt skilaboð rásanna þinna",
     "unavailable": "Ekki í boði á þessu kerfi",
     "editProfile": "Breyta notandasniði",
     "editProfileHint": "Nafn, notandamynd og athugasemd",
@@ -109,6 +113,7 @@
     "talk_continuous": "Alltaf á",
     "notifications": "Tilkynningar",
     "sharing": "Deilir",
+    "sharingSettings": "Stillingar deilingar",
     "appearance": "Útlit",
     "account": "Aðgangur"
   },

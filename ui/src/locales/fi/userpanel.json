@@ -74,6 +74,10 @@
     "theme_light": "Vaalea",
     "nowGaming": "Jaa peli, jota pelaan",
     "nowGamingHint": "Muut näkevät nykyisen pelisi",
+    "receiveFiles": "Vastaanota tiedostoja",
+    "receiveFilesHint": "Muut Mumcord-käyttäjät voivat lähettää sinulle tiedostoja",
+    "historySharing": "Jaa kanavahistoriani",
+    "historySharingHint": "Muut voivat hakea kanaviesi viestit",
     "unavailable": "Ei käytettävissä tässä järjestelmässä",
     "editProfile": "Muokkaa profiilia",
     "editProfileHint": "Nimi, profiilikuva ja kommentti",
@@ -109,6 +113,7 @@
     "talk_continuous": "Aina päällä",
     "notifications": "Ilmoitukset",
     "sharing": "Jakaminen",
+    "sharingSettings": "Jakamisen asetukset",
     "appearance": "Ulkoasu",
     "account": "Tili"
   },

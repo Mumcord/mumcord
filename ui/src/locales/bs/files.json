@@ -141,7 +141,6 @@
   },
   "settings": {
     "title": "Dijeljenje datoteka",
-    "new": "Novo",
     "receive": "Primaj datoteke od drugih Mumcord korisnika",
     "receiveHint": "Datoteke dolaze od pošiljaoca dok je na mreži. Blokirane osobe ti ne mogu slati datoteke.",
     "maxSize": "Najveća veličina datoteke",

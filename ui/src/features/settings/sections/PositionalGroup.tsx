@@ -63,7 +63,7 @@ function ToggleHotkeyLine() {
           aria-describedby={labelId}
           onClick={() => {
             navigation.jumpTo({
-              section: "voiceAudio",
+              section: "microphone",
               group: "sections.hotkeys",
               control: "hotkeys.action.togglePositional",
             });

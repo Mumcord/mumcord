@@ -472,16 +472,16 @@
     "output": "Odtwarzane na urządzeniu wyjściowym, nie do mikrofonu"
   },
   "embedHint": {
-    "image": "Obraz ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Prywatność</settings>.",
-    "gif": "GIF ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Prywatność</settings>.",
-    "video": "Odtwarzacz wideo ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Prywatność</settings>.",
-    "audio": "Odtwarzacz audio ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Prywatność</settings>.",
-    "music": "Odtwarzacz muzyki ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Prywatność</settings>.",
-    "link": "Podgląd linku ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Prywatność</settings>.",
-    "several_one": "{{count}} podgląd ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia > Prywatność</settings>.",
-    "several_few": "{{count}} podglądy ukryte, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia > Prywatność</settings>.",
-    "several_many": "{{count}} podglądów ukrytych, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia > Prywatność</settings>.",
-    "several_other": "{{count}} podglądu ukrytego, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia > Prywatność</settings>."
+    "image": "Obraz ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Udostępnianie</settings>.",
+    "gif": "GIF ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Udostępnianie</settings>.",
+    "video": "Odtwarzacz wideo ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Udostępnianie</settings>.",
+    "audio": "Odtwarzacz audio ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Udostępnianie</settings>.",
+    "music": "Odtwarzacz muzyki ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Udostępnianie</settings>.",
+    "link": "Podgląd linku ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia → Udostępnianie</settings>.",
+    "several_one": "{{count}} podgląd ukryty, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia > Udostępnianie</settings>.",
+    "several_few": "{{count}} podglądy ukryte, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia > Udostępnianie</settings>.",
+    "several_many": "{{count}} podglądów ukrytych, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia > Udostępnianie</settings>.",
+    "several_other": "{{count}} podglądu ukrytego, ponieważ podglądy linków i osadzenia są wyłączone w <settings>Ustawienia > Udostępnianie</settings>."
   },
   "historyImage": {
     "loading": "Wczytywanie obrazu…",

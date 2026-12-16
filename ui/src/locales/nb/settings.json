@@ -6,8 +6,9 @@
   "sections": {
     "general": "Generelt",
     "account": "Konto og identitet",
-    "voiceAudio": "Tale og lyd",
-    "chatNotifications": "Chat og varsler",
+    "microphone": "Mikrofon",
+    "audio": "Lyd",
+    "sharing": "Deling",
     "privacy": "Personvern og forbindelser",
     "appearance": "Utseende",
     "servers": "Servere",
@@ -19,23 +20,28 @@
     "plugins": "Tillegg",
     "screenSharing": "Skjermdeling",
     "camera": "Kamera",
-    "recording": "Opptak"
+    "recording": "Opptak",
+    "chat": "Chat",
+    "notifications": "Varsler"
   },
   "sectionDescriptions": {
     "general": "Oppstart, språk, oppdateringer og tilgjengelighet.",
-    "account": "Identitetene dine, profilen og hva du deler.",
-    "voiceAudio": "Mikrofon, høyttalere, hvordan du snakker og hvordan du høres ut.",
-    "chatNotifications": "Varsler, private meldinger, blokkerte personer og meldingslogg.",
-    "privacy": "Hvordan du kobler til andre og hva Mumcord laster inn utenfra.",
+    "account": "Identitetene dine og profilen din.",
+    "microphone": "Mikrofonen din, hvordan du snakker og hvordan du høres ut.",
+    "audio": "Høyttalere eller hodetelefoner, volum og talekvalitet.",
+    "sharing": "Hva Mumcord deler med andre, og hva det laster inn fra andre nettsteder.",
+    "privacy": "Hvordan du kobler til andre, aktivitetsloggen din og hjelp til å forbedre Mumcord.",
     "appearance": "Tema, oppsett og kanallisten.",
     "servers": "Forbindelser til flere servere og innstillinger per server.",
-    "gaming": "Overlegget i spillet, posisjonslyd og spilltillegg.",
+    "gaming": "Overlegget i spill og spilltillegg.",
     "advanced": "Utviklerverktøy, diagnostikk, lagring og lisenser.",
     "about": "Versjon, støtte og oppsettsveiviseren.",
     "plugins": "Tillegg kjører i en sandkasse og får bare det du tillater. De ser aldri lyden, filene eller sertifikatet ditt.",
     "screenSharing": "Kvalitet, kodek og maskinvare for deling av skjermen din. Seerne ser alltid hva du velger før du starter.",
     "camera": "Kameraet ditt, bakgrunnseffekter og hvordan du ser andres kameraer. Kameradeling krever en server med et mumpeer-relé.",
-    "recording": "Standardinnstillinger for opptak av samtaler på denne datamaskinen."
+    "recording": "Standardinnstillinger for opptak av samtaler på denne datamaskinen.",
+    "chat": "Private meldinger, blokkerte personer, meldingslogg og opplesning.",
+    "notifications": "Lyder og popup-vinduer for meldinger og det som skjer på serverne dine."
   },
   "breadcrumb": "Innstillinger / {{section}}",
   "moreInfo": "Mer informasjon: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "ta opp opptak samtale podkast lagre lydfil opus wav",
     "readAloud": "les opp tale tekst til tale TTS stemme skjermleser",
     "remoteControl": "fjernstyring kommandolinje rpc skript Stream Deck",
-    "helpImprove": "telemetri statistikk bruksdata analyse diagnostikk rapporter"
+    "helpImprove": "telemetri statistikk bruksdata analyse diagnostikk rapporter",
+    "sounds": "lyd lyder varsel pip klokke volum tema forhåndsvisning sound ping"
   },
   "search": {
     "label": "Søk i innstillinger",
@@ -166,9 +173,12 @@
     "phoneTooLarge": "Dette er for mye for én overføring. Velg færre oppføringer."
   },
   "audio": {
-    "devices": "Enheter",
     "input": "Mikrofon",
     "output": "Høyttalere eller hodetelefoner",
+    "outputDevice": "Utdataenhet",
+    "volume": "Volum",
+    "volumeHint": "Volumet til alle du hører. Det samme som volumet i talelinjen.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Systemstandard",
     "unavailableDevice": "Lagret enhet (ikke tilkoblet)",
     "test": "Mikrofontest",
@@ -180,6 +190,7 @@
     "testPlaying": "Spiller av stemmen din …",
     "musicQuality": "Musikkvalitet",
     "musicQualityHint": "Tilpasser koderen for musikk og slår av støydemping og automatisk volum; for musikk. Push-to-talk virker best.",
+    "voiceQuality": "Talekvalitet",
     "bitrate": "Bithastighet",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +275,7 @@
     "keyMissing": "Velg en tast, ellers kan ingen høre deg.",
     "keyRejected": "Den tasten kan ikke brukes. Prøv en annen tast, eventuelt med Ctrl, Alt eller Shift.",
     "keyNotConfirmed": "Skrivebordet bekreftet ikke hurtigtasten. Prøv igjen og godta systemdialogen, eller tilordne tasten i hurtigtastinnstillingene på skrivebordet.",
-    "processing": "Behandling og kvalitet",
+    "soundOfVoice": "Lyden av stemmen din",
     "noiseSuppression": "Støydemping",
     "noiseSuppressionHint": "Filtrerer bort bakgrunnsstøy som tastatur og vifter.",
     "noiseChoice": {
@@ -508,52 +519,69 @@
   },
   "sounds": {
     "title": "Lyder",
-    "explanation": "Korte lyder som spilles av ved disse hendelsene.",
     "theme": "Lydtema",
     "themeClassic": "Klassisk",
     "themeRich": "Fyldig",
-    "preview": "Forhåndslytt",
     "previewHint": "Fyldig har fyldigere lyder, Klassisk korte, enkle toner. Forhåndslyttingen høres mens du er i en talekanal.",
-    "joinLeave": "Noen kommer inn i eller forlater kanalen din",
-    "voiceJoin": "Du går inn i en kanal med tale",
-    "selfMute": "Du slår mikrofonen av eller på",
-    "selfDeaf": "Du slår lyden av eller på",
-    "hangUp": "Du kobler fra en server",
-    "quit": "Du avslutter Mumcord mens du er i en talekanal",
-    "channelSwitch": "Du bytter til en annen kanal mens du er i tale",
-    "kicked": "Du blir kastet ut fra en server",
-    "banned": "Du blir utestengt fra en server",
-    "messages": "Ny melding i en fulgt kanal eller privat chat",
-    "mention": "Lyd når du blir omtalt",
-    "mentionNotify": "Varsle når du blir omtalt",
-    "partyStarted": "Noen starter en felles visning i kanalen din",
-    "partyJoined": "Noen blir med i den felles visningen din",
-    "partyLeft": "Noen forlater den felles visningen din",
-    "shareStarted": "Noen starter en skjermdeling i kanalen din",
-    "shareStopped": "En skjermdeling i kanalen din avsluttes",
-    "viewerStarted": "Noen begynner å se på skjermdelingen din",
-    "viewerStopped": "Noen slutter å se på skjermdelingen din"
+    "builtIn": "Innebygd",
+    "previewTheme": "Forhåndsvis {{theme}}",
+    "volume": "Varselvolum",
+    "volumeHint": "Hvor høye disse lydene er, adskilt fra stemmer."
   },
-  "notifications": {
-    "title": "Varsler",
-    "explanation": "Hvordan Mumcord sier fra om nye meldinger og hva som skjer på serverne dine. Hver type har sitt eget valg.",
-    "messages": "Nye meldinger",
-    "messagesHint": "Kanalen din, fulgte kanaler og private chatter",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Av",
-      "inApp": "I appen",
-      "desktop": "System",
-      "both": "Begge"
+      "both": "Begge",
+      "notification": "Varsel",
+      "sound": "Lyd"
     },
-    "modesHint": "I appen: et lite hurtigvindu i Mumcord mens den er i forgrunnen. System: et varsel fra operativsystemet. Begge: hurtigvinduet mens Mumcord er i forgrunnen, ellers et systemvarsel. Ingenting vises for chatten du ser på, eller under Ikke forstyrr.",
-    "activityTitle": "Aktivitetsvarsler",
-    "activity": {
-      "screenShare": "Noen starter en skjermdeling",
-      "watchParty": "Noen starter en felles visning",
+    "label": {
+      "channelJoins": "Noen kommer inn i eller forlater kanalen din",
+      "voiceJoin": "Du går inn i en kanal med tale",
+      "channelSwitch": "Du bytter til en annen kanal mens du er i tale",
+      "selfMute": "Du slår mikrofonen av eller på",
+      "selfDeafen": "Du slår lyden av eller på",
+      "hangUp": "Du kobler fra en server",
+      "quit": "Du avslutter Mumcord mens du er i en talekanal",
+      "partyStarted": "Noen starter en felles visning i kanalen din",
+      "partyJoined": "Noen blir med i den felles visningen din",
+      "partyLeft": "Noen forlater den felles visningen din",
+      "shareStarted": "Noen starter en skjermdeling i kanalen din",
+      "shareStopped": "En skjermdeling i kanalen din avsluttes",
+      "viewerStarted": "Noen begynner å se på skjermdelingen din",
+      "viewerStopped": "Noen slutter å se på skjermdelingen din",
+      "kicked": "Du blir kastet ut fra en server",
+      "banned": "Du blir utestengt fra en server",
       "pluginActivity": "Noen starter en tilleggsaktivitet",
       "pluginEvent": "Hendelser fra tillegg",
-      "joins": "Noen kobler til, går eller bytter kanal"
+      "message": "Ny melding i kanalen din, en fulgt kanal eller en privat chat",
+      "mention": "Noen nevner deg",
+      "serverPresence": "Noen kobler til serveren, forlater den eller bytter kanal",
+      "cameraStarted": "Noen slår på kameraet i kanalen din",
+      "cameraStopped": "Noen slår av kameraet i kanalen din",
+      "ownCameraStarted": "Du begynner å dele kameraet ditt",
+      "ownCameraStopped": "Du slutter å dele kameraet ditt"
+    },
+    "title": "Hendelser",
+    "reset": "Tilbakestill til standard",
+    "hint": "For hver hendelse: en popup i Mumcord (Varsel), en kort lyd, begge deler eller ingenting. “Systemvarsel” vises også fra operativsystemet ditt mens Mumcord er i bakgrunnen. Ingenting vises for chatten du ser på.",
+    "headEvent": "Hendelse",
+    "headWith": "Varsle med",
+    "headSystem": "Utenfor Mumcord",
+    "system": "Systemvarsel",
+    "preview": "Forhåndsvisning: {{event}}",
+    "groups": {
+      "messages": "Meldinger",
+      "people": "Personer",
+      "voice": "Stemmen din",
+      "watchParty": "Felles visning",
+      "sharing": "Skjerm- og kameradeling",
+      "plugins": "Tillegg",
+      "moderation": "Moderering"
     }
+  },
+  "notifications": {
+    "title": "Varsler"
   },
   "overlay": {
     "corner": {
@@ -1518,7 +1546,7 @@
       "stopReading": "Slutt å lese opp"
     },
     "pushToTalkHint": "Send mens tastene holdes inne",
-    "pushToTalkOff": "Brukes når talemodusen under Tale er Push-to-talk",
+    "pushToTalkOff": "Brukes når talemodusen under Mikrofon er Push-to-talk",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Rotkanal",
     "notSet": "Ikke valgt",
@@ -1922,5 +1950,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Avansert",
+    "microphone": "Koble til med mikrofonen av til jeg går inn i en kanal · Hurtigtaster · Fjernstyring",
+    "audio": "Videolyd (senk mens folk snakker) · Kanaler du lytter til (nivå mens kanalen min snakker)"
   }
 }

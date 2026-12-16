@@ -143,7 +143,6 @@
   },
   "settings": {
     "title": "Udostępnianie plików",
-    "new": "Nowość",
     "receive": "Odbieraj pliki od innych użytkowników Mumcorda",
     "receiveHint": "Pliki są pobierane od nadawcy, dopóki jest online. Zablokowane osoby nie mogą wysyłać ci plików.",
     "maxSize": "Maksymalny rozmiar pliku",

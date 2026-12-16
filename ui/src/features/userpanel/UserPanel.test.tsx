@@ -1022,12 +1022,12 @@ describe("quick settings (FR-1.66)", () => {
   describe("Sharing group (#1068)", () => {
     const header = () => screen.findByRole("menuitem", { name: "Sharing" });
 
-    it("is collapsed by default, sits right above Beta and counts its five rows", async () => {
+    it("is collapsed by default, sits right above Beta and counts its seven settings", async () => {
       await setup();
       fireEvent.contextMenu(gear());
       const head = await header();
       expect(head).toHaveAttribute("aria-expanded", "false");
-      expect(head.querySelector(".quick-settings__count")).toHaveTextContent("5");
+      expect(head.querySelector(".quick-settings__count")).toHaveTextContent("7");
       expect(head.nextElementSibling).toBe(screen.getByRole("menuitem", { name: "Beta" }));
       expect(screen.queryByRole("menuitemcheckbox", { name: /^Link previews/u })).toBeNull();
       fireEvent.click(head);
@@ -1038,15 +1038,46 @@ describe("quick settings (FR-1.66)", () => {
         (label) => label.textContent,
       );
       expect(labels).toEqual([
-        "Link previews and embeds",
         "Share what I'm listening to",
         "Share the game I'm playing",
+        "Receive files",
+        "Share my channel history",
+        "Link previews and embeds",
         "Offer full-size images",
         "Load full-size images",
+        "Sharing settings",
       ]);
       expect(within(group).queryByText("Beta")).toBeNull();
       fireEvent.click(head);
       expect(screen.queryByRole("group", { name: "Sharing" })).toBeNull();
+    });
+
+    it("binds the receive files and history sync switches to the settings", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      const before = await api.settingsGet();
+      fireEvent.click(screen.getByRole("menuitemcheckbox", { name: /^Receive files/u }));
+      fireEvent.click(screen.getByRole("menuitemcheckbox", { name: /^Share my channel history/u }));
+      await waitFor(async () => {
+        const after = await api.settingsGet();
+        expect(after.filesReceive).toBe(!before.filesReceive);
+        expect(after.historySharing).toBe(!before.historySharing);
+      });
+    });
+
+    it("opens the Sharing page from its last row and closes the menu", async () => {
+      const openSection = vi.fn();
+      setSettingsOpener(openSection);
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      const link = screen.getByRole("menuitem", { name: "Sharing settings" });
+      expect(link.closest(".quick-settings__nested")).not.toBeNull();
+      fireEvent.click(link);
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(openSection).toHaveBeenCalledWith("sharing");
+      setSettingsOpener(null);
     });
 
     it("binds the full-size image switches to the settings", async () => {

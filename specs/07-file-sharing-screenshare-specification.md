@@ -21,7 +21,7 @@ Two things people ask for most after the relay arrived: sending files to the cha
 - Recipient: file card, Download with confirmation, risky-type warning, progress, Cancel, hash check, done card with Open / Open folder, mismatch handling, mark-of-the-web.
 - Sender: own card with downloads done and running, queue, Stop sharing; share ends after 24 h, on Stop sharing or when the sender goes offline.
 - Concurrency: **one download at a time per recipient**, **one transfer at a time per sender**; further requests wait in a queue, the card shows "Queued".
-- Settings → Privacy & Connections → File sharing: Receive files, Maximum size (100 MB, 500 MB, 1 GB default, 2 GB), Save folder, info line.
+- Settings → Sharing → File sharing (Privacy & Connections before 0.14.0): Receive files, Maximum size (100 MB, 500 MB, 1 GB default, 2 GB), Save folder, info line.
 - Checksum shown short with Copy; full value on hover/focus and for screen readers.
 - Blocked users can't send you offers; plain Mumble users see a text line.
 
@@ -320,7 +320,7 @@ flowchart LR
     C[Channel chat composer] -->|paperclip / drop| T[Attachment tray chips]
     T -->|Send| O[Offer message + own file card]
     R[Recipient chat] --> FC[File card] -->|Download| CD[Confirm / risky warning] --> P[Progress] --> D[Done or Mismatch]
-    S[Settings → Privacy & Connections] --> FS[File sharing]
+    S[Settings → Sharing] --> FS[File sharing]
     S2[Settings → Screen sharing] --> SS[Defaults · codec · encoder]
     SB[Share button] --> SD[Share start dialog] --> SP[System picker] --> LB[Live share bar + Quality menu + viewer list]
     W[Watch] --> V[Viewer + frame-rate choice]
@@ -353,7 +353,7 @@ flowchart LR
 └───────────────────────────────────────────────────────────┘
 ```
 
-**Settings → Privacy & Connections → File sharing**
+**Settings → Sharing → File sharing**
 
 ```
 [x] Receive files

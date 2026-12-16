@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSelectedConversation, useServerState, useShownServerId } from "../channels";
 import { useEmbedsAllowed } from "../../app/preferences";
-import { useOpenPrivacySettings } from "../../app/view";
+import { useOpenSharingSettings } from "../../app/view";
 import { getApi } from "../../api";
 import { ComposerIcon } from "../../components/ComposerIcon";
 import {
@@ -38,7 +38,7 @@ export function ChatActionRow() {
   const { users, channels, selfSession, connected } = useServerState();
   const party = useWatchParty(serverId);
   const embeds = useEmbedsAllowed();
-  const openPrivacy = useOpenPrivacySettings();
+  const openSharing = useOpenSharingSettings();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -213,7 +213,7 @@ export function ChatActionRow() {
             },
             { icon: "watch" },
           )}
-          {embedsOff && openPrivacy !== null && item(tParty("openPrivacy"), null, openPrivacy)}
+          {embedsOff && openSharing !== null && item(tParty("openSharing"), null, openSharing)}
           <CameraMenuItem
             serverId={serverId}
             channelName={channels.get(ownChannel)?.name ?? ""}

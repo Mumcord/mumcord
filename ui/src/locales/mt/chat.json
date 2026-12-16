@@ -480,17 +480,17 @@
     "output": "Qed jindaqq fuq l-apparat tal-output tiegħek, mhux fil-mikrofonu"
   },
   "embedHint": {
-    "image": "Stampa moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "gif": "GIF moħbi, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "video": "Plejer tal-vidjo moħbi, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "audio": "Plejer tal-awdjo moħbi, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "music": "Plejer tal-mużika moħbi, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "link": "Preview tal-link moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "several_one": "{{count}} preview moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "several_two": "{{count}} previews moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "several_few": "{{count}} previews moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "several_many": "{{count}} preview moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>.",
-    "several_other": "{{count}} preview moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Privatezza</settings>."
+    "image": "Stampa moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "gif": "GIF moħbi, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "video": "Plejer tal-vidjo moħbi, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "audio": "Plejer tal-awdjo moħbi, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "music": "Plejer tal-mużika moħbi, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "link": "Preview tal-link moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "several_one": "{{count}} preview moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "several_two": "{{count}} previews moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "several_few": "{{count}} previews moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "several_many": "{{count}} preview moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>.",
+    "several_other": "{{count}} preview moħbija, għax il-previews u l-embeds tal-links mitfija f'<settings>Issettjar > Qsim</settings>."
   },
   "historyImage": {
     "loading": "Qed titgħabba l-istampa…",

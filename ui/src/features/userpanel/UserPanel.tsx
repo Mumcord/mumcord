@@ -53,7 +53,7 @@ const SLASH = "M4 4l16 16";
 
 export function UserPanel() {
   const { t } = useTranslation("userpanel");
-  const { openSettings, openAudioSettings } = useView();
+  const { openSettings } = useView();
   const state = useUserPanel();
   const shownServerId = useShownServerId();
   const { self, shownSelf, voice } = state;
@@ -72,7 +72,9 @@ export function UserPanel() {
   const settingsButton = useRef<HTMLButtonElement>(null);
   const previous = useRef<{ mute: boolean; deaf: boolean } | null>(null);
   const micButton = useRef<HTMLButtonElement>(null);
-  const audio = useAudioPopover(openAudioSettings);
+  const audio = useAudioPopover((kind) => {
+    openSettings(kind === "input" ? "microphone" : "audio");
+  });
   const cameraOnAir = useOwnCamera()?.state === "onAir";
   const recording = useRecording().status !== null;
 

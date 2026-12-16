@@ -87,5 +87,24 @@
   "suppressionFallback": {
     "title": "Dušenje šuma je prepočasno",
     "text": "Na tem računalniku je trenutno prepočasno. Dokler ne dohaja, deluje »{{standard}}«."
+  },
+  "event": {
+    "someone": "Nekdo",
+    "userJoined": "{{name}} se je pridružil(a) tvojemu kanalu",
+    "userLeft": "{{name}} je zapustil(a) tvoj kanal",
+    "voiceJoin": "Pridružil(a) si se kanalu {{channel}}",
+    "channelSwitch": "Preklopil(a) si na {{channel}}",
+    "hangUp": "Prekinil(a) si povezavo",
+    "partyJoined": "{{name}} se je pridružil(a) tvojemu skupnemu gledanju",
+    "partyLeft": "{{name}} je zapustil(a) tvoje skupno gledanje",
+    "shareStopped": "{{name}} je nehal(a) deliti zaslon",
+    "viewerStarted": "{{name}} je začel(a) gledati tvoje deljenje zaslona",
+    "viewerStopped": "{{name}} je nehal(a) gledati tvoje deljenje zaslona",
+    "cameraStarted": "{{name}} je vklopil(a) kamero",
+    "cameraStopped": "{{name}} je izklopil(a) kamero",
+    "ownCameraStarted": "Začel(a) si deliti kamero",
+    "ownCameraStopped": "Nehal(a) si deliti kamero",
+    "kicked": "Izgnali so te s strežnika",
+    "banned": "Prepovedali so ti dostop do strežnika"
   }
 }

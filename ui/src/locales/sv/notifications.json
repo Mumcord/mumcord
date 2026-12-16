@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Brusreduceringen är för långsam",
     "text": "För långsam på den här datorn just nu. ”{{standard}}” används tills den hinner med."
+  },
+  "event": {
+    "someone": "Någon",
+    "userJoined": "{{name}} gick med i din kanal",
+    "userLeft": "{{name}} lämnade din kanal",
+    "voiceJoin": "Du gick med i {{channel}}",
+    "channelSwitch": "Du bytte till {{channel}}",
+    "hangUp": "Du kopplade från",
+    "partyJoined": "{{name}} gick med i ditt watch party",
+    "partyLeft": "{{name}} lämnade ditt watch party",
+    "shareStopped": "{{name}} slutade dela sin skärm",
+    "viewerStarted": "{{name}} började titta på din skärmdelning",
+    "viewerStopped": "{{name}} slutade titta på din skärmdelning",
+    "cameraStarted": "{{name}} slog på sin kamera",
+    "cameraStopped": "{{name}} stängde av sin kamera",
+    "ownCameraStarted": "Du började dela din kamera",
+    "ownCameraStopped": "Du slutade dela din kamera",
+    "kicked": "Du blev utsparkad från servern",
+    "banned": "Du blev bannlyst från servern"
   }
 }

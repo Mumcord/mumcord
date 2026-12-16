@@ -6,8 +6,9 @@
   "sections": {
     "general": "Algemeen",
     "account": "Account en identiteit",
-    "voiceAudio": "Spraak en audio",
-    "chatNotifications": "Chat en meldingen",
+    "microphone": "Microfoon",
+    "audio": "Audio",
+    "sharing": "Delen",
     "privacy": "Privacy en verbindingen",
     "appearance": "Weergave",
     "servers": "Servers",
@@ -19,23 +20,28 @@
     "plugins": "Plug-ins",
     "screenSharing": "Scherm delen",
     "camera": "Camera",
-    "recording": "Opnemen"
+    "recording": "Opnemen",
+    "chat": "Chat",
+    "notifications": "Meldingen"
   },
   "sectionDescriptions": {
     "general": "Opstarten, taal, updates en toegankelijkheid.",
-    "account": "Je identiteiten, profiel en wat je deelt.",
-    "voiceAudio": "Microfoon, luidsprekers, hoe je praat en hoe je klinkt.",
-    "chatNotifications": "Meldingen, privéberichten, geblokkeerde mensen en berichtgeschiedenis.",
-    "privacy": "Hoe je met anderen verbinding maakt en wat Mumcord van buiten laadt.",
+    "account": "Je identiteiten en profiel.",
+    "microphone": "Je microfoon, hoe je praat en hoe je klinkt.",
+    "audio": "Speakers of koptelefoon, volume en spraakkwaliteit.",
+    "sharing": "Wat Mumcord met anderen deelt en wat het van andere sites laadt.",
+    "privacy": "Hoe je met anderen verbinding maakt, je activiteitengeschiedenis en hulp bij het verbeteren van Mumcord.",
     "appearance": "Thema, indeling en de kanalenlijst.",
     "servers": "Verbindingen met meerdere servers en instellingen per server.",
-    "gaming": "De in-game-overlay, positionele audio en gameplug-ins.",
+    "gaming": "De in-game overlay en gameplug-ins.",
     "advanced": "Ontwikkelaarstools, diagnostiek, opslag en licenties.",
     "about": "Versie, ondersteuning en de installatiewizard.",
     "plugins": "Plug-ins draaien in een sandbox en krijgen alleen wat jij toestaat. Ze zien nooit je audio, bestanden of certificaat.",
     "screenSharing": "Kwaliteit, codec en hardware voor het delen van je scherm. Kijkers zien altijd wat je kiest voordat je begint.",
     "camera": "Je camera, achtergrondeffecten en hoe je de camera's van anderen ziet. Camera delen heeft een server met een mumpeer-relay nodig.",
-    "recording": "Standaardinstellingen voor het opnemen van gesprekken op deze computer."
+    "recording": "Standaardinstellingen voor het opnemen van gesprekken op deze computer.",
+    "chat": "Privéberichten, geblokkeerde mensen, berichtgeschiedenis en voorlezen.",
+    "notifications": "Geluiden en pop-ups voor berichten en voor wat er op je servers gebeurt."
   },
   "breadcrumb": "Instellingen / {{section}}",
   "moreInfo": "Meer informatie: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "opnemen opname gesprek call podcast opslaan audio bestand opus wav",
     "readAloud": "voorlezen spraak stem tekst-naar-spraak schermlezer TTS text to speech",
     "remoteControl": "afstandsbediening op afstand opdrachtregel rpc script Stream Deck",
-    "helpImprove": "telemetrie statistieken gebruiksgegevens analyse diagnostiek rapporten"
+    "helpImprove": "telemetrie statistieken gebruiksgegevens analyse diagnostiek rapporten",
+    "sounds": "geluid geluiden alarm piep bel volume thema voorbeeld sound ping"
   },
   "search": {
     "label": "Instellingen zoeken",
@@ -166,9 +173,12 @@
     "phoneTooLarge": "Dit is te veel voor één overdracht. Selecteer minder items."
   },
   "audio": {
-    "devices": "Apparaten",
     "input": "Microfoon",
     "output": "Luidsprekers of koptelefoon",
+    "outputDevice": "Uitvoerapparaat",
+    "volume": "Volume",
+    "volumeHint": "Volume van iedereen die je hoort. Hetzelfde als het volume in de spraakbalk.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Systeemstandaard",
     "unavailableDevice": "Opgeslagen apparaat (niet verbonden)",
     "test": "Microfoontest",
@@ -180,6 +190,7 @@
     "testPlaying": "Je stem wordt afgespeeld…",
     "musicQuality": "Muziekkwaliteit",
     "musicQualityHint": "Stemt de encoder af op muziek en schakelt ruisonderdrukking en automatisch volume uit. Push-to-talk werkt het best.",
+    "voiceQuality": "Spraakkwaliteit",
     "bitrate": "Bitrate",
     "bitrateMax": "Max",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +275,7 @@
     "keyMissing": "Stel een toets in, anders kan niemand je horen.",
     "keyRejected": "Die toets kan niet worden gebruikt. Probeer een andere toets, eventueel met Ctrl, Alt of Shift.",
     "keyNotConfirmed": "De desktop heeft de sneltoets niet bevestigd. Probeer het opnieuw en accepteer het systeemvenster, of wijs de toets toe in de sneltoetsinstellingen van je desktop.",
-    "processing": "Verwerking en kwaliteit",
+    "soundOfVoice": "Klank van je stem",
     "noiseSuppression": "Ruisonderdrukking",
     "noiseSuppressionHint": "Filtert achtergrondgeluid zoals toetsenborden en ventilatoren.",
     "noiseChoice": {
@@ -508,52 +519,69 @@
   },
   "sounds": {
     "title": "Geluiden",
-    "explanation": "Korte geluiden die bij deze gebeurtenissen worden afgespeeld.",
     "theme": "Geluidsthema",
     "themeClassic": "Klassiek",
     "themeRich": "Rijk",
-    "preview": "Beluisteren",
     "previewHint": "Rijk heeft vollere geluiden, Klassiek korte, eenvoudige tonen. Het voorbeeld is hoorbaar terwijl je in een spraakkanaal zit.",
-    "joinLeave": "Iemand komt in je kanaal of verlaat het",
-    "voiceJoin": "Je neemt deel aan een kanaal om te praten",
-    "selfMute": "Je dempt jezelf of heft de demping op",
-    "selfDeaf": "Je zet jezelf doof of heft het doof zetten op",
-    "hangUp": "Je verbreekt de verbinding met een server",
-    "quit": "Je sluit Mumcord af terwijl je in een spraakkanaal zit",
-    "channelSwitch": "Je wisselt naar een ander kanaal terwijl je in een spraakkanaal zit",
-    "kicked": "Je wordt van een server verwijderd",
-    "banned": "Je wordt van een server verbannen",
-    "messages": "Nieuw bericht in een gevolgd kanaal of privéchat",
-    "mention": "Geluid bij vermelding",
-    "mentionNotify": "Melding bij vermelding",
-    "partyStarted": "Iemand start een watchparty in je kanaal",
-    "partyJoined": "Iemand neemt deel aan je watchparty",
-    "partyLeft": "Iemand verlaat je watchparty",
-    "shareStarted": "Iemand begint in je kanaal een scherm te delen",
-    "shareStopped": "Een schermdeling in je kanaal stopt",
-    "viewerStarted": "Iemand begint naar je schermdeling te kijken",
-    "viewerStopped": "Iemand stopt met kijken naar je schermdeling"
+    "builtIn": "Ingebouwd",
+    "previewTheme": "{{theme}} beluisteren",
+    "volume": "Volume van meldingen",
+    "volumeHint": "Hoe luid deze geluiden zijn, los van stemmen."
   },
-  "notifications": {
-    "title": "Meldingen",
-    "explanation": "Hoe Mumcord je op de hoogte houdt van nieuwe berichten en wat er op je servers gebeurt. Elke soort heeft een eigen keuze.",
-    "messages": "Nieuwe berichten",
-    "messagesHint": "Je kanaal, gevolgde kanalen en privéchats",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Uit",
-      "inApp": "In de app",
-      "desktop": "Systeem",
-      "both": "Beide"
+      "both": "Beide",
+      "notification": "Melding",
+      "sound": "Geluid"
     },
-    "modesHint": "In de app: een kleine pop-up in Mumcord zolang het op de voorgrond staat. Systeem: een melding van je besturingssysteem. Beide: de pop-up zolang Mumcord op de voorgrond staat, anders een systeemmelding. Voor de chat waar je nu naar kijkt en tijdens Niet storen wordt niets getoond.",
-    "activityTitle": "Activiteitsmeldingen",
-    "activity": {
-      "screenShare": "Iemand start een schermdeling",
-      "watchParty": "Iemand start een watchparty",
+    "label": {
+      "channelJoins": "Iemand komt in je kanaal of verlaat het",
+      "voiceJoin": "Je neemt deel aan een kanaal om te praten",
+      "channelSwitch": "Je wisselt naar een ander kanaal terwijl je in een spraakkanaal zit",
+      "selfMute": "Je dempt jezelf of heft de demping op",
+      "selfDeafen": "Je zet jezelf doof of heft het doof zetten op",
+      "hangUp": "Je verbreekt de verbinding met een server",
+      "quit": "Je sluit Mumcord af terwijl je in een spraakkanaal zit",
+      "partyStarted": "Iemand start een watchparty in je kanaal",
+      "partyJoined": "Iemand neemt deel aan je watchparty",
+      "partyLeft": "Iemand verlaat je watchparty",
+      "shareStarted": "Iemand begint in je kanaal een scherm te delen",
+      "shareStopped": "Een schermdeling in je kanaal stopt",
+      "viewerStarted": "Iemand begint naar je schermdeling te kijken",
+      "viewerStopped": "Iemand stopt met kijken naar je schermdeling",
+      "kicked": "Je wordt van een server verwijderd",
+      "banned": "Je wordt van een server verbannen",
       "pluginActivity": "Iemand start een plug-inactiviteit",
       "pluginEvent": "Plug-ingebeurtenissen",
-      "joins": "Iemand maakt verbinding, vertrekt of wisselt van kanaal"
+      "message": "Nieuw bericht in je kanaal, een gevolgd kanaal of een privéchat",
+      "mention": "Iemand noemt je",
+      "serverPresence": "Iemand maakt verbinding met de server, vertrekt of wisselt van kanaal",
+      "cameraStarted": "Iemand zet de camera aan in je kanaal",
+      "cameraStopped": "Iemand zet de camera uit in je kanaal",
+      "ownCameraStarted": "Je begint je camera te delen",
+      "ownCameraStopped": "Je stopt met het delen van je camera"
+    },
+    "title": "Gebeurtenissen",
+    "reset": "Standaardwaarden herstellen",
+    "hint": "Per gebeurtenis: een pop-up in Mumcord (Melding), een kort geluid, beide of niets. “Systeemmelding” toont het ook via je besturingssysteem terwijl Mumcord op de achtergrond draait. Voor de chat die je bekijkt, wordt niets getoond.",
+    "headEvent": "Gebeurtenis",
+    "headWith": "Melden via",
+    "headSystem": "Buiten Mumcord",
+    "system": "Systeemmelding",
+    "preview": "Voorbeeld: {{event}}",
+    "groups": {
+      "messages": "Berichten",
+      "people": "Mensen",
+      "voice": "Je stem",
+      "watchParty": "Watchparty",
+      "sharing": "Scherm en camera delen",
+      "plugins": "Plug-ins",
+      "moderation": "Moderatie"
     }
+  },
+  "notifications": {
+    "title": "Meldingen"
   },
   "overlay": {
     "corner": {
@@ -1518,7 +1546,7 @@
       "stopReading": "Voorlezen stoppen"
     },
     "pushToTalkHint": "Verzendt zolang de toetsen ingedrukt zijn",
-    "pushToTalkOff": "Wordt gebruikt als de praatmodus bij Spraak push-to-talk is",
+    "pushToTalkOff": "Wordt gebruikt als de praatmodus bij Microfoon push-to-talk is",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Hoofdkanaal",
     "notSet": "Niet ingesteld",
@@ -1922,5 +1950,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Geavanceerd",
+    "microphone": "Gedempt verbinden totdat ik aan een kanaal deelneem · Sneltoetsen · Afstandsbediening",
+    "audio": "Videogeluid (zachter terwijl mensen praten) · Beluisterde kanalen (niveau terwijl mijn kanaal praat)"
   }
 }

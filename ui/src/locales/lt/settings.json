@@ -6,8 +6,9 @@
   "sections": {
     "general": "Bendra",
     "account": "Paskyra ir tapatybė",
-    "voiceAudio": "Balsas ir garsas",
-    "chatNotifications": "Pokalbiai ir pranešimai",
+    "microphone": "Mikrofonas",
+    "audio": "Garsas",
+    "sharing": "Bendrinimas",
     "privacy": "Privatumas ir ryšiai",
     "appearance": "Išvaizda",
     "servers": "Serveriai",
@@ -19,23 +20,28 @@
     "plugins": "Papildiniai",
     "screenSharing": "Ekrano bendrinimas",
     "camera": "Kamera",
-    "recording": "Įrašymas"
+    "recording": "Įrašymas",
+    "chat": "Pokalbiai",
+    "notifications": "Pranešimai"
   },
   "sectionDescriptions": {
     "general": "Paleidimas, kalba, atnaujinimai ir prieinamumas.",
-    "account": "Tavo tapatybės, profilis ir tai, ką bendrini.",
-    "voiceAudio": "Mikrofonas, garsiakalbiai, kaip kalbi ir kaip skambi.",
-    "chatNotifications": "Pranešimai, privačios žinutės, užblokuoti žmonės ir žinučių istorija.",
-    "privacy": "Kaip jungiesi prie kitų ir ką Mumcord įkelia iš išorės.",
+    "account": "Tavo tapatybės ir profilis.",
+    "microphone": "Jūsų mikrofonas, kaip kalbate ir kaip skambate.",
+    "audio": "Garsiakalbiai arba ausinės, garsumas ir balso kokybė.",
+    "sharing": "Ką Mumcord bendrina su kitais ir ką įkelia iš kitų svetainių.",
+    "privacy": "Kaip jungiesi prie kitų, tavo veiklos istorija ir pagalba tobulinant Mumcord.",
     "appearance": "Tema, išdėstymas ir kanalų sąrašas.",
     "servers": "Ryšiai su keliais serveriais ir kiekvieno serverio nustatymai.",
-    "gaming": "Perdanga žaidime, pozicinis garsas ir žaidimų papildiniai.",
+    "gaming": "Žaidimo perdanga ir žaidimų papildiniai.",
     "advanced": "Kūrėjų įrankiai, diagnostika, saugykla ir licencijos.",
     "about": "Versija, pagalba ir sąrankos vedlys.",
     "plugins": "Papildiniai veikia izoliuotoje aplinkoje ir gauna tik tai, ką leidi. Jie niekada nemato tavo garso, failų ar sertifikato.",
     "screenSharing": "Ekrano bendrinimo kokybė, kodekas ir aparatinė įranga. Prieš pradedant bendrinti visada pasirenki, ką matys žiūrovai.",
     "camera": "Tavo kamera, fono efektai ir tai, kaip matai kitų kameras. Kameros bendrinimui reikia serverio su mumpeer perdavimo mazgu.",
-    "recording": "Numatytieji skambučių įrašymo šiame kompiuteryje nustatymai."
+    "recording": "Numatytieji skambučių įrašymo šiame kompiuteryje nustatymai.",
+    "chat": "Privačios žinutės, užblokuoti žmonės, žinučių istorija ir skaitymas balsu.",
+    "notifications": "Garsai ir iššokantys langai žinutėms bei tam, kas vyksta tavo serveriuose."
   },
   "breadcrumb": "Nustatymai / {{section}}",
   "moreInfo": "Daugiau informacijos: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "įrašyti įrašymas skambutis tinklalaidė podcast išsaugoti garsas failas opus wav",
     "readAloud": "skaitymas balsu kalba balsas teksto vertimas į kalbą ekrano skaitytuvas TTS text to speech",
     "remoteControl": "nuotolinis valdymas komandų eilutė rpc scenarijus Stream Deck",
-    "helpImprove": "telemetrija statistika naudojimo duomenys analitika diagnostika ataskaitos"
+    "helpImprove": "telemetrija statistika naudojimo duomenys analitika diagnostika ataskaitos",
+    "sounds": "garsas garsai įspėjimas pyptelėjimas skambutis garsumas tema peržiūra sound ping"
   },
   "search": {
     "label": "Ieškoti nustatymų",
@@ -172,9 +179,12 @@
     "phoneTooLarge": "Vienam perdavimui tai per daug. Pasirink mažiau įrašų."
   },
   "audio": {
-    "devices": "Įrenginiai",
     "input": "Mikrofonas",
     "output": "Garsiakalbiai arba ausinės",
+    "outputDevice": "Išvesties įrenginys",
+    "volume": "Garsumas",
+    "volumeHint": "Visų, kuriuos girdite, garsumas. Toks pat kaip balso juostos garsumas.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Sistemos numatytasis",
     "unavailableDevice": "Išsaugotas įrenginys (neprijungtas)",
     "test": "Mikrofono bandymas",
@@ -186,6 +196,7 @@
     "testPlaying": "Atkuriamas tavo balsas…",
     "musicQuality": "Muzikos kokybė",
     "musicQualityHint": "Pritaiko kodavimą muzikai ir išjungia triukšmo slopinimą bei automatinį garsumą. Geriausiai veikia su Push-to-talk.",
+    "voiceQuality": "Balso kokybė",
     "bitrate": "Bitų sparta",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -272,7 +283,7 @@
     "keyMissing": "Nustatyk klavišą, kitaip niekas tavęs negirdės.",
     "keyRejected": "Šio klavišo naudoti negalima. Išbandyk kitą, galimai su Ctrl, Alt ar Shift.",
     "keyNotConfirmed": "Darbalaukis nepatvirtino sparčiojo klavišo. Bandyk dar kartą ir priimk sistemos langą arba priskirk klavišą darbalaukio sparčiųjų klavišų nustatymuose.",
-    "processing": "Apdorojimas ir kokybė",
+    "soundOfVoice": "Jūsų balso skambesys",
     "noiseSuppression": "Triukšmo slopinimas",
     "noiseSuppressionHint": "Išfiltruoja foninį triukšmą, pavyzdžiui, klaviatūros ar ventiliatorių garsą.",
     "noiseChoice": {
@@ -518,52 +529,69 @@
   },
   "sounds": {
     "title": "Garsai",
-    "explanation": "Trumpi garsai, grojami šiems įvykiams.",
     "theme": "Garsų tema",
     "themeClassic": "Klasikinė",
     "themeRich": "Sodri",
-    "preview": "Paklausyti",
     "previewHint": "Sodri tema turi pilnesnius garsus, Klasikinė – trumpus, paprastus tonus. Peržiūra girdima, kol esi balso kanale.",
-    "joinLeave": "Kas nors prisijungia prie tavo kanalo arba išeina iš jo",
-    "voiceJoin": "Prisijungi prie balso kanalo",
-    "selfMute": "Tu nutildai arba vėl įjungi savo mikrofoną",
-    "selfDeaf": "Tu išjungi arba vėl įjungi garsą",
-    "hangUp": "Tu atsijungi nuo serverio",
-    "quit": "Išjungi Mumcord, kol esi balso kanale",
-    "channelSwitch": "Pereini į kitą kanalą, kol esi balso kanale",
-    "kicked": "Tave išmeta iš serverio",
-    "banned": "Tau uždraudžiama prisijungti prie serverio",
-    "messages": "Nauja žinutė sekamame kanale ar privačiame pokalbyje",
-    "mention": "Garsas, kai tave pamini",
-    "mentionNotify": "Pranešti, kai tave pamini",
-    "partyStarted": "Kas nors pradeda bendrą peržiūrą tavo kanale",
-    "partyJoined": "Kas nors prisijungia prie tavo bendros peržiūros",
-    "partyLeft": "Kas nors išeina iš tavo bendros peržiūros",
-    "shareStarted": "Kas nors pradeda bendrinti ekraną tavo kanale",
-    "shareStopped": "Ekrano bendrinimas tavo kanale baigiasi",
-    "viewerStarted": "Kas nors pradeda žiūrėti tavo ekrano bendrinimą",
-    "viewerStopped": "Kas nors baigia žiūrėti tavo ekrano bendrinimą"
+    "builtIn": "Įtaisyta",
+    "previewTheme": "Peržiūrėti: {{theme}}",
+    "volume": "Pranešimų garsumas",
+    "volumeHint": "Šių garsų garsumas, atskirai nuo balsų."
   },
-  "notifications": {
-    "title": "Pranešimai",
-    "explanation": "Kaip Mumcord praneša apie naujas žinutes ir tai, kas vyksta tavo serveriuose. Kiekviena rūšis turi savo pasirinkimą.",
-    "messages": "Naujos žinutės",
-    "messagesHint": "Tavo kanalas, sekami kanalai ir privatūs pokalbiai",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Išjungta",
-      "inApp": "Programoje",
-      "desktop": "Sistema",
-      "both": "Abu"
+      "both": "Abu",
+      "notification": "Pranešimas",
+      "sound": "Garsas"
     },
-    "modesHint": "Programoje: nedidelis iššokantis langelis Mumcord viduje, kol jis priekiniame plane. Sistema: tavo operacinės sistemos pranešimas. Abu: iššokantis langelis, kol Mumcord priekiniame plane, kitu atveju sistemos pranešimas. Pokalbiui, į kurį dabar žiūri, ir veikiant režimui „Netrukdyti“ nieko nerodoma.",
-    "activityTitle": "Veiklos pranešimai",
-    "activity": {
-      "screenShare": "Kas nors pradeda bendrinti ekraną",
-      "watchParty": "Kas nors pradeda bendrą peržiūrą",
+    "label": {
+      "channelJoins": "Kas nors prisijungia prie tavo kanalo arba išeina iš jo",
+      "voiceJoin": "Prisijungi prie balso kanalo",
+      "channelSwitch": "Pereini į kitą kanalą, kol esi balso kanale",
+      "selfMute": "Tu nutildai arba vėl įjungi savo mikrofoną",
+      "selfDeafen": "Tu išjungi arba vėl įjungi garsą",
+      "hangUp": "Tu atsijungi nuo serverio",
+      "quit": "Išjungi Mumcord, kol esi balso kanale",
+      "partyStarted": "Kas nors pradeda bendrą peržiūrą tavo kanale",
+      "partyJoined": "Kas nors prisijungia prie tavo bendros peržiūros",
+      "partyLeft": "Kas nors išeina iš tavo bendros peržiūros",
+      "shareStarted": "Kas nors pradeda bendrinti ekraną tavo kanale",
+      "shareStopped": "Ekrano bendrinimas tavo kanale baigiasi",
+      "viewerStarted": "Kas nors pradeda žiūrėti tavo ekrano bendrinimą",
+      "viewerStopped": "Kas nors baigia žiūrėti tavo ekrano bendrinimą",
+      "kicked": "Tave išmeta iš serverio",
+      "banned": "Tau uždraudžiama prisijungti prie serverio",
       "pluginActivity": "Kas nors pradeda papildinio veiklą",
       "pluginEvent": "Papildinių įvykiai",
-      "joins": "Kas nors prisijungia, išeina ar pakeičia kanalą"
+      "message": "Nauja žinutė tavo kanale, sekamame kanale ar privačiame pokalbyje",
+      "mention": "Kas nors tave pamini",
+      "serverPresence": "Kas nors prisijungia prie serverio, išeina iš jo ar pakeičia kanalą",
+      "cameraStarted": "Kas nors įjungia kamerą tavo kanale",
+      "cameraStopped": "Kas nors išjungia kamerą tavo kanale",
+      "ownCameraStarted": "Pradedi bendrinti savo kamerą",
+      "ownCameraStopped": "Nustoji bendrinti savo kamerą"
+    },
+    "title": "Įvykiai",
+    "reset": "Atkurti numatytuosius",
+    "hint": "Kiekvienam įvykiui: iššokantis langas Mumcord viduje (Pranešimas), trumpas garsas, abu arba nieko. „Sistemos pranešimas“ jį parodo ir iš tavo operacinės sistemos, kai Mumcord veikia fone. Pokalbiui, į kurį žiūri, nerodoma nieko.",
+    "headEvent": "Įvykis",
+    "headWith": "Pranešti per",
+    "headSystem": "Už Mumcord ribų",
+    "system": "Sistemos pranešimas",
+    "preview": "Peržiūra: {{event}}",
+    "groups": {
+      "messages": "Žinutės",
+      "people": "Žmonės",
+      "voice": "Tavo balsas",
+      "watchParty": "Bendra peržiūra",
+      "sharing": "Ekrano ir kameros bendrinimas",
+      "plugins": "Papildiniai",
+      "moderation": "Moderavimas"
     }
+  },
+  "notifications": {
+    "title": "Pranešimai"
   },
   "overlay": {
     "corner": {
@@ -1544,7 +1572,7 @@
       "stopReading": "Sustabdyti skaitymą balsu"
     },
     "pushToTalkHint": "Siunčia, kol laikai klavišus",
-    "pushToTalkOff": "Naudojama, kai skiltyje Balsas pasirinktas Push-to-talk režimas",
+    "pushToTalkOff": "Naudojama, kai skiltyje Mikrofonas pasirinktas Push-to-talk režimas",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Šakninis kanalas",
     "notSet": "Nenustatyta",
@@ -1956,5 +1984,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Papildomai",
+    "microphone": "Jungtis nutildytu mikrofonu, kol prisijungsiu prie kanalo · Spartieji klavišai · Nuotolinis valdymas",
+    "audio": "Vaizdo įrašų garsas (tyliau, kai kiti kalba) · Klausomi kanalai (lygis, kai kalba mano kanalas)"
   }
 }

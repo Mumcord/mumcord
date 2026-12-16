@@ -74,6 +74,10 @@
     "theme_light": "Licht",
     "nowGaming": "Delen welke game ik speel",
     "nowGamingHint": "Anderen zien je huidige game",
+    "receiveFiles": "Bestanden ontvangen",
+    "receiveFilesHint": "Andere Mumcord-gebruikers kunnen je bestanden sturen",
+    "historySharing": "Mijn kanaalgeschiedenis delen",
+    "historySharingHint": "Anderen kunnen je kanaalberichten ophalen",
     "unavailable": "Niet beschikbaar op dit systeem",
     "editProfile": "Profiel bewerken",
     "editProfileHint": "Naam, avatar en opmerking",
@@ -109,6 +113,7 @@
     "talk_continuous": "Altijd aan",
     "notifications": "Meldingen",
     "sharing": "Delen",
+    "sharingSettings": "Instellingen voor delen",
     "appearance": "Weergave",
     "account": "Account"
   },

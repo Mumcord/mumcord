@@ -6,8 +6,9 @@
   "sections": {
     "general": "General",
     "account": "Cuenta e identidad",
-    "voiceAudio": "Voz y audio",
-    "chatNotifications": "Chat y notificaciones",
+    "microphone": "Micrófono",
+    "audio": "Audio",
+    "sharing": "Compartir",
     "privacy": "Privacidad y conexiones",
     "appearance": "Apariencia",
     "servers": "Servidores",
@@ -19,23 +20,28 @@
     "plugins": "Plugins",
     "screenSharing": "Compartir pantalla",
     "camera": "Cámara",
-    "recording": "Grabación"
+    "recording": "Grabación",
+    "chat": "Chat",
+    "notifications": "Notificaciones"
   },
   "sectionDescriptions": {
     "general": "Inicio, idioma, actualizaciones y accesibilidad.",
-    "account": "Tus identidades, tu perfil y lo que compartes.",
-    "voiceAudio": "Micrófono, altavoces, cómo hablas y cómo suenas.",
-    "chatNotifications": "Notificaciones, mensajes privados, personas bloqueadas e historial de mensajes.",
-    "privacy": "Cómo te conectas con otras personas y qué carga Mumcord del exterior.",
+    "account": "Tus identidades y tu perfil.",
+    "microphone": "Tu micrófono, cómo hablas y cómo suenas.",
+    "audio": "Altavoces o auriculares, volumen y calidad de voz.",
+    "sharing": "Lo que Mumcord comparte con otras personas y lo que carga de otros sitios.",
+    "privacy": "Cómo te conectas con otras personas, tu historial de actividad y tu ayuda para mejorar Mumcord.",
     "appearance": "Tema, diseño y la lista de canales.",
     "servers": "Conexiones a varios servidores y ajustes por servidor.",
-    "gaming": "La superposición en el juego, el audio posicional y los plugins de juegos.",
+    "gaming": "La superposición en el juego y los plugins de juegos.",
     "advanced": "Herramientas de desarrollo, diagnóstico, almacenamiento y licencias.",
     "about": "Versión, soporte y el asistente de configuración.",
     "plugins": "Los plugins se ejecutan en un entorno aislado y solo reciben lo que permites. Nunca ven tu audio, tus archivos ni tu certificado.",
     "screenSharing": "Calidad, códec y hardware para compartir tu pantalla. Los espectadores siempre ven lo que eliges antes de empezar.",
     "camera": "Tu cámara, los efectos de fondo y cómo ves las cámaras de los demás. Compartir cámara necesita un servidor con un relé mumpeer.",
-    "recording": "Valores predeterminados para grabar llamadas en este ordenador."
+    "recording": "Valores predeterminados para grabar llamadas en este ordenador.",
+    "chat": "Mensajes privados, personas bloqueadas, historial de mensajes y lectura en voz alta.",
+    "notifications": "Sonidos y ventanas emergentes para mensajes y lo que pasa en tus servidores."
   },
   "breadcrumb": "Ajustes / {{section}}",
   "moreInfo": "Más información: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "grabar grabación llamada podcast guardar audio archivo opus wav",
     "readAloud": "lectura voz alta síntesis de voz texto a voz lector de pantalla TTS text to speech",
     "remoteControl": "control remoto línea de comandos rpc script Stream Deck",
-    "helpImprove": "telemetría estadísticas datos de uso analíticas diagnóstico informes mediciones"
+    "helpImprove": "telemetría estadísticas datos de uso analíticas diagnóstico informes mediciones",
+    "sounds": "sonido sonidos aviso pitido campana volumen tema vista previa sound ping"
   },
   "search": {
     "label": "Buscar ajustes",
@@ -169,9 +176,12 @@
     "phoneTooLarge": "Es demasiado para una sola transferencia. Selecciona menos elementos."
   },
   "audio": {
-    "devices": "Dispositivos",
     "input": "Micrófono",
     "output": "Altavoces o auriculares",
+    "outputDevice": "Dispositivo de salida",
+    "volume": "Volumen",
+    "volumeHint": "Volumen de todas las personas que oyes. El mismo que el volumen de la barra de voz.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Predeterminado del sistema",
     "unavailableDevice": "Dispositivo guardado (no conectado)",
     "test": "Prueba de micrófono",
@@ -183,6 +193,7 @@
     "testPlaying": "Reproduciendo tu voz…",
     "musicQuality": "Calidad de música",
     "musicQualityHint": "Ajusta el codificador para música y desactiva la supresión de ruido y el volumen automático. Funciona mejor con Push-to-talk.",
+    "voiceQuality": "Calidad de voz",
     "bitrate": "Tasa de bits",
     "bitrateMax": "Máx.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -268,7 +279,7 @@
     "keyMissing": "Elige una tecla; si no, nadie podrá oírte.",
     "keyRejected": "Esa tecla no se puede usar. Prueba otra, opcionalmente con Ctrl, Alt o Mayús.",
     "keyNotConfirmed": "El escritorio no confirmó el atajo. Inténtalo de nuevo y acepta el diálogo del sistema, o asigna la tecla en los ajustes de atajos de tu escritorio.",
-    "processing": "Procesamiento y calidad",
+    "soundOfVoice": "Sonido de tu voz",
     "noiseSuppression": "Supresión de ruido",
     "noiseSuppressionHint": "Filtra ruidos de fondo como teclados y ventiladores.",
     "noiseChoice": {
@@ -513,52 +524,69 @@
   },
   "sounds": {
     "title": "Sonidos",
-    "explanation": "Sonidos breves que se reproducen en estos eventos.",
     "theme": "Tema de sonidos",
     "themeClassic": "Clásico",
     "themeRich": "Rico",
-    "preview": "Escuchar",
     "previewHint": "Rico tiene sonidos más completos; Clásico, tonos cortos y sencillos. La prueba se oye mientras estás en un canal de voz.",
-    "joinLeave": "Alguien entra o sale de tu canal",
-    "voiceJoin": "Entras en un canal de voz",
-    "selfMute": "Te silencias o activas el micrófono",
-    "selfDeaf": "Te ensordeces o vuelves a oír",
-    "hangUp": "Te desconectas de un servidor",
-    "quit": "Cierras Mumcord mientras estás en un canal de voz",
-    "channelSwitch": "Cambias a otro canal mientras estás en voz",
-    "kicked": "Te expulsan de un servidor",
-    "banned": "Te banean de un servidor",
-    "messages": "Mensaje nuevo en un canal seguido o chat privado",
-    "mention": "Sonido al ser mencionado",
-    "mentionNotify": "Notificar al ser mencionado",
-    "partyStarted": "Alguien inicia una sesión de visionado en tu canal",
-    "partyJoined": "Alguien se une a tu sesión de visionado",
-    "partyLeft": "Alguien sale de tu sesión de visionado",
-    "shareStarted": "Alguien empieza a compartir pantalla en tu canal",
-    "shareStopped": "Termina una pantalla compartida en tu canal",
-    "viewerStarted": "Alguien empieza a ver tu pantalla compartida",
-    "viewerStopped": "Alguien deja de ver tu pantalla compartida"
+    "builtIn": "Integrado",
+    "previewTheme": "Previsualizar {{theme}}",
+    "volume": "Volumen de las notificaciones",
+    "volumeHint": "Volumen de estos sonidos, independiente del de las voces."
   },
-  "notifications": {
-    "title": "Notificaciones",
-    "explanation": "Cómo te avisa Mumcord de los mensajes nuevos y de lo que ocurre en tus servidores. Cada tipo tiene su propia opción.",
-    "messages": "Mensajes nuevos",
-    "messagesHint": "Tu canal, los canales que sigues y los chats privados",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Desactivado",
-      "inApp": "En la app",
-      "desktop": "Sistema",
-      "both": "Ambas"
+      "both": "Ambas",
+      "notification": "Notificación",
+      "sound": "Sonido"
     },
-    "modesHint": "En la app: un aviso pequeño dentro de Mumcord mientras está en primer plano. Sistema: una notificación de tu sistema operativo. Ambas: el aviso mientras Mumcord está en primer plano y, si no, una notificación del sistema. No se muestra nada para el chat que estás viendo ni con No molestar.",
-    "activityTitle": "Notificaciones de actividad",
-    "activity": {
-      "screenShare": "Alguien empieza a compartir pantalla",
-      "watchParty": "Alguien inicia una sesión de visionado",
+    "label": {
+      "channelJoins": "Alguien entra o sale de tu canal",
+      "voiceJoin": "Entras en un canal de voz",
+      "channelSwitch": "Cambias a otro canal mientras estás en voz",
+      "selfMute": "Te silencias o activas el micrófono",
+      "selfDeafen": "Te ensordeces o vuelves a oír",
+      "hangUp": "Te desconectas de un servidor",
+      "quit": "Cierras Mumcord mientras estás en un canal de voz",
+      "partyStarted": "Alguien inicia una sesión de visionado en tu canal",
+      "partyJoined": "Alguien se une a tu sesión de visionado",
+      "partyLeft": "Alguien sale de tu sesión de visionado",
+      "shareStarted": "Alguien empieza a compartir pantalla en tu canal",
+      "shareStopped": "Termina una pantalla compartida en tu canal",
+      "viewerStarted": "Alguien empieza a ver tu pantalla compartida",
+      "viewerStopped": "Alguien deja de ver tu pantalla compartida",
+      "kicked": "Te expulsan de un servidor",
+      "banned": "Te banean de un servidor",
       "pluginActivity": "Alguien empieza una actividad de un plugin",
       "pluginEvent": "Eventos de plugins",
-      "joins": "Alguien se conecta, sale o cambia de canal"
+      "message": "Mensaje nuevo en tu canal, en un canal que sigues o en un chat privado",
+      "mention": "Alguien te menciona",
+      "serverPresence": "Alguien se conecta al servidor, sale o cambia de canal",
+      "cameraStarted": "Alguien enciende su cámara en tu canal",
+      "cameraStopped": "Alguien apaga su cámara en tu canal",
+      "ownCameraStarted": "Empiezas a compartir tu cámara",
+      "ownCameraStopped": "Dejas de compartir tu cámara"
+    },
+    "title": "Eventos",
+    "reset": "Restablecer valores predeterminados",
+    "hint": "Para cada evento: una ventana emergente dentro de Mumcord (Notificación), un sonido corto, ambos o nada. “Notificación del sistema” también lo muestra desde tu sistema operativo mientras Mumcord está en segundo plano. No se muestra nada para el chat que estás viendo.",
+    "headEvent": "Evento",
+    "headWith": "Avisar con",
+    "headSystem": "Fuera de Mumcord",
+    "system": "Notificación del sistema",
+    "preview": "Previsualizar: {{event}}",
+    "groups": {
+      "messages": "Mensajes",
+      "people": "Personas",
+      "voice": "Tu voz",
+      "watchParty": "Sesión de visionado",
+      "sharing": "Compartir pantalla y cámara",
+      "plugins": "Plugins",
+      "moderation": "Moderación"
     }
+  },
+  "notifications": {
+    "title": "Notificaciones"
   },
   "overlay": {
     "corner": {
@@ -1531,7 +1559,7 @@
       "stopReading": "Detener la lectura en voz alta"
     },
     "pushToTalkHint": "Transmite mientras mantienes las teclas",
-    "pushToTalkOff": "Se usa cuando el modo de habla en Voz es Push-to-talk",
+    "pushToTalkOff": "Se usa cuando el modo de habla en Micrófono es Push-to-talk",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Canal raíz",
     "notSet": "Sin asignar",
@@ -1939,5 +1967,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Avanzado",
+    "microphone": "Conectar en silencio hasta unirme a un canal · Atajos · Control remoto",
+    "audio": "Sonido de vídeo (bajar mientras otros hablan) · Canales escuchados (nivel mientras habla mi canal)"
   }
 }

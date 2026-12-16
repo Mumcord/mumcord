@@ -781,6 +781,9 @@ pub enum EngineEvent {
     WatchPartyChanged(Option<crate::watch_party::WatchPartyView>),
     /// The screen shares in the user's channel changed; the full list (FR-2.42 – FR-2.46).
     ScreenSharesChanged(Vec<crate::screen_share::ScreenShareView>),
+    /// An event of the settings' event list that only the sound hub sees, whose choice includes
+    /// a notification (#1115); the UI shows it like an activity notification.
+    EventNotice(crate::sounds::EventNotice),
     /// The own camera changed state, viewers or error (spec 08, section 6.4); `Off` once it
     /// is off.
     CameraChanged(crate::camera::CameraView),

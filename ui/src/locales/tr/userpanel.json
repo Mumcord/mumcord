@@ -74,6 +74,10 @@
     "theme_light": "Açık",
     "nowGaming": "Oynadığım oyunu paylaş",
     "nowGamingHint": "Başkaları şu anki oyununu görür",
+    "receiveFiles": "Dosya al",
+    "receiveFilesHint": "Diğer Mumcord kullanıcıları sana dosya gönderebilir",
+    "historySharing": "Kanal geçmişimi paylaş",
+    "historySharingHint": "Başkaları kanal mesajlarını alabilir",
     "unavailable": "Bu sistemde kullanılamıyor",
     "editProfile": "Profili düzenle",
     "editProfileHint": "Ad, avatar ve yorum",
@@ -109,6 +113,7 @@
     "talk_continuous": "Sürekli açık",
     "notifications": "Bildirimler",
     "sharing": "Paylaşım",
+    "sharingSettings": "Paylaşım ayarları",
     "appearance": "Görünüm",
     "account": "Hesap"
   },

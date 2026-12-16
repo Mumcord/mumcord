@@ -6,8 +6,9 @@
   "sections": {
     "general": "Almennt",
     "account": "Aðgangur og auðkenni",
-    "voiceAudio": "Rödd og hljóð",
-    "chatNotifications": "Spjall og tilkynningar",
+    "microphone": "Hljóðnemi",
+    "audio": "Hljóð",
+    "sharing": "Deiling",
     "privacy": "Persónuvernd og tengingar",
     "appearance": "Útlit",
     "servers": "Netþjónar",
@@ -19,23 +20,28 @@
     "plugins": "Viðbætur",
     "screenSharing": "Skjádeiling",
     "camera": "Myndavél",
-    "recording": "Upptaka"
+    "recording": "Upptaka",
+    "chat": "Spjall",
+    "notifications": "Tilkynningar"
   },
   "sectionDescriptions": {
     "general": "Ræsing, tungumál, uppfærslur og aðgengi.",
-    "account": "Auðkenni þín, notandasnið og hvað þú deilir.",
-    "voiceAudio": "Hljóðnemi, hátalarar, hvernig þú talar og hvernig þú hljómar.",
-    "chatNotifications": "Tilkynningar, einkaskilaboð, útilokað fólk og skilaboðaferill.",
-    "privacy": "Hvernig þú tengist öðru fólki og hvað Mumcord hleður utan frá.",
+    "account": "Auðkenni þín og notandasnið.",
+    "microphone": "Hljóðneminn þinn, hvernig þú talar og hvernig þú hljómar.",
+    "audio": "Hátalarar eða heyrnartól, hljóðstyrkur og raddgæði.",
+    "sharing": "Hvað Mumcord deilir með öðrum og hvað það hleður frá öðrum síðum.",
+    "privacy": "Hvernig þú tengist öðru fólki, virkniferill þinn og hjálp við að bæta Mumcord.",
     "appearance": "Þema, uppsetning og rásalistinn.",
     "servers": "Tengingar við marga netþjóna og stillingar fyrir hvern netþjón.",
-    "gaming": "Yfirlagið í leikjum, staðsetningarhljóð og leikjaviðbætur.",
+    "gaming": "Yfirlagið í leikjum og leikjaviðbætur.",
     "advanced": "Þróunartól, greining, geymsla og leyfi.",
     "about": "Útgáfa, aðstoð og uppsetningarleiðsögnin.",
     "plugins": "Viðbætur keyra í sandkassa og fá aðeins það sem þú leyfir. Þær sjá aldrei hljóðið þitt, skrár eða skilríki.",
     "screenSharing": "Gæði, kóðari og vélbúnaður fyrir skjádeilingu. Áhorfendur sjá alltaf það sem þú velur áður en þú byrjar.",
     "camera": "Myndavélin þín, bakgrunnsáhrif og hvernig þú sérð myndavélar annarra. Myndavélardeiling krefst netþjóns með mumpeer-endurvarpa.",
-    "recording": "Sjálfgefnar stillingar fyrir upptöku símtala á þessari tölvu."
+    "recording": "Sjálfgefnar stillingar fyrir upptöku símtala á þessari tölvu.",
+    "chat": "Einkaskilaboð, útilokað fólk, skilaboðaferill og upplestur.",
+    "notifications": "Hljóð og sprettigluggar fyrir skilaboð og það sem gerist á netþjónunum þínum."
   },
   "breadcrumb": "Stillingar / {{section}}",
   "moreInfo": "Nánari upplýsingar: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "taka upp upptaka símtal hlaðvarp vista hljóðskrá opus wav",
     "readAloud": "lesa upp tal texti í tal TTS rödd skjálesari",
     "remoteControl": "fjarstýring skipanalína rpc skrifta Stream Deck",
-    "helpImprove": "fjarmæling tölfræði notkunargögn greining villugreining skýrslur"
+    "helpImprove": "fjarmæling tölfræði notkunargögn greining villugreining skýrslur",
+    "sounds": "hljóð tilkynning píp bjalla hljóðstyrkur þema forskoðun sound ping"
   },
   "search": {
     "label": "Leita í stillingum",
@@ -166,9 +173,12 @@
     "phoneTooLarge": "Þetta er of mikið fyrir einn flutning. Veldu færri færslur."
   },
   "audio": {
-    "devices": "Tæki",
     "input": "Hljóðnemi",
     "output": "Hátalarar eða heyrnartól",
+    "outputDevice": "Úttakstæki",
+    "volume": "Hljóðstyrkur",
+    "volumeHint": "Hljóðstyrkur allra sem þú heyrir. Sá sami og hljóðstyrkurinn í raddstikunni.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Sjálfgefið kerfis",
     "unavailableDevice": "Vistað tæki (ekki tengt)",
     "test": "Prófun hljóðnema",
@@ -180,6 +190,7 @@
     "testPlaying": "Spila röddina þína…",
     "musicQuality": "Tónlistargæði",
     "musicQualityHint": "Stillir kóðarann fyrir tónlist og slekkur á suðdeyfingu og sjálfvirkum hljóðstyrk; fyrir tónlist. Push-to-talk virkar best.",
+    "voiceQuality": "Raddgæði",
     "bitrate": "Bitahraði",
     "bitrateMax": "Hámark",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +275,7 @@
     "keyMissing": "Veldu lykil, annars heyrir enginn í þér.",
     "keyRejected": "Ekki er hægt að nota þennan lykil. Prófaðu annan lykil, mögulega með Ctrl, Alt eða Shift.",
     "keyNotConfirmed": "Skjáborðið staðfesti ekki flýtilykilinn. Reyndu aftur og samþykktu kerfisgluggann, eða úthlutaðu lyklinum í flýtilyklastillingum skjáborðsins.",
-    "processing": "Vinnsla og gæði",
+    "soundOfVoice": "Hljómur raddarinnar",
     "noiseSuppression": "Suðdeyfing",
     "noiseSuppressionHint": "Síar út bakgrunnshljóð eins og lyklaborð og viftur.",
     "noiseChoice": {
@@ -508,52 +519,69 @@
   },
   "sounds": {
     "title": "Hljóð",
-    "explanation": "Stutt hljóð sem spilast við þessa atburði.",
     "theme": "Hljóðþema",
     "themeClassic": "Klassískt",
     "themeRich": "Ríkulegt",
-    "preview": "Forskoðun",
     "previewHint": "Ríkulegt hefur fyllri hljóð, Klassískt stutta, einfalda tóna. Forskoðunin heyrist á meðan þú ert í talrás.",
-    "joinLeave": "Einhver kemur í eða fer úr rásinni þinni",
-    "voiceJoin": "Þú gengur í rás fyrir tal",
-    "selfMute": "Þú þaggar eða afþaggar þig",
-    "selfDeaf": "Þú tekur af eða setur á hljóð hjá þér",
-    "hangUp": "Þú aftengist netþjóni",
-    "quit": "Þú hættir í Mumcord á meðan þú ert í talrás",
-    "channelSwitch": "Þú skiptir yfir í aðra rás á meðan þú ert í tali",
-    "kicked": "Þér er sparkað út af netþjóni",
-    "banned": "Þú ert bönnuð/bannaður á netþjóni",
-    "messages": "Ný skilaboð í rás sem þú fylgir eða einkaspjalli",
-    "mention": "Hljóð þegar minnst er á þig",
-    "mentionNotify": "Láta vita þegar minnst er á þig",
-    "partyStarted": "Einhver hefur sameiginlegt áhorf í rásinni þinni",
-    "partyJoined": "Einhver bætist í sameiginlega áhorfið þitt",
-    "partyLeft": "Einhver fer úr sameiginlega áhorfinu þínu",
-    "shareStarted": "Einhver hefur skjádeilingu í rásinni þinni",
-    "shareStopped": "Skjádeilingu í rásinni þinni lýkur",
-    "viewerStarted": "Einhver byrjar að horfa á skjádeilinguna þína",
-    "viewerStopped": "Einhver hættir að horfa á skjádeilinguna þína"
+    "builtIn": "Innbyggt",
+    "previewTheme": "Forskoða {{theme}}",
+    "volume": "Hljóðstyrkur tilkynninga",
+    "volumeHint": "Hversu hátt þessi hljóð eru, aðskilið frá röddum."
   },
-  "notifications": {
-    "title": "Tilkynningar",
-    "explanation": "Hvernig Mumcord lætur þig vita af nýjum skilaboðum og því sem gerist á netþjónunum þínum. Hver tegund hefur sitt eigið val.",
-    "messages": "Ný skilaboð",
-    "messagesHint": "Rásin þín, rásir sem þú fylgir og einkaspjall",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Af",
-      "inApp": "Í forritinu",
-      "desktop": "Kerfi",
-      "both": "Bæði"
+      "both": "Bæði",
+      "notification": "Tilkynning",
+      "sound": "Hljóð"
     },
-    "modesHint": "Í forritinu: lítill sprettigluggi inni í Mumcord á meðan það er í forgrunni. Kerfi: tilkynning frá stýrikerfinu. Bæði: sprettiglugginn á meðan Mumcord er í forgrunni, annars kerfistilkynning. Ekkert birtist fyrir spjallið sem þú ert að skoða eða á meðan Ekki trufla er á.",
-    "activityTitle": "Tilkynningar um virkni",
-    "activity": {
-      "screenShare": "Einhver hefur skjádeilingu",
-      "watchParty": "Einhver hefur sameiginlegt áhorf",
+    "label": {
+      "channelJoins": "Einhver kemur í eða fer úr rásinni þinni",
+      "voiceJoin": "Þú gengur í rás fyrir tal",
+      "channelSwitch": "Þú skiptir yfir í aðra rás á meðan þú ert í tali",
+      "selfMute": "Þú þaggar eða afþaggar þig",
+      "selfDeafen": "Þú tekur af eða setur á hljóð hjá þér",
+      "hangUp": "Þú aftengist netþjóni",
+      "quit": "Þú hættir í Mumcord á meðan þú ert í talrás",
+      "partyStarted": "Einhver hefur sameiginlegt áhorf í rásinni þinni",
+      "partyJoined": "Einhver bætist í sameiginlega áhorfið þitt",
+      "partyLeft": "Einhver fer úr sameiginlega áhorfinu þínu",
+      "shareStarted": "Einhver hefur skjádeilingu í rásinni þinni",
+      "shareStopped": "Skjádeilingu í rásinni þinni lýkur",
+      "viewerStarted": "Einhver byrjar að horfa á skjádeilinguna þína",
+      "viewerStopped": "Einhver hættir að horfa á skjádeilinguna þína",
+      "kicked": "Þér er sparkað út af netþjóni",
+      "banned": "Þú ert bönnuð/bannaður á netþjóni",
       "pluginActivity": "Einhver hefur virkni viðbótar",
       "pluginEvent": "Atburðir viðbóta",
-      "joins": "Einhver tengist, fer eða skiptir um rás"
+      "message": "Ný skilaboð í rásinni þinni, rás sem þú fylgist með eða einkaspjalli",
+      "mention": "Einhver nefnir þig",
+      "serverPresence": "Einhver tengist netþjóninum, fer af honum eða skiptir um rás",
+      "cameraStarted": "Einhver kveikir á myndavélinni sinni í rásinni þinni",
+      "cameraStopped": "Einhver slekkur á myndavélinni sinni í rásinni þinni",
+      "ownCameraStarted": "Þú byrjar að deila myndavélinni þinni",
+      "ownCameraStopped": "Þú hættir að deila myndavélinni þinni"
+    },
+    "title": "Atburðir",
+    "reset": "Endurstilla á sjálfgefið",
+    "hint": "Fyrir hvern atburð: sprettigluggi í Mumcord (Tilkynning), stutt hljóð, bæði eða ekkert. „Kerfistilkynning“ sýnir hann líka frá stýrikerfinu þínu þegar Mumcord er í bakgrunni. Ekkert er sýnt fyrir spjallið sem þú ert að skoða.",
+    "headEvent": "Atburður",
+    "headWith": "Láta vita með",
+    "headSystem": "Utan Mumcord",
+    "system": "Kerfistilkynning",
+    "preview": "Forskoðun: {{event}}",
+    "groups": {
+      "messages": "Skilaboð",
+      "people": "Fólk",
+      "voice": "Röddin þín",
+      "watchParty": "Sameiginlegt áhorf",
+      "sharing": "Skjá- og myndavélardeiling",
+      "plugins": "Viðbætur",
+      "moderation": "Umsjón"
     }
+  },
+  "notifications": {
+    "title": "Tilkynningar"
   },
   "overlay": {
     "corner": {
@@ -1518,7 +1546,7 @@
       "stopReading": "Stöðva upplestur"
     },
     "pushToTalkHint": "Senda á meðan lyklunum er haldið inni",
-    "pushToTalkOff": "Notað þegar talhamurinn í Rödd er Push-to-talk",
+    "pushToTalkOff": "Notað þegar talhamurinn í Hljóðnema er Push-to-talk",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Rótarrás",
     "notSet": "Ekki stillt",
@@ -1922,5 +1950,10 @@
       "seconds": "{{seconds}} sek.",
       "video": "{{height}}p, {{fps}} rammar/s"
     }
+  },
+  "advancedFold": {
+    "title": "Ítarlegt",
+    "microphone": "Tengjast þögguð/þaggaður þar til ég geng í rás · Flýtilyklar · Fjarstýring",
+    "audio": "Hljóð myndskeiða (lækka á meðan fólk talar) · Rásir sem hlustað er á (styrkur á meðan rásin mín talar)"
   }
 }

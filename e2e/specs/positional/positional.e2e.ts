@@ -8,7 +8,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { browser, expect, $ } from "@wdio/globals";
+import { browser, expect, $, $$ } from "@wdio/globals";
 import {
   app,
   artifactsDir,
@@ -92,7 +92,7 @@ async function openQuickSettings(): Promise<ReturnType<typeof $>> {
 }
 
 async function openAudioSettings(): Promise<void> {
-  await openSettingsGroup("Gaming & Overlay");
+  await openSettingsGroup("Audio");
 }
 
 /** The settings switch whose label is `label`. */
@@ -231,7 +231,7 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
 
   it("AC-1.32 a confirmed game plugin delivers positions from its helper while its game runs", async () => {
     pluginGame = await startProcess("bash", ["-c", `exec -a ${PLUGIN_GAME} sleep 600`]);
-    await openAudioSettings();
+    await openSettingsGroup("Gaming & Overlay");
     // Listed under the id from its file name; nothing of the library ran (AC-19.50).
     const listed = settingsSwitch(PLUGIN_ID);
     await listed.waitForExist({ timeout: 15_000, timeoutMsg: "test plugin not listed" });
@@ -240,7 +240,12 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
     expect(await row.getText()).toContain("Needs your confirmation");
     expect(existsSync(loadMarker)).toBe(false);
 
-    // Turning it on asks once for this file (AC-19.51).
+    // Turning it on asks once for this file (AC-19.51). The bots of the earlier tests joined the
+    // channel, which notifies now (#1115); their toasts must not cover the switch.
+    await browser.waitUntil(async () => (await $$(".toast")).length === 0, {
+      timeout: 20_000,
+      timeoutMsg: "toasts still cover the settings",
+    });
     await listed.click();
     // The innermost dialog: the settings around it are a dialog as well.
     const dialog = $(
@@ -262,6 +267,8 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
       timeout: 15_000,
       timeoutMsg: "plugin never shown as delivering positions",
     });
+    // The status line sits in the positional audio card on the Audio page (#1117).
+    await openAudioSettings();
     await $(`//p[@role='status'][contains(., 'Positions from: ${PLUGIN_NAME}')]`).waitForExist();
     await closeDialog();
     // Positions applied: the own voice packets carry them, so the own entry shows 3D.

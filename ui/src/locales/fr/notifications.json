@@ -83,5 +83,24 @@
   "suppressionFallback": {
     "title": "Suppression du bruit trop lente",
     "text": "Trop lente sur cet ordinateur pour le moment. « {{standard}} » prend le relais en attendant."
+  },
+  "event": {
+    "someone": "Quelqu’un",
+    "userJoined": "{{name}} a rejoint ton salon",
+    "userLeft": "{{name}} a quitté ton salon",
+    "voiceJoin": "Tu as rejoint {{channel}}",
+    "channelSwitch": "Tu es passé dans {{channel}}",
+    "hangUp": "Tu t’es déconnecté",
+    "partyJoined": "{{name}} a rejoint ta soirée de visionnage",
+    "partyLeft": "{{name}} a quitté ta soirée de visionnage",
+    "shareStopped": "{{name}} a arrêté de partager son écran",
+    "viewerStarted": "{{name}} a commencé à regarder ton partage d’écran",
+    "viewerStopped": "{{name}} a arrêté de regarder ton partage d’écran",
+    "cameraStarted": "{{name}} a activé sa caméra",
+    "cameraStopped": "{{name}} a désactivé sa caméra",
+    "ownCameraStarted": "Tu as commencé à partager ta caméra",
+    "ownCameraStopped": "Tu as arrêté de partager ta caméra",
+    "kicked": "Tu as été expulsé du serveur",
+    "banned": "Tu as été banni du serveur"
   }
 }

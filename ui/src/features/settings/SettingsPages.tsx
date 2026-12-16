@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { SettingsImport } from "../mumbleImport/SettingsImport";
 import { MumblePluginsGroup } from "../mumblePlugins";
 import { WhisperTargetsGroup } from "../whisper/WhisperTargetsGroup";
@@ -11,7 +12,7 @@ import {
 import { AccessibilityCard } from "./sections/AccessibilitySection";
 import { AcceptedConversationsGroup } from "./sections/AcceptedConversationsGroup";
 import { ChannelListCard, LookCard, StartupCard, ThemeCard } from "./sections/AppearanceSection";
-import { DevicesCard, MicTestCard } from "./sections/AudioSection";
+import { MicrophoneCard, SpeakersCard } from "./sections/AudioSection";
 import { BlockedMessagesGroup, BlockedUsersGroup } from "./sections/BlockedUsersGroup";
 import { BetaFeaturesCard } from "./sections/BetaFeaturesCard";
 import { CacheGroup } from "./sections/CacheGroup";
@@ -48,14 +49,20 @@ import { CodecCard, HardwareCard, QualityDefaultsCard } from "./sections/ScreenS
 import { RecordingCard } from "./sections/RecordingSection";
 import { BackgroundCard, CameraCard, CameraPrivacyCard, OthersCamerasCard } from "./camera";
 import { ServerConnectionsCard } from "./sections/ServersSection";
-import { NotificationsCard, SoundsCard } from "./sections/SoundsSection";
+import { EventsCard, SoundsCard } from "./sections/NotificationsSection";
 import { ReadAloudCard } from "./sections/ReadAloudCard";
 import type { SettingsSectionProps } from "./sections/types";
 import { UpdatesCard } from "./sections/UpdatesSection";
 import { DeveloperModeCard, PluginsSection } from "../plugins";
 import { HotkeysCard } from "./sections/HotkeysSection";
 import { RemoteControlCard } from "./sections/RemoteControlCard";
-import { ConnectingCard, ProcessingCard, TalkModeCard } from "./sections/VoiceSection";
+import {
+  ConnectingCard,
+  TalkModeCard,
+  VoiceQualityCard,
+  VoiceSoundCard,
+} from "./sections/VoiceSection";
+import { AdvancedFold } from "./components/AdvancedFold";
 import type { SectionId } from "./sectionIds";
 import type { PresetId } from "../wizard/presets";
 
@@ -78,6 +85,7 @@ export function SettingsPageCards({
   devTools,
   presetMatch,
 }: SettingsPageProps) {
+  const { t } = useTranslation("settings");
   const props = { settings, update };
   switch (id) {
     case "general":
@@ -94,43 +102,66 @@ export function SettingsPageCards({
         <>
           <IdentitiesCard />
           <DefaultAvatarGroup {...props} />
-          <NowPlayingGroup {...props} />
-          <NowGamingGroup {...props} />
         </>
       );
-    case "voiceAudio":
+    case "microphone":
       return (
         <>
-          <DevicesCard {...props} />
-          <MicTestCard />
+          <MicrophoneCard {...props} />
           <TalkModeCard {...props} />
-          <HotkeysCard {...props} />
-          <RemoteControlCard {...props} />
-          <ProcessingCard {...props} />
+          <VoiceSoundCard {...props} />
           <WhisperTargetsGroup />
-          <ConnectingCard {...props} />
-          {/* One cell of the card grid, so "Other applications", "Video sound" and "Listened
-              channels" stay together. */}
-          <div className="settings-stack">
-            <OtherAppsGroup {...props} />
+          <AdvancedFold summary={t("advancedFold.microphone")}>
+            <ConnectingCard {...props} />
+            <RemoteControlCard {...props} />
+            <HotkeysCard {...props} />
+          </AdvancedFold>
+        </>
+      );
+    case "audio":
+      return (
+        <>
+          <SpeakersCard {...props} />
+          <VoiceQualityCard {...props} />
+          <OtherAppsGroup {...props} />
+          <PositionalGroup {...props} />
+          <AdvancedFold summary={t("advancedFold.audio")}>
             <DuckingGroup {...props} />
             <ListenDuckingGroup {...props} />
-          </div>
-          <SoundsCard {...props} />
+          </AdvancedFold>
         </>
       );
-    case "chatNotifications":
+    case "chat":
       return (
         <>
-          <NotificationsCard {...props} />
-          <ReadAloudCard {...props} />
-          <DndGroup />
           <PrivateMessagesGroup {...props} />
-          <AcceptedConversationsGroup />
           <LocalMutesGroup {...props} />
           <BlockedUsersGroup />
           <BlockedMessagesGroup {...props} />
+          <AcceptedConversationsGroup />
           <MessageHistoryCard {...props} />
+          <ReadAloudCard {...props} />
+        </>
+      );
+    case "notifications":
+      return (
+        <>
+          <SoundsCard {...props} />
+          <DndGroup />
+          <EventsCard {...props} />
+        </>
+      );
+    case "sharing":
+      return (
+        <>
+          {/* The small cards share one cell so File sharing beside them is not stretched. */}
+          <div className="settings-stack">
+            <NowPlayingGroup {...props} />
+            <NowGamingGroup {...props} />
+            <HistorySyncCard {...props} />
+          </div>
+          <FileSharingSettings {...props} />
+          <ExternalContentCard {...props} />
         </>
       );
     case "privacy":
@@ -138,10 +169,7 @@ export function SettingsPageCards({
         <>
           <PrivacySummaryCard settings={settings} presetMatch={presetMatch} />
           <HelpImproveCard {...props} />
-          <FileSharingSettings {...props} />
           <ConnectionsCard {...props} />
-          <ExternalContentCard {...props} />
-          <HistorySyncCard {...props} />
           <ActivityHistoryCard {...props} />
         </>
       );
@@ -208,7 +236,6 @@ export function SettingsPageCards({
       return (
         <>
           {!macos && <InGameOverlayCard />}
-          <PositionalGroup {...props} />
           <GamePluginsGroup />
         </>
       );

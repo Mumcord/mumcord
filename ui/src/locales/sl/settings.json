@@ -6,8 +6,9 @@
   "sections": {
     "general": "Splošno",
     "account": "Račun in identiteta",
-    "voiceAudio": "Glas in zvok",
-    "chatNotifications": "Klepet in obvestila",
+    "microphone": "Mikrofon",
+    "audio": "Zvok",
+    "sharing": "Deljenje",
     "privacy": "Zasebnost in povezave",
     "appearance": "Videz",
     "servers": "Strežniki",
@@ -19,23 +20,28 @@
     "plugins": "Vtičniki",
     "screenSharing": "Deljenje zaslona",
     "camera": "Kamera",
-    "recording": "Snemanje"
+    "recording": "Snemanje",
+    "chat": "Klepet",
+    "notifications": "Obvestila"
   },
   "sectionDescriptions": {
     "general": "Zagon, jezik, posodobitve in dostopnost.",
-    "account": "Tvoje identitete, profil in to, kar deliš.",
-    "voiceAudio": "Mikrofon, zvočniki, kako govoriš in kako zveniš.",
-    "chatNotifications": "Obvestila, zasebna sporočila, blokirani ljudje in zgodovina sporočil.",
-    "privacy": "Kako se povezuješ z drugimi in kaj Mumcord nalaga od zunaj.",
+    "account": "Tvoje identitete in profil.",
+    "microphone": "Vaš mikrofon, kako govorite in kako zvenite.",
+    "audio": "Zvočniki ali slušalke, glasnost in kakovost glasu.",
+    "sharing": "Kaj Mumcord deli z drugimi in kaj nalaga z drugih spletnih mest.",
+    "privacy": "Kako se povezuješ z drugimi, zgodovina tvojih dejavnosti in pomoč pri izboljšanju Mumcorda.",
     "appearance": "Tema, postavitev in seznam kanalov.",
     "servers": "Povezave z več strežniki in nastavitve za posamezen strežnik.",
-    "gaming": "Prekrivni sloj v igri, prostorski zvok in vtičniki za igre.",
+    "gaming": "Prekrivni sloj v igrah in vtičniki za igre.",
     "advanced": "Razvijalska orodja, diagnostika, shramba in licence.",
     "about": "Različica, podpora in čarovnik za nastavitev.",
     "plugins": "Vtičniki delujejo v peskovniku in dobijo le tisto, kar dovoliš. Nikoli ne vidijo tvojega zvoka, datotek ali potrdila.",
     "screenSharing": "Kakovost, kodek in strojna oprema za deljenje zaslona. Gledalci vedno vidijo tisto, kar izbereš pred začetkom.",
     "camera": "Tvoja kamera, učinki ozadja in kako vidiš kamere drugih. Za deljenje kamere potrebuješ strežnik z relejem mumpeer.",
-    "recording": "Privzete nastavitve za snemanje klicev v tem računalniku."
+    "recording": "Privzete nastavitve za snemanje klicev v tem računalniku.",
+    "chat": "Zasebna sporočila, blokirani ljudje, zgodovina sporočil in branje na glas.",
+    "notifications": "Zvoki in pojavna okna za sporočila in dogajanje na tvojih strežnikih."
   },
   "breadcrumb": "Nastavitve / {{section}}",
   "moreInfo": "Več informacij: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "snemanje snemati klic podcast shrani zvok datoteka opus wav",
     "readAloud": "glasno branje govor glas pretvorba besedila v govor bralnik zaslona TTS text to speech",
     "remoteControl": "daljinsko upravljanje ukazna vrstica rpc skript Stream Deck",
-    "helpImprove": "telemetrija statistika podatki o uporabi analitika diagnostika poročila"
+    "helpImprove": "telemetrija statistika podatki o uporabi analitika diagnostika poročila",
+    "sounds": "zvok zvoki opozorilo pisk zvonec glasnost tema predogled sound ping"
   },
   "search": {
     "label": "Išči nastavitve",
@@ -172,9 +179,12 @@
     "phoneTooLarge": "To je preveč za en prenos. Izberi manj vnosov."
   },
   "audio": {
-    "devices": "Naprave",
     "input": "Mikrofon",
     "output": "Zvočniki ali slušalke",
+    "outputDevice": "Izhodna naprava",
+    "volume": "Glasnost",
+    "volumeHint": "Glasnost vseh, ki jih slišite. Enaka kot glasnost v glasovni vrstici.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Sistemsko privzeto",
     "unavailableDevice": "Shranjena naprava (ni priključena)",
     "test": "Preizkus mikrofona",
@@ -186,6 +196,7 @@
     "testPlaying": "Predvajanje tvojega glasu …",
     "musicQuality": "Kakovost za glasbo",
     "musicQualityHint": "Prilagodi kodirnik glasbi ter izklopi dušenje šuma in samodejno glasnost. Za glasbo najbolje deluje Push-to-talk.",
+    "voiceQuality": "Kakovost glasu",
     "bitrate": "Bitna hitrost",
     "bitrateMax": "Najv.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -272,7 +283,7 @@
     "keyMissing": "Nastavi tipko, sicer te nihče ne bo slišal.",
     "keyRejected": "Te tipke ni mogoče uporabiti. Poskusi drugo tipko, po želji s Ctrl, Alt ali Shift.",
     "keyNotConfirmed": "Namizje ni potrdilo bližnjice. Poskusi znova in sprejmi sistemsko pogovorno okno ali tipko dodeli v nastavitvah bližnjic namizja.",
-    "processing": "Obdelava in kakovost",
+    "soundOfVoice": "Zven vašega glasu",
     "noiseSuppression": "Dušenje šuma",
     "noiseSuppressionHint": "Odstrani hrup iz ozadja, kot so tipkovnice in ventilatorji.",
     "noiseChoice": {
@@ -518,52 +529,69 @@
   },
   "sounds": {
     "title": "Zvoki",
-    "explanation": "Kratki zvoki, ki se predvajajo ob teh dogodkih.",
     "theme": "Zvočna tema",
     "themeClassic": "Klasična",
     "themeRich": "Bogata",
-    "preview": "Poslušaj",
     "previewHint": "Bogata ima polnejše zvoke, Klasična kratke, preproste tone. Predogled je slišen, ko si v glasovnem kanalu.",
-    "joinLeave": "Nekdo se pridruži tvojemu kanalu ali ga zapusti",
-    "voiceJoin": "Pridružiš se kanalu za glas",
-    "selfMute": "Utišaš ali vklopiš svoj mikrofon",
-    "selfDeaf": "Izklopiš ali vklopiš svoj zvok",
-    "hangUp": "Prekineš povezavo s strežnikom",
-    "quit": "Zapreš Mumcord, ko si v glasovnem kanalu",
-    "channelSwitch": "Preklopiš v drug kanal, ko si v glasovnem kanalu",
-    "kicked": "Izženejo te s strežnika",
-    "banned": "Prepovejo ti dostop do strežnika",
-    "messages": "Novo sporočilo v kanalu, ki mu slediš, ali v zasebnem klepetu",
-    "mention": "Zvok ob omembi",
-    "mentionNotify": "Obvesti ob omembi",
-    "partyStarted": "Nekdo začne skupno gledanje v tvojem kanalu",
-    "partyJoined": "Nekdo se pridruži tvojemu skupnemu gledanju",
-    "partyLeft": "Nekdo zapusti tvoje skupno gledanje",
-    "shareStarted": "Nekdo začne deliti zaslon v tvojem kanalu",
-    "shareStopped": "Deljenje zaslona v tvojem kanalu se konča",
-    "viewerStarted": "Nekdo začne gledati tvoj deljeni zaslon",
-    "viewerStopped": "Nekdo neha gledati tvoj deljeni zaslon"
+    "builtIn": "Vgrajeno",
+    "previewTheme": "Predogled: {{theme}}",
+    "volume": "Glasnost obvestil",
+    "volumeHint": "Glasnost teh zvokov, ločeno od glasov."
   },
-  "notifications": {
-    "title": "Obvestila",
-    "explanation": "Kako te Mumcord obvešča o novih sporočilih in dogajanju na tvojih strežnikih. Vsaka vrsta ima svojo izbiro.",
-    "messages": "Nova sporočila",
-    "messagesHint": "Tvoj kanal, kanali, ki jim slediš, in zasebni klepeti",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Izklopljeno",
-      "inApp": "V aplikaciji",
-      "desktop": "Sistem",
-      "both": "Oboje"
+      "both": "Oboje",
+      "notification": "Obvestilo",
+      "sound": "Zvok"
     },
-    "modesHint": "V aplikaciji: majhno pojavno okno v Mumcordu, ko je v ospredju. Sistem: obvestilo tvojega operacijskega sistema. Oboje: pojavno okno, ko je Mumcord v ospredju, sicer sistemsko obvestilo. Za klepet, ki ga trenutno gledaš, in med načinom Ne moti se ne prikaže nič.",
-    "activityTitle": "Obvestila o dejavnosti",
-    "activity": {
-      "screenShare": "Nekdo začne deliti zaslon",
-      "watchParty": "Nekdo začne skupno gledanje",
+    "label": {
+      "channelJoins": "Nekdo se pridruži tvojemu kanalu ali ga zapusti",
+      "voiceJoin": "Pridružiš se kanalu za glas",
+      "channelSwitch": "Preklopiš v drug kanal, ko si v glasovnem kanalu",
+      "selfMute": "Utišaš ali vklopiš svoj mikrofon",
+      "selfDeafen": "Izklopiš ali vklopiš svoj zvok",
+      "hangUp": "Prekineš povezavo s strežnikom",
+      "quit": "Zapreš Mumcord, ko si v glasovnem kanalu",
+      "partyStarted": "Nekdo začne skupno gledanje v tvojem kanalu",
+      "partyJoined": "Nekdo se pridruži tvojemu skupnemu gledanju",
+      "partyLeft": "Nekdo zapusti tvoje skupno gledanje",
+      "shareStarted": "Nekdo začne deliti zaslon v tvojem kanalu",
+      "shareStopped": "Deljenje zaslona v tvojem kanalu se konča",
+      "viewerStarted": "Nekdo začne gledati tvoj deljeni zaslon",
+      "viewerStopped": "Nekdo neha gledati tvoj deljeni zaslon",
+      "kicked": "Izženejo te s strežnika",
+      "banned": "Prepovejo ti dostop do strežnika",
       "pluginActivity": "Nekdo začne dejavnost vtičnika",
       "pluginEvent": "Dogodki vtičnikov",
-      "joins": "Nekdo se poveže, odide ali zamenja kanal"
+      "message": "Novo sporočilo v tvojem kanalu, spremljanem kanalu ali zasebnem klepetu",
+      "mention": "Nekdo te omeni",
+      "serverPresence": "Nekdo se poveže s strežnikom, ga zapusti ali zamenja kanal",
+      "cameraStarted": "Nekdo vklopi kamero v tvojem kanalu",
+      "cameraStopped": "Nekdo izklopi kamero v tvojem kanalu",
+      "ownCameraStarted": "Začneš deliti svojo kamero",
+      "ownCameraStopped": "Nehaš deliti svojo kamero"
+    },
+    "title": "Dogodki",
+    "reset": "Ponastavi na privzeto",
+    "hint": "Za vsak dogodek: pojavno okno v Mumcordu (Obvestilo), kratek zvok, oboje ali nič. „Sistemsko obvestilo“ ga prikaže tudi iz tvojega operacijskega sistema, ko je Mumcord v ozadju. Za klepet, ki ga gledaš, ni prikazano nič.",
+    "headEvent": "Dogodek",
+    "headWith": "Obvesti prek",
+    "headSystem": "Zunaj Mumcorda",
+    "system": "Sistemsko obvestilo",
+    "preview": "Predogled: {{event}}",
+    "groups": {
+      "messages": "Sporočila",
+      "people": "Ljudje",
+      "voice": "Tvoj glas",
+      "watchParty": "Skupno gledanje",
+      "sharing": "Deljenje zaslona in kamere",
+      "plugins": "Vtičniki",
+      "moderation": "Moderiranje"
     }
+  },
+  "notifications": {
+    "title": "Obvestila"
   },
   "overlay": {
     "corner": {
@@ -1544,7 +1572,7 @@
       "stopReading": "Ustavi glasno branje"
     },
     "pushToTalkHint": "Pošilja, medtem ko držiš tipke",
-    "pushToTalkOff": "Uporablja se, kadar je način govora v razdelku Glas nastavljen na Push-to-talk",
+    "pushToTalkOff": "Uporablja se, kadar je način govora v razdelku Mikrofon nastavljen na Push-to-talk",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Korenski kanal",
     "notSet": "Ni nastavljeno",
@@ -1956,5 +1984,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Napredno",
+    "microphone": "Poveži z utišanim mikrofonom, dokler se ne pridružim kanalu · Bližnjice · Daljinsko upravljanje",
+    "audio": "Zvok videa (tišje, ko drugi govorijo) · Poslušani kanali (raven, ko govori moj kanal)"
   }
 }

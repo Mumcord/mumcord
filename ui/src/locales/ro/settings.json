@@ -6,8 +6,9 @@
   "sections": {
     "general": "General",
     "account": "Cont și identitate",
-    "voiceAudio": "Voce și audio",
-    "chatNotifications": "Chat și notificări",
+    "microphone": "Microfon",
+    "audio": "Audio",
+    "sharing": "Partajare",
     "privacy": "Confidențialitate și conexiuni",
     "appearance": "Aspect",
     "servers": "Servere",
@@ -19,23 +20,28 @@
     "plugins": "Pluginuri",
     "screenSharing": "Partajarea ecranului",
     "camera": "Cameră",
-    "recording": "Înregistrare"
+    "recording": "Înregistrare",
+    "chat": "Chat",
+    "notifications": "Notificări"
   },
   "sectionDescriptions": {
     "general": "Pornire, limbă, actualizări și accesibilitate.",
-    "account": "Identitățile tale, profilul și ce partajezi.",
-    "voiceAudio": "Microfon, difuzoare, cum vorbești și cum suni.",
-    "chatNotifications": "Notificări, mesaje private, persoane blocate și istoricul mesajelor.",
-    "privacy": "Cum te conectezi cu alte persoane și ce încarcă Mumcord din exterior.",
+    "account": "Identitățile și profilul tău.",
+    "microphone": "Microfonul tău, cum vorbești și cum suni.",
+    "audio": "Difuzoare sau căști, volum și calitatea vocii.",
+    "sharing": "Ce partajează Mumcord cu alte persoane și ce încarcă de pe alte site-uri.",
+    "privacy": "Cum te conectezi cu alte persoane, istoricul activității tale și ajutorul pentru îmbunătățirea Mumcord.",
     "appearance": "Temă, aspect și lista de canale.",
     "servers": "Conexiuni la mai multe servere și setări pentru fiecare server.",
-    "gaming": "Suprapunerea din joc, audio poziționat și pluginuri pentru jocuri.",
+    "gaming": "Suprapunerea din joc și pluginurile pentru jocuri.",
     "advanced": "Instrumente pentru dezvoltatori, diagnosticare, stocare și licențe.",
     "about": "Versiune, asistență și asistentul de configurare.",
     "plugins": "Pluginurile rulează într-un mediu izolat și primesc doar ce permiți. Nu îți văd niciodată sunetul, fișierele sau certificatul.",
     "screenSharing": "Calitate, codec și hardware pentru partajarea ecranului. Spectatorii văd mereu ce alegi înainte de a începe.",
     "camera": "Camera ta, efectele de fundal și modul în care vezi camerele celorlalți. Partajarea camerei necesită un server cu releu mumpeer.",
-    "recording": "Setări implicite pentru înregistrarea apelurilor pe acest computer."
+    "recording": "Setări implicite pentru înregistrarea apelurilor pe acest computer.",
+    "chat": "Mesaje private, persoane blocate, istoricul mesajelor și citirea cu voce tare.",
+    "notifications": "Sunete și ferestre pop-up pentru mesaje și pentru ce se întâmplă pe serverele tale."
   },
   "breadcrumb": "Setări / {{section}}",
   "moreInfo": "Mai multe informații: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "înregistrare înregistrează apel podcast salvare audio fișier opus wav",
     "readAloud": "citire cu voce tare vorbire voce sinteză vocală cititor de ecran TTS text to speech",
     "remoteControl": "control de la distanță telecomandă linie de comandă rpc script Stream Deck",
-    "helpImprove": "telemetrie statistici date de utilizare analiză diagnosticare rapoarte"
+    "helpImprove": "telemetrie statistici date de utilizare analiză diagnosticare rapoarte",
+    "sounds": "sunet sunete alertă bip clopoțel volum temă previzualizare sound ping"
   },
   "search": {
     "label": "Caută în setări",
@@ -169,9 +176,12 @@
     "phoneTooLarge": "Este prea mult pentru un singur transfer. Selectează mai puține elemente."
   },
   "audio": {
-    "devices": "Dispozitive",
     "input": "Microfon",
     "output": "Difuzoare sau căști",
+    "outputDevice": "Dispozitiv de ieșire",
+    "volume": "Volum",
+    "volumeHint": "Volumul tuturor celor pe care îi auzi. Același cu volumul din bara vocală.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Implicit sistem",
     "unavailableDevice": "Dispozitiv salvat (neconectat)",
     "test": "Test microfon",
@@ -183,6 +193,7 @@
     "testPlaying": "Se redă vocea ta…",
     "musicQuality": "Calitate pentru muzică",
     "musicQualityHint": "Optimizează encoderul pentru muzică și oprește suprimarea zgomotului și volumul automat. Merge cel mai bine cu push-to-talk.",
+    "voiceQuality": "Calitatea vocii",
     "bitrate": "Rată de biți",
     "bitrateMax": "Max.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -268,7 +279,7 @@
     "keyMissing": "Setează o tastă, altfel nu te aude nimeni.",
     "keyRejected": "Tasta nu poate fi folosită. Încearcă alta, eventual cu Ctrl, Alt sau Shift.",
     "keyNotConfirmed": "Desktopul nu a confirmat comanda rapidă. Încearcă din nou și acceptă dialogul sistemului sau atribuie tasta în setările de comenzi rapide ale desktopului.",
-    "processing": "Procesare și calitate",
+    "soundOfVoice": "Sunetul vocii tale",
     "noiseSuppression": "Suprimarea zgomotului",
     "noiseSuppressionHint": "Filtrează zgomotul de fundal, cum ar fi tastaturile și ventilatoarele.",
     "noiseChoice": {
@@ -513,52 +524,69 @@
   },
   "sounds": {
     "title": "Sunete",
-    "explanation": "Sunete scurte redate la aceste evenimente.",
     "theme": "Temă de sunete",
     "themeClassic": "Clasică",
     "themeRich": "Bogată",
-    "preview": "Ascultă",
     "previewHint": "Bogată are sunete mai pline, Clasică tonuri scurte și simple. Previzualizarea se aude cât timp ești pe un canal de voce.",
-    "joinLeave": "Cineva intră sau iese din canalul tău",
-    "voiceJoin": "Intri într-un canal de voce",
-    "selfMute": "Îți oprești sau pornești microfonul",
-    "selfDeaf": "Îți oprești sau pornești sunetul",
-    "hangUp": "Te deconectezi de la un server",
-    "quit": "Închizi Mumcord în timp ce ești într-un canal vocal",
-    "channelSwitch": "Treci pe alt canal în timp ce ești pe voce",
-    "kicked": "Ești dat afară de pe un server",
-    "banned": "Primești interdicție pe un server",
-    "messages": "Mesaj nou într-un canal urmărit sau într-un chat privat",
-    "mention": "Sunet când ești menționat",
-    "mentionNotify": "Notificare când ești menționat",
-    "partyStarted": "Cineva pornește o vizionare comună pe canalul tău",
-    "partyJoined": "Cineva se alătură vizionării tale comune",
-    "partyLeft": "Cineva părăsește vizionarea ta comună",
-    "shareStarted": "Cineva începe să partajeze ecranul pe canalul tău",
-    "shareStopped": "O partajare de ecran de pe canalul tău se încheie",
-    "viewerStarted": "Cineva începe să urmărească partajarea ta de ecran",
-    "viewerStopped": "Cineva nu mai urmărește partajarea ta de ecran"
+    "builtIn": "Încorporat",
+    "previewTheme": "Previzualizează {{theme}}",
+    "volume": "Volumul notificărilor",
+    "volumeHint": "Cât de tare sunt aceste sunete, separat de voci."
   },
-  "notifications": {
-    "title": "Notificări",
-    "explanation": "Cum te anunță Mumcord despre mesajele noi și despre ce se întâmplă pe serverele tale. Fiecare tip are alegerea lui.",
-    "messages": "Mesaje noi",
-    "messagesHint": "Canalul tău, canalele urmărite și conversațiile private",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Oprit",
-      "inApp": "În aplicație",
-      "desktop": "Sistem",
-      "both": "Ambele"
+      "both": "Ambele",
+      "notification": "Notificare",
+      "sound": "Sunet"
     },
-    "modesHint": "În aplicație: un mic pop-up în Mumcord cât timp e în prim-plan. Sistem: o notificare de la sistemul tău de operare. Ambele: pop-up-ul cât timp Mumcord e în prim-plan, altfel o notificare de sistem. Nu se afișează nimic pentru conversația pe care o vezi sau în timpul Nu deranja.",
-    "activityTitle": "Notificări de activitate",
-    "activity": {
-      "screenShare": "Cineva începe o partajare de ecran",
-      "watchParty": "Cineva începe o vizionare comună",
+    "label": {
+      "channelJoins": "Cineva intră sau iese din canalul tău",
+      "voiceJoin": "Intri într-un canal de voce",
+      "channelSwitch": "Treci pe alt canal în timp ce ești pe voce",
+      "selfMute": "Îți oprești sau pornești microfonul",
+      "selfDeafen": "Îți oprești sau pornești sunetul",
+      "hangUp": "Te deconectezi de la un server",
+      "quit": "Închizi Mumcord în timp ce ești într-un canal vocal",
+      "partyStarted": "Cineva pornește o vizionare comună pe canalul tău",
+      "partyJoined": "Cineva se alătură vizionării tale comune",
+      "partyLeft": "Cineva părăsește vizionarea ta comună",
+      "shareStarted": "Cineva începe să partajeze ecranul pe canalul tău",
+      "shareStopped": "O partajare de ecran de pe canalul tău se încheie",
+      "viewerStarted": "Cineva începe să urmărească partajarea ta de ecran",
+      "viewerStopped": "Cineva nu mai urmărește partajarea ta de ecran",
+      "kicked": "Ești dat afară de pe un server",
+      "banned": "Primești interdicție pe un server",
       "pluginActivity": "Cineva începe o activitate de plugin",
       "pluginEvent": "Evenimente ale pluginurilor",
-      "joins": "Cineva se conectează, pleacă sau schimbă canalul"
+      "message": "Mesaj nou în canalul tău, într-un canal urmărit sau într-un chat privat",
+      "mention": "Cineva te menționează",
+      "serverPresence": "Cineva se conectează la server, pleacă sau schimbă canalul",
+      "cameraStarted": "Cineva pornește camera în canalul tău",
+      "cameraStopped": "Cineva oprește camera în canalul tău",
+      "ownCameraStarted": "Începi să îți partajezi camera",
+      "ownCameraStopped": "Încetezi să îți partajezi camera"
+    },
+    "title": "Evenimente",
+    "reset": "Resetează la valorile implicite",
+    "hint": "Pentru fiecare eveniment: o fereastră pop-up în Mumcord (Notificare), un sunet scurt, ambele sau nimic. „Notificare de sistem” îl afișează și din sistemul tău de operare cât timp Mumcord e în fundal. Pentru chatul la care te uiți nu se afișează nimic.",
+    "headEvent": "Eveniment",
+    "headWith": "Notifică prin",
+    "headSystem": "În afara Mumcord",
+    "system": "Notificare de sistem",
+    "preview": "Previzualizare: {{event}}",
+    "groups": {
+      "messages": "Mesaje",
+      "people": "Persoane",
+      "voice": "Vocea ta",
+      "watchParty": "Vizionare comună",
+      "sharing": "Partajarea ecranului și a camerei",
+      "plugins": "Pluginuri",
+      "moderation": "Moderare"
     }
+  },
+  "notifications": {
+    "title": "Notificări"
   },
   "overlay": {
     "corner": {
@@ -1531,7 +1559,7 @@
       "stopReading": "Oprește citirea cu voce tare"
     },
     "pushToTalkHint": "Transmite cât ții tastele apăsate",
-    "pushToTalkOff": "Folosit când modul de vorbire din Voce este push-to-talk",
+    "pushToTalkOff": "Folosit când modul de vorbire din Microfon este push-to-talk",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Canal rădăcină",
     "notSet": "Nesetat",
@@ -1939,5 +1967,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Avansat",
+    "microphone": "Conectează-mă cu microfonul oprit până intru într-un canal · Comenzi rapide · Control de la distanță",
+    "audio": "Sunetul videoclipurilor (mai încet cât vorbesc alții) · Canale ascultate (nivel cât vorbește canalul meu)"
   }
 }

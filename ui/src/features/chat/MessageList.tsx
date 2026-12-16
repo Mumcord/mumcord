@@ -1612,7 +1612,7 @@ function SyncStatus({ log }: { log: ConversationLog }) {
             type="button"
             className="chat-list__link"
             onClick={() => {
-              openSettingsSection("chatNotifications");
+              openSettingsSection("chat");
             }}
           >
             {t("list.syncOwnLimitSetting")}

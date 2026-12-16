@@ -23,7 +23,7 @@ What exists today, found while checking the code:
 
 ### 2.1 In scope (milestone 0.12.0)
 
-- A new settings card "Other applications" under Settings → Voice & Audio, next to "Video sound": switch, "Lowered volume" slider, "Also lower them while I talk", "Never lower these apps" with an exclusions list, and a per-platform note.
+- A new settings card "Other applications" under Settings → Voice & Audio (since 0.14.0 Settings → Audio, #1117), next to "Video sound": switch, "Lowered volume" slider, "Also lower them while I talk", "Never lower these apps" with an exclusions list, and a per-platform note.
 - Lowering and restoring other applications' volume on Linux (PipeWire or PulseAudio) and Windows.
 - Reliable restore: on talk end, on leaving voice, on quit, when the setting is turned off, and at the next start after a crash or a kill.
 - The card in its "Not available" state on macOS, FreeBSD and wherever the sound system cannot be reached.
@@ -86,7 +86,7 @@ Everyone can use it; no server permission is involved and nothing is sent to the
 
 ### 5.1 The card (mockup state 1 and 4)
 
-Settings → Voice & Audio gets a new card "Other applications" (speaker icon) in the same grid cell as "Video sound", above it, as drawn:
+Settings → Voice & Audio (since 0.14.0 Settings → Audio, #1117) gets a new card "Other applications" (speaker icon) in the same grid cell as "Video sound", above it, as drawn:
 
 - Switch "Lower other apps while people talk", description "Music, games and other programs get quieter while someone in your voice channel talks."
 - "Lowered volume" slider with the value "30 %", disabled while the switch is off.

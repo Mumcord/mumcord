@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Fildeling",
-    "new": "Ny",
     "receive": "Motta filer fra andre Mumcord-brukere",
     "receiveHint": "Filer kommer fra avsenderen mens vedkommende er pålogget. Blokkerte personer kan ikke sende deg filer.",
     "maxSize": "Maksimal filstørrelse",

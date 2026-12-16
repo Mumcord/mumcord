@@ -2,8 +2,8 @@ import type {
   PositionalSettings,
   PrivateMessageSettings,
   SetupPreset,
+  NotifyEvent,
   Settings,
-  SoundSettings,
 } from "../../api";
 import {
   applyPreset,
@@ -15,6 +15,7 @@ import {
 } from "../wizard/presets";
 import type { SectionId } from "./sectionIds";
 import { updateModeOf } from "../updates/updateMode";
+import { ALL_EVENTS } from "../notifications/events";
 
 /**
  * "Changed" badges, the sidebar dots and "Reset section" (#161). Every setting the Settings
@@ -65,17 +66,18 @@ function top(
   };
 }
 
-function sound(key: keyof SoundSettings): TrackedSetting {
+/** One event of Settings → Notifications (#1115): its choice and its system checkbox. */
+function event(key: NotifyEvent): TrackedSetting {
   return {
-    id: `sounds.${key}`,
-    section: "voiceAudio",
-    label: `sounds.${key}`,
-    read: (draft) => draft.settings.sounds[key],
+    id: `events.${key}`,
+    section: "notifications",
+    label: `events.label.${key}`,
+    read: (draft) => draft.settings.events[key],
     copy: (draft, from) => ({
       ...draft,
       settings: {
         ...draft.settings,
-        sounds: { ...draft.settings.sounds, [key]: from.settings.sounds[key] },
+        events: { ...draft.settings.events, [key]: from.settings.events[key] },
       },
     }),
   };
@@ -84,7 +86,7 @@ function sound(key: keyof SoundSettings): TrackedSetting {
 function positional(key: keyof PositionalSettings, label: string): TrackedSetting {
   return {
     id: `positional.${key}`,
-    section: "gaming",
+    section: "audio",
     label,
     ...(key === "enabled" ? { beta: true } : {}),
     read: (draft) => draft.settings.positional[key],
@@ -106,7 +108,7 @@ function privateMessages(
 ): TrackedSetting {
   return {
     id: `privateMessages.${key}`,
-    section: "chatNotifications",
+    section: "chat",
     label,
     preset: `privateMessages.${key}`,
     read: (draft) => draft.settings.privateMessages[key],
@@ -122,28 +124,6 @@ function privateMessages(
     }),
   };
 }
-
-const SOUND_KEYS: readonly (keyof SoundSettings)[] = [
-  "joinLeave",
-  "voiceJoin",
-  "selfMute",
-  "selfDeaf",
-  "hangUp",
-  "quit",
-  "channelSwitch",
-  "messages",
-  "mention",
-  "mentionNotify",
-  "partyStarted",
-  "partyJoined",
-  "partyLeft",
-  "shareStarted",
-  "shareStopped",
-  "viewerStarted",
-  "viewerStopped",
-  "kicked",
-  "banned",
-];
 
 /** Every tracked setting, in the order the groups and cards show them. */
 export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
@@ -162,43 +142,41 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   top("general", "accessibility.announcements", ["announcements"]),
   top("general", "accessibility.skipLinks", ["skipLinks"]),
   top("account", "profile.sendToNew", ["sendDefaultAvatar"]),
-  top("account", "nowPlaying.switch", ["nowPlaying"], { preset: "nowPlaying" }),
-  top("account", "nowGaming.switch", ["nowGaming"], { preset: "nowGaming" }),
-  top("voiceAudio", "audio.input", ["inputDevice"]),
-  top("voiceAudio", "audio.output", ["outputDevice"]),
-  top("voiceAudio", "voice.talkModeLegend", ["talkMode"]),
-  top("voiceAudio", "voice.sensitivityLegend", ["voiceActivation", "voiceThresholdDbfs"]),
-  top("voiceAudio", "voice.compatMode", ["pttCompatibilityMode"]),
-  top("voiceAudio", "voice.mouseToggle", ["allowMouseButtons"]),
-  top("voiceAudio", "voice.noiseSuppression", ["noiseSuppression", "noiseSuppressionBackend"]),
-  top("voiceAudio", "voice.echoCancellation", ["echoCancellation"]),
-  top("voiceAudio", "voice.echoReference", ["systemEchoReference"]),
-  top("voiceAudio", "voice.autoGain", ["autoGain"]),
-  top("voiceAudio", "audio.musicQuality", ["musicQuality"]),
-  top("voiceAudio", "audio.lowLatency", ["lowLatency"]),
-  top("voiceAudio", "audio.bitrate", ["bitrateKbps"]),
-  top("voiceAudio", "voice.connectMuted", ["connectMuted"]),
-  top("voiceAudio", "remoteControl.allow", ["remoteControl"]),
-  top("voiceAudio", "remoteControl.microphone", ["remoteControlMicrophone"]),
-  top("voiceAudio", "remoteControl.talkLimit", ["remoteTalkLimitSecs"]),
-  top("voiceAudio", "remoteControl.notice", ["remoteControlNotice"]),
-  top("voiceAudio", "otherApps.lower", ["otherAppsDucking"]),
-  top("voiceAudio", "otherApps.level", ["otherAppsDuckingPercent"]),
-  top("voiceAudio", "otherApps.alsoSelf", ["otherAppsDuckingSelf"]),
-  top("voiceAudio", "otherApps.never", ["otherAppsDuckingExclusions"]),
-  top("voiceAudio", "audio.ducking", ["videoDucking"]),
-  top("voiceAudio", "audio.duckingLevel", ["videoDuckingPercent"]),
-  top("voiceAudio", "audio.listenLevel", ["listenDuckingPercent"]),
-  top("voiceAudio", "sounds.theme", ["soundTheme"]),
-  ...SOUND_KEYS.map(sound),
-  top("chatNotifications", "notifications.messages", ["notifications"]),
-  top("chatNotifications", "notifications.activityTitle", ["activityNotify"]),
+  top("microphone", "audio.input", ["inputDevice"]),
+  top("audio", "audio.outputDevice", ["outputDevice"]),
+  top("audio", "audio.volume", ["outputVolumePercent"]),
+  top("microphone", "voice.talkModeLegend", ["talkMode"]),
+  top("microphone", "voice.sensitivityLegend", ["voiceActivation", "voiceThresholdDbfs"]),
+  top("microphone", "voice.compatMode", ["pttCompatibilityMode"]),
+  top("microphone", "voice.mouseToggle", ["allowMouseButtons"]),
+  top("microphone", "voice.noiseSuppression", ["noiseSuppression", "noiseSuppressionBackend"]),
+  top("microphone", "voice.echoCancellation", ["echoCancellation"]),
+  top("microphone", "voice.echoReference", ["systemEchoReference"]),
+  top("microphone", "voice.autoGain", ["autoGain"]),
+  top("audio", "audio.musicQuality", ["musicQuality"]),
+  top("audio", "audio.lowLatency", ["lowLatency"]),
+  top("audio", "audio.bitrate", ["bitrateKbps"]),
+  top("microphone", "voice.connectMuted", ["connectMuted"]),
+  top("microphone", "remoteControl.allow", ["remoteControl"]),
+  top("microphone", "remoteControl.microphone", ["remoteControlMicrophone"]),
+  top("microphone", "remoteControl.talkLimit", ["remoteTalkLimitSecs"]),
+  top("microphone", "remoteControl.notice", ["remoteControlNotice"]),
+  top("audio", "otherApps.lower", ["otherAppsDucking"]),
+  top("audio", "otherApps.level", ["otherAppsDuckingPercent"]),
+  top("audio", "otherApps.alsoSelf", ["otherAppsDuckingSelf"]),
+  top("audio", "otherApps.never", ["otherAppsDuckingExclusions"]),
+  top("audio", "audio.ducking", ["videoDucking"]),
+  top("audio", "audio.duckingLevel", ["videoDuckingPercent"]),
+  top("audio", "audio.listenLevel", ["listenDuckingPercent"]),
+  top("notifications", "sounds.theme", ["soundTheme"]),
+  top("notifications", "sounds.volume", ["notificationVolume"]),
+  ...ALL_EVENTS.map(event),
   top("privacy", "activityHistory.keep", ["keepActivityHistory"], {
     preset: "keepActivityHistory",
   }),
   {
     id: "dndFollowSystem",
-    section: "chatNotifications",
+    section: "notifications",
     label: "dnd.follow",
     preset: "dndFollowSystem",
     read: (draft) => draft.dndFollowSystem,
@@ -208,18 +186,20 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   privateMessages("keepRequests", "privateMessages.keepRequests"),
   privateMessages("allowCurrentChannel", "privateMessages.currentChannel"),
   privateMessages("allowAccepted", "privateMessages.accepted"),
-  top("chatNotifications", "localMutes.switch", ["forgetLocalMutesOnStart"]),
-  top("chatNotifications", "blocked.messagesTitle", ["blockedMessages"]),
-  top("chatNotifications", "history.autoDelete", ["historyMaxAgeDays"]),
+  top("chat", "localMutes.switch", ["forgetLocalMutesOnStart"]),
+  top("chat", "blocked.messagesTitle", ["blockedMessages"]),
+  top("chat", "history.autoDelete", ["historyMaxAgeDays"]),
   top("privacy", "p2p.title", ["p2pMode"], { preset: "p2pMode" }),
   top("privacy", "helpImprove.install", ["telemetryInstall"]),
   top("privacy", "helpImprove.metrics", ["telemetryMetrics"]),
   top("privacy", "privacyDirect.allow", ["allowDirectConnections"]),
-  top("privacy", "linkPreviews.switch", ["linkPreviews"], { preset: "linkPreviews" }),
-  top("privacy", "previewCache.after", ["previewCacheDays"]),
-  top("privacy", "fullImages.offer", ["offerFullImages"], { preset: "offerFullImages" }),
-  top("privacy", "fullImages.load", ["loadFullImages"], { preset: "loadFullImages" }),
-  top("privacy", "historySharing.switch", ["historySharing"], { preset: "historySharing" }),
+  top("sharing", "nowPlaying.switch", ["nowPlaying"], { preset: "nowPlaying" }),
+  top("sharing", "nowGaming.switch", ["nowGaming"], { preset: "nowGaming" }),
+  top("sharing", "historySharing.switch", ["historySharing"], { preset: "historySharing" }),
+  top("sharing", "linkPreviews.switch", ["linkPreviews"], { preset: "linkPreviews" }),
+  top("sharing", "fullImages.offer", ["offerFullImages"], { preset: "offerFullImages" }),
+  top("sharing", "fullImages.load", ["loadFullImages"], { preset: "loadFullImages" }),
+  top("sharing", "previewCache.after", ["previewCacheDays"]),
   top("screenSharing", "screenShare.resolution", ["screenResolution"]),
   top("screenSharing", "screenShare.fps", ["screenFps"]),
   top("screenSharing", "screenShare.optimize", ["screenOptimize"]),

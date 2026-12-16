@@ -34,7 +34,7 @@ export function summaryLines(settings: Settings, t: TFunction<"settings">): Summ
           : "privacySummary.telemetryOff";
   return [
     {
-      target: { section: "chatNotifications", group: "privateMessages.title" },
+      target: { section: "chat", group: "privateMessages.title" },
       text: t("privacySummary.messages", {
         rule: t(`privateMessages.${settings.privateMessages.rule}`),
       }),
@@ -44,7 +44,7 @@ export function summaryLines(settings: Settings, t: TFunction<"settings">): Summ
       text: t(p2p),
     },
     {
-      target: { section: "privacy", group: "externalContent.title" },
+      target: { section: "sharing", group: "externalContent.title" },
       text: `${t(settings.linkPreviews ? "privacySummary.externalOn" : "privacySummary.externalOff")} ${t(
         settings.offerFullImages || settings.loadFullImages
           ? "privacySummary.imagesOn"
@@ -52,11 +52,11 @@ export function summaryLines(settings: Settings, t: TFunction<"settings">): Summ
       )}`,
     },
     {
-      target: { section: "privacy", group: "historySharing.title" },
+      target: { section: "sharing", group: "historySharing.title" },
       text: t(settings.historySharing ? "privacySummary.historyOn" : "privacySummary.historyOff"),
     },
     {
-      target: { section: "account", group: "nowPlaying.title" },
+      target: { section: "sharing", group: "nowPlaying.title" },
       text: t(sharing),
     },
     {

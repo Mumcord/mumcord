@@ -8,7 +8,7 @@ import { $, browser, expect } from "@wdio/globals";
 import { app, repoRoot, testenv } from "../../helpers/index.ts";
 import { run } from "../../helpers/run.ts";
 import { addAndConnect, completeWizard, joinIfReadOnly } from "../../helpers/voice-ui.ts";
-import { openSettingsGroup } from "../../helpers/settings-ui.ts";
+import { openSettingsAdvanced, openSettingsGroup } from "../../helpers/settings-ui.ts";
 
 const ME = "HotkeyQA";
 
@@ -43,7 +43,8 @@ describe("global hotkeys (AC-3.59, #64)", () => {
   });
 
   it("shows the defaults under the rows and assigns a key to mute", async () => {
-    await openSettingsGroup("Voice & Audio");
+    await openSettingsGroup("Microphone");
+    await openSettingsAdvanced();
     // Nothing is stored yet: the fields show their defaults (issue #584).
     expect(await keyField("Push-to-talk").getText()).toContain("Not set");
     expect(await hotkeyRow("Push-to-talk").getText()).toContain("Default: none");

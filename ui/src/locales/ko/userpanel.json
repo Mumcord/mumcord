@@ -74,6 +74,10 @@
     "theme_light": "라이트",
     "nowGaming": "플레이 중인 게임 공유",
     "nowGamingHint": "다른 사람에게 현재 게임이 보임",
+    "receiveFiles": "파일 받기",
+    "receiveFilesHint": "다른 Mumcord 사용자가 나에게 파일을 보낼 수 있음",
+    "historySharing": "내 채널 기록 공유",
+    "historySharingHint": "다른 사람이 내 채널 메시지를 가져올 수 있음",
     "unavailable": "이 시스템에서는 사용할 수 없음",
     "editProfile": "프로필 편집",
     "editProfileHint": "이름, 아바타, 코멘트",
@@ -109,6 +113,7 @@
     "talk_continuous": "항상 켜짐",
     "notifications": "알림",
     "sharing": "공유",
+    "sharingSettings": "공유 설정",
     "appearance": "모양",
     "account": "계정"
   },

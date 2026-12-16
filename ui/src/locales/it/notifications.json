@@ -83,5 +83,24 @@
   "suppressionFallback": {
     "title": "Soppressione del rumore troppo lenta",
     "text": "Al momento è troppo lenta su questo computer. Si usa «{{standard}}» finché non riesce a stare al passo."
+  },
+  "event": {
+    "someone": "Qualcuno",
+    "userJoined": "{{name}} è entrato nel tuo canale",
+    "userLeft": "{{name}} è uscito dal tuo canale",
+    "voiceJoin": "Sei entrato in {{channel}}",
+    "channelSwitch": "Sei passato a {{channel}}",
+    "hangUp": "Ti sei disconnesso",
+    "partyJoined": "{{name}} si è unito alla tua visione di gruppo",
+    "partyLeft": "{{name}} ha lasciato la tua visione di gruppo",
+    "shareStopped": "{{name}} ha smesso di condividere lo schermo",
+    "viewerStarted": "{{name}} ha iniziato a guardare la tua condivisione schermo",
+    "viewerStopped": "{{name}} ha smesso di guardare la tua condivisione schermo",
+    "cameraStarted": "{{name}} ha acceso la fotocamera",
+    "cameraStopped": "{{name}} ha spento la fotocamera",
+    "ownCameraStarted": "Hai iniziato a condividere la fotocamera",
+    "ownCameraStopped": "Hai smesso di condividere la fotocamera",
+    "kicked": "Sei stato espulso dal server",
+    "banned": "Sei stato bandito dal server"
   }
 }

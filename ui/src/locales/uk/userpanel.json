@@ -74,6 +74,10 @@
     "theme_light": "Світла",
     "nowGaming": "Показувати гру, в яку я граю",
     "nowGamingHint": "Інші бачать твою поточну гру",
+    "receiveFiles": "Отримувати файли",
+    "receiveFilesHint": "Інші користувачі Mumcord можуть надсилати тобі файли",
+    "historySharing": "Ділитися історією мого каналу",
+    "historySharingHint": "Інші можуть отримати повідомлення твоїх каналів",
     "unavailable": "Недоступно в цій системі",
     "editProfile": "Редагувати профіль",
     "editProfileHint": "Ім’я, аватар і коментар",
@@ -109,6 +113,7 @@
     "talk_continuous": "Завжди",
     "notifications": "Сповіщення",
     "sharing": "Поширення",
+    "sharingSettings": "Налаштування поширення",
     "appearance": "Вигляд",
     "account": "Обліковий запис"
   },

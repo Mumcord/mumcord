@@ -65,6 +65,8 @@ enum Command {
     Forget(Arc<str>),
     /// Notification samples to sum in while plugin sounds play.
     Notification(Vec<f32>),
+    /// A settings preview (#1115): replaces the preview that still plays.
+    Preview(Vec<f32>),
     /// Audio closed: drop everything that plays.
     Reset,
 }
@@ -180,6 +182,13 @@ impl PluginSounds {
     /// Sums notification samples into the plugin-sound mix.
     pub fn notification(&self, samples: &[f32]) {
         self.send_if_running(Command::Notification(samples.to_vec()));
+    }
+
+    /// Plays a settings preview, stopping the previous one (#1115). Summed in at unity like the
+    /// notification sounds, whatever the plugin-sound volume, mute or deaf state.
+    pub fn preview(&self, samples: Vec<f32>) {
+        self.shared.active.store(true, Ordering::Release);
+        self.send(Command::Preview(samples));
     }
 
     /// Feeds an engine event: talk changes drive the ducking.
@@ -349,6 +358,7 @@ impl Worker {
                 self.decoded.remove(&plugin);
             }
             Command::Notification(samples) => self.mixer.notification(&samples),
+            Command::Preview(samples) => self.mixer.preview = samples.into(),
             Command::Reset => self.mixer = Mixer::default(),
         }
     }
@@ -387,6 +397,8 @@ struct Mixer {
     /// Oldest first.
     voices: VecDeque<Voice>,
     notifications: VecDeque<f32>,
+    /// The settings preview that plays (#1115); a new one replaces it.
+    preview: VecDeque<f32>,
     /// The gain of the last chunk's end; the next chunk ramps from it to avoid clicks.
     gain: f32,
 }
@@ -413,7 +425,7 @@ impl Mixer {
     }
 
     fn idle(&self) -> bool {
-        self.voices.is_empty() && self.notifications.is_empty()
+        self.voices.is_empty() && self.notifications.is_empty() && self.preview.is_empty()
     }
 
     /// Writes the next chunk into `out` with the plugin sounds at `target` gain (ramped from
@@ -437,6 +449,12 @@ impl Mixer {
         self.gain = if self.voices.is_empty() { 0.0 } else { target };
         for dst in out.iter_mut() {
             match self.notifications.pop_front() {
+                Some(s) => *dst += s,
+                None => break,
+            }
+        }
+        for dst in out.iter_mut() {
+            match self.preview.pop_front() {
                 Some(s) => *dst += s,
                 None => break,
             }
@@ -703,6 +721,30 @@ mod tests {
             mixer.fill(&mut out, 0.0) < 1e-6,
             "no ramp from the last sound's gain"
         );
+    }
+
+    #[test]
+    fn a_new_preview_replaces_the_one_that_plays() {
+        let mut worker = Worker::new(
+            Arc::new(Shared {
+                volume: AtomicU8::new(0),
+                muted: AtomicBool::new(true),
+                deaf: AtomicBool::new(true),
+                talking: AtomicBool::new(false),
+                active: AtomicBool::new(false),
+                peak: AtomicU32::new(0),
+            }),
+            Arc::new(Box::new(|_: &[f32]| true)),
+            mpsc::channel().1,
+        );
+        worker.handle(Command::Preview(vec![0.5; CHUNK * 3]));
+        let mut out = vec![0.0; CHUNK];
+        worker.mixer.fill(&mut out, 0.0);
+        assert!(out.iter().all(|s| (s - 0.5).abs() < 1e-6), "muted and deaf");
+        worker.handle(Command::Preview(vec![-0.25; CHUNK]));
+        worker.mixer.fill(&mut out, 0.0);
+        assert!(out.iter().all(|s| (s + 0.25).abs() < 1e-6));
+        assert!(worker.mixer.idle(), "the first preview's rest is gone");
     }
 
     #[test]

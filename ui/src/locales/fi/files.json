@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Tiedostojen jako",
-    "new": "Uusi",
     "receive": "Vastaanota tiedostoja muilta Mumcord-käyttäjiltä",
     "receiveHint": "Tiedostot tulevat lähettäjältä, kun tämä on paikalla. Estetyt henkilöt eivät voi lähettää sinulle tiedostoja.",
     "maxSize": "Tiedoston enimmäiskoko",

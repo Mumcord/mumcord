@@ -97,7 +97,7 @@ describe("Changed badges and Reset section", () => {
 
   it("shows Recommended next to the recommended choices", async () => {
     renderScreen();
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     expect(screen.getByRole("radio", { name: /^Voice activation.* Recommended$/ })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Standard Recommended" })).toBeInTheDocument();
   });
@@ -135,6 +135,7 @@ describe("Active preset card", () => {
     });
     expect(card).toHaveTextContent("No changes since setup");
     // Compared with the preset now, so the preset's own value is not "changed".
+    await openSection("Sharing");
     expect(screen.getByRole("switch", { name: "Share what I'm listening to" })).toBeChecked();
 
     fireEvent.click(screen.getByRole("switch", { name: "Share what I'm listening to" }));
@@ -185,6 +186,9 @@ describe("Beta features card", () => {
       "aria-selected",
       "true",
     );
+    expect(await screen.findByRole("region", { name: /^Game plugins/ })).toBeInTheDocument();
+    // Positional audio moved to the Audio page (#1117), still with its Beta badge.
+    fireEvent.click(screen.getByRole("tab", { name: "Audio" }));
     expect(
       await screen.findByRole("switch", { name: "Positional audio Beta feature Changed" }),
     ).toBeChecked();
@@ -200,9 +204,21 @@ describe("Privacy summary", () => {
     expect(card).toHaveTextContent("Your IP address stays hidden");
     expect(card).toHaveTextContent("History sync is");
     fireEvent.click(within(card).getByRole("button", { name: "Change: Private messages" }));
-    expect(await screen.findByRole("tab", { name: "Chat & Notifications" })).toHaveAttribute(
+    expect(await screen.findByRole("tab", { name: "Chat" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
+  });
+
+  it("links the shared things to the Sharing page (#1118)", async () => {
+    renderScreen();
+    await openSection("Privacy & Connections");
+    const card = screen.getByRole("region", { name: /^Privacy summary/ });
+    fireEvent.click(within(card).getByRole("button", { name: "Change: History sync" }));
+    expect(await screen.findByRole("tab", { name: "Sharing" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(await screen.findByRole("region", { name: /^History sync/ })).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-// Screenshots of feature 15, AC-15.8 (issue #872): Settings → Chat & Notifications with the
+// Screenshots of feature 15, AC-15.8 (issue #872): Settings → Chat with the
 // "Local mutes" group (switch "Forget local mutes when Mumcord starts") directly above
 // "Blocked users", in dark and light.
 //
@@ -29,7 +29,7 @@ describe("screenshots: Local mutes settings group (AC-15.8)", function () {
 
   it("shoots the group in dark and light", async () => {
     await both("15-local-mutes", async () => {
-      await openSettingsGroup("Chat & Notifications");
+      await openSettingsGroup("Chat");
       await scrollToText("Local mutes");
     });
   });

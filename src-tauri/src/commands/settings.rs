@@ -487,41 +487,6 @@ pub enum LogLevel {
     Debug,
 }
 
-/// Which message notifications are shown (FR-1.48c, QA.16).
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum NotificationMode {
-    /// In-app toasts only, while the window has focus.
-    InApp,
-    /// System notifications only, also while the window has focus.
-    Desktop,
-    /// Toasts while the window has focus, system notifications otherwise.
-    Both,
-    Off,
-}
-
-impl From<store::NotificationMode> for NotificationMode {
-    fn from(mode: store::NotificationMode) -> Self {
-        match mode {
-            store::NotificationMode::InApp => Self::InApp,
-            store::NotificationMode::Desktop => Self::Desktop,
-            store::NotificationMode::Both => Self::Both,
-            store::NotificationMode::Off => Self::Off,
-        }
-    }
-}
-
-impl From<NotificationMode> for store::NotificationMode {
-    fn from(mode: NotificationMode) -> Self {
-        match mode {
-            NotificationMode::InApp => Self::InApp,
-            NotificationMode::Desktop => Self::Desktop,
-            NotificationMode::Both => Self::Both,
-            NotificationMode::Off => Self::Off,
-        }
-    }
-}
-
 /// Which set of notification sounds plays (#325).
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
@@ -548,77 +513,6 @@ impl From<SoundTheme> for store::SoundTheme {
             SoundTheme::Rich => Self::Rich,
         }
     }
-}
-
-/// How each kind of activity-feed event notifies (#597, #660), with the same choices as
-/// messages. Every kind starts as `inApp`.
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ActivityNotifySettings {
-    /// Someone connected, left or moved channel.
-    pub joins: NotificationMode,
-    pub screen_share: NotificationMode,
-    pub watch_party: NotificationMode,
-    pub plugin_activity: NotificationMode,
-    /// Events a plugin pushes to the feed.
-    pub plugin_event: NotificationMode,
-}
-
-impl From<store::ActivityNotifySettings> for ActivityNotifySettings {
-    fn from(s: store::ActivityNotifySettings) -> Self {
-        Self {
-            joins: s.joins.into(),
-            screen_share: s.screen_share.into(),
-            watch_party: s.watch_party.into(),
-            plugin_activity: s.plugin_activity.into(),
-            plugin_event: s.plugin_event.into(),
-        }
-    }
-}
-
-impl From<ActivityNotifySettings> for store::ActivityNotifySettings {
-    fn from(s: ActivityNotifySettings) -> Self {
-        Self {
-            joins: s.joins.into(),
-            screen_share: s.screen_share.into(),
-            watch_party: s.watch_party.into(),
-            plugin_activity: s.plugin_activity.into(),
-            plugin_event: s.plugin_event.into(),
-        }
-    }
-}
-
-/// Notification sound toggles per event (FR-1.27).
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct SoundSettings {
-    pub join_leave: bool,
-    pub self_mute: bool,
-    pub self_deaf: bool,
-    pub messages: bool,
-    /// The "ping" when a message mentions you, in place of the message sound (QA.41).
-    pub mention: bool,
-    /// A mention is announced as such in notifications (QA.41).
-    pub mention_notify: bool,
-    /// You join a channel for voice yourself (QA.23).
-    pub voice_join: bool,
-    /// You disconnect from a server yourself (QA.19).
-    pub hang_up: bool,
-    /// You quit Mumcord while in a voice channel (#325).
-    pub quit: bool,
-    /// You switch to another channel while in voice (#325).
-    pub channel_switch: bool,
-    pub party_started: bool,
-    pub party_joined: bool,
-    pub party_left: bool,
-    pub share_started: bool,
-    pub share_stopped: bool,
-    pub viewer_started: bool,
-    pub viewer_stopped: bool,
-    /// The server kicks you (#205).
-    pub kicked: bool,
-    /// The server bans you (#205).
-    pub banned: bool,
 }
 
 /// Positional audio (FR-1.41): voices of people in the same game placed in 3D.
@@ -849,13 +743,13 @@ pub struct Settings {
     pub other_apps_ducking_exclusions: Vec<String>,
     /// "Sound theme: Classic / Rich" (default classic, #339).
     pub sound_theme: SoundTheme,
-    pub sounds: SoundSettings,
+    /// "Notification volume" in percent, 0–100 (default 100, #1115).
+    pub notification_volume: u8,
     /// Read aloud (spec 22).
     pub read_aloud: super::read_aloud::ReadAloudSettings,
-    /// "Notifications: In-app / Desktop / Both / Off" (default both, FR-1.48c).
-    pub notifications: NotificationMode,
-    /// Activity events that notify (#597).
-    pub activity_notify: ActivityNotifySettings,
+    /// How each event notifies: Off, Notification, Sound or Both, and whether as a system
+    /// notification too (Settings → Notifications, #1115).
+    pub events: super::events::EventSettings,
     /// "Keep activity history after a restart" (#661); off by default.
     pub keep_activity_history: bool,
     pub close_behaviour: CloseBehaviour,
@@ -1083,30 +977,9 @@ impl Settings {
             other_apps_ducking_self: s.other_apps_ducking_self,
             other_apps_ducking_exclusions: s.other_apps_ducking_exclusions.clone(),
             read_aloud: (&s.read_aloud).into(),
-            sounds: SoundSettings {
-                join_leave: s.sounds.user_joined || s.sounds.user_left,
-                self_mute: s.sounds.self_mute,
-                self_deaf: s.sounds.self_deafen,
-                messages: s.sounds.new_message,
-                mention: s.sounds.mention,
-                mention_notify: s.sounds.mention_notify,
-                voice_join: s.sounds.voice_join,
-                hang_up: s.sounds.hang_up,
-                quit: s.sounds.quit,
-                channel_switch: s.sounds.channel_switch,
-                party_started: s.sounds.party_started,
-                party_joined: s.sounds.party_joined,
-                party_left: s.sounds.party_left,
-                share_started: s.sounds.share_started,
-                share_stopped: s.sounds.share_stopped,
-                viewer_started: s.sounds.viewer_started,
-                viewer_stopped: s.sounds.viewer_stopped,
-                kicked: s.sounds.kicked,
-                banned: s.sounds.banned,
-            },
             sound_theme: s.sounds.theme.into(),
-            notifications: s.notifications.into(),
-            activity_notify: s.activity_notify.into(),
+            notification_volume: s.sounds.volume_percent,
+            events: (&s.events).into(),
             keep_activity_history: s.keep_activity_history,
             close_behaviour: match s.close_behaviour {
                 store::CloseBehaviour::Ask => CloseBehaviour::Ask,
@@ -1286,29 +1159,9 @@ impl Settings {
         s.other_apps_ducking_exclusions =
             store::normalize_app_exclusions(self.other_apps_ducking_exclusions.clone());
         s.read_aloud = self.read_aloud.to_store();
-        s.sounds.user_joined = self.sounds.join_leave;
-        s.sounds.user_left = self.sounds.join_leave;
-        s.sounds.self_mute = self.sounds.self_mute;
-        s.sounds.self_deafen = self.sounds.self_deaf;
-        s.sounds.new_message = self.sounds.messages;
-        s.sounds.mention = self.sounds.mention;
-        s.sounds.mention_notify = self.sounds.mention_notify;
-        s.sounds.voice_join = self.sounds.voice_join;
-        s.sounds.hang_up = self.sounds.hang_up;
-        s.sounds.quit = self.sounds.quit;
-        s.sounds.channel_switch = self.sounds.channel_switch;
         s.sounds.theme = self.sound_theme.into();
-        s.sounds.party_started = self.sounds.party_started;
-        s.sounds.party_joined = self.sounds.party_joined;
-        s.sounds.party_left = self.sounds.party_left;
-        s.sounds.share_started = self.sounds.share_started;
-        s.sounds.share_stopped = self.sounds.share_stopped;
-        s.sounds.viewer_started = self.sounds.viewer_started;
-        s.sounds.viewer_stopped = self.sounds.viewer_stopped;
-        s.sounds.kicked = self.sounds.kicked;
-        s.sounds.banned = self.sounds.banned;
-        s.notifications = self.notifications.into();
-        s.activity_notify = self.activity_notify.into();
+        s.sounds.volume_percent = self.notification_volume.min(100);
+        s.events = self.events.into();
         s.keep_activity_history = self.keep_activity_history;
         s.close_behaviour = match self.close_behaviour {
             CloseBehaviour::Ask => store::CloseBehaviour::Ask,
@@ -1693,24 +1546,29 @@ mod tests {
         assert!(!ui.wizard_completed);
         assert_eq!(ui.log_level, LogLevel::Info);
         assert!(ui.send_default_avatar);
-        assert_eq!(ui.notifications, NotificationMode::InApp);
-        assert_eq!(ui.activity_notify.joins, NotificationMode::InApp);
+        assert_eq!(
+            ui.events.message.with,
+            super::super::events::NotifyWith::Both
+        );
+        assert!(!ui.events.message.system);
+        assert_eq!(
+            ui.events.self_mute.with,
+            super::super::events::NotifyWith::Sound
+        );
+        assert_eq!(ui.notification_volume, 100);
         assert!(!ui.keep_activity_history);
         assert_eq!(ui.sound_theme, SoundTheme::Classic);
-        assert!(ui.sounds.channel_switch);
 
         ui.wizard_completed = true;
         ui.talk_mode = TalkMode::PushToTalk;
         ui.ptt_key = Some("Ctrl+A".into());
         ui.voice_activation = VoiceActivation::Manual;
         ui.voice_threshold_dbfs = -25;
-        ui.sounds.join_leave = false;
-        ui.sounds.hang_up = false;
-        ui.sounds.quit = false;
-        ui.sounds.channel_switch = false;
+        ui.events.channel_joins.with = super::super::events::NotifyWith::Notification;
+        ui.events.hang_up.with = super::super::events::NotifyWith::Off;
+        ui.events.quit.system = true;
+        ui.notification_volume = 140;
         ui.sound_theme = SoundTheme::Classic;
-        ui.sounds.share_stopped = false;
-        ui.sounds.banned = false;
         ui.log_level = LogLevel::Debug;
         assert!(ui.log_to_disk && ui.durable_saves);
         assert!(ui.link_previews_on_disk && ui.plugin_registry_cache);
@@ -1764,12 +1622,14 @@ mod tests {
         assert_eq!(too_loud.to_store(&base).voice_threshold_dbfs, 0);
         assert_eq!(stored.enabled_plugins, ["gtav"]);
         assert!(stored.wizard_completed);
-        assert!(!stored.sounds.user_joined && !stored.sounds.user_left);
-        assert!(!stored.sounds.hang_up && stored.sounds.voice_join);
-        assert!(!stored.sounds.quit && !stored.sounds.channel_switch);
+        assert_eq!(
+            stored.events.channel_joins.with,
+            store::NotifyWith::Notification
+        );
+        assert_eq!(stored.events.hang_up.with, store::NotifyWith::Off);
+        assert!(stored.events.quit.system && !stored.events.kicked.system);
         assert_eq!(stored.sounds.theme, store::SoundTheme::Classic);
-        assert!(!stored.sounds.share_stopped && stored.sounds.party_started);
-        assert!(!stored.sounds.banned && stored.sounds.kicked);
+        assert_eq!(stored.sounds.volume_percent, 100, "clamped");
         assert_eq!(stored.log_level, store::LogLevel::Debug);
         assert_eq!(
             stored.input_device, None,
@@ -1779,6 +1639,7 @@ mod tests {
 
         let mut back = Settings::from_store(&stored);
         back.input_device = Some(String::new());
+        ui.notification_volume = 100;
         assert_eq!(back, ui);
     }
 

@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Ruisonderdrukking te traag",
     "text": "Nu te traag op deze computer. ‘{{standard}}’ wordt gebruikt tot het weer lukt."
+  },
+  "event": {
+    "someone": "Iemand",
+    "userJoined": "{{name}} kwam in je kanaal",
+    "userLeft": "{{name}} verliet je kanaal",
+    "voiceJoin": "Je bent {{channel}} binnengegaan",
+    "channelSwitch": "Je bent naar {{channel}} gewisseld",
+    "hangUp": "Je hebt de verbinding verbroken",
+    "partyJoined": "{{name}} is lid geworden van je watchparty",
+    "partyLeft": "{{name}} heeft je watchparty verlaten",
+    "shareStopped": "{{name}} is gestopt met het delen van het scherm",
+    "viewerStarted": "{{name}} is je schermdeling gaan bekijken",
+    "viewerStopped": "{{name}} kijkt niet meer naar je schermdeling",
+    "cameraStarted": "{{name}} heeft de camera aangezet",
+    "cameraStopped": "{{name}} heeft de camera uitgezet",
+    "ownCameraStarted": "Je bent je camera gaan delen",
+    "ownCameraStopped": "Je bent gestopt met het delen van je camera",
+    "kicked": "Je bent van de server gezet",
+    "banned": "Je bent van de server verbannen"
   }
 }

@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Fájlmegosztás",
-    "new": "Új",
     "receive": "Fájlok fogadása más Mumcord-felhasználóktól",
     "receiveHint": "A fájlok a feladótól érkeznek, amíg ő online van. A letiltott személyek nem küldhetnek neked fájlokat.",
     "maxSize": "Maximális fájlméret",

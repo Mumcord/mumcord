@@ -13,8 +13,8 @@ import { SLIDER_THROTTLE_MS } from "./AudioPopover";
 import { UserPanel } from "./UserPanel";
 import { NOTICE_MS } from "./useAudioPopover";
 
-const openAudioSettings = vi.fn();
-const view = { screen: "main", overlay: null, openAudioSettings } as unknown as View;
+const openSettings = vi.fn();
+const view = { screen: "main", overlay: null, openSettings } as unknown as View;
 
 let api: MockApi;
 let announcements: string[];
@@ -44,7 +44,7 @@ async function setup() {
 beforeEach(() => {
   announcements = [];
   stopAnnouncements = subscribeAnnouncements((a) => announcements.push(a.message));
-  openAudioSettings.mockReset();
+  openSettings.mockReset();
 });
 
 afterEach(() => {
@@ -212,8 +212,15 @@ describe("audio popovers", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Test sound" }));
     expect(test).toHaveBeenCalledTimes(1);
     fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings" }));
-    expect(openAudioSettings).toHaveBeenCalledTimes(1);
+    expect(openSettings).toHaveBeenCalledExactlyOnceWith("audio");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens the Microphone settings page from the input popover (#1117)", async () => {
+    await setup();
+    const dialog = await openInput();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings" }));
+    expect(openSettings).toHaveBeenCalledExactlyOnceWith("microphone");
   });
 
   it("hides the level meter from screen readers and has no output-only controls on the input", async () => {

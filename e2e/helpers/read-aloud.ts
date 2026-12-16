@@ -99,9 +99,9 @@ export class FakeSpeech {
   }
 }
 
-/** The "Read aloud" card in Settings → Chat & Notifications, opened. */
+/** The "Read aloud" card in Settings → Chat, opened. */
 export async function openReadAloudCard(): Promise<ReturnType<typeof settingsCard>> {
-  await openSettingsGroup("Chat & Notifications");
+  await openSettingsGroup("Chat");
   const card = settingsCard("Read aloud");
   await card.scrollIntoView();
   await card.waitForDisplayed({ timeout: 10_000 });

@@ -9,7 +9,7 @@ export function fakeView(overrides: Partial<View> = {}): View {
     openSettings: vi.fn(),
     openOverlaySettings: vi.fn(),
     openAudioSettings: vi.fn(),
-    openPrivacySettings: vi.fn(),
+    openSharingSettings: vi.fn(),
     openRerunWizard: vi.fn(),
     closeRerunWizard: vi.fn(),
     closeOverlay: vi.fn(),

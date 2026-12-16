@@ -419,7 +419,7 @@ describe("synced messages in the message list (FR-1.60b, AC-1.51d)", () => {
       "Older messages are not kept on this device (history is deleted after 30 days).",
     );
     fireEvent.click(screen.getByRole("button", { name: "Open setting" }));
-    expect(opened).toHaveBeenCalledWith("chatNotifications");
+    expect(opened).toHaveBeenCalledWith("chat");
     setSettingsOpener(null);
   });
 

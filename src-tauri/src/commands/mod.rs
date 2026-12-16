@@ -22,6 +22,7 @@ pub mod crash;
 pub mod diagnostics;
 pub mod dnd;
 pub mod dropped;
+pub mod events;
 pub mod file_dialog;
 pub mod files;
 pub mod follow;

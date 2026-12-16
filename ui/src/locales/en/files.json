@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "File sharing",
-    "new": "New",
     "receive": "Receive files from other Mumcord users",
     "receiveHint": "Files come from the sender while they are online. Blocked people can't send you files.",
     "maxSize": "Maximum file size",

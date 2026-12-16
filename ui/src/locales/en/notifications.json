@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Noise suppression too slow",
     "text": "Too slow on this computer right now. Using “{{standard}}” until it keeps up."
+  },
+  "event": {
+    "someone": "Someone",
+    "userJoined": "{{name}} joined your channel",
+    "userLeft": "{{name}} left your channel",
+    "voiceJoin": "You joined {{channel}}",
+    "channelSwitch": "You switched to {{channel}}",
+    "hangUp": "You disconnected",
+    "partyJoined": "{{name}} joined your watch party",
+    "partyLeft": "{{name}} left your watch party",
+    "shareStopped": "{{name}} stopped sharing their screen",
+    "viewerStarted": "{{name}} started watching your screen share",
+    "viewerStopped": "{{name}} stopped watching your screen share",
+    "cameraStarted": "{{name}} turned on their camera",
+    "cameraStopped": "{{name}} turned off their camera",
+    "ownCameraStarted": "You started sharing your camera",
+    "ownCameraStopped": "You stopped sharing your camera",
+    "kicked": "You were kicked from the server",
+    "banned": "You were banned from the server"
   }
 }

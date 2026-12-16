@@ -74,6 +74,10 @@
     "theme_light": "Светла",
     "nowGaming": "Споделяй играта, която играя",
     "nowGamingHint": "Другите виждат текущата ти игра",
+    "receiveFiles": "Получаване на файлове",
+    "receiveFilesHint": "Други потребители на Mumcord могат да ти изпращат файлове",
+    "historySharing": "Споделяй историята на каналите ми",
+    "historySharingHint": "Другите могат да изтеглят съобщенията в каналите ти",
     "unavailable": "Не е налично в тази система",
     "editProfile": "Редактирай профила",
     "editProfileHint": "Име, аватар и коментар",
@@ -109,6 +113,7 @@
     "talk_continuous": "Постоянно",
     "notifications": "Известия",
     "sharing": "Споделяне",
+    "sharingSettings": "Настройки за споделяне",
     "appearance": "Външен вид",
     "account": "Акаунт"
   },

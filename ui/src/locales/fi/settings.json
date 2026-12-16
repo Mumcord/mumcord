@@ -6,8 +6,9 @@
   "sections": {
     "general": "Yleiset",
     "account": "Tili ja identiteetti",
-    "voiceAudio": "Puhe ja ääni",
-    "chatNotifications": "Chat ja ilmoitukset",
+    "microphone": "Mikrofoni",
+    "audio": "Ääni",
+    "sharing": "Jakaminen",
     "privacy": "Yksityisyys ja yhteydet",
     "appearance": "Ulkoasu",
     "servers": "Palvelimet",
@@ -19,23 +20,28 @@
     "plugins": "Lisäosat",
     "screenSharing": "Näytön jakaminen",
     "camera": "Kamera",
-    "recording": "Tallennus"
+    "recording": "Tallennus",
+    "chat": "Chat",
+    "notifications": "Ilmoitukset"
   },
   "sectionDescriptions": {
     "general": "Käynnistys, kieli, päivitykset ja saavutettavuus.",
-    "account": "Identiteettisi, profiilisi ja se, mitä jaat.",
-    "voiceAudio": "Mikrofoni, kaiuttimet, miten puhut ja miltä kuulostat.",
-    "chatNotifications": "Ilmoitukset, yksityisviestit, estetyt henkilöt ja viestihistoria.",
-    "privacy": "Miten yhdistät muihin ja mitä Mumcord lataa ulkopuolelta.",
+    "account": "Identiteettisi ja profiilisi.",
+    "microphone": "Mikrofonisi, miten puhut ja miltä kuulostat.",
+    "audio": "Kaiuttimet tai kuulokkeet, äänenvoimakkuus ja äänenlaatu.",
+    "sharing": "Mitä Mumcord jakaa muiden kanssa ja mitä se lataa muilta sivustoilta.",
+    "privacy": "Miten yhdistät muihin, toimintahistoriasi ja Mumcordin kehittämisen tukeminen.",
     "appearance": "Teema, asettelu ja kanavaluettelo.",
     "servers": "Yhteydet useisiin palvelimiin ja palvelinkohtaiset asetukset.",
-    "gaming": "Pelinsisäinen peittokuva, sijaintiääni ja pelilisäosat.",
+    "gaming": "Pelinsisäinen peittokuva ja pelilaajennukset.",
     "advanced": "Kehittäjätyökalut, diagnostiikka, tallennustila ja lisenssit.",
     "about": "Versio, tuki ja ohjattu käyttöönotto.",
     "plugins": "Lisäosat toimivat hiekkalaatikossa ja saavat vain sen, minkä sallit. Ne eivät koskaan näe ääntäsi, tiedostojasi tai varmennettasi.",
     "screenSharing": "Näytön jakamisen laatu, koodekki ja laitteisto. Katsojat näkevät aina sen, minkä valitset, ennen kuin aloitat.",
     "camera": "Kamerasi, taustatehosteet ja se, miten näet muiden kamerat. Kameran jakaminen vaatii palvelimen, jolla on mumpeer-välityspalvelin.",
-    "recording": "Oletukset puheluiden tallentamiseen tällä tietokoneella."
+    "recording": "Oletukset puheluiden tallentamiseen tällä tietokoneella.",
+    "chat": "Yksityisviestit, estetyt henkilöt, viestihistoria ja ääneen lukeminen.",
+    "notifications": "Äänet ja ponnahdusikkunat viesteille ja palvelimillasi tapahtuvalle."
   },
   "breadcrumb": "Asetukset / {{section}}",
   "moreInfo": "Lisätietoja: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "tallenna tallennus puhelu keskustelu podcast tallenna ääni tiedosto opus wav",
     "readAloud": "ääneen lukeminen puhe ääni tekstistä puheeksi ruudunlukija TTS text to speech",
     "remoteControl": "etähallinta kauko-ohjaus komentorivi rpc skripti Stream Deck",
-    "helpImprove": "telemetria tilastot käyttötiedot analytiikka diagnostiikka raportit mittaukset"
+    "helpImprove": "telemetria tilastot käyttötiedot analytiikka diagnostiikka raportit mittaukset",
+    "sounds": "ääni äänet hälytys piippaus kello äänenvoimakkuus teema esikuuntelu sound ping"
   },
   "search": {
     "label": "Hae asetuksista",
@@ -166,9 +173,12 @@
     "phoneTooLarge": "Tämä on liikaa yhteen siirtoon. Valitse vähemmän kohteita."
   },
   "audio": {
-    "devices": "Laitteet",
     "input": "Mikrofoni",
     "output": "Kaiuttimet tai kuulokkeet",
+    "outputDevice": "Lähtölaite",
+    "volume": "Äänenvoimakkuus",
+    "volumeHint": "Kaikkien kuulemiesi äänenvoimakkuus. Sama kuin puhepalkin äänenvoimakkuus.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Järjestelmän oletus",
     "unavailableDevice": "Tallennettu laite (ei kytketty)",
     "test": "Mikrofonitesti",
@@ -180,6 +190,7 @@
     "testPlaying": "Toistetaan ääntäsi…",
     "musicQuality": "Musiikkilaatu",
     "musicQualityHint": "Virittää enkooderin musiikille ja poistaa käytöstä kohinanvaimennuksen ja automaattisen äänenvoimakkuuden. Push-to-talk toimii parhaiten.",
+    "voiceQuality": "Äänenlaatu",
     "bitrate": "Bittinopeus",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +275,7 @@
     "keyMissing": "Aseta näppäin, muuten kukaan ei kuule sinua.",
     "keyRejected": "Tätä näppäintä ei voi käyttää. Kokeile toista näppäintä, halutessasi Ctrl-, Alt- tai Shift-näppäimen kanssa.",
     "keyNotConfirmed": "Työpöytä ei vahvistanut pikanäppäintä. Yritä uudelleen ja hyväksy järjestelmän ikkuna tai määritä näppäin työpöydän pikanäppäinasetuksissa.",
-    "processing": "Käsittely ja laatu",
+    "soundOfVoice": "Äänesi sointi",
     "noiseSuppression": "Kohinanvaimennus",
     "noiseSuppressionHint": "Suodattaa taustamelun, kuten näppäimistön ja tuulettimien äänet.",
     "noiseChoice": {
@@ -508,52 +519,69 @@
   },
   "sounds": {
     "title": "Äänet",
-    "explanation": "Lyhyet äänet, jotka soivat näissä tapahtumissa.",
     "theme": "Ääniteema",
     "themeClassic": "Klassinen",
     "themeRich": "Täyteläinen",
-    "preview": "Kuuntele",
     "previewHint": "Täyteläisessä on runsaammat äänet, Klassisessa lyhyet, yksinkertaiset äänet. Esikuuntelu kuuluu, kun olet puhekanavalla.",
-    "joinLeave": "Joku liittyy kanavallesi tai poistuu siltä",
-    "voiceJoin": "Liityt kanavalle puhetta varten",
-    "selfMute": "Mykistät itsesi tai poistat mykistyksen",
-    "selfDeaf": "Hiljennät kuulokkeesi tai poistat hiljennyksen",
-    "hangUp": "Katkaiset yhteyden palvelimeen",
-    "quit": "Suljet Mumcordin ollessasi puhekanavalla",
-    "channelSwitch": "Vaihdat toiselle kanavalle ollessasi puhekanavalla",
-    "kicked": "Sinut potkaistaan palvelimelta",
-    "banned": "Sinulle annetaan porttikielto palvelimelle",
-    "messages": "Uusi viesti seuratulla kanavalla tai yksityisessä chatissa",
-    "mention": "Ääni, kun sinut mainitaan",
-    "mentionNotify": "Ilmoita, kun sinut mainitaan",
-    "partyStarted": "Joku aloittaa yhteiskatselun kanavallasi",
-    "partyJoined": "Joku liittyy yhteiskatseluusi",
-    "partyLeft": "Joku poistuu yhteiskatselustasi",
-    "shareStarted": "Joku aloittaa näytön jaon kanavallasi",
-    "shareStopped": "Näytön jako kanavallasi päättyy",
-    "viewerStarted": "Joku alkaa katsoa näytön jakoasi",
-    "viewerStopped": "Joku lopettaa näytön jakosi katsomisen"
+    "builtIn": "Sisäänrakennettu",
+    "previewTheme": "Esikuuntele {{theme}}",
+    "volume": "Ilmoitusten äänenvoimakkuus",
+    "volumeHint": "Näiden äänten voimakkuus, erillään äänistä."
   },
-  "notifications": {
-    "title": "Ilmoitukset",
-    "explanation": "Miten Mumcord kertoo sinulle uusista viesteistä ja palvelimillasi tapahtuvasta. Jokaisella lajilla on oma valinta.",
-    "messages": "Uudet viestit",
-    "messagesHint": "Oma kanavasi, seuratut kanavat ja yksityiskeskustelut",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Pois",
-      "inApp": "Sovelluksessa",
-      "desktop": "Järjestelmä",
-      "both": "Molemmat"
+      "both": "Molemmat",
+      "notification": "Ilmoitus",
+      "sound": "Ääni"
     },
-    "modesHint": "Sovelluksessa: pieni ponnahdusikkuna Mumcordissa, kun se on etualalla. Järjestelmä: käyttöjärjestelmäsi ilmoitus. Molemmat: ponnahdusikkuna, kun Mumcord on etualalla, muuten järjestelmäilmoitus. Katsomastasi keskustelusta tai Älä häiritse -tilan aikana ei näytetä mitään.",
-    "activityTitle": "Toimintailmoitukset",
-    "activity": {
-      "screenShare": "Joku aloittaa näytön jakamisen",
-      "watchParty": "Joku aloittaa yhteiskatselun",
+    "label": {
+      "channelJoins": "Joku liittyy kanavallesi tai poistuu siltä",
+      "voiceJoin": "Liityt kanavalle puhetta varten",
+      "channelSwitch": "Vaihdat toiselle kanavalle ollessasi puhekanavalla",
+      "selfMute": "Mykistät itsesi tai poistat mykistyksen",
+      "selfDeafen": "Hiljennät kuulokkeesi tai poistat hiljennyksen",
+      "hangUp": "Katkaiset yhteyden palvelimeen",
+      "quit": "Suljet Mumcordin ollessasi puhekanavalla",
+      "partyStarted": "Joku aloittaa yhteiskatselun kanavallasi",
+      "partyJoined": "Joku liittyy yhteiskatseluusi",
+      "partyLeft": "Joku poistuu yhteiskatselustasi",
+      "shareStarted": "Joku aloittaa näytön jaon kanavallasi",
+      "shareStopped": "Näytön jako kanavallasi päättyy",
+      "viewerStarted": "Joku alkaa katsoa näytön jakoasi",
+      "viewerStopped": "Joku lopettaa näytön jakosi katsomisen",
+      "kicked": "Sinut potkaistaan palvelimelta",
+      "banned": "Sinulle annetaan porttikielto palvelimelle",
       "pluginActivity": "Joku aloittaa lisäosan toiminnan",
       "pluginEvent": "Lisäosien tapahtumat",
-      "joins": "Joku liittyy, poistuu tai vaihtaa kanavaa"
+      "message": "Uusi viesti kanavallasi, seuraamallasi kanavalla tai yksityischatissa",
+      "mention": "Joku mainitsee sinut",
+      "serverPresence": "Joku yhdistää palvelimelle, poistuu siltä tai vaihtaa kanavaa",
+      "cameraStarted": "Joku laittaa kameransa päälle kanavallasi",
+      "cameraStopped": "Joku sammuttaa kameransa kanavallasi",
+      "ownCameraStarted": "Aloitat kameran jakamisen",
+      "ownCameraStopped": "Lopetat kameran jakamisen"
+    },
+    "title": "Tapahtumat",
+    "reset": "Palauta oletukset",
+    "hint": "Jokaiselle tapahtumalle: ponnahdusikkuna Mumcordissa (Ilmoitus), lyhyt ääni, molemmat tai ei mitään. ”Järjestelmäilmoitus” näyttää sen myös käyttöjärjestelmästäsi, kun Mumcord on taustalla. Chatille, jota katsot, ei näytetä mitään.",
+    "headEvent": "Tapahtuma",
+    "headWith": "Ilmoitustapa",
+    "headSystem": "Mumcordin ulkopuolella",
+    "system": "Järjestelmäilmoitus",
+    "preview": "Esikuuntelu: {{event}}",
+    "groups": {
+      "messages": "Viestit",
+      "people": "Ihmiset",
+      "voice": "Äänesi",
+      "watchParty": "Yhteiskatselu",
+      "sharing": "Näytön ja kameran jakaminen",
+      "plugins": "Lisäosat",
+      "moderation": "Moderointi"
     }
+  },
+  "notifications": {
+    "title": "Ilmoitukset"
   },
   "overlay": {
     "corner": {
@@ -1518,7 +1546,7 @@
       "stopReading": "Lopeta ääneen lukeminen"
     },
     "pushToTalkHint": "Lähettää, kun pidät näppäimiä pohjassa",
-    "pushToTalkOff": "Käytössä, kun Puhe-osion puhetila on Push-to-talk",
+    "pushToTalkOff": "Käytössä, kun Mikrofoni-osion puhetila on Push-to-talk",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Juurikanava",
     "notSet": "Ei asetettu",
@@ -1922,5 +1950,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Lisäasetukset",
+    "microphone": "Yhdistä mykistettynä, kunnes liityn kanavalle · Pikanäppäimet · Etähallinta",
+    "audio": "Videoiden ääni (hiljemmalle, kun muut puhuvat) · Kuunneltavat kanavat (taso, kun kanavani puhuu)"
   }
 }

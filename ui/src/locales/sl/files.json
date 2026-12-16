@@ -143,7 +143,6 @@
   },
   "settings": {
     "title": "Deljenje datotek",
-    "new": "Novo",
     "receive": "Prejemaj datoteke od drugih uporabnikov Mumcorda",
     "receiveHint": "Datoteke prihajajo od pošiljatelja, dokler je ta povezan. Blokirane osebe ti ne morejo pošiljati datotek.",
     "maxSize": "Največja velikost datoteke",

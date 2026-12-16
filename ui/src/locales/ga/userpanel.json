@@ -74,6 +74,10 @@
     "theme_light": "Geal",
     "nowGaming": "Comhroinn an cluiche atá mé ag imirt",
     "nowGamingHint": "Feiceann daoine eile do chluiche reatha",
+    "receiveFiles": "Faigh comhaid",
+    "receiveFilesHint": "Is féidir le húsáideoirí Mumcord eile comhaid a sheoladh chugat",
+    "historySharing": "Comhroinn stair mo chainéil",
+    "historySharingHint": "Is féidir le daoine eile teachtaireachtaí do chainéal a fháil",
     "unavailable": "Níl sé ar fáil ar an gcóras seo",
     "editProfile": "Cuir an phróifíl in eagar",
     "editProfileHint": "Ainm, abhatár agus trácht",
@@ -109,6 +113,7 @@
     "talk_continuous": "I gcónaí",
     "notifications": "Fógraí",
     "sharing": "Comhroinnt",
+    "sharingSettings": "Socruithe comhroinnte",
     "appearance": "Cuma",
     "account": "Cuntas"
   },

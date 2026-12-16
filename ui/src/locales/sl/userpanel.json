@@ -74,6 +74,10 @@
     "theme_light": "Svetla",
     "nowGaming": "Deli igro, ki jo igram",
     "nowGamingHint": "Drugi vidijo tvojo trenutno igro",
+    "receiveFiles": "Prejemaj datoteke",
+    "receiveFilesHint": "Drugi uporabniki Mumcorda ti lahko pošiljajo datoteke",
+    "historySharing": "Deli zgodovino mojih kanalov",
+    "historySharingHint": "Drugi lahko pridobijo sporočila tvojih kanalov",
     "unavailable": "Ni na voljo v tem sistemu",
     "editProfile": "Uredi profil",
     "editProfileHint": "Ime, avatar in komentar",
@@ -109,6 +113,7 @@
     "talk_continuous": "Vedno vklopljeno",
     "notifications": "Obvestila",
     "sharing": "Deljenje",
+    "sharingSettings": "Nastavitve deljenja",
     "appearance": "Videz",
     "account": "Račun"
   },

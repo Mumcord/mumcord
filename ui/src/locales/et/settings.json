@@ -6,8 +6,9 @@
   "sections": {
     "general": "Üldine",
     "account": "Konto ja identiteet",
-    "voiceAudio": "Hääl ja heli",
-    "chatNotifications": "Vestlus ja teavitused",
+    "microphone": "Mikrofon",
+    "audio": "Heli",
+    "sharing": "Jagamine",
     "privacy": "Privaatsus ja ühendused",
     "appearance": "Välimus",
     "servers": "Serverid",
@@ -19,23 +20,28 @@
     "plugins": "Pluginad",
     "screenSharing": "Ekraani jagamine",
     "camera": "Kaamera",
-    "recording": "Salvestamine"
+    "recording": "Salvestamine",
+    "chat": "Vestlus",
+    "notifications": "Teavitused"
   },
   "sectionDescriptions": {
     "general": "Käivitamine, keel, uuendused ja juurdepääsetavus.",
-    "account": "Sinu identiteedid, profiil ja see, mida sa jagad.",
-    "voiceAudio": "Mikrofon, kõlarid, kuidas sa räägid ja kuidas sa kõlad.",
-    "chatNotifications": "Teavitused, privaatsõnumid, blokeeritud inimesed ja sõnumite ajalugu.",
-    "privacy": "Kuidas sa teistega ühendud ja mida Mumcord väljastpoolt laadib.",
+    "account": "Sinu identiteedid ja profiil.",
+    "microphone": "Sinu mikrofon, kuidas sa räägid ja kuidas sa kõlad.",
+    "audio": "Kõlarid või kõrvaklapid, helitugevus ja hääle kvaliteet.",
+    "sharing": "Mida Mumcord teistega jagab ja mida see teistelt saitidelt laadib.",
+    "privacy": "Kuidas sa teistega ühendud, sinu tegevuste ajalugu ja abi Mumcordi parandamisel.",
     "appearance": "Teema, paigutus ja kanalite loend.",
     "servers": "Ühendused mitme serveriga ja serveripõhised seaded.",
-    "gaming": "Mängusisene kattekiht, positsiooniheli ja mängupluginad.",
+    "gaming": "Mängusisene ülekate ja mängupluginad.",
     "advanced": "Arendaja tööriistad, diagnostika, salvestusruum ja litsentsid.",
     "about": "Versioon, tugi ja seadistusviisard.",
     "plugins": "Pluginad töötavad liivakastis ja saavad ainult selle, mida lubad. Nad ei näe kunagi sinu heli, faile ega sertifikaati.",
     "screenSharing": "Ekraani jagamise kvaliteet, kodek ja riistvara. Vaatajad näevad alati seda, mille valid, enne kui alustad.",
     "camera": "Sinu kaamera, taustaefektid ja see, kuidas näed teiste kaameraid. Kaamera jagamine vajab mumpeer-releeserveriga serverit.",
-    "recording": "Vaikeseaded kõnede salvestamiseks sellel arvutil."
+    "recording": "Vaikeseaded kõnede salvestamiseks sellel arvutil.",
+    "chat": "Privaatsõnumid, blokeeritud inimesed, sõnumite ajalugu ja ettelugemine.",
+    "notifications": "Helid ja hüpikaknad sõnumite ning su serverites toimuva jaoks."
   },
   "breadcrumb": "Seaded / {{section}}",
   "moreInfo": "Lisateave: {{topic}}",
@@ -60,7 +66,8 @@
     "recording": "salvestamine salvestus kõne podcast salvesta heli helifail fail opus wav",
     "readAloud": "ettelugemine kõne hääl tekstist kõneks ekraaniluger TTS text to speech",
     "remoteControl": "kaugjuhtimine käsurida rpc skript Stream Deck",
-    "helpImprove": "telemeetria statistika kasutusandmed analüütika diagnostika aruanded mõõtmised"
+    "helpImprove": "telemeetria statistika kasutusandmed analüütika diagnostika aruanded mõõtmised",
+    "sounds": "heli helid märguanne piiks kell helitugevus teema eelvaade sound ping"
   },
   "search": {
     "label": "Otsi seadeid",
@@ -166,9 +173,12 @@
     "phoneTooLarge": "Seda on ühe ülekande jaoks liiga palju. Vali vähem kirjeid."
   },
   "audio": {
-    "devices": "Seadmed",
     "input": "Mikrofon",
     "output": "Kõlarid või kõrvaklapid",
+    "outputDevice": "Väljundseade",
+    "volume": "Helitugevus",
+    "volumeHint": "Kõigi kuuldavate inimeste helitugevus. Sama mis häälteriba helitugevus.",
+    "percentValue": "{{percent}} %",
     "systemDefault": "Süsteemi vaikeseade",
     "unavailableDevice": "Salvestatud seade (pole ühendatud)",
     "test": "Mikrofoni test",
@@ -180,6 +190,7 @@
     "testPlaying": "Esitan sinu häält tagasi…",
     "musicQuality": "Muusikakvaliteet",
     "musicQualityHint": "Häälestab kodeerija muusikale ning lülitab välja mürasummutuse ja automaatse helitugevuse. Push-to-talk töötab kõige paremini.",
+    "voiceQuality": "Hääle kvaliteet",
     "bitrate": "Bitikiirus",
     "bitrateMax": "Maks.",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -264,7 +275,7 @@
     "keyMissing": "Määra klahv, muidu ei kuule sind keegi.",
     "keyRejected": "Seda klahvi ei saa kasutada. Proovi mõnda teist, soovi korral koos Ctrl, Alt või Shiftiga.",
     "keyNotConfirmed": "Töölaud ei kinnitanud kiirklahvi. Proovi uuesti ja nõustu süsteemi dialoogiga või määra klahv töölaua kiirklahvide seadetes.",
-    "processing": "Töötlus ja kvaliteet",
+    "soundOfVoice": "Sinu hääle kõla",
     "noiseSuppression": "Mürasummutus",
     "noiseSuppressionHint": "Filtreerib välja taustamüra, nagu klaviatuur ja ventilaatorid.",
     "noiseChoice": {
@@ -508,52 +519,69 @@
   },
   "sounds": {
     "title": "Helid",
-    "explanation": "Lühikesed helid, mis mängivad nende sündmuste puhul.",
     "theme": "Heliteema",
     "themeClassic": "Klassikaline",
     "themeRich": "Rikkalik",
-    "preview": "Kuula",
     "previewHint": "Rikkalikul on täidlasemad helid, Klassikalisel lühikesed lihtsad toonid. Eelkuulamine on kuulda, kui oled häälkanalis.",
-    "joinLeave": "Keegi liitub sinu kanaliga või lahkub sellest",
-    "voiceJoin": "Liitud häälkanaliga",
-    "selfMute": "Vaigistad end või lõpetad vaigistuse",
-    "selfDeaf": "Kurdistad end või lõpetad kurdistuse",
-    "hangUp": "Katkestad ühenduse serveriga",
-    "quit": "Sulged Mumcordi, kui oled häälkanalis",
-    "channelSwitch": "Lähed häälkanalis olles teisele kanalile",
-    "kicked": "Sind visatakse serverist välja",
-    "banned": "Sind keelustatakse serveris",
-    "messages": "Uus sõnum jälgitavas kanalis või privaatvestluses",
-    "mention": "Heli mainimisel",
-    "mentionNotify": "Teavita mainimisel",
-    "partyStarted": "Keegi alustab sinu kanalis ühisvaatamist",
-    "partyJoined": "Keegi liitub sinu ühisvaatamisega",
-    "partyLeft": "Keegi lahkub sinu ühisvaatamisest",
-    "shareStarted": "Keegi alustab sinu kanalis ekraani jagamist",
-    "shareStopped": "Ekraani jagamine sinu kanalis lõpeb",
-    "viewerStarted": "Keegi hakkab sinu jagatud ekraani vaatama",
-    "viewerStopped": "Keegi lõpetab sinu jagatud ekraani vaatamise"
+    "builtIn": "Sisseehitatud",
+    "previewTheme": "Eelvaade: {{theme}}",
+    "volume": "Teavituste helitugevus",
+    "volumeHint": "Nende helide valjus, häältest eraldi."
   },
-  "notifications": {
-    "title": "Teavitused",
-    "explanation": "Kuidas Mumcord teavitab sind uutest sõnumitest ja sellest, mis sinu serverites toimub. Igal liigil on oma valik.",
-    "messages": "Uued sõnumid",
-    "messagesHint": "Sinu kanal, jälgitavad kanalid ja privaatvestlused",
-    "mode": {
+  "events": {
+    "with": {
       "off": "Väljas",
-      "inApp": "Rakenduses",
-      "desktop": "Süsteem",
-      "both": "Mõlemad"
+      "both": "Mõlemad",
+      "notification": "Teavitus",
+      "sound": "Heli"
     },
-    "modesHint": "Rakenduses: väike hüpikaken Mumcordi sees, kui see on esiplaanil. Süsteem: sinu operatsioonisüsteemi teavitus. Mõlemad: hüpikaken, kui Mumcord on esiplaanil, muidu süsteemi teavitus. Vestluse kohta, mida parasjagu vaatad, ega režiimis Ära sega midagi ei näidata.",
-    "activityTitle": "Tegevuste teavitused",
-    "activity": {
-      "screenShare": "Keegi alustab ekraani jagamist",
-      "watchParty": "Keegi alustab ühisvaatamist",
+    "label": {
+      "channelJoins": "Keegi liitub sinu kanaliga või lahkub sellest",
+      "voiceJoin": "Liitud häälkanaliga",
+      "channelSwitch": "Lähed häälkanalis olles teisele kanalile",
+      "selfMute": "Vaigistad end või lõpetad vaigistuse",
+      "selfDeafen": "Kurdistad end või lõpetad kurdistuse",
+      "hangUp": "Katkestad ühenduse serveriga",
+      "quit": "Sulged Mumcordi, kui oled häälkanalis",
+      "partyStarted": "Keegi alustab sinu kanalis ühisvaatamist",
+      "partyJoined": "Keegi liitub sinu ühisvaatamisega",
+      "partyLeft": "Keegi lahkub sinu ühisvaatamisest",
+      "shareStarted": "Keegi alustab sinu kanalis ekraani jagamist",
+      "shareStopped": "Ekraani jagamine sinu kanalis lõpeb",
+      "viewerStarted": "Keegi hakkab sinu jagatud ekraani vaatama",
+      "viewerStopped": "Keegi lõpetab sinu jagatud ekraani vaatamise",
+      "kicked": "Sind visatakse serverist välja",
+      "banned": "Sind keelustatakse serveris",
       "pluginActivity": "Keegi alustab plugina tegevust",
       "pluginEvent": "Pluginate sündmused",
-      "joins": "Keegi ühendub, lahkub või vahetab kanalit"
+      "message": "Uus sõnum sinu kanalis, jälgitavas kanalis või privaatvestluses",
+      "mention": "Keegi mainib sind",
+      "serverPresence": "Keegi ühendub serveriga, lahkub sealt või vahetab kanalit",
+      "cameraStarted": "Keegi lülitab sinu kanalis kaamera sisse",
+      "cameraStopped": "Keegi lülitab sinu kanalis kaamera välja",
+      "ownCameraStarted": "Sa hakkad oma kaamerat jagama",
+      "ownCameraStopped": "Sa lõpetad oma kaamera jagamise"
+    },
+    "title": "Sündmused",
+    "reset": "Taasta vaikeseaded",
+    "hint": "Iga sündmuse jaoks: hüpikaken Mumcordis (Teavitus), lühike heli, mõlemad või mitte midagi. „Süsteemiteavitus“ näitab seda ka sinu operatsioonisüsteemist, kui Mumcord on taustal. Vestluse kohta, mida parajasti vaatad, ei näidata midagi.",
+    "headEvent": "Sündmus",
+    "headWith": "Teavita kaudu",
+    "headSystem": "Väljaspool Mumcordi",
+    "system": "Süsteemiteavitus",
+    "preview": "Eelvaade: {{event}}",
+    "groups": {
+      "messages": "Sõnumid",
+      "people": "Inimesed",
+      "voice": "Sinu hääl",
+      "watchParty": "Ühisvaatamine",
+      "sharing": "Ekraani ja kaamera jagamine",
+      "plugins": "Pluginad",
+      "moderation": "Modereerimine"
     }
+  },
+  "notifications": {
+    "title": "Teavitused"
   },
   "overlay": {
     "corner": {
@@ -1518,7 +1546,7 @@
       "stopReading": "Peata ettelugemine"
     },
     "pushToTalkHint": "Saadab, kuni klahve all hoiad",
-    "pushToTalkOff": "Kasutatakse, kui jaotises Hääl on rääkimisrežiim Push-to-talk",
+    "pushToTalkOff": "Kasutatakse, kui jaotises Mikrofon on rääkimisrežiim Push-to-talk",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "Juurkanal",
     "notSet": "Määramata",
@@ -1922,5 +1950,10 @@
       "seconds": "{{seconds}} s",
       "video": "{{height}}p, {{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "Täpsemalt",
+    "microphone": "Ühendu vaigistatult, kuni liitun kanaliga · Kiirklahvid · Kaugjuhtimine",
+    "audio": "Video heli (vaiksemaks, kui teised räägivad) · Kuulatavad kanalid (tase, kui minu kanal räägib)"
   }
 }

@@ -357,7 +357,7 @@ function BlockReason({ id, block }: { id: string; block: DownloadBlock }) {
           type="button"
           className="file-card__link"
           onClick={() => {
-            openSettingsSection("privacy");
+            openSettingsSection("sharing");
           }}
         >
           {link}

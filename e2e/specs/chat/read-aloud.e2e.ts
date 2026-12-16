@@ -99,13 +99,14 @@ describe("read aloud: chat messages (spec 22, AC-22.1 to AC-22.24)", () => {
     expect(speech.texts()).toEqual([]);
   });
 
-  it("shows the card below Notifications and is found by search (AC-22.2)", async () => {
+  it("shows the card at the end of the Chat page and is found by search (AC-22.2)", async () => {
     await openReadAloudCard();
     await expect(readAloudSwitch()).not.toBeSelected();
     const titles = await browser.execute(() =>
       [...document.querySelectorAll("section.settings-group")].map((s) => s.getAttribute("data-title")),
     );
-    expect(titles.indexOf("Read aloud")).toBe(titles.indexOf("Notifications") + 1);
+    // Since the Chat page of #1115, read aloud is its last card (as in the mockup).
+    expect(titles.at(-1)).toBe("Read aloud");
     for (const query of ["speech", "TTS", "read aloud"]) {
       await searchSettings(query);
       await expect($(".settings-search__results")).toHaveText(expect.stringContaining("Read aloud"));

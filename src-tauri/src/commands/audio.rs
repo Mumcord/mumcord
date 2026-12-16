@@ -246,6 +246,17 @@ pub fn audio_preview_sound_theme(
     Ok(())
 }
 
+/// Plays the sound of one event in the saved theme (the ▶ preview of Settings → Notifications,
+/// #1114, #1115). A new preview stops the previous one; only audible while voice audio runs.
+#[tauri::command]
+pub fn audio_preview_event_sound(
+    engine: State<'_, Engine>,
+    event: super::events::NotifyEvent,
+) -> ApiResult<()> {
+    engine.preview_event_sound(event.into());
+    Ok(())
+}
+
 /// Ends the test wherever it is (recording or playback).
 #[tauri::command]
 pub fn mic_test_stop(engine: State<'_, Engine>) -> ApiResult<()> {

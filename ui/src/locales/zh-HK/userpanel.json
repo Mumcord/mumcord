@@ -74,6 +74,10 @@
     "theme_light": "淺色",
     "nowGaming": "分享我正在玩的遊戲",
     "nowGamingHint": "其他人會看到你目前的遊戲",
+    "receiveFiles": "接收檔案",
+    "receiveFilesHint": "其他 Mumcord 用戶可以向你傳送檔案",
+    "historySharing": "分享我的頻道記錄",
+    "historySharingHint": "其他人可以取得你頻道的訊息",
     "unavailable": "不適用於此系統",
     "editProfile": "編輯個人資料",
     "editProfileHint": "名稱、頭像和簡介",
@@ -109,6 +113,7 @@
     "talk_continuous": "持續開啟",
     "notifications": "通知",
     "sharing": "分享",
+    "sharingSettings": "分享設定",
     "appearance": "外觀",
     "account": "帳戶"
   },

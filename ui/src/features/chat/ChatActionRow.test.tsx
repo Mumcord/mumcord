@@ -364,23 +364,23 @@ describe("watch together", () => {
 });
 
 describe("embedded players switched off", () => {
-  const openPrivacySettings = vi.fn();
+  const openSharingSettings = vi.fn();
   const renderOff = () => {
-    rtlRender(<ChatActionRow />, { wrapper: withEmbeds(false, { openPrivacySettings }) });
+    rtlRender(<ChatActionRow />, { wrapper: withEmbeds(false, { openSharingSettings }) });
   };
 
-  it("lists Watch together disabled with the reason and a link to the privacy settings", () => {
+  it("lists Watch together disabled with the reason and a link to the Sharing settings", () => {
     renderOff();
     const menu = openMenu();
     const watch = within(menu).getByRole("menuitem", { name: /^Watch together/ });
     expect(watch).toHaveAttribute("aria-disabled", "true");
     expect(watch).toHaveTextContent(
-      "Turn on embedded players in Privacy settings to watch together",
+      "Turn on embedded players in Sharing settings to watch together",
     );
     fireEvent.click(watch);
     expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(within(menu).getByRole("menuitem", { name: "Open Privacy settings" }));
-    expect(openPrivacySettings).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(menu).getByRole("menuitem", { name: "Open Sharing settings" }));
+    expect(openSharingSettings).toHaveBeenCalledTimes(1);
   });
 
   it("starts Watch together as before when the switch is on", () => {
@@ -388,8 +388,8 @@ describe("embedded players switched off", () => {
     const menu = openMenu();
     const watch = within(menu).getByRole("menuitem", { name: /^Watch together/ });
     expect(watch).not.toHaveAttribute("aria-disabled");
-    expect(within(menu).queryByRole("menuitem", { name: "Open Privacy settings" })).toBeNull();
-    expect(watch).not.toHaveTextContent("Privacy settings");
+    expect(within(menu).queryByRole("menuitem", { name: "Open Sharing settings" })).toBeNull();
+    expect(watch).not.toHaveTextContent("Sharing settings");
   });
 });
 

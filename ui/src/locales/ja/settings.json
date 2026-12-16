@@ -6,8 +6,9 @@
   "sections": {
     "general": "一般",
     "account": "アカウントとアイデンティティ",
-    "voiceAudio": "ボイスとオーディオ",
-    "chatNotifications": "チャットと通知",
+    "microphone": "マイク",
+    "audio": "オーディオ",
+    "sharing": "共有",
     "privacy": "プライバシーと接続",
     "appearance": "外観",
     "servers": "サーバー",
@@ -19,23 +20,28 @@
     "plugins": "プラグイン",
     "screenSharing": "画面共有",
     "camera": "カメラ",
-    "recording": "録音"
+    "recording": "録音",
+    "chat": "チャット",
+    "notifications": "通知"
   },
   "sectionDescriptions": {
     "general": "起動、言語、アップデート、アクセシビリティ。",
-    "account": "アイデンティティ、プロフィール、共有する内容。",
-    "voiceAudio": "マイク、スピーカー、話し方、聞こえ方。",
-    "chatNotifications": "通知、プライベートメッセージ、ブロックした人、メッセージ履歴。",
-    "privacy": "ほかの人との接続方法と、Mumcordが外部から読み込むもの。",
+    "account": "アイデンティティとプロフィール。",
+    "microphone": "マイク、話し方、あなたの声の聞こえ方。",
+    "audio": "スピーカーまたはヘッドホン、音量、音声品質。",
+    "sharing": "Mumcordがほかの人と共有するものと、ほかのサイトから読み込むもの。",
+    "privacy": "ほかの人との接続方法、アクティビティ履歴、Mumcordの改善への協力。",
     "appearance": "テーマ、レイアウト、チャンネルリスト。",
     "servers": "複数サーバーへの接続とサーバーごとの設定。",
-    "gaming": "ゲーム内オーバーレイ、位置オーディオ、ゲームプラグイン。",
+    "gaming": "ゲーム内オーバーレイとゲームプラグイン。",
     "advanced": "開発者ツール、診断、ストレージ、ライセンス。",
     "about": "バージョン、サポート、セットアップウィザード。",
     "plugins": "プラグインはサンドボックス内で実行され、あなたが許可したものしか取得できません。音声、ファイル、証明書を見ることはありません。",
     "screenSharing": "画面共有の画質、コーデック、ハードウェアの設定です。視聴者には、開始前に選んだ内容が必ず表示されます。",
     "camera": "カメラ、背景エフェクト、ほかの人のカメラの表示方法の設定です。カメラの共有には、mumpeerリレーのあるサーバーが必要です。",
-    "recording": "このコンピューターで通話を録音するときのデフォルト設定。"
+    "recording": "このコンピューターで通話を録音するときのデフォルト設定。",
+    "chat": "プライベートメッセージ、ブロックした人、メッセージ履歴、読み上げ。",
+    "notifications": "メッセージやサーバーで起きたことに対するサウンドとポップアップです。"
   },
   "breadcrumb": "設定 / {{section}}",
   "moreInfo": "詳しい情報：{{topic}}",
@@ -60,7 +66,8 @@
     "recording": "録音 通話 ポッドキャスト 保存 音声ファイル opus wav",
     "readAloud": "読み上げ 音声合成 テキスト読み上げ TTS 声 スクリーンリーダー",
     "remoteControl": "リモートコントロール コマンドライン rpc スクリプト Stream Deck",
-    "helpImprove": "テレメトリ 統計 使用状況データ 分析 診断 レポート"
+    "helpImprove": "テレメトリ 統計 使用状況データ 分析 診断 レポート",
+    "sounds": "サウンド 音 アラート ビープ チャイム 音量 テーマ プレビュー sound ping"
   },
   "search": {
     "label": "設定を検索",
@@ -163,9 +170,12 @@
     "phoneTooLarge": "1回の転送には多すぎます。項目を減らしてください。"
   },
   "audio": {
-    "devices": "デバイス",
     "input": "マイク",
     "output": "スピーカーまたはヘッドホン",
+    "outputDevice": "出力デバイス",
+    "volume": "音量",
+    "volumeHint": "聞こえるすべての人の音量です。ボイスバーの音量と同じです。",
+    "percentValue": "{{percent}} %",
     "systemDefault": "システムのデフォルト",
     "unavailableDevice": "保存済みのデバイス（未接続）",
     "test": "マイクのテスト",
@@ -177,6 +187,7 @@
     "testPlaying": "あなたの声を再生中…",
     "musicQuality": "音楽品質",
     "musicQualityHint": "エンコーダーを音楽向けに調整し、ノイズ抑制と自動音量調整をオフにします。音楽向けです。Push-to-talkとの併用がおすすめです。",
+    "voiceQuality": "音声品質",
     "bitrate": "ビットレート",
     "bitrateMax": "最大",
     "bitrateValue": "{{kbps}} kbit/s",
@@ -260,7 +271,7 @@
     "keyMissing": "キーを設定してください。設定しないと、誰にも声が聞こえません。",
     "keyRejected": "このキーは使用できません。別のキーをお試しください（Ctrl、Alt、Shiftとの組み合わせも可）。",
     "keyNotConfirmed": "デスクトップでショートカットが確定されませんでした。もう一度試してシステムのダイアログを承認するか、デスクトップのショートカット設定でキーを割り当ててください。",
-    "processing": "処理と品質",
+    "soundOfVoice": "あなたの声の音",
     "noiseSuppression": "ノイズ抑制",
     "noiseSuppressionHint": "キーボードやファンなどの背景ノイズを除去します。",
     "noiseChoice": {
@@ -503,52 +514,69 @@
   },
   "sounds": {
     "title": "サウンド",
-    "explanation": "次のイベントで再生される短いサウンドです。",
     "theme": "サウンドテーマ",
     "themeClassic": "クラシック",
     "themeRich": "リッチ",
-    "preview": "プレビュー",
     "previewHint": "リッチは豊かなサウンド、クラシックは短くシンプルな音です。ボイスチャンネルにいる間はプレビューが聞こえます。",
-    "joinLeave": "誰かがあなたのチャンネルに参加・退出したとき",
-    "voiceJoin": "ボイスでチャンネルに参加したとき",
-    "selfMute": "自分をミュート・ミュート解除したとき",
-    "selfDeaf": "自分をスピーカーミュート・解除したとき",
-    "hangUp": "サーバーから切断したとき",
-    "quit": "ボイスチャンネルにいる間にMumcordを終了したとき",
-    "channelSwitch": "ボイス中に別のチャンネルに切り替えたとき",
-    "kicked": "サーバーからキックされたとき",
-    "banned": "サーバーからBANされたとき",
-    "messages": "フォロー中のチャンネルやプライベートチャットの新着メッセージ",
-    "mention": "メンションされたときのサウンド",
-    "mentionNotify": "メンションされたときに通知",
-    "partyStarted": "誰かがあなたのチャンネルでウォッチパーティーを開始したとき",
-    "partyJoined": "誰かがあなたのウォッチパーティーに参加したとき",
-    "partyLeft": "誰かがあなたのウォッチパーティーから退出したとき",
-    "shareStarted": "誰かがあなたのチャンネルで画面共有を開始したとき",
-    "shareStopped": "あなたのチャンネルの画面共有が終了したとき",
-    "viewerStarted": "誰かがあなたの画面共有の視聴を開始したとき",
-    "viewerStopped": "誰かがあなたの画面共有の視聴をやめたとき"
+    "builtIn": "内蔵",
+    "previewTheme": "{{theme}}を試聴",
+    "volume": "通知の音量",
+    "volumeHint": "これらのサウンドの音量です。音声とは別に設定できます。"
   },
-  "notifications": {
-    "title": "通知",
-    "explanation": "新着メッセージやサーバーでの出来事をMumcordがどのように知らせるかの設定です。種類ごとに選択できます。",
-    "messages": "新着メッセージ",
-    "messagesHint": "自分のチャンネル、フォロー中のチャンネル、プライベートチャット",
-    "mode": {
+  "events": {
+    "with": {
       "off": "オフ",
-      "inApp": "アプリ内",
-      "desktop": "システム",
-      "both": "両方"
+      "both": "両方",
+      "notification": "通知",
+      "sound": "サウンド"
     },
-    "modesHint": "アプリ内：Mumcordが前面にあるときに、Mumcord内に小さなポップアップを表示します。システム：OSの通知を表示します。両方：Mumcordが前面にあるときはポップアップ、それ以外はシステムの通知を表示します。表示中のチャットや、応答不可の間は何も表示されません。",
-    "activityTitle": "アクティビティの通知",
-    "activity": {
-      "screenShare": "誰かが画面共有を開始したとき",
-      "watchParty": "誰かがウォッチパーティーを開始したとき",
+    "label": {
+      "channelJoins": "誰かがあなたのチャンネルに参加・退出したとき",
+      "voiceJoin": "ボイスでチャンネルに参加したとき",
+      "channelSwitch": "ボイス中に別のチャンネルに切り替えたとき",
+      "selfMute": "自分をミュート・ミュート解除したとき",
+      "selfDeafen": "自分をスピーカーミュート・解除したとき",
+      "hangUp": "サーバーから切断したとき",
+      "quit": "ボイスチャンネルにいる間にMumcordを終了したとき",
+      "partyStarted": "誰かがあなたのチャンネルでウォッチパーティーを開始したとき",
+      "partyJoined": "誰かがあなたのウォッチパーティーに参加したとき",
+      "partyLeft": "誰かがあなたのウォッチパーティーから退出したとき",
+      "shareStarted": "誰かがあなたのチャンネルで画面共有を開始したとき",
+      "shareStopped": "あなたのチャンネルの画面共有が終了したとき",
+      "viewerStarted": "誰かがあなたの画面共有の視聴を開始したとき",
+      "viewerStopped": "誰かがあなたの画面共有の視聴をやめたとき",
+      "kicked": "サーバーからキックされたとき",
+      "banned": "サーバーからBANされたとき",
       "pluginActivity": "誰かがプラグインのアクティビティを開始したとき",
       "pluginEvent": "プラグインのイベント",
-      "joins": "誰かが接続、退出、チャンネル移動したとき"
+      "message": "あなたのチャンネル、フォロー中のチャンネル、またはプライベートチャットに新しいメッセージが届いたとき",
+      "mention": "誰かがあなたにメンションしたとき",
+      "serverPresence": "誰かがサーバーに接続、退出、またはチャンネルを移動したとき",
+      "cameraStarted": "あなたのチャンネルで誰かがカメラをオンにしたとき",
+      "cameraStopped": "あなたのチャンネルで誰かがカメラをオフにしたとき",
+      "ownCameraStarted": "あなたがカメラの共有を開始したとき",
+      "ownCameraStopped": "あなたがカメラの共有を停止したとき"
+    },
+    "title": "イベント",
+    "reset": "初期設定に戻す",
+    "hint": "イベントごとに、Mumcord内のポップアップ（通知）、短いサウンド、両方、またはなしを選べます。「システム通知」をオンにすると、Mumcordがバックグラウンドにあるときも、お使いのOSから表示されます。見ているチャットには何も表示されません。",
+    "headEvent": "イベント",
+    "headWith": "通知方法",
+    "headSystem": "Mumcordの外",
+    "system": "システム通知",
+    "preview": "プレビュー: {{event}}",
+    "groups": {
+      "messages": "メッセージ",
+      "people": "ユーザー",
+      "voice": "あなたの声",
+      "watchParty": "ウォッチパーティー",
+      "sharing": "画面とカメラの共有",
+      "plugins": "プラグイン",
+      "moderation": "モデレーション"
     }
+  },
+  "notifications": {
+    "title": "通知"
   },
   "overlay": {
     "corner": {
@@ -1505,7 +1533,7 @@
       "stopReading": "読み上げを停止"
     },
     "pushToTalkHint": "キーを押している間に送信",
-    "pushToTalkOff": "「ボイス」の発言モードがPush-to-talkのときに使用",
+    "pushToTalkOff": "「マイク」の発言モードがPush-to-talkのときに使用",
     "channelPlace": "{{channel}} · {{server}}",
     "rootChannel": "ルートチャンネル",
     "notSet": "未設定",
@@ -1905,5 +1933,10 @@
       "seconds": "{{seconds}} 秒",
       "video": "{{height}}p、{{fps}} fps"
     }
+  },
+  "advancedFold": {
+    "title": "詳細設定",
+    "microphone": "チャンネルに参加するまでミュートで接続 · ホットキー · リモートコントロール",
+    "audio": "動画のサウンド (誰かが話している間は下げる) · 聞いているチャンネル (自分のチャンネルが話している間のレベル)"
   }
 }

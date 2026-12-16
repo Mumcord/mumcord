@@ -87,7 +87,11 @@ describe("chat: clicking a system notification (issue #1006)", () => {
     await addFirstServer(testenv.ports.v15);
     await joinChannel("Lobby");
     const settings = await app.invoke<Record<string, unknown>>("settings_get");
-    await app.invoke("settings_update", { settings: { ...settings, notifications: "desktop" } });
+    // New messages notify with the system notification while Mumcord is in the background (#1115).
+    const events = settings.events as Record<string, unknown>;
+    await app.invoke("settings_update", {
+      settings: { ...settings, events: { ...events, message: { with: "both", system: true } } },
+    });
     raidBot = new ScriptBot({ name: "RaidBot" });
     await raidBot.connected();
     await raidBot.run("join Raid");
@@ -104,6 +108,7 @@ describe("chat: clicking a system notification (issue #1006)", () => {
 
   it("opens the channel chat at the message", async () => {
     await selectChannel("Lobby");
+    await browser.minimizeWindow();
     const since = service.mark();
     await raidBot.run('say --channel Raid "pull at eight"');
     const id = await service.nextNotify(since);
@@ -117,6 +122,7 @@ describe("chat: clicking a system notification (issue #1006)", () => {
 
   it("opens the private chat with the sender at the message", async () => {
     await selectChannel("Lobby");
+    await browser.minimizeWindow();
     const since = service.mark();
     await raidBot.run(`pm ${USER} "psst over here"`);
     const id = await service.nextNotify(since);

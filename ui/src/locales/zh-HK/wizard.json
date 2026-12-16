@@ -104,7 +104,7 @@
     "voiceActivationDesc": "你說話時麥克風便會開啟。無需按住或按下任何按鍵。",
     "pushToTalkDesc": "最適合嘈雜的環境。按鍵由你選擇。",
     "sensitivity": "靈敏度",
-    "changeLater": "你可以稍後在「設定 → 語音與音訊」中更改所有設定。"
+    "changeLater": "你可以稍後在「設定 → 麥克風」中更改所有設定。"
   },
   "style": {
     "title": "你想分享多少？",

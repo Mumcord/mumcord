@@ -384,12 +384,12 @@ describe("panel", () => {
   };
 
   it("with embedded players off loads no player, thumbnail or preview and links to the privacy settings", () => {
-    const openPrivacySettings = vi.fn();
+    const openSharingSettings = vi.fn();
     const preview = vi.spyOn(api, "linkPreview");
     const playerPage = vi.spyOn(api, "embedPlayerOpen");
     clearPreviews();
     rtlRender(<WatchPartyPanel serverId={1} channelId={channelId} />, {
-      wrapper: withEmbeds(false, { openPrivacySettings }),
+      wrapper: withEmbeds(false, { openSharingSettings }),
     });
     announce(
       party({
@@ -404,8 +404,8 @@ describe("panel", () => {
     );
     expect(screen.queryByTitle("Watch party player")).toBeNull();
     expect(document.querySelector("iframe, img")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Open Privacy settings" }));
-    expect(openPrivacySettings).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Open Sharing settings" }));
+    expect(openSharingSettings).toHaveBeenCalledTimes(1);
     expect(preview).not.toHaveBeenCalled();
     expect(playerPage).not.toHaveBeenCalled();
   });

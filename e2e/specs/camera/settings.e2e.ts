@@ -18,7 +18,7 @@ import { app, apps, relayenv } from "../../helpers/index.ts";
 import { run, runOk } from "../../helpers/run.ts";
 import { registerOnServer } from "../../helpers/files-ui.ts";
 import { pickOption } from "../../helpers/servers-ui.ts";
-import { openSettingsGroup } from "../../helpers/settings-ui.ts";
+import { openSettingsAdvanced, openSettingsGroup } from "../../helpers/settings-ui.ts";
 import { addAndConnect, completeWizard, joinIfReadOnly } from "../../helpers/voice-ui.ts";
 import { startTrayHost } from "../app/flows.ts";
 import {
@@ -245,7 +245,8 @@ async function restoreA(): Promise<void> {
   });
 
   it("AC-8.21: the hotkey opens the preview when off and turns the camera off when on", async () => {
-    await openSettingsGroup("Voice & Audio");
+    await openSettingsGroup("Microphone");
+    await openSettingsAdvanced();
     const field = $(
       "//div[contains(@class,'hotkey-row')][.//span[normalize-space(.)='Turn camera on / off']]//button[contains(@class,'hotkey-row__field')]",
     );

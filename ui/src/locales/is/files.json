@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Skráadeiling",
-    "new": "Nýtt",
     "receive": "Taka við skrám frá öðrum Mumcord-notendum",
     "receiveHint": "Skrár koma frá sendandanum á meðan hann er á netinu. Fólk sem þú útilokar getur ekki sent þér skrár.",
     "maxSize": "Hámarksstærð skráar",

@@ -481,9 +481,10 @@ describe("themes (AC-2.12 – AC-2.16)", function () {
   it("AC-2.16: controls sit right-aligned in every section card of every settings group", async () => {
     await appearance();
     const names = await $$('.settings__nav [role="tab"]').map((t) => t.getText());
-    // The fourteen top-level groups: the ten of #161 plus Plugins, Screen sharing, Camera and
-    // Recording (spec 26, FR-26.36).
-    expect(names).toHaveLength(14);
+    // The seventeen top-level groups: the ten of #161 plus Plugins, Screen sharing, Camera and
+    // Recording (spec 26, FR-26.36); the settings rework of 0.14.0 split Voice & Audio (#1117) and
+    // Chat & Notifications (#1115) into two pages each and added Sharing (#1118).
+    expect(names).toHaveLength(17);
     const off: string[] = [];
     for (const name of names) {
       await $(`[role="tab"]=${name}`).click();
@@ -498,7 +499,11 @@ describe("themes (AC-2.12 – AC-2.16)", function () {
           for (const el of Array.from(panel.querySelectorAll<HTMLElement>(sel))) {
             const r = el.getBoundingClientRect();
             if (r.width === 0 || r.height === 0) continue;
-            const row = el.closest<HTMLElement>(".settings-control-row, .settings-switch");
+            // A stacked field (the device dropdowns of Microphone and Audio, #1117) puts its label
+            // above a control that spans the card, which ends at the same right edge.
+            const row = el.closest<HTMLElement>(
+              ".settings-control-row, .settings-switch, .settings-field--stacked",
+            );
             const label = (el.getAttribute("aria-label") ?? (el.id || el.className)).slice(0, 40);
             if (!el.closest(".settings-group")) out.push(`${section}: ${label} outside a section card`);
             if (!row) {

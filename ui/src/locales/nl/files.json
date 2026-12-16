@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Bestanden delen",
-    "new": "Nieuw",
     "receive": "Bestanden ontvangen van andere Mumcord-gebruikers",
     "receiveHint": "Bestanden komen van de afzender zolang die online is. Geblokkeerde mensen kunnen je geen bestanden sturen.",
     "maxSize": "Maximale bestandsgrootte",

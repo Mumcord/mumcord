@@ -21,6 +21,7 @@ import { subscribeActivityAdded } from "../activity/activityStore";
 import { bindRelayTrustNotices } from "../p2p/relayTrust";
 import { bindDeniedNotices } from "../admin/deniedNotice";
 import { bindSuppressionNotices } from "./suppressionNotice";
+import { bindEventNotices } from "./eventNotices";
 import { RelayTrustDialog } from "../p2p/RelayTrustDialog";
 import { NotificationCentre } from "./NotificationCentre";
 import { clearServerNotifications, markSeen, noticeKey } from "./notificationStore";
@@ -160,6 +161,11 @@ export function NotificationsHost({ overlayOpen, onOpenChat }: NotificationsHost
           serverName: (id) => live.current.serverName(id),
         });
       }),
+      // Events only the engine's sound hub sees (#1115).
+      bindEventNotices(getApi(), () => ({
+        t: live.current.t,
+        serverName: (id) => live.current.serverName(id),
+      })),
       // Joins, leaves, shares and system events read aloud (spec 22 section 4.4).
       bindReadAloudEvents(getApi(), () => live.current.tSpeech),
       // The server's refusals in plain words, unless a dialog shows them (#248).

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useOpenPrivacySettings } from "../../app/view";
+import { useOpenSharingSettings } from "../../app/view";
 
 /**
  * Stands in for the player and playlist while "Show link previews and embeds" is off: the watch
@@ -7,13 +7,13 @@ import { useOpenPrivacySettings } from "../../app/view";
  */
 export function EmbedsOffNotice() {
   const { t } = useTranslation("watchparty");
-  const openPrivacy = useOpenPrivacySettings();
+  const openSharing = useOpenSharingSettings();
   return (
     <div className="watch-party__embeds-off" role="status">
       <p>{t("embedsOffJoin")}</p>
-      {openPrivacy !== null && (
-        <button type="button" className="button" onClick={openPrivacy}>
-          {t("openPrivacy")}
+      {openSharing !== null && (
+        <button type="button" className="button" onClick={openSharing}>
+          {t("openSharing")}
         </button>
       )}
     </div>

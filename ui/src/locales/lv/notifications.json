@@ -83,5 +83,24 @@
   "suppressionFallback": {
     "title": "Trokšņu slāpēšana ir pārāk lēna",
     "text": "Šajā datorā pašlaik pārāk lēna. Kamēr netiek līdzi, tiek izmantots “{{standard}}”."
+  },
+  "event": {
+    "someone": "Kāds",
+    "userJoined": "{{name}} pievienojās tavam kanālam",
+    "userLeft": "{{name}} pameta tavu kanālu",
+    "voiceJoin": "Tu pievienojies kanālam {{channel}}",
+    "channelSwitch": "Tu pārgāji uz {{channel}}",
+    "hangUp": "Tu atvienojies",
+    "partyJoined": "{{name}} pievienojās tavai kopīgajai skatīšanai",
+    "partyLeft": "{{name}} pameta tavu kopīgo skatīšanos",
+    "shareStopped": "{{name}} beidza kopīgot ekrānu",
+    "viewerStarted": "{{name}} sāka skatīties tavu ekrāna kopīgošanu",
+    "viewerStopped": "{{name}} beidza skatīties tavu ekrāna kopīgošanu",
+    "cameraStarted": "{{name}} ieslēdza kameru",
+    "cameraStopped": "{{name}} izslēdza kameru",
+    "ownCameraStarted": "Tu sāki kopīgot savu kameru",
+    "ownCameraStopped": "Tu beidzi kopīgot savu kameru",
+    "kicked": "Tevi izmeta no servera",
+    "banned": "Tev liegta piekļuve serverim"
   }
 }

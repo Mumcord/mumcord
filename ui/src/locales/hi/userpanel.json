@@ -74,6 +74,10 @@
     "theme_light": "लाइट",
     "nowGaming": "मेरा चल रहा गेम शेयर करें",
     "nowGamingHint": "दूसरों को आपका मौजूदा गेम दिखता है",
+    "receiveFiles": "फ़ाइलें पाएं",
+    "receiveFilesHint": "दूसरे Mumcord यूज़र आपको फ़ाइलें भेज सकते हैं",
+    "historySharing": "मेरी चैनल हिस्ट्री शेयर करें",
+    "historySharingHint": "दूसरे आपके चैनल के मैसेज ले सकते हैं",
     "unavailable": "इस सिस्टम पर उपलब्ध नहीं",
     "editProfile": "प्रोफ़ाइल में बदलाव करें",
     "editProfileHint": "नाम, अवतार और टिप्पणी",
@@ -109,6 +113,7 @@
     "talk_continuous": "हमेशा चालू",
     "notifications": "सूचनाएं",
     "sharing": "शेयरिंग",
+    "sharingSettings": "शेयरिंग सेटिंग्स",
     "appearance": "दिखावट",
     "account": "अकाउंट"
   },

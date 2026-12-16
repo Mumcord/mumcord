@@ -74,6 +74,10 @@
     "theme_light": "Hele",
     "nowGaming": "Jaga mängu, mida mängin",
     "nowGamingHint": "Teised näevad sinu praegust mängu",
+    "receiveFiles": "Võta faile vastu",
+    "receiveFilesHint": "Teised Mumcordi kasutajad saavad sulle faile saata",
+    "historySharing": "Jaga minu kanali ajalugu",
+    "historySharingHint": "Teised saavad sinu kanali sõnumeid alla laadida",
     "unavailable": "Sellel süsteemil pole saadaval",
     "editProfile": "Muuda profiili",
     "editProfileHint": "Nimi, avatar ja kommentaar",
@@ -109,6 +113,7 @@
     "talk_continuous": "Alati sees",
     "notifications": "Teavitused",
     "sharing": "Jagamine",
+    "sharingSettings": "Jagamise seaded",
     "appearance": "Välimus",
     "account": "Konto"
   },

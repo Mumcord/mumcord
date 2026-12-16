@@ -145,7 +145,6 @@
   },
   "settings": {
     "title": "Qsim tal-fajls",
-    "new": "Ġdid",
     "receive": "Irċievi fajls minn utenti oħra ta' Mumcord",
     "receiveHint": "Il-fajls jiġu mingħand il-mittent sakemm ikun onlajn. Persuni mblukkati ma jistgħux jibagħtulek fajls.",
     "maxSize": "Daqs massimu tal-fajl",

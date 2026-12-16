@@ -143,7 +143,6 @@
   },
   "settings": {
     "title": "Sdílení souborů",
-    "new": "Nové",
     "receive": "Přijímat soubory od jiných uživatelů Mumcordu",
     "receiveHint": "Soubory přicházejí od odesílatele, dokud je online. Zablokovaní lidé ti soubory posílat nemohou.",
     "maxSize": "Maximální velikost souboru",

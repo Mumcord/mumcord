@@ -23,7 +23,7 @@ import { useSettings } from "../settings/useSettings";
 import { useReadAloudOnNotice } from "../readAloud/useOnNotice";
 import { useReadAloudRow } from "../readAloud/useReadAloudRow";
 import { openPositionalViewer } from "../positional/viewerStore";
-import { openSettingsAt } from "../settings/settingsOpener";
+import { openSettingsAt, openSettingsSection } from "../settings/settingsOpener";
 import "./quicksettings.css";
 
 /** Gap kept between the menu and the window edge. */
@@ -42,6 +42,10 @@ const TALK_MODES: readonly TalkMode[] = ["voiceActivation", "pushToTalk", "conti
 
 const ICON = {
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  file: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6",
+  history: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",
+  share:
+    "M18 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6M6 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 16a3 3 0 1 0 0 6a3 3 0 1 0 0-6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
   music: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
   game: "M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-3.9 3.2l-1.5 7A2.5 2.5 0 0 0 5.9 17l1.4-2h9.4l1.4 2a2.5 2.5 0 0 0 4.6-1.8l-1.5-7A4 4 0 0 0 17.3 5z",
   system: "M3 5h18v11H3zM8 20h8M12 16v4",
@@ -103,11 +107,14 @@ function CollapsibleGroup({
   label,
   open,
   onToggle,
+  link,
   children,
 }: {
   label: string;
   open: boolean;
   onToggle: () => void;
+  /** A row after the settings that opens their page; it is not a setting, so it is not counted. */
+  link?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
@@ -132,7 +139,10 @@ function CollapsibleGroup({
       </button>
       {open && (
         <div id={id} role="group" aria-label={label}>
-          <div className="quick-settings__nested">{children}</div>
+          <div className="quick-settings__nested">
+            {children}
+            {link}
+          </div>
         </div>
       )}
     </>
@@ -535,22 +545,29 @@ export function QuickSettings({
                 : null}
             </Section>
           ) : null}
+          {/* The same settings as the Sharing page, in its order. */}
           <CollapsibleGroup
             label={t("quickSettings.sharing")}
             open={sharingOpen}
             onToggle={() => {
               setSharingOpen(!sharingOpen);
             }}
+            link={
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                className="quick-settings__row quick-settings__link"
+                onClick={() => {
+                  onClose();
+                  openSettingsSection("sharing");
+                }}
+              >
+                <Glyph d={ICON.share} />
+                <span className="quick-settings__label">{t("quickSettings.sharingSettings")}</span>
+              </button>
+            }
           >
-            {switchRow(
-              ICON.link,
-              t("quickSettings.linkPreviews"),
-              t("quickSettings.linkPreviewsHint"),
-              settings.linkPreviews,
-              () => {
-                update({ linkPreviews: !settings.linkPreviews });
-              },
-            )}
             {switchRow(
               ICON.music,
               t("quickSettings.nowPlaying"),
@@ -570,6 +587,33 @@ export function QuickSettings({
                 update({ nowGaming: !settings.nowGaming });
               },
               !gamingSupported,
+            )}
+            {switchRow(
+              ICON.file,
+              t("quickSettings.receiveFiles"),
+              t("quickSettings.receiveFilesHint"),
+              settings.filesReceive,
+              () => {
+                update({ filesReceive: !settings.filesReceive });
+              },
+            )}
+            {switchRow(
+              ICON.history,
+              t("quickSettings.historySharing"),
+              t("quickSettings.historySharingHint"),
+              settings.historySharing,
+              () => {
+                update({ historySharing: !settings.historySharing });
+              },
+            )}
+            {switchRow(
+              ICON.link,
+              t("quickSettings.linkPreviews"),
+              t("quickSettings.linkPreviewsHint"),
+              settings.linkPreviews,
+              () => {
+                update({ linkPreviews: !settings.linkPreviews });
+              },
             )}
             {switchRow(
               ICON.image,

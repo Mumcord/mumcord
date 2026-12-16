@@ -104,7 +104,7 @@
     "voiceActivationDesc": "Hljóðneminn opnast þegar þú talar. Ekkert að halda inni eða ýta á.",
     "pushToTalkDesc": "Best fyrir hávær herbergi. Þú velur lykilinn.",
     "sensitivity": "Næmi",
-    "changeLater": "Þú getur breytt öllu þessu síðar í Stillingar → Rödd og hljóð."
+    "changeLater": "Þú getur breytt öllu þessu síðar í Stillingar → Hljóðnemi."
   },
   "style": {
     "title": "Hversu miklu viltu deila?",

@@ -137,7 +137,6 @@
   },
   "settings": {
     "title": "文件分享",
-    "new": "新",
     "receive": "接收其他 Mumcord 用户的文件",
     "receiveHint": "文件在发送者在线时从其处传来。被屏蔽的人无法向你发送文件。",
     "maxSize": "最大文件大小",

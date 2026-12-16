@@ -61,7 +61,7 @@ mod tests {
     use std::path::Path;
     use std::time::Instant;
 
-    use mumcord_engine::store::SoundSettings;
+    use mumcord_engine::sounds::SoundPrefs;
     use mumcord_plugins::manifest::{AudioDecl, Manifest};
 
     use super::*;
@@ -74,7 +74,7 @@ mod tests {
     }"#;
 
     fn hub() -> Arc<SoundHub> {
-        SoundHub::new(SoundSettings::default)
+        SoundHub::new(SoundPrefs::default)
     }
 
     #[test]

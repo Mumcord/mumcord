@@ -119,7 +119,7 @@ describe("profile block", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true, now: 1_000_000 });
     await renderCard();
     share(song);
-    const block = await screen.findByRole("region", { name: "Now playing" });
+    const block = await screen.findByRole("region", { name: "Now listening" });
     expect(within(block).getByText("Song")).toBeInTheDocument();
     expect(within(block).getByText("Band")).toBeInTheDocument();
     const bar = within(block).getByRole("progressbar", { name: "Playback progress" });
@@ -137,7 +137,7 @@ describe("profile block", () => {
     expect(Number(bar.getAttribute("value"))).toBeGreaterThanOrEqual(65_000);
 
     share(null);
-    expect(screen.queryByRole("region", { name: "Now playing" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Now listening" })).toBeNull();
   });
 
   it("shows the own track on the own card", async () => {
@@ -146,7 +146,7 @@ describe("profile block", () => {
     const cover = vi.spyOn(api, "nowPlayingCover").mockResolvedValue(null);
     await renderCard(own.session, own.name);
     share(song, own.session);
-    const block = await screen.findByRole("region", { name: "Now playing" });
+    const block = await screen.findByRole("region", { name: "Now listening" });
     expect(within(block).getByText("Song")).toBeInTheDocument();
     expect(cover).toHaveBeenCalledWith(1, own.session);
   });
@@ -156,7 +156,7 @@ describe("profile block", () => {
     const cover = vi.spyOn(api, "nowPlayingCover");
     await renderCard();
     share({ ...song, hasCover: false, playing: false });
-    const block = await screen.findByRole("region", { name: "Now playing" });
+    const block = await screen.findByRole("region", { name: "Now listening" });
     expect(within(block).getByText("Paused")).toBeInTheDocument();
     expect(block.querySelector("img")).toBeNull();
     expect(cover).not.toHaveBeenCalled();

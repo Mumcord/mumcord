@@ -143,7 +143,6 @@
   },
   "settings": {
     "title": "Failų bendrinimas",
-    "new": "Nauja",
     "receive": "Gauti failus iš kitų Mumcord naudotojų",
     "receiveHint": "Failai ateina iš siuntėjo, kol jis prisijungęs. Užblokuoti žmonės negali siųsti tau failų.",
     "maxSize": "Didžiausias failo dydis",

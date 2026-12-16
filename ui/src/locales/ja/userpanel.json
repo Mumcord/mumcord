@@ -74,6 +74,10 @@
     "theme_light": "ライト",
     "nowGaming": "プレイ中のゲームを共有",
     "nowGamingHint": "ほかの人に現在のゲームが表示されます",
+    "receiveFiles": "ファイルを受信",
+    "receiveFilesHint": "ほかのMumcordユーザーがあなたにファイルを送れます",
+    "historySharing": "自分のチャンネル履歴を共有",
+    "historySharingHint": "ほかの人があなたのチャンネルのメッセージを取得できます",
     "unavailable": "このシステムでは利用できません",
     "editProfile": "プロフィールを編集",
     "editProfileHint": "名前、アバター、コメント",
@@ -109,6 +113,7 @@
     "talk_continuous": "常時オン",
     "notifications": "通知",
     "sharing": "共有",
+    "sharingSettings": "共有の設定",
     "appearance": "外観",
     "account": "アカウント"
   },
