@@ -1,6 +1,5 @@
 use std::net::SocketAddr;
 use std::process::{Command, Stdio};
-use std::time::Duration;
 
 use anyhow::Result;
 
@@ -57,6 +56,8 @@ async fn ctl_fails_when_no_proxy_is_listening() -> Result<()> {
 #[cfg(unix)]
 #[tokio::test]
 async fn run_serves_the_control_socket_until_interrupted() -> Result<()> {
+    use std::time::Duration;
+
     let control = free_addr()?;
     let mut child = Command::new(BIN)
         .args(["run", "--listen", "127.0.0.1:0", "--target"])
