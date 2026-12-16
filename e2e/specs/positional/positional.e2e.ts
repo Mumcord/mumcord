@@ -83,12 +83,28 @@ async function openQuickSettings(): Promise<ReturnType<typeof $>> {
   const button = $("button[aria-label='Quick settings']");
   await button.waitForClickable();
   await button.click();
-  // Positional audio sits in the collapsible Beta group, which starts collapsed on every open.
-  const beta = $("//button[@role='menuitem'][@aria-expanded][contains(., 'Beta')]");
-  if ((await beta.getAttribute("aria-expanded")) === "false") await beta.click();
+  // Positional audio sits in the Beta submenu (#1119), closed on every open; a click opens it
+  // (and keeps it open when the hover got there first).
+  const beta = $("//button[@role='menuitem'][@aria-haspopup='menu'][contains(., 'Beta')]");
+  await beta.click();
   const row = $("//button[@role='menuitemcheckbox'][contains(., 'Positional audio')]");
   await row.waitForDisplayed();
   return row;
+}
+
+/**
+ * Closes the quick settings. Escape leaves the Beta submenu first and only then the menu (#1119);
+ * whether the first Escape reaches the submenu depends on where the click left the focus.
+ */
+async function closeQuickSettings(): Promise<void> {
+  await browser.waitUntil(
+    async () => {
+      if (!(await $(".quick-settings").isExisting())) return true;
+      await browser.keys("Escape");
+      return false;
+    },
+    { timeout: 5000, interval: 250, timeoutMsg: "the quick settings did not close" },
+  );
 }
 
 async function openAudioSettings(): Promise<void> {
@@ -153,7 +169,7 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
     expect(await row.getAttribute("aria-checked")).toBe("false");
     await row.click();
     await expect(row).toHaveAttribute("aria-checked", "true");
-    await browser.keys("Escape");
+    await closeQuickSettings();
 
     await openAudioSettings();
     const toggle = settingsSwitch("Positional audio");
@@ -167,7 +183,7 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
     await expect(row).toHaveAttribute("aria-checked", "false");
     await row.click();
     await expect(row).toHaveAttribute("aria-checked", "true");
-    await browser.keys("Escape");
+    await closeQuickSettings();
     expect((await status()).enabled).toBe(true);
   });
 

@@ -89,7 +89,7 @@ async function openQuickSharing() {
     ),
   );
   fireEvent.click(await screen.findByRole("menuitem", { name: "Sharing" }));
-  return screen.getByRole("group", { name: "Sharing" });
+  return screen.getByRole("menu", { name: "Sharing" });
 }
 
 describe("Sharing page and quick settings Sharing group", () => {
