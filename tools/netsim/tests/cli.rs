@@ -51,6 +51,10 @@ async fn ctl_fails_when_no_proxy_is_listening() -> Result<()> {
     Ok(())
 }
 
+// Unix only: `netsim run` stops on Ctrl-C (`tokio::signal::ctrl_c`) and has no stop command.
+// Windows has no way to send Ctrl-C to one child process; the console event would reach every
+// process on the console, the test runner included.
+#[cfg(unix)]
 #[tokio::test]
 async fn run_serves_the_control_socket_until_interrupted() -> Result<()> {
     let control = free_addr()?;
