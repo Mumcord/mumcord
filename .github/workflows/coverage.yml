@@ -12,6 +12,10 @@
 # The job starts the local Mumble test server of testenv/ (v15, as in chaos.yml; never a public
 # server) and sets MUMCORD_LIVE=1, so the app's tests of commands that only work while connected
 # also run against a real server. Without it those tests skip themselves.
+#
+# Like the test jobs in ci.yml, a pull request without code changes (scripts/ci/code-changed.sh)
+# skips the measurement: the job then reports "skipped" and uploads nothing, so "Coverage comment"
+# leaves the pull request alone. Pushes and manual runs always measure.
 name: Coverage
 
 on:
@@ -34,8 +38,32 @@ permissions:
   contents: read
 
 jobs:
+  # Decides whether the coverage job runs, as in ci.yml. A path filter on the trigger would leave
+  # the check pending forever on pull requests without code changes, so it always reports.
+  changes:
+    name: Changed files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Lists the changed files of the pull request through the API.
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci
+      - id: filter
+        run: scripts/ci/code-changed.sh >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+
   coverage:
     name: Test coverage
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
