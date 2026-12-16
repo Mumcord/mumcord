@@ -64,7 +64,7 @@
   "quick": {
     "open": "Качество на гласа",
     "title": "Качество на гласа",
-    "status": "Пинг {{latency}}, загуби {{loss}}",
+    "status": "Пинг {{latency}} · Загуби {{loss}}",
     "lowLatency": "Режим с ниско закъснение",
     "lowLatencyHint": "За съвместно музициране в реално време. Най-добре работи с Push-to-talk.",
     "voiceSettings": "Настройки на гласа",
@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "С режим с ниско закъснение: ≈ {{value}} kbit/s (пакети от 10 ms), все още в лимита.",
     "bandwidthHintOver": "С режим с ниско закъснение: ≈ {{value}} kbit/s (пакети от 10 ms), над лимита.",
     "bandwidthHintNoLimit": "С режим с ниско закъснение: ≈ {{value}} kbit/s (пакети от 10 ms).",
-    "beta": "Бета",
     "moreInfo": "Повече информация: {{topic}}",
     "effectiveShort": "В момента се изпраща",
     "effectiveTip": "Битрейтът, който се изпраща в момента, след адаптация към загубата на пакети.",

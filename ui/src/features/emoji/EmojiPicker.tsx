@@ -286,6 +286,10 @@ export function EmojiPicker({ onPick, onClose, disabled, className }: EmojiPicke
         placeholder={t("emoji.search")}
         aria-label={t("emoji.search")}
         value={query}
+        // A render while the search has the focus must not hand it back to the grid.
+        onFocus={() => {
+          focusGrid.current = false;
+        }}
         onChange={(event) => {
           changeQuery(event.target.value);
         }}

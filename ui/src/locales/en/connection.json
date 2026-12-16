@@ -64,7 +64,7 @@
   "quick": {
     "open": "Voice quality",
     "title": "Voice quality",
-    "status": "Ping {{latency}}, loss {{loss}}",
+    "status": "Ping {{latency}} · Loss {{loss}}",
     "lowLatency": "Low-latency mode",
     "lowLatencyHint": "For playing music together in real time. Push-to-talk works best.",
     "voiceSettings": "Voice settings",
@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "With low-latency mode: ≈ {{value}} kbit/s (10 ms packets), still within the limit.",
     "bandwidthHintOver": "With low-latency mode: ≈ {{value}} kbit/s (10 ms packets), above the limit.",
     "bandwidthHintNoLimit": "With low-latency mode: ≈ {{value}} kbit/s (10 ms packets).",
-    "beta": "Beta",
     "moreInfo": "More information: {{topic}}",
     "effectiveShort": "Sending now",
     "effectiveTip": "The bitrate being sent right now, after adapting to packet loss.",

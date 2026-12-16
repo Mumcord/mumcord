@@ -67,7 +67,7 @@
   "quick": {
     "open": "Kwalità tal-vuċi",
     "title": "Kwalità tal-vuċi",
-    "status": "Ping {{latency}}, telf {{loss}}",
+    "status": "Ping {{latency}} · Telf {{loss}}",
     "lowLatency": "Modalità b'latenza baxxa",
     "lowLatencyHint": "Biex iddoqq mużika flimkien f'ħin reali. Jaħdem l-aħjar bil-push-to-talk.",
     "voiceSettings": "Issettjar tal-vuċi",
@@ -81,7 +81,6 @@
     "bandwidthHintWithin": "Bil-modalità b'latenza baxxa: ≈ {{value}} kbit/s (pakketti ta' 10 ms), għadu fil-limitu.",
     "bandwidthHintOver": "Bil-modalità b'latenza baxxa: ≈ {{value}} kbit/s (pakketti ta' 10 ms), 'il fuq mil-limitu.",
     "bandwidthHintNoLimit": "Bil-modalità b'latenza baxxa: ≈ {{value}} kbit/s (pakketti ta' 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Aktar informazzjoni: {{topic}}",
     "effectiveShort": "Qed jintbagħat issa",
     "effectiveTip": "Il-bitrate li qed jintbagħat issa, wara l-adattament għat-telf tal-pakketti.",

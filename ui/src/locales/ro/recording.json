@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Pornește înregistrarea",
-    "startWithKey": "Pornește înregistrarea ({{key}})"
-  },
   "menu": {
     "start": "Pornește înregistrarea",
     "startHint": "Fișier mixat sau un fișier pentru fiecare persoană",

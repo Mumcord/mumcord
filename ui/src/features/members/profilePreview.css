@@ -15,6 +15,9 @@
   top: 0;
   left: 0;
   width: min(18rem, calc(100vw - 2 * var(--space-2)));
+  /* Taller than the window (a long comment in a small window): its content scrolls (#1112). */
+  max-height: calc(100vh - 2 * var(--space-2));
+  overflow-y: auto;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);

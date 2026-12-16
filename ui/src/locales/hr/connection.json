@@ -65,7 +65,7 @@
   "quick": {
     "open": "Kvaliteta glasa",
     "title": "Kvaliteta glasa",
-    "status": "Ping {{latency}}, gubitak {{loss}}",
+    "status": "Ping {{latency}} · Gubitak {{loss}}",
     "lowLatency": "Način niske latencije",
     "lowLatencyHint": "Za zajedničko sviranje u stvarnom vremenu. Najbolje radi s Push-to-talkom.",
     "voiceSettings": "Postavke glasa",
@@ -79,7 +79,6 @@
     "bandwidthHintWithin": "S načinom niske latencije: ≈ {{value}} kbit/s (paketi od 10 ms), još unutar ograničenja.",
     "bandwidthHintOver": "S načinom niske latencije: ≈ {{value}} kbit/s (paketi od 10 ms), iznad ograničenja.",
     "bandwidthHintNoLimit": "S načinom niske latencije: ≈ {{value}} kbit/s (paketi od 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Više informacija: {{topic}}",
     "effectiveShort": "Trenutno se šalje",
     "effectiveTip": "Brzina prijenosa koja se trenutno šalje, nakon prilagodbe gubitku paketa.",

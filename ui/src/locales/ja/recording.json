@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "録音を開始",
-    "startWithKey": "録音を開始（{{key}}）"
-  },
   "menu": {
     "start": "録音を開始",
     "startHint": "ミックスしたファイル、または1人ごとに1ファイル",

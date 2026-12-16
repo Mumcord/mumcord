@@ -90,7 +90,6 @@
     "musicIncluded": "Uključeno dok je način niskog kašnjenja uključen.",
     "lowLatency": "Način niskog kašnjenja",
     "lowLatencyHint": "Najmanji paketi. Veća propusnost, manja otpornost.",
-    "beta": "Beta",
     "on": "uključeno",
     "off": "isključeno",
     "followsDefault": "Zadano ({{value}})",

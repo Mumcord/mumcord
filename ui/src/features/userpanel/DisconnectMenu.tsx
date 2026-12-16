@@ -4,7 +4,7 @@ import { ContextMenu, type MenuItem, type MenuPosition } from "../../components/
 /** Phone handset, as on the button; marks the menu's disconnecting actions beside their text. */
 const HANG_UP = "M3 14c5-5 13-5 18 0l-2.5 2.5-3-1.5v-2.5a9 9 0 0 0-5 0V15l-3 1.5z";
 const SWAP = "M4 8h15l-4-4M20 16H5l4 4";
-/** A filled dot in a ring, as on the record button. */
+/** A filled dot in a ring: the recording symbol, as in the Apps menu. */
 const RECORD = "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6";
 const VOICE_OFF = "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM4 4l16 16";
 

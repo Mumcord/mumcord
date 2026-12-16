@@ -65,7 +65,7 @@
   "quick": {
     "open": "Qualità vocale",
     "title": "Qualità vocale",
-    "status": "Ping {{latency}}, perdita {{loss}}",
+    "status": "Ping {{latency}} · Perdita {{loss}}",
     "lowLatency": "Modalità bassa latenza",
     "lowLatencyHint": "Per suonare insieme in tempo reale. Funziona meglio con il Push-to-talk.",
     "voiceSettings": "Impostazioni vocali",
@@ -79,7 +79,6 @@
     "bandwidthHintWithin": "Con la modalità bassa latenza: ≈ {{value}} kbit/s (pacchetti da 10 ms), ancora entro il limite.",
     "bandwidthHintOver": "Con la modalità bassa latenza: ≈ {{value}} kbit/s (pacchetti da 10 ms), oltre il limite.",
     "bandwidthHintNoLimit": "Con la modalità bassa latenza: ≈ {{value}} kbit/s (pacchetti da 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Maggiori informazioni: {{topic}}",
     "effectiveShort": "Invio attuale",
     "effectiveTip": "Il bitrate inviato in questo momento, dopo l'adattamento alla perdita di pacchetti.",

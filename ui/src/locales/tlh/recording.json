@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "qonghach yItagh",
-    "startWithKey": "qonghach yItagh ({{key}})"
-  },
   "menu": {
     "start": "qonghach yItagh",
     "startHint": "ta DuD, nuvvaD wa' ta pagh",

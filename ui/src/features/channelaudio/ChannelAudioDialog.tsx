@@ -171,7 +171,6 @@ export function ChannelAudioDialog({ channelId, onClose }: ChannelAudioDialogPro
       <section className="channel-audio__row">
         <Switch
           label={t("audio.lowLatency")}
-          badge={t("audio.beta")}
           description={t("audio.lowLatencyHint")}
           checked={lowLatency}
           onChange={(on) => {

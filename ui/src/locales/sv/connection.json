@@ -64,7 +64,7 @@
   "quick": {
     "open": "Röstkvalitet",
     "title": "Röstkvalitet",
-    "status": "Ping {{latency}}, förlust {{loss}}",
+    "status": "Ping {{latency}} · Förlust {{loss}}",
     "lowLatency": "Läge för låg fördröjning",
     "lowLatencyHint": "För att spela musik tillsammans i realtid. Fungerar bäst med Push-to-talk.",
     "voiceSettings": "Röstinställningar",
@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "Med läget för låg fördröjning: ≈ {{value}} kbit/s (paket på 10 ms), fortfarande inom gränsen.",
     "bandwidthHintOver": "Med läget för låg fördröjning: ≈ {{value}} kbit/s (paket på 10 ms), över gränsen.",
     "bandwidthHintNoLimit": "Med läget för låg fördröjning: ≈ {{value}} kbit/s (paket på 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Mer information: {{topic}}",
     "effectiveShort": "Skickas nu",
     "effectiveTip": "Bithastigheten som skickas just nu, efter anpassning till paketförlust.",

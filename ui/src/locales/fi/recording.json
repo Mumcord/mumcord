@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Aloita tallennus",
-    "startWithKey": "Aloita tallennus ({{key}})"
-  },
   "menu": {
     "start": "Aloita tallennus",
     "startHint": "Yhdistetty tiedosto tai yksi tiedosto henkilöä kohden",

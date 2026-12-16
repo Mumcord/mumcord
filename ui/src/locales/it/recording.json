@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Avvia registrazione",
-    "startWithKey": "Avvia registrazione ({{key}})"
-  },
   "menu": {
     "start": "Avvia registrazione",
     "startHint": "File mixato o un file per persona",

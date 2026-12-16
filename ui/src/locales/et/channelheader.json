@@ -88,7 +88,6 @@
     "musicIncluded": "Sisaldub, kui väikese viivitusega režiim on sees.",
     "lowLatency": "Väikese viivitusega režiim",
     "lowLatencyHint": "Kõige väiksemad paketid. Rohkem ribalaiust, vähem töökindel.",
-    "beta": "Beta",
     "on": "sees",
     "off": "väljas",
     "followsDefault": "Vaikimisi ({{value}})",

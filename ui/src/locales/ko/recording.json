@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "녹음 시작",
-    "startWithKey": "녹음 시작({{key}})"
-  },
   "menu": {
     "start": "녹음 시작",
     "startHint": "혼합 파일 또는 사람별 파일",

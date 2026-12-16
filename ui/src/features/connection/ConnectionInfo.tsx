@@ -166,6 +166,7 @@ export function ConnectionInfo({
   const view = useContext(ViewContext);
   const panelId = useId();
   const titleId = useId();
+  const keysId = useId();
   const wrapper = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -252,6 +253,7 @@ export function ConnectionInfo({
           role="dialog"
           aria-labelledby={mode === "quick" ? undefined : titleId}
           aria-label={mode === "quick" ? t("quick.title") : undefined}
+          aria-describedby={mode === "quick" ? keysId : undefined}
           tabIndex={-1}
           style={
             mode === "quick" && quickPlace
@@ -266,12 +268,18 @@ export function ConnectionInfo({
             </h2>
           )}
           {mode === "quick" ? (
-            <ConnectionQuickPanel
-              onOpenVoiceSettings={() => {
-                setMode(null);
-                view?.openAudioSettings();
-              }}
-            />
+            <>
+              {/* The keys are for keyboard and screen-reader users only (issue #1106). */}
+              <p id={keysId} className="visually-hidden">
+                {t("quick.keys")}
+              </p>
+              <ConnectionQuickPanel
+                onOpenVoiceSettings={() => {
+                  setMode(null);
+                  view?.openAudioSettings();
+                }}
+              />
+            </>
           ) : (
             <>
               <IdentityRow />

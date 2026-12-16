@@ -1,8 +1,9 @@
 /** The emoji button of the message field (spec 27 FR-27.8, section 5.1). */
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ComposerIcon } from "../../components/ComposerIcon";
 import { EmojiPicker } from "./EmojiPicker";
+import { EmojiPopover } from "./EmojiPopover";
 
 const SMILEY_ICON =
   "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01";
@@ -21,18 +22,6 @@ export function EmojiButton({
   const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-
-  // A click outside closes the picker, as with the GIF picker.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: PointerEvent) => {
-      if (!(event.target instanceof Node && root.current?.contains(event.target))) setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-    };
-  }, [open]);
 
   function close() {
     setOpen(false);
@@ -56,7 +45,17 @@ export function EmojiButton({
         <ComposerIcon d={SMILEY_ICON} />
       </button>
       {open ? (
-        <div className="emoji-button__popover">
+        // Opens above the button like the GIF picker; to its right, because the icon row sits at
+        // the left of the message field and a right-anchored picker ran under the channel list.
+        <EmojiPopover
+          anchor={root}
+          side="top"
+          align="start"
+          className="emoji-button__popover"
+          onDismiss={() => {
+            setOpen(false);
+          }}
+        >
           <EmojiPicker
             onPick={(emoji, keepOpen) => {
               onInsert(emoji, keepOpen);
@@ -64,7 +63,7 @@ export function EmojiButton({
             }}
             onClose={close}
           />
-        </div>
+        </EmojiPopover>
       ) : null}
     </div>
   );

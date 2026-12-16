@@ -88,7 +88,6 @@
     "musicIncluded": "Included while low-latency mode is on.",
     "lowLatency": "Low-latency mode",
     "lowLatencyHint": "Smallest packets. More bandwidth, less robust.",
-    "beta": "Beta",
     "on": "on",
     "off": "off",
     "followsDefault": "Default ({{value}})",

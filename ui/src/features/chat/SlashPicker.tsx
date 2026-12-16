@@ -69,6 +69,7 @@ export function SlashPicker({ id, slash }: { id: string; slash: SlashBox }) {
         id={id}
         className="mention-picker__list"
         role="listbox"
+        aria-describedby={`${id}-keys`}
         aria-label={t("chat:slash.list")}
       >
         {sections.map((section, position) => {
@@ -83,7 +84,8 @@ export function SlashPicker({ id, slash }: { id: string; slash: SlashBox }) {
           );
         })}
       </div>
-      <p className="mention-picker__keys" aria-hidden="true">
+      {/* Keyboard and screen-reader users hear the keys with the list (issue #1106). */}
+      <p id={`${id}-keys`} className="visually-hidden">
         {t("pluginChat:command.keys")}
       </p>
     </div>

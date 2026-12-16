@@ -101,6 +101,10 @@ describe("media area handle", () => {
     // 70 % would leave the chat under 13 rem: 900 − 208 − 72 px above the chat = 620 px.
     expect(separator).toHaveAttribute("aria-valuemax", "69");
     expect(separator).toHaveAttribute("aria-valuetext", "50% of the window height");
+    // The keys are read with the handle but not shown (issue #1106).
+    const keys = "↑ ↓ resize · PageUp/PageDown snap · Home/End · Enter resets";
+    expect(separator).toHaveAccessibleDescription(keys);
+    expect(screen.getByText(keys)).toHaveClass("visually-hidden");
     // Auto leaves the frame exactly as before.
     expect(document.querySelector(".media-area")).not.toHaveAttribute("data-sized");
     const order = [...container.querySelectorAll("button, [role=separator]")];

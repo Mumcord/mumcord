@@ -71,6 +71,17 @@ function renderList(messages: ChatMessage[]) {
   );
 }
 
+/** jsdom has no layout: give the picker a size and its anchor a place in the window. */
+function pickerLayout(anchorClass: string, anchor: DOMRect) {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(360);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(400);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this.classList.contains(anchorClass) ? anchor : new DOMRect();
+  });
+}
+
 beforeEach(async () => {
   await connectedMock({ bindStore: true });
 });
@@ -78,6 +89,7 @@ beforeEach(async () => {
 afterEach(() => {
   resetAll();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("reaction chips", () => {
@@ -142,6 +154,40 @@ describe("reacting", () => {
     await waitFor(() => {
       expect(react).toHaveBeenCalledWith(1, sent.id, "👍", true);
     });
+  });
+
+  it("More opens the picker as an overlay that leaves the message list alone (#1110)", async () => {
+    const api = getApi();
+    const sent = await api.sendChannelMessage(1, 1, "Raid moves to Thursday");
+    // The quick row sits at the bottom of the window: the picker has to open upwards.
+    pickerLayout("reaction-quick__anchor", new DOMRect(1000, 740, 0, 0));
+    const { container } = renderList([{ ...sent, own: false }]);
+    fireEvent.click(screen.getByRole("button", { name: "Add reaction" }));
+    fireEvent.click(screen.getByRole("button", { name: "More reactions" }));
+    const picker = screen.getByRole("dialog", { name: "Emoji" });
+    expect(container.contains(picker)).toBe(false);
+    const popover = picker.parentElement;
+    expect(popover?.classList.contains("reaction-picker")).toBe(true);
+    expect(popover?.style.top).toBe("334px");
+    expect(popover?.style.left).toBe("640px");
+    fireEvent.keyDown(screen.getByRole("searchbox", { name: "Search emoji" }), { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Emoji" })).toBeNull();
+  });
+
+  it("the + chip opens the picker above itself as an overlay, closed by a press outside", () => {
+    pickerLayout("reaction-chip-wrap", new DOMRect(50, 700, 30, 24));
+    const { container } = renderList([message("1", [reaction("👍", ["Ben"])])]);
+    const add = container.querySelector<HTMLButtonElement>(".reaction-chip--add");
+    if (!add) throw new Error("no + chip");
+    fireEvent.click(add);
+    const picker = screen.getByRole("dialog", { name: "Emoji" });
+    expect(container.contains(picker)).toBe(false);
+    expect(picker.parentElement?.style.top).toBe("294px");
+    expect(picker.parentElement?.style.left).toBe("50px");
+    fireEvent.pointerDown(add);
+    expect(screen.getByRole("dialog", { name: "Emoji" })).toBeTruthy();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("dialog", { name: "Emoji" })).toBeNull();
   });
 
   it("the own client offers no emoji over the limits", () => {

@@ -33,7 +33,7 @@ What exists today, found while checking the code:
 
 - Recording the call the user is in on one server: **one mixed file** (default) or **one file per person** (phase B).
 - Formats: **Opus** (default, small) and **WAV** (lossless, large). FLAC was checked in phase C and dropped (section 8).
-- Start and stop from a record button in the voice bar, an entry in the voice menu, and a hotkey. A start dialog with mode, format and folder (can be turned off).
+- Start and stop from an entry in the chat's Apps menu, an entry in the voice menu, and a hotkey (the voice bar shows the screen share button instead, see the addendum in section 15). A start dialog with mode, format and folder (can be turned off).
 - A red recording strip with elapsed time and Stop; a "Recording saved" message with **Open folder**.
 - Setting Mumble's `recording` flag while recording, and **showing the REC marker for everyone** who records, Mumcord users and Mumble users alike.
 - A one-time notice about consent before the first recording.
@@ -70,7 +70,7 @@ What exists today, found while checking the code:
 - **FR-26.1** Recording is available while the user is in voice on a server (connected and voice joined). It is offered on Linux, Windows, macOS and FreeBSD.
 - **FR-26.2** Only one recording runs at a time, always of the server the user is in voice on.
 - **FR-26.3** Recording is never started automatically, not by a setting, a plugin or a remote command.
-- **FR-26.4** If the server sends `recording_allowed = false`, the record button, the menu entry and the hotkey are disabled with the reason "This server does not allow recording." If the server does not send the field (older servers), recording is allowed, as in the official client. This needs the engine to keep "not sent" apart from "false" instead of today's `unwrap_or(false)` (`crates/engine/src/session/convert.rs:186`).
+- **FR-26.4** If the server sends `recording_allowed = false`, the Apps menu entry, the voice menu entry and the hotkey are disabled with the reason "This server does not allow recording." If the server does not send the field (older servers), recording is allowed, as in the official client. This needs the engine to keep "not sent" apart from "false" instead of today's `unwrap_or(false)` (`crates/engine/src/session/convert.rs:186`).
 - **FR-26.5** If the server refuses the `recording` flag while Mumcord records (a permission-denied reply to that user state, or the server resetting the flag), Mumcord stops the recording, keeps what was saved so far, and shows "The server does not allow recording. The recording so far was saved."
 
 **The recording flag (see section 13, product decision P2)**
@@ -130,9 +130,9 @@ What exists today, found while checking the code:
 
 **Start, stop and settings**
 
-- **FR-26.32** **Start:** the record button in the voice bar, the voice menu entry "Start recording…", or the hotkey. With "Ask before each recording" on (default), the button and the menu entry open the start dialog (mode, format, folder, the visibility line, Cancel / Start recording). The hotkey always starts directly with the saved defaults, because a hotkey is often pressed while another app is in front.
+- **FR-26.32** **Start:** the Apps menu entry "Start recording", the voice menu entry "Start recording", or the hotkey. With "Ask before each recording" on (default), both menu entries open the start dialog (mode, format, folder, the visibility line, Cancel / Start recording). The hotkey always starts directly with the saved defaults, because a hotkey is often pressed while another app is in front.
 - **FR-26.33** **First-use notice:** the very first start on this computer shows the consent notice (section 5.2) before anything is recorded. It must be confirmed once; then it is not shown again. If the hotkey is the first start, Mumcord comes to the front and shows the notice instead of recording.
-- **FR-26.34** **Stop:** the Stop button in the recording strip, the record button, the voice menu entry "Stop recording" or the same hotkey. Stopping never asks for confirmation.
+- **FR-26.34** **Stop:** the Stop button in the recording strip, the Apps menu entry "Stop recording", the voice menu entry "Stop recording" or the same hotkey. Stopping never asks for confirmation.
 - **FR-26.35** After stopping, a message "Recording saved" shows channel, duration, size and number of files, with **Open folder** (opens the folder in the system file manager and selects the file or folder) and **Dismiss**. It disappears after 15 seconds unless focused.
 - **FR-26.36** Settings > Recording (new page, decision D4) holds the defaults: mode, format, folder (with Browse…), "Ask before each recording" (default on), and shows the hotkey read-only with a button "Change in Hotkeys". A short line at the bottom says: "Recordings stay on this computer. Everyone on the server sees a REC marker next to your name while you record."
 - **FR-26.37** A new hotkey action "Start / stop recording" exists in Settings > Hotkeys, unset by default, with the existing conflict handling (`src-tauri/src/hotkeys.rs`, `src-tauri/src/commands/hotkeys.rs`).
@@ -150,8 +150,9 @@ The mockup in the issue is followed closely. Differences are listed in 5.5 with 
 
 ### 5.1 Entry points
 
-- **Voice bar:** a round record button permanently next to the microphone and headphone buttons (decision D1). Idle: outline circle with a red dot, tooltip "Start recording (hotkey)". Disabled with the reason when not allowed or not in voice. While recording, the button is hidden because the strip's Stop replaces it.
-- **Voice menu** (the menu behind the arrow next to hang-up): first entry "Start recording…" with the hint "Mixed file or one file per person"; while recording "Stop recording".
+- **Apps menu** (the Apps button in the chat input of the voice channel, FR-2.65; decision D1): entry "Start recording" with a recording symbol and, as its second line, the hint "Mixed file or one file per person". Disabled with the reason as its second line when not allowed or when the shown chat is not on the voice server. While recording it reads "Stop recording" with "REC" and the elapsed time as its second line, and stops at once.
+- **Voice bar:** no record button. Its order is microphone, headphones, screen share, camera, hang up (section 15).
+- **Voice menu** (the menu behind the arrow next to hang-up): first entry "Start recording" with the hint "Mixed file or one file per person"; while recording "Stop recording".
 - **Hotkey:** Settings > Hotkeys, action "Start / stop recording" (decision D2).
 
 ### 5.2 Start dialog and first-use notice
@@ -188,9 +189,9 @@ The "Recording saved" message (mockup state 3) and the Settings > Recording page
 
 ### 5.6 Accessibility, theming and languages
 
-- Everything is keyboard operable: the button, the menu entries, the dialog (Tab order: mode, format, folder, Browse, Cancel, Start), the strip's Stop, the message's buttons.
+- Everything is keyboard operable: the menu entries, the dialog (Tab order: mode, format, folder, Browse, Cancel, Start), the strip's Stop, the message's buttons.
 - The REC state is never shown by colour alone: there is always the text "REC" or an accessible label "Recording".
-- Screen readers hear "Recording started", "Recording stopped. Saved to <folder name>.", and warnings once. The record button's label reflects its state.
+- Screen readers hear "Recording started", "Recording stopped. Saved to <folder name>.", and warnings once. The Apps menu entry's label reflects its state ("Start recording" or "Stop recording").
 - Red uses the existing danger tokens and keeps at least 4.5:1 contrast in dark and light themes (mockup states 2 and 5). Respects system scaling and reduced motion (the dot does not blink when reduced motion is on; otherwise a slow pulse).
 - All new strings are translated into every shipped locale in `ui/src/locales/` (27 including English). The consent notice is translated with special care: translators keep its meaning (no promise, no legal advice). Dark and light screenshots go to `docs/images/screenshots/`.
 
@@ -335,7 +336,7 @@ Each phase is one small, separately verifiable step on a feature branch from `tr
 
 | Phase | Content | Done when |
 |---|---|---|
-| **A — Mixed file, flag and UI** | Protocol crate 0.2.2; show others' REC marker (useful even before recording exists, so it is the first task); taps, queues, writer, timeline; Opus and WAV; flag; free space, slow disk, write errors, crash repair, permissions; voice bar button, menu, hotkey, dialog, consent notice, strip, message, Settings > Recording; translations; `PRIVACY.md`, README, changelog; screenshots. | AC-26.1 to AC-26.13 and AC-26.15 to AC-26.22 green |
+| **A — Mixed file, flag and UI** | Protocol crate 0.2.2; show others' REC marker (useful even before recording exists, so it is the first task); taps, queues, writer, timeline; Opus and WAV; flag; free space, slow disk, write errors, crash repair, permissions; voice bar button (replaced by the Apps menu entry, section 15), menu, hotkey, dialog, consent notice, strip, message, Settings > Recording; translations; `PRIVACY.md`, README, changelog; screenshots. | AC-26.1 to AC-26.13 and AC-26.15 to AC-26.22 green |
 | **B — One file per person** | Per-person files, aligned lengths, rejoin handling, 32-person limit, the mode option in dialog and settings. | AC-26.14 green, AC-26.3 extended to many sources |
 | **C — Polish** | FLAC (if the check passes), the Windows and macOS checklists, a size estimate in the dialog ("about 30 MB per hour"), tuning from feedback of A and B. | Checklist 11.3 recorded in the pull request |
 
@@ -360,7 +361,7 @@ Each phase is one small, separately verifiable step on a feature branch from `tr
 
 | # | Question | Decision | Why, in simple terms |
 |---|---|---|---|
-| D1 | Record button permanently in the voice bar, or only in the voice menu? (mockup question 2) | **Both:** a permanent button in the voice bar and an entry in the voice menu. | Recording should be easy to find and, more importantly, easy to stop. The menu entry adds the hint text and helps people who look there. |
+| D1 | Record button permanently in the voice bar, or only in the voice menu? (mockup question 2) | **Revised in 0.14.0 (#1108):** no button in the voice bar; an entry in the chat's Apps menu and one in the voice menu. Originally: both a voice bar button and the voice menu entry. | Screen sharing is used far more often than recording, so it takes the voice bar place. Recording stays easy to find in the Apps menu and easy to stop from the strip, both menus and the hotkey. |
 | D2 | Hotkey under Settings > Hotkeys or inline in the recording settings? (question 3) | **Under Settings > Hotkeys**, shown read-only on the Recording page with "Change in Hotkeys". | All hotkeys and their conflict checks live in one place. The Recording page still shows which key is set. |
 | D3 | Sample rate and channels? | **48 kHz mono** for all files. | Mumble voice is 48 kHz mono; stereo would only double the size without adding anything (positional placement is Q4). |
 | D4 | Own "Recording" settings page or inside Voice & Audio? (question 4) | **Own page**, as drawn. | Five settings plus the privacy line would crowd the audio page; people look for "Recording" by name. |
@@ -396,3 +397,12 @@ Each phase is one small, separately verifiable step on a feature branch from `tr
 ## 14. Impact on the roadmap
 
 Standalone feature of milestone 0.11.0; no effect on the epics. `specs/roadmap.md` gets an entry in the spec index. Needs a small release of `mumble-client-protocol` (0.2.2).
+
+## 15. Addendum – voice bar and Apps menu (0.14.0, #1108)
+
+Product decision by the product owner (issue #1108): screen sharing is used far more often than recording, so it takes the record button's place in the voice bar.
+
+- **Voice bar:** the record button is removed. The order is microphone, headphones, **screen share**, camera, hang up. The screen share button starts and stops sharing exactly like "Share screen" in the Apps menu (same picker, same states). Its label is "Share screen" or "Stop sharing"; when sharing is not possible it is marked unavailable (it stays focusable) and its tooltip gives the reason, which screen readers also hear.
+- **Apps menu:** recording gets its own entry (section 5.1): "Start recording" with the mode hint, or the reason when it is not possible; "Stop recording" with "REC" and the elapsed time while recording. "Share screen" stays in the Apps menu as well.
+- **Unchanged:** the voice menu entry, the hotkey, the recording strip with its Stop button, the REC marker everyone sees (P2) and the consent notice (P1).
+- Decision D1 and FR-26.4, FR-26.32, FR-26.34, sections 5.1 and 5.6 are updated accordingly.

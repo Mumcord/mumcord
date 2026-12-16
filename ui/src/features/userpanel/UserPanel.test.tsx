@@ -542,7 +542,7 @@ describe("UserPanel", () => {
       "Microphone options",
       "Deafen",
       "Speaker options",
-      expect.stringMatching(/^Start recording/),
+      "Share screen",
       "Turn on camera",
       expect.stringMatching(/^Disconnect from /),
       "More disconnect options",
@@ -1066,6 +1066,23 @@ describe("quick settings (FR-1.66)", () => {
     });
   });
 
+  describe("Low-latency mode left Beta (#1099)", () => {
+    it("sits in the Voice group, without a Beta badge, and is bound to the setting", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      const voice = await screen.findByRole("group", { name: "Voice" });
+      const lowLatency = within(voice).getByRole("menuitemcheckbox", {
+        name: /^Low-latency mode/u,
+      });
+      expect(within(voice).queryByText("Beta")).toBeNull();
+      const before = await api.settingsGet();
+      fireEvent.click(lowLatency);
+      await waitFor(async () => {
+        expect((await api.settingsGet()).lowLatency).toBe(!before.lowLatency);
+      });
+    });
+  });
+
   describe("Beta group (FR-1.73)", () => {
     const header = () => screen.findByRole("menuitem", { name: "Beta" });
 
@@ -1103,12 +1120,7 @@ describe("quick settings (FR-1.66)", () => {
       expect(head.querySelector(".quick-settings__count")).toHaveTextContent(String(rows.length));
       expect(
         [...rows].map((row) => row.querySelector(".quick-settings__label")?.textContent),
-      ).toEqual([
-        "Positional audio",
-        "Positional audio viewer",
-        "Low-latency mode",
-        "Game plugins",
-      ]);
+      ).toEqual(["Positional audio", "Positional audio viewer", "Game plugins"]);
       expect(
         within(group).queryByRole("menuitemcheckbox", { name: /full-size images/u }),
       ).toBeNull();
@@ -1119,14 +1131,11 @@ describe("quick settings (FR-1.66)", () => {
       fireEvent.contextMenu(gear());
       fireEvent.click(await header());
       const positional = screen.getByRole("menuitemcheckbox", { name: /^Positional audio/u });
-      const lowLatency = screen.getByRole("menuitemcheckbox", { name: /^Low-latency mode/u });
       const before = await api.settingsGet();
       fireEvent.click(positional);
-      fireEvent.click(lowLatency);
       await waitFor(async () => {
         const after = await api.settingsGet();
         expect(after.positional.enabled).toBe(!before.positional.enabled);
-        expect(after.lowLatency).toBe(!before.lowLatency);
       });
     });
 

@@ -1,6 +1,5 @@
 {
   "rec": "REC",
-  "button": { "start": "開始錄製", "startWithKey": "開始錄製（{{key}}）" },
   "menu": { "start": "開始錄製", "startHint": "混音檔案或每人一個檔案", "stop": "停止錄製" },
   "notInVoice": "請加入語音頻道才能錄製。",
   "notAllowed": "此伺服器不允許錄製。",

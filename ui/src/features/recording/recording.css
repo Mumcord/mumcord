@@ -1,14 +1,5 @@
-/* Call recordings (spec 26): record button, strip, dialog and messages. Red is the danger token;
+/* Call recordings (spec 26): strip, dialog and messages. Red is the danger token;
    "REC" and labels always go with it, so colour is never the only cue. */
-
-.recording-button {
-  color: var(--color-danger);
-}
-
-.recording-button__icon {
-  width: 18px;
-  height: 18px;
-}
 
 .recording-strip {
   margin: 0 var(--space-2) var(--space-2);
@@ -275,4 +266,17 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/* Apps-menu entry (issue #1108): the symbol turns red while recording, next to "REC" and the time. */
+.recording-menu-item[data-recording] .chat-apps__builtin {
+  color: var(--color-danger);
+}
+
+.recording-menu-item[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.recording-menu-item[aria-disabled="true"] .chat-apps__builtin {
+  opacity: 0.5;
 }

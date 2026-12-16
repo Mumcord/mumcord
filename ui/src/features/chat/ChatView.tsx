@@ -389,6 +389,7 @@ function ConversationChat({
           onEdit={blockedReason === null ? startEdit : undefined}
           onDelete={onDeleteMessage}
           editingId={editing?.message.id ?? null}
+          stripOpen={blockedReason === null && (replyTo !== null || editing !== null)}
           editShortcutId={blockedReason === null ? (lastOwn?.id ?? null) : null}
           quoteTargets={quoteTargets}
           listKey={`${String(serverId)}:${JSON.stringify(conversation)}`}

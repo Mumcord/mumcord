@@ -12,6 +12,7 @@ import { applyLanguage } from "../../i18n";
 import { getServerState } from "../channels/serverStore";
 import { selectConversation } from "../channels/selection";
 import { connectedMock, resetAll, stubDialog } from "../channels/testUtils";
+import { getRecording, resetRecordingStore } from "../recording/recordingStore";
 import { resetScreenShareStore } from "../screenshare";
 import { resetWatchPartyStore } from "../watchparty";
 import { ChatActionRow } from "./ChatActionRow";
@@ -40,6 +41,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   resetWatchPartyStore();
   resetScreenShareStore();
+  resetRecordingStore();
   resetAll();
 });
 
@@ -109,17 +111,19 @@ describe("menu", () => {
   it("moves with the arrow keys and closes with Escape, returning the focus", () => {
     render(<ChatActionRow />);
     const menu = openMenu();
-    // Share screen, Watch together, Turn on camera.
-    const [first, second, third] = screen.getAllByRole("menuitem");
+    // Share screen, Watch together, Turn on camera, Start recording.
+    const [first, second, third, fourth] = screen.getAllByRole("menuitem");
     expect(first).toHaveFocus();
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(second).toHaveFocus();
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(third).toHaveFocus();
     fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(fourth).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(first).toHaveFocus();
     fireEvent.keyDown(menu, { key: "ArrowUp" });
-    expect(third).toHaveFocus();
+    expect(fourth).toHaveFocus();
     fireEvent.keyDown(menu, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(appsButton()).toHaveFocus();
@@ -386,5 +390,81 @@ describe("embedded players switched off", () => {
     expect(watch).not.toHaveAttribute("aria-disabled");
     expect(within(menu).queryByRole("menuitem", { name: "Open Privacy settings" })).toBeNull();
     expect(watch).not.toHaveTextContent("Privacy settings");
+  });
+});
+
+describe("recording entry", () => {
+  const recordItem = () => {
+    openMenu();
+    return screen.getByRole("menuitem", { name: /recording/ });
+  };
+  const status = {
+    elapsedMs: 754_000,
+    bytes: 0,
+    slowDisk: false,
+    reconnecting: false,
+    tooManyPeople: false,
+  };
+
+  it("sits in the menu next to Share your screen, with the mode hint", () => {
+    render(<ChatActionRow />);
+    const item = recordItem();
+    expect(item).toHaveTextContent("Start recording");
+    expect(item).toHaveTextContent("Mixed file or one file per person");
+    expect(item).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("menuitem", { name: /^Share your screen/ })).toBeInTheDocument();
+  });
+
+  it("starts through the consent notice and closes the menu", async () => {
+    render(<ChatActionRow />);
+    fireEvent.click(recordItem());
+    expect(screen.queryByRole("menu")).toBeNull();
+    await waitFor(() => {
+      expect(getRecording().prompt).toEqual({ kind: "notice", then: "dialog" });
+    });
+  });
+
+  it("shows REC with the time while recording and stops from the menu", async () => {
+    const stop = vi.spyOn(api, "recordingStop");
+    vi.spyOn(api, "recordingStatus").mockResolvedValue(status);
+    render(<ChatActionRow />);
+    const item = recordItem();
+    await waitFor(() => {
+      expect(item).toHaveTextContent("Stop recording");
+    });
+    expect(item).toHaveTextContent("REC 00:12:34");
+    expect(item).toHaveAttribute("data-recording");
+    fireEvent.click(item);
+    await waitFor(() => {
+      expect(stop).toHaveBeenCalled();
+    });
+  });
+
+  it("names the reason and does nothing when the server does not allow recording", async () => {
+    const snapshot = await api.sessionSnapshot(1);
+    if (snapshot === null) throw new Error("snapshot missing");
+    act(() => {
+      api.mock.emit("serverSynced", {
+        snapshot: { ...snapshot, info: { ...snapshot.info, recordingAllowed: false } },
+      });
+    });
+    const toggle = vi.spyOn(api, "settingsGet");
+    render(<ChatActionRow />);
+    const item = recordItem();
+    expect(item).toHaveTextContent("This server does not allow recording.");
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(item);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(toggle).not.toHaveBeenCalled();
+  });
+
+  it("asks to join voice when the shown server is not the voice server", () => {
+    act(() => {
+      api.mock.emit("voiceServerChanged", { serverId: null });
+    });
+    render(<ChatActionRow />);
+    const item = recordItem();
+    expect(item).toHaveTextContent("Join a voice channel to record.");
+    expect(item).toHaveAttribute("aria-disabled", "true");
   });
 });

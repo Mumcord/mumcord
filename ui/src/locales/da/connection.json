@@ -64,7 +64,7 @@
   "quick": {
     "open": "Talekvalitet",
     "title": "Talekvalitet",
-    "status": "Ping {{latency}}, tab {{loss}}",
+    "status": "Ping {{latency}} · Tab {{loss}}",
     "lowLatency": "Tilstand med lav latenstid",
     "lowLatencyHint": "Til at spille musik sammen i realtid. Fungerer bedst med Push-to-talk.",
     "voiceSettings": "Taleindstillinger",
@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "Med lav latenstid: ≈ {{value}} kbit/s (pakker på 10 ms), stadig inden for grænsen.",
     "bandwidthHintOver": "Med lav latenstid: ≈ {{value}} kbit/s (pakker på 10 ms), over grænsen.",
     "bandwidthHintNoLimit": "Med lav latenstid: ≈ {{value}} kbit/s (pakker på 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Mere information: {{topic}}",
     "effectiveShort": "Sender nu",
     "effectiveTip": "Den bitrate, der sendes lige nu, efter tilpasning til pakketab.",

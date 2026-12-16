@@ -74,6 +74,14 @@
   font-size: var(--font-size-sm);
 }
 
+/* Narrow header (issue #1098): only the ear, as a round button like the icons next to it. */
+.listen-toggle[data-compact="true"] {
+  position: relative;
+  justify-content: center;
+  width: 2rem;
+  padding: 0;
+}
+
 /* "Listen" (off) is a quiet outline; "Listening" carries the accent. */
 .listen-toggle[aria-pressed="false"] {
   border-color: var(--color-border-strong);

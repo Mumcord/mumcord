@@ -164,6 +164,69 @@ describe("cinema panel and header", () => {
     fireEvent.click(screen.getByRole("button", { name: "Leave party" }));
     expect(leave).toHaveBeenCalledWith(1);
   });
+
+  it("keeps only icons, count and accessible labels in a narrow header (#1104)", () => {
+    const leaveParty = vi.spyOn(api, "watchPartyLeave").mockResolvedValue(null);
+    let width = 1100;
+    const observers = new Set<() => void>();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly callback: () => void) {}
+        observe() {
+          observers.add(this.callback);
+          this.callback();
+        }
+        disconnect() {
+          observers.delete(this.callback);
+        }
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("chat-header") ? width : 0;
+    });
+    try {
+      render(
+        <header className="chat-header">
+          <WatchHeaderTitle serverId={1}>
+            <span>Lobby</span>
+          </WatchHeaderTitle>
+          <WatchHeaderActions serverId={1} />
+        </header>,
+      );
+      show({});
+      const mini = screen.getByRole("button", { name: "Mini player" });
+      const leave = screen.getByRole("button", { name: "Leave party" });
+      expect(mini).toHaveAttribute("data-compact", "false");
+      expect(mini).not.toHaveAttribute("data-tooltip");
+      expect(screen.getByText("Watch together · 2")).toBeVisible();
+
+      width = 600;
+      act(() => {
+        for (const resize of observers) resize();
+      });
+      for (const [button, label] of [
+        [mini, "Mini player"],
+        [leave, "Leave party"],
+      ] as const) {
+        expect(button).toHaveAttribute("data-compact", "true");
+        expect(button).toHaveAttribute("data-tooltip", label);
+        expect(within(button).getByText(label)).toHaveClass("visually-hidden");
+      }
+      const pill = document.querySelector(".watch-header__pill");
+      expect(pill).toHaveAttribute("data-tooltip", "Watch together · 2");
+      expect(screen.getByText("Watch together · 2")).toHaveClass("visually-hidden");
+      expect(pill).toHaveTextContent(/2$/);
+
+      fireEvent.click(leave);
+      expect(leaveParty).toHaveBeenCalledWith(1);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
 });
 
 describe("who added the playing video", () => {

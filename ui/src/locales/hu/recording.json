@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Felvétel indítása",
-    "startWithKey": "Felvétel indítása ({{key}})"
-  },
   "menu": {
     "start": "Felvétel indítása",
     "startHint": "Kevert fájl vagy személyenként egy fájl",

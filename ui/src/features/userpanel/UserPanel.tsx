@@ -15,6 +15,7 @@ import { ProfileDialog } from "./ProfileDialog";
 import { joinChannel } from "./readOnly";
 import { QuickSettings, type QuickSettingsState } from "./QuickSettings";
 import { RegisterDialog } from "./RegisterDialog";
+import { ScreenShareButton } from "./ScreenShareButton";
 import { useRegisterRequests } from "./registerPrompt";
 import { ArrowIcon, AudioArrow } from "./AudioArrow";
 import { StatusStrip } from "./StatusStrip";
@@ -27,8 +28,7 @@ import { onUiHotkey } from "../hotkeys";
 import { useOwnCamera } from "../camera/availability";
 import { RemoteMarker, useRemoteControlState } from "../remoteControl";
 import { CameraButton, CameraOnLine } from "../camera/CameraButton";
-import { getServerStateOf } from "../channels/serverStore";
-import { RecordButton, RecordingHost, RecordingStrip } from "../recording/RecordingParts";
+import { RecordingHost, RecordingStrip } from "../recording/RecordingParts";
 import { toggleRecording } from "../recording/recordingActions";
 import { useRecording } from "../recording/recordingStore";
 import "./userpanel.css";
@@ -362,12 +362,7 @@ export function UserPanel() {
           </button>
           <AudioArrow kind="output" audio={audio} disabled={!connected} />
         </span>
-        <RecordButton
-          inVoice={connected && voice !== null}
-          forbidden={
-            voice !== null && getServerStateOf(voice.serverId).info?.recordingAllowed === false
-          }
-        />
+        <ScreenShareButton />
         <CameraButton serverId={voice?.serverId ?? null} />
         {link !== null ? (
           <span className="userpanel__split">

@@ -92,7 +92,6 @@
     "musicIncluded": "Įtraukta, kol įjungtas mažos delsos režimas.",
     "lowLatency": "Mažos delsos režimas",
     "lowLatencyHint": "Mažiausi paketai. Daugiau pralaidumo, mažesnis atsparumas.",
-    "beta": "Beta",
     "on": "įjungta",
     "off": "išjungta",
     "followsDefault": "Numatytoji ({{value}})",

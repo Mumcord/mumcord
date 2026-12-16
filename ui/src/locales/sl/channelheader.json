@@ -92,7 +92,6 @@
     "musicIncluded": "Vključeno, dokler je vklopljen način nizke zakasnitve.",
     "lowLatency": "Način nizke zakasnitve",
     "lowLatencyHint": "Najmanjši paketi. Več pasovne širine, manj robustno.",
-    "beta": "Beta",
     "on": "vklopljeno",
     "off": "izklopljeno",
     "followsDefault": "Privzeto ({{value}})",

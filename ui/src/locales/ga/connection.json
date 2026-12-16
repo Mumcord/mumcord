@@ -67,7 +67,7 @@
   "quick": {
     "open": "Cáilíocht gutha",
     "title": "Cáilíocht gutha",
-    "status": "Ping {{latency}}, caillteanas {{loss}}",
+    "status": "Ping {{latency}} · Caillteanas {{loss}}",
     "lowLatency": "Mód moille ísle",
     "lowLatencyHint": "Chun ceol a sheinm le chéile i bhfíor-am. Is fearr Push-to-talk a úsáid leis.",
     "voiceSettings": "Socruithe gutha",
@@ -81,7 +81,6 @@
     "bandwidthHintWithin": "Leis an mód moille ísle: ≈ {{value}} kbit/s (paicéid 10 ms), laistigh den teorainn fós.",
     "bandwidthHintOver": "Leis an mód moille ísle: ≈ {{value}} kbit/s (paicéid 10 ms), os cionn na teorann.",
     "bandwidthHintNoLimit": "Leis an mód moille ísle: ≈ {{value}} kbit/s (paicéid 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Tuilleadh eolais: {{topic}}",
     "effectiveShort": "Á sheoladh anois",
     "effectiveTip": "An ráta giotán atá á sheoladh anois, tar éis oiriúnú do chaillteanas paicéad.",

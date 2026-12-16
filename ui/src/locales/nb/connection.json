@@ -64,7 +64,7 @@
   "quick": {
     "open": "Talekvalitet",
     "title": "Talekvalitet",
-    "status": "Ping {{latency}}, tap {{loss}}",
+    "status": "Ping {{latency}} · Tap {{loss}}",
     "lowLatency": "Modus med lav forsinkelse",
     "lowLatencyHint": "For å spille musikk sammen i sanntid. Push-to-talk virker best.",
     "voiceSettings": "Taleinnstillinger",
@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "Med modus med lav forsinkelse: ≈ {{value}} kbit/s (pakker på 10 ms), fortsatt innenfor grensen.",
     "bandwidthHintOver": "Med modus med lav forsinkelse: ≈ {{value}} kbit/s (pakker på 10 ms), over grensen.",
     "bandwidthHintNoLimit": "Med modus med lav forsinkelse: ≈ {{value}} kbit/s (pakker på 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Mer informasjon: {{topic}}",
     "effectiveShort": "Sender nå",
     "effectiveTip": "Bithastigheten som sendes akkurat nå, etter tilpasning til pakketap.",

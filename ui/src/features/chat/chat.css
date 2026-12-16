@@ -48,6 +48,7 @@
 
 .chat-header__actions {
   display: flex;
+  flex: none;
   gap: var(--space-2);
 }
 
@@ -63,13 +64,32 @@
   overflow-anchor: none;
 }
 
-/* Holds the scrolling list and the "Jump to newest" button floating over its bottom right. */
+/* Holds the scrolling list and the notes floating over its bottom edge. */
 .chat-list-frame {
   position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
+  /* A wide embed must not stretch the frame past the chat, which would push the floating
+     "Jump to newest" out of view (issue #1103). */
+  min-width: 0;
   min-height: 0;
+}
+
+/* The copy note and "Jump to newest" in one row over the bottom of the list, never wider than it
+   (issue #1103). One row keeps the note off the messages above, and only the jump button takes the
+   pointer, so a message's buttons under the note stay clickable. */
+.chat-list-float {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  left: var(--space-4);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
 }
 
 /* FR-2.62: slim full-width banner over the top of the list; purely visual, so it ignores the pointer. */
@@ -104,10 +124,10 @@
 }
 
 .chat-jump {
-  position: absolute;
-  right: var(--space-4);
-  bottom: var(--space-3);
   display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
@@ -118,13 +138,21 @@
   font-size: var(--font-size-sm);
   box-shadow: var(--shadow-raised);
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .chat-jump:hover {
   background: var(--color-bg-hover);
 }
 
+.chat-jump__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .chat-jump__count {
+  flex: none;
   min-width: 1.5em;
   padding: 0 var(--space-1);
   border-radius: var(--radius-full);
@@ -501,8 +529,10 @@
 
 .chat-composer {
   position: relative;
-  /* Room above the bar for the formatting pill, which sits on the bar's top edge (#596). */
-  padding: var(--space-4);
+  /* How far the formatting pill hangs over the bar's top edge (#596). */
+  --format-pill-overhang: 0.875rem;
+  /* The bar's top margin holds the room for the pill, so the padding above it is smaller. */
+  padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
 /* The bar (#596): the text field on top, the icon row below it, one frame around both. */
@@ -511,8 +541,9 @@
   /* The icon row never wraps: a narrow bar drops the word "Send" instead (see below). */
   container-type: inline-size;
   /* Room under what sits above the bar (a note, a reply, the tray) for the formatting pill, which
-     hangs over the bar's top edge. */
-  margin-top: 0.625rem;
+     hangs over the bar's top edge: the whole overhang and a small gap, so the pill never covers
+     the "Replying to" strip (#1102). It collapses with the bottom margin of what is above. */
+  margin-top: calc(var(--format-pill-overhang) + var(--space-1));
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -533,8 +564,9 @@
 .chat-composer__input {
   display: block;
   width: 100%;
-  /* Top padding grows while the formatting pill is over the bar, so the first line stays clear. */
-  --composer-pad-top: var(--space-1);
+  /* Room for the formatting pill over the first line, also while it is hidden: growing it only
+     on focus made the box taller and moved the messages above it (#1123). */
+  --composer-pad-top: 1.125rem;
   min-height: calc(var(--line-height) * 1em);
   max-height: calc(6 * var(--line-height) * 1em + var(--composer-pad-top) + var(--space-1));
   padding: var(--composer-pad-top) 0 var(--space-1);
@@ -548,10 +580,6 @@
   /* The ring is on the bar, so the field keeps the plain caret instead of a second frame. */
   outline: none;
   resize: none;
-}
-
-.chat-composer__bar:focus-within .chat-composer__input {
-  --composer-pad-top: 1.125rem;
 }
 
 /* The placeholder starts at the left edge of the bar, like the typed text (#596). */
@@ -655,7 +683,7 @@
    hidden control. */
 .chat-format {
   position: absolute;
-  top: -0.875rem;
+  top: calc(-1 * var(--format-pill-overhang));
   left: 0.625rem;
   z-index: 1;
   display: none;
@@ -673,7 +701,11 @@
 
 /* While a picker or the Apps menu opens over the bar, the pill makes way for it: the menu would
    otherwise cut across it, and neither is about typing at that moment. */
-.chat-composer__bar:has(.gif-picker__popover, .emoji-button__popover, .chat-apps__menu)
+.chat-composer__bar:has(
+    .gif-picker__popover,
+    .emoji-button [aria-expanded="true"],
+    .chat-apps__menu
+  )
   .chat-format {
   display: none;
 }
@@ -850,14 +882,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-text-muted);
-}
-
-.mention-picker__keys {
-  margin: var(--space-1) 0 0;
-  padding: var(--space-1) var(--space-2) 0;
-  border-top: 1px solid var(--color-border);
-  font-size: var(--font-size-xs, 0.75rem);
   color: var(--color-text-muted);
 }
 
@@ -2074,17 +2098,37 @@
   margin-bottom: var(--space-2);
 }
 
+.chat-composer,
+.chat-list {
+  /* Height of the reply and edit strip; the list leaves this much room under its newest message. */
+  --chat-strip-height: 2rem;
+}
+
+/* The reply and edit strip lies over the bottom edge of the message list instead of taking room
+   from it, so opening or closing it never moves the messages (#1111). */
 .chat-composer__reply {
+  position: absolute;
+  right: var(--space-4);
+  bottom: 100%;
+  left: var(--space-4);
+  z-index: 1;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-2);
+  height: var(--chat-strip-height);
+  margin: 0;
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   border-left: 3px solid var(--color-accent);
   border-radius: var(--radius-sm);
   background: var(--color-bg-elevated);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+/* While the strip is open, the newest message can still be scrolled fully above it. */
+.chat-list--strip-open {
+  padding-bottom: calc(var(--space-2) + var(--chat-strip-height));
 }
 
 .chat-composer__reply .chat-reply__name {
@@ -2125,17 +2169,17 @@
 }
 
 .chat-link-copied {
-  position: fixed;
-  left: 50%;
-  bottom: var(--space-3);
-  transform: translateX(-50%);
-  margin: 0;
+  /* Centred in the room left of "Jump to newest"; a long translation wraps instead of overflowing. */
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
   background: var(--color-bg-elevated);
   color: var(--color-text);
   font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-raised);
   pointer-events: none;
 }
 

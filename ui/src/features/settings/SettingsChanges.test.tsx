@@ -167,11 +167,10 @@ describe("Beta features card", () => {
     await openSection("Advanced & Developer");
     const card = screen.getByRole("region", { name: "Beta features" });
     const positional = within(card).getByRole("switch", { name: "Positional audio Beta feature" });
-    // Full-size images left Beta (#1068); the card lists the same features as the quick settings.
-    expect(within(card).getAllByRole("switch")).toHaveLength(2);
-    expect(
-      within(card).getByRole("switch", { name: "Low-latency mode Beta feature" }),
-    ).toBeInTheDocument();
+    // Full-size images (#1068) and low-latency mode (#1099) left Beta; the card lists the same
+    // features as the quick settings.
+    expect(within(card).getAllByRole("switch")).toHaveLength(1);
+    expect(within(card).queryByRole("switch", { name: /Low-latency mode/ })).toBeNull();
     expect(within(card).queryByRole("switch", { name: /full-size images/ })).toBeNull();
     fireEvent.click(positional);
     await waitFor(async () => {

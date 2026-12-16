@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Alusta salvestamist",
-    "startWithKey": "Alusta salvestamist ({{key}})"
-  },
   "menu": {
     "start": "Alusta salvestamist",
     "startHint": "Segafail või üks fail inimese kohta",

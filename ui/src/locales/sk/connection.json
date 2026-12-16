@@ -66,7 +66,7 @@
   "quick": {
     "open": "Kvalita hlasu",
     "title": "Kvalita hlasu",
-    "status": "Ping {{latency}}, strata {{loss}}",
+    "status": "Ping {{latency}} · Strata {{loss}}",
     "lowLatency": "Režim nízkej latencie",
     "lowLatencyHint": "Na spoločné hranie hudby v reálnom čase. Najlepšie funguje push-to-talk.",
     "voiceSettings": "Nastavenia hlasu",
@@ -80,7 +80,6 @@
     "bandwidthHintWithin": "S režimom nízkej latencie: ≈ {{value}} kbit/s (pakety po 10 ms), stále v limite.",
     "bandwidthHintOver": "S režimom nízkej latencie: ≈ {{value}} kbit/s (pakety po 10 ms), nad limitom.",
     "bandwidthHintNoLimit": "S režimom nízkej latencie: ≈ {{value}} kbit/s (pakety po 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Ďalšie informácie: {{topic}}",
     "effectiveShort": "Práve sa odosiela",
     "effectiveTip": "Bitová rýchlosť, ktorá sa práve odosiela, po prispôsobení strate paketov.",

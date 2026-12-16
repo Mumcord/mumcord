@@ -23,15 +23,6 @@ export function BetaFeaturesCard({ settings, update }: SettingsSectionProps) {
           update({ positional: { ...settings.positional, enabled } });
         }}
       />
-      <Switch
-        label={t("audio.lowLatency")}
-        badge={<BetaBadge />}
-        description={t("audio.lowLatencyHint")}
-        checked={settings.lowLatency}
-        onChange={(lowLatency) => {
-          update({ lowLatency });
-        }}
-      />
       <div className="settings-control-row">
         <span className="beta-features__label">
           {t("betaFeatures.gamePlugins")}

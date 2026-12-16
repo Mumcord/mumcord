@@ -175,7 +175,7 @@ export const TRACKED_SETTINGS: readonly TrackedSetting[] = [
   top("voiceAudio", "voice.echoReference", ["systemEchoReference"]),
   top("voiceAudio", "voice.autoGain", ["autoGain"]),
   top("voiceAudio", "audio.musicQuality", ["musicQuality"]),
-  top("voiceAudio", "audio.lowLatency", ["lowLatency"], { beta: true }),
+  top("voiceAudio", "audio.lowLatency", ["lowLatency"]),
   top("voiceAudio", "audio.bitrate", ["bitrateKbps"]),
   top("voiceAudio", "voice.connectMuted", ["connectMuted"]),
   top("voiceAudio", "remoteControl.allow", ["remoteControl"]),

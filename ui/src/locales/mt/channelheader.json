@@ -94,7 +94,6 @@
     "musicIncluded": "Inkluż sakemm il-modalità ta' latenza baxxa tkun mixgħula.",
     "lowLatency": "Modalità ta' latenza baxxa",
     "lowLatencyHint": "L-iżgħar pakketti. Aktar bandwidth, inqas robust.",
-    "beta": "Beta",
     "on": "mixgħul",
     "off": "mitfi",
     "followsDefault": "Default ({{value}})",

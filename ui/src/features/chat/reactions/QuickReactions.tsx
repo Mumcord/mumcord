@@ -31,6 +31,7 @@ export function QuickReactions({
   });
   const [more, setMore] = useState(false);
   const row = useRef<HTMLDivElement>(null);
+  const anchor = useRef<HTMLSpanElement>(null);
   const close = useEffectEvent(() => {
     onClose();
   });
@@ -47,7 +48,22 @@ export function QuickReactions({
     };
   }, [more]);
 
-  if (more) return <ReactionPicker message={message} serverId={serverId} onClose={onClose} />;
+  // The picker replaces the row; the empty marker keeps the row's place for the picker to open
+  // below, right-aligned like the row.
+  if (more)
+    return (
+      <>
+        <span className="reaction-quick__anchor" ref={anchor} aria-hidden="true" />
+        <ReactionPicker
+          message={message}
+          serverId={serverId}
+          anchor={anchor}
+          side="bottom"
+          align="end"
+          onClose={onClose}
+        />
+      </>
+    );
 
   return (
     <div

@@ -64,7 +64,7 @@
   "quick": {
     "open": "वॉइस क्वालिटी",
     "title": "वॉइस क्वालिटी",
-    "status": "पिंग {{latency}}, लॉस {{loss}}",
+    "status": "पिंग {{latency}} · लॉस {{loss}}",
     "lowLatency": "लो-लेटेंसी मोड",
     "lowLatencyHint": "रीयल टाइम में साथ मिलकर म्यूज़िक बजाने के लिए। Push-to-talk के साथ सबसे अच्छा काम करता है।",
     "voiceSettings": "वॉइस सेटिंग्स",
@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "लो-लेटेंसी मोड के साथ: ≈ {{value}} kbit/s (10 ms के पैकेट), अब भी सीमा के अंदर।",
     "bandwidthHintOver": "लो-लेटेंसी मोड के साथ: ≈ {{value}} kbit/s (10 ms के पैकेट), सीमा से ऊपर।",
     "bandwidthHintNoLimit": "लो-लेटेंसी मोड के साथ: ≈ {{value}} kbit/s (10 ms के पैकेट)।",
-    "beta": "बीटा",
     "moreInfo": "ज़्यादा जानकारी: {{topic}}",
     "effectiveShort": "अभी भेजा जा रहा है",
     "effectiveTip": "वह बिटरेट जो पैकेट लॉस के हिसाब से ढलने के बाद अभी भेजा जा रहा है।",

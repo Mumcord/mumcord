@@ -63,7 +63,7 @@
   "quick": {
     "open": "음성 품질",
     "title": "음성 품질",
-    "status": "핑 {{latency}}, 손실 {{loss}}",
+    "status": "핑 {{latency}} · 손실 {{loss}}",
     "lowLatency": "저지연 모드",
     "lowLatencyHint": "실시간으로 함께 음악을 연주할 때 사용합니다. Push-to-talk와 함께 쓰는 것이 가장 좋습니다.",
     "voiceSettings": "음성 설정",
@@ -77,7 +77,6 @@
     "bandwidthHintWithin": "저지연 모드 사용 시: ≈ {{value}}kbit/s(10ms 패킷), 제한 이내입니다.",
     "bandwidthHintOver": "저지연 모드 사용 시: ≈ {{value}}kbit/s(10ms 패킷), 제한을 초과합니다.",
     "bandwidthHintNoLimit": "저지연 모드 사용 시: ≈ {{value}}kbit/s(10ms 패킷).",
-    "beta": "베타",
     "moreInfo": "자세한 정보: {{topic}}",
     "effectiveShort": "현재 전송 중",
     "effectiveTip": "패킷 손실에 맞춰 조정된 후 현재 전송되는 비트레이트입니다.",

@@ -1,9 +1,5 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Start opptak",
-    "startWithKey": "Start opptak ({{key}})"
-  },
   "menu": {
     "start": "Start opptak",
     "startHint": "Samlet fil eller én fil per person",

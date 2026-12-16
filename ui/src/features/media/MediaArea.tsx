@@ -272,12 +272,13 @@ export function MediaArea({ children }: { children: ReactNode }) {
           return true;
         }}
         onReset={reset}
+        description={t("keys")}
       >
         <Readout
           percent={resize.collapsing && raw !== null ? percentOf(Math.max(raw, 0), room) : percent}
           note={
             !resize.dragging
-              ? t("keys")
+              ? t("ofWindow")
               : resize.collapsing
                 ? t("release")
                 : currentPx >= limits.max - 0.5

@@ -479,17 +479,14 @@ export function Composer({
   }, [composer.text]);
 
   // One line when empty, growing with the text; chat.css caps the height, from where the text
-  // scrolls (issue #596). Measuring after every text change keeps the caret in view. `pillShown`
-  // mirrors the CSS rule that shows the formatting pill: while it is over the bar, the field has
-  // more top padding and its height has to be measured again.
-  const [pillShown, setPillShown] = useState(false);
+  // scrolls (issue #596). Measuring after every text change keeps the caret in view.
   useLayoutEffect(() => {
     const element = input.current;
     if (element === null) return;
     element.style.height = "auto";
     // jsdom reports no layout at all, so there a measured height of 0 would shrink the field.
     if (element.scrollHeight > 0) element.style.height = `${String(element.scrollHeight)}px`;
-  }, [composer.text, pillShown]);
+  }, [composer.text]);
 
   /** Sends the typed text and images, then one offer per ready file chip; or saves the edit. */
   function submitAll() {
@@ -891,19 +888,7 @@ export function Composer({
                 : ""}
         </p>
         {blockedReason === null ? (
-          // The handlers only watch where the focus is, so the field can be measured again once
-          // the pill's padding appears; the div itself is not interactive.
-          // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-          <div
-            className="chat-composer__bar"
-            onFocus={() => {
-              setPillShown(true);
-            }}
-            onBlur={(event) => {
-              const to = event.relatedTarget;
-              if (!(to instanceof Node) || !event.currentTarget.contains(to)) setPillShown(false);
-            }}
-          >
+          <div className="chat-composer__bar">
             <FormatToolbar onFormat={format} />
             <textarea
               ref={input}

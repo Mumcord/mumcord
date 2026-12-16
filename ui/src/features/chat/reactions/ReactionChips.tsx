@@ -194,6 +194,7 @@ export function ReactionChips({
   useEmojiNames(i18n.language);
   const [expanded, setExpanded] = useState(false);
   const [picking, setPicking] = useState(false);
+  const addWrap = useRef<HTMLSpanElement>(null);
   const reactions = message.reactions;
   if (reactions.length === 0 && !picking) return null;
   const hidden = expanded ? 0 : Math.max(0, reactions.length - VISIBLE_CHIPS);
@@ -245,7 +246,7 @@ export function ReactionChips({
         </button>
       ) : null}
       {canAdd ? (
-        <span className="reaction-chip-wrap">
+        <span className="reaction-chip-wrap" ref={addWrap}>
           <button
             type="button"
             className="reaction-chip reaction-chip--add"
@@ -263,6 +264,9 @@ export function ReactionChips({
             <ReactionPicker
               message={message}
               serverId={serverId}
+              anchor={addWrap}
+              side="top"
+              align="start"
               onClose={() => {
                 setPicking(false);
               }}

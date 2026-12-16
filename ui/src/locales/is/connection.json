@@ -64,7 +64,7 @@
   "quick": {
     "open": "Raddgæði",
     "title": "Raddgæði",
-    "status": "Ping {{latency}}, tap {{loss}}",
+    "status": "Ping {{latency}} · Tap {{loss}}",
     "lowLatency": "Lítil töf",
     "lowLatencyHint": "Til að spila tónlist saman í rauntíma. Push-to-talk virkar best.",
     "voiceSettings": "Raddstillingar",
@@ -78,7 +78,6 @@
     "bandwidthHintWithin": "Með lítilli töf: ≈ {{value}} kbit/s (10 ms pakkar), enn innan takmarka.",
     "bandwidthHintOver": "Með lítilli töf: ≈ {{value}} kbit/s (10 ms pakkar), yfir takmörkum.",
     "bandwidthHintNoLimit": "Með lítilli töf: ≈ {{value}} kbit/s (10 ms pakkar).",
-    "beta": "Beta",
     "moreInfo": "Nánari upplýsingar: {{topic}}",
     "effectiveShort": "Sendir núna",
     "effectiveTip": "Bitahraðinn sem er sendur núna, eftir aðlögun að pakkatapi.",

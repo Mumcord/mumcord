@@ -77,6 +77,10 @@ describe("Composer emoji (spec 27)", () => {
     typeAtEnd(input, ":thu");
     const list = screen.getByRole("listbox", { name: "Emoji matching :thu" });
     expect(within(list).getAllByRole("option").length).toBeLessThanOrEqual(5);
+    // The keys are read with the list but not shown (issue #1106).
+    const keys = "↑↓ choose · Tab or Enter insert · Esc close";
+    expect(list).toHaveAccessibleDescription(keys);
+    expect(screen.getByText(keys)).toHaveClass("visually-hidden");
     fireEvent.keyDown(input, { key: "Tab" });
     expect(input.value).toBe("👍");
   });

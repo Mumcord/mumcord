@@ -11,9 +11,13 @@ import { ConnectionInfo } from "./ConnectionInfo";
 
 let api: MockApi;
 
-async function setup(view: Partial<View> = {}) {
+async function setup(view: Partial<View> = {}, label?: string) {
   api = createMockApi({ seed: "ready" });
   vi.spyOn(api, "bitrateMax").mockResolvedValue(128);
+  if (label !== undefined) {
+    const [first, ...rest] = await api.serversList();
+    if (first) vi.spyOn(api, "serversList").mockResolvedValue([{ ...first, label }, ...rest]);
+  }
   setApi(api);
   getServerState();
   const [server] = await api.serversList();
@@ -185,8 +189,39 @@ describe("ConnectionQuickPanel", () => {
   it("keeps the audio health rating visible", async () => {
     await setup();
     const panel = await openQuick();
-    await within(panel).findByText("Ping 20 ms, loss 1 %");
+    await within(panel).findByText("Ping 20 ms · Loss 1 %");
     expect(within(panel).getByText("Audio: Fair")).toBeInTheDocument();
+  });
+
+  it("puts title and rating in one row and server, ping and loss in the next (#1107)", async () => {
+    await setup();
+    const panel = await openQuick();
+    const status = await within(panel).findByText("Ping 20 ms · Loss 1 %");
+    const headline = panel.querySelector(".connection-quick__headline");
+    expect(headline?.textContent).toMatch(/^Voice quality/);
+    expect(headline?.querySelector(".audio-badge")).not.toBeNull();
+    const details = status.closest(".connection-quick__details");
+    const [server] = await api.serversList();
+    const name = server ? server.label || server.address : "";
+    expect(details?.textContent).toBe(`${name} · Ping 20 ms · Loss 1 %`);
+  });
+
+  it("cuts a long server name short and keeps it whole in the tooltip (#1107)", async () => {
+    const long = "A very long server name that does not fit into the voice quality panel";
+    await setup({}, long);
+    const panel = await openQuick();
+    const name = await within(panel).findByText(long);
+    expect(name).toHaveClass("connection-quick__server");
+    expect(name).toHaveAttribute("data-tooltip", long);
+  });
+
+  it("keeps the key hint for screen readers only (#1106)", async () => {
+    await setup();
+    const panel = await openQuick();
+    expect(panel).toHaveAccessibleDescription("Esc closes · ↑↓ moves · ← → adjusts");
+    expect(within(panel).getByText("Esc closes · ↑↓ moves · ← → adjusts")).toHaveClass(
+      "visually-hidden",
+    );
   });
 
   it("opens the audio settings and closes", async () => {
@@ -224,7 +259,7 @@ describe("ConnectionQuickPanel", () => {
       name: "Music quality (channel profile)",
     });
     expect(music).toBeChecked();
-    expect(within(panel).getByRole("switch", { name: "Low-latency mode Beta" })).not.toBeChecked();
+    expect(within(panel).getByRole("switch", { name: "Low-latency mode" })).not.toBeChecked();
     expect(within(panel).getByRole("slider", { name: "Bitrate (channel profile)" })).toHaveValue(
       "100",
     );
