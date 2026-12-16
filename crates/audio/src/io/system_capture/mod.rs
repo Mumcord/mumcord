@@ -603,6 +603,7 @@ mod tests {
         assert_eq!(producer.dropped_counter().load(Ordering::Relaxed), 0);
     }
 
+    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
     #[test]
     fn a_capture_that_lost_its_ring_end_closes_empty() {
         assert!(Box::new(Lost).close().is_none());

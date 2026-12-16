@@ -154,6 +154,9 @@ mumcord-engine = { workspace = true, features = ["test-util"] }
 # Build small Wasm plugins for the plugin host tests, as the plugins crate does.
 wat.workspace = true
 wit-component.workspace = true
+# Checksums of the test plugin packages in the plugin registry tests; FreeBSD has no updater,
+# so it does not get sha2 from the desktop block above.
+sha2.workspace = true
 
 [lints]
 workspace = true
