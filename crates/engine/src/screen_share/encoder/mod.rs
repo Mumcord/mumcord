@@ -13,6 +13,7 @@ mod probe;
 pub(crate) mod select;
 mod selftest;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, Once};
 use std::thread;
@@ -107,6 +108,10 @@ struct State {
 pub(crate) struct Encoders {
     state: Mutex<State>,
     jobs: Mutex<Option<mpsc::Sender<Job>>>,
+    /// The worker thread, joined by [`Encoders::shut_down`].
+    worker: Mutex<Option<thread::JoinHandle<()>>>,
+    /// Set by [`Encoders::shut_down`]: the worker starts no further probe or self-test.
+    stopping: AtomicBool,
 }
 
 impl Encoders {
@@ -124,15 +129,42 @@ impl Encoders {
                     events: &events,
                 };
                 for job in rx {
+                    if worker.stopping() {
+                        break;
+                    }
                     worker.run(job);
                 }
             });
-        if let Err(e) = spawned {
-            tracing::error!(error = %e, "encoder probe thread did not start");
-            *lock(&self.jobs) = None;
-            return;
+        match spawned {
+            Ok(handle) => *lock(&self.worker) = Some(handle),
+            Err(e) => {
+                tracing::error!(error = %e, "encoder probe thread did not start");
+                *lock(&self.jobs) = None;
+                return;
+            }
         }
         self.send(Job::Probe { fresh: false });
+    }
+
+    /// Stops the worker and waits until the encoder call it is in returns. The probe and the
+    /// self-tests run native encoder libraries (VA-API and NVENC drivers, VideoToolbox,
+    /// SVT-AV1); if one still runs while the process exits, the exit tears those libraries
+    /// down under it and the process dies with "pure virtual method called" or SIGSEGV
+    /// instead of exiting cleanly.
+    pub(crate) fn shut_down(&self) {
+        self.stopping.store(true, Ordering::Relaxed);
+        // Dropping the sender ends the worker's job loop.
+        lock(&self.jobs).take();
+        let Some(worker) = lock(&self.worker).take() else {
+            return;
+        };
+        // The worker cannot wait for itself.
+        if worker.thread().id() == thread::current().id() {
+            return;
+        }
+        if worker.join().is_err() {
+            tracing::warn!("encoder probe thread panicked");
+        }
     }
 
     fn send(&self, job: Job) {
@@ -326,6 +358,10 @@ struct Worker<'a> {
 }
 
 impl Worker<'_> {
+    fn stopping(&self) -> bool {
+        self.encoders.stopping.load(Ordering::Relaxed)
+    }
+
     fn run(&self, job: Job) {
         self.emit();
         match job {
@@ -386,6 +422,9 @@ impl Worker<'_> {
             });
         }
         for key in startup_tests(&self.settings()) {
+            if self.stopping() {
+                break;
+            }
             self.selftest(key);
         }
         if fresh {
@@ -532,6 +571,12 @@ impl Engine {
     pub fn screen_encoder_prepare(&self, prefs: QualityPrefs) {
         self.screen_encoders()
             .prepare(&self.encoder_settings(), prefs);
+    }
+
+    /// Stops the encoder probe and self-tests and waits for the running one to end; call it
+    /// before the process exits. Dropping the last engine handle does the same.
+    pub fn stop_screen_encoder_checks(&self) {
+        self.screen_encoders().shut_down();
     }
 
     pub(crate) fn encoder_settings(&self) -> Settings {
@@ -723,6 +768,33 @@ mod tests {
                 .iter()
                 .any(|c| c.codec == Codec::Av1 && c.kind == Kind::Software)
         );
+    }
+
+    #[test]
+    fn shut_down_waits_for_the_running_job_and_takes_no_more() {
+        use std::sync::atomic::AtomicBool;
+        use std::time::Duration;
+
+        let encoders = Encoders::default();
+        let (tx, rx) = mpsc::channel::<Job>();
+        *lock(&encoders.jobs) = Some(tx);
+        let finished = Arc::new(AtomicBool::new(false));
+        let done = finished.clone();
+        // Stands in for the worker inside a native encoder call: busy until the job ends.
+        *lock(&encoders.worker) = Some(thread::spawn(move || {
+            thread::sleep(Duration::from_millis(200));
+            done.store(true, Ordering::Relaxed);
+            for _job in rx {}
+        }));
+
+        encoders.shut_down();
+        assert!(
+            finished.load(Ordering::Relaxed),
+            "returned before the job ended"
+        );
+        assert!(encoders.stopping.load(Ordering::Relaxed));
+        encoders.check_again();
+        assert_eq!(lock(&encoders.state).busy, 0, "no job after shut down");
     }
 
     #[test]

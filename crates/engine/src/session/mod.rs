@@ -680,6 +680,14 @@ impl Engine {
     }
 }
 
+impl Drop for Inner {
+    fn drop(&mut self) {
+        // No encoder probe may outlive the engine: a native encoder library still running at
+        // process exit crashes the exit.
+        self.screen_encoders.shut_down();
+    }
+}
+
 impl Inner {
     fn ctx(&self, session: &Session) -> SessionCtx {
         SessionCtx {
