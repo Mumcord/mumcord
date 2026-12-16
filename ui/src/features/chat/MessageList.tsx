@@ -1766,6 +1766,7 @@ const MessageItem = memo(function MessageItem({
   const connected = useServerSelector((state) => state.connected);
   const reactable = canReact(message, connected) && !collapsed && outgoing === null;
   const quickOpen = useReactionsOpen().quickRow === message.id;
+  const reactOpener = useRef<HTMLButtonElement>(null);
   const onReply =
     canReply && !collapsed
       ? () => {
@@ -2037,6 +2038,7 @@ const MessageItem = memo(function MessageItem({
         <QuickReactions
           message={message}
           serverId={shownServer}
+          opener={reactOpener}
           onClose={() => {
             openQuickRow(null);
             element.current?.focus();
@@ -2047,6 +2049,7 @@ const MessageItem = memo(function MessageItem({
         <div className="chat-message__actions">
           {reactable ? (
             <button
+              ref={reactOpener}
               type="button"
               className="chat-message__action"
               tabIndex={tabIndex}

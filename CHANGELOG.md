@@ -28,6 +28,7 @@
 
 ### Fixed
 
+- A second click on "Add reaction" next to a message now closes the row of quick reactions again (#1129). The click first counted as a click outside the row, which closed it, and then opened it again right away, so the row stayed open until you clicked somewhere else.
 - Notification sounds no longer go missing after the plugin-sound player stops unexpectedly (#1128). Mumcord used to believe plugin sounds were still playing and kept handing notification sounds to the stopped player; now it notices, logs it once, and the next plugin sound starts the player again.
 - Keyboard hints such as "Esc closes · ↑↓ moves · ← → adjusts" are no longer shown under the voice quality panel, the mention, emoji and plugin command lists and the media area's resize handle (#1106). Screen readers still read them when you reach the list, panel or handle. The estimated bandwidth in the voice quality panel is no longer cut off.
 - The top of the voice quality panel is tidier (#1107): the title and the rating sit in one row, and the server, ping and loss follow in one smaller line below. A long server name is shortened with "…" and shows in full as a tooltip.
