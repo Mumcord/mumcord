@@ -529,6 +529,7 @@
     "volumeHint": "Näiden äänten voimakkuus, erillään äänistä.",
     "metaRetroArcade": "Sisäänrakennettu · 8-bittinen",
     "metaCalm": "Sisäänrakennettu · rauhalliset äänet",
+    "metaLoFi": "Sisäänrakennettu · lo-fi",
     "metaImported": "Tuotu · {{count}}/{{total}}",
     "managePacks": "Hallitse paketteja",
     "importPack": "Tuo äänipaketti",

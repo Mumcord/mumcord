@@ -529,6 +529,7 @@
     "volumeHint": "Lautstärke dieser Töne, getrennt von den Stimmen.",
     "metaRetroArcade": "Integriert · 8-Bit",
     "metaCalm": "Integriert · ruhige Töne",
+    "metaLoFi": "Integriert · lo-fi",
     "metaImported": "Importiert · {{count}} von {{total}}",
     "managePacks": "Soundpakete verwalten",
     "importPack": "Soundpaket importieren",

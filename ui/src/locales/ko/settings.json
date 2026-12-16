@@ -524,6 +524,7 @@
     "volumeHint": "이 소리의 크기입니다. 음성과 따로 조절됩니다.",
     "metaRetroArcade": "기본 제공 · 8비트",
     "metaCalm": "기본 제공 · 차분한 소리",
+    "metaLoFi": "기본 제공 · 로파이",
     "metaImported": "가져옴 · {{total}}개 중 {{count}}개",
     "managePacks": "팩 관리",
     "importPack": "사운드 팩 가져오기",

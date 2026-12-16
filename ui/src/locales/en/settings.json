@@ -529,6 +529,7 @@
     "volumeHint": "Loudness of these sounds, separate from voices.",
     "metaRetroArcade": "Built in · 8-bit",
     "metaCalm": "Built in · calm tones",
+    "metaLoFi": "Built in · lo-fi",
     "metaImported": "Imported · {{count}} of {{total}}",
     "managePacks": "Manage packs",
     "importPack": "Import sound pack",

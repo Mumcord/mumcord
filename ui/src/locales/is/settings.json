@@ -529,6 +529,7 @@
     "volumeHint": "Hversu hátt þessi hljóð eru, aðskilið frá röddum.",
     "metaRetroArcade": "Innbyggt · 8 bita",
     "metaCalm": "Innbyggt · rólegir tónar",
+    "metaLoFi": "Innbyggt · lo-fi",
     "metaImported": "Flutt inn · {{count}} af {{total}}",
     "managePacks": "Stjórna pökkum",
     "importPack": "Flytja inn hljóðpakka",

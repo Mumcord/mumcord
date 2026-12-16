@@ -539,6 +539,7 @@
     "volumeHint": "Glasnost teh zvokov, ločeno od glasov.",
     "metaRetroArcade": "Vgrajeno · 8-bitno",
     "metaCalm": "Vgrajeno · umirjeni toni",
+    "metaLoFi": "Vgrajeno · lo-fi",
     "metaImported": "Uvoženo · {{count}} od {{total}}",
     "managePacks": "Upravljaj pakete",
     "importPack": "Uvozi paket zvokov",

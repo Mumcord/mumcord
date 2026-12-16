@@ -15,6 +15,7 @@ export function packMeta(pack: PackInfo, t: TFunction<"settings">): string {
   }
   if (pack.id === "retro-arcade") return t("sounds.metaRetroArcade");
   if (pack.id === "calm") return t("sounds.metaCalm");
+  if (pack.id === "lo-fi") return t("sounds.metaLoFi");
   return t("sounds.builtIn");
 }
 

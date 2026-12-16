@@ -524,6 +524,7 @@
     "volumeHint": "これらのサウンドの音量です。音声とは別に設定できます。",
     "metaRetroArcade": "内蔵 · 8ビット",
     "metaCalm": "内蔵 · 落ち着いた音",
+    "metaLoFi": "内蔵 · ローファイ",
     "metaImported": "インポート済み · {{total}}個中{{count}}個",
     "managePacks": "パックを管理",
     "importPack": "サウンドパックをインポート",

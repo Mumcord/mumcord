@@ -155,7 +155,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn import_choose_remove_and_own_sounds_keep_the_settings_in_step() {
         let (dir, engine) = super::super::local::tests::engine().await;
-        assert_eq!(engine.sound_packs().await.unwrap().len(), 2);
+        assert_eq!(engine.sound_packs().await.unwrap().len(), 3);
 
         let path = dir.path().join("test.mcsounds");
         std::fs::write(
@@ -210,7 +210,7 @@ mod tests {
         let after = engine.settings().unwrap().sounds;
         assert_eq!(after.pack, None);
         assert_eq!(after.theme, SoundTheme::Rich);
-        assert_eq!(engine.sound_packs().await.unwrap().len(), 2);
+        assert_eq!(engine.sound_packs().await.unwrap().len(), 3);
     }
 
     #[test]

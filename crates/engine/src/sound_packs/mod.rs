@@ -2,7 +2,7 @@
 //! audio file per sound ([`pack`]); [`decode`] turns its files into 48 kHz mono within the
 //! limits and the loudness cap. The [`SoundLibrary`] installs packs as plain WAV files in the
 //! data folder, keeps the own sound of each replaced event there, ships the bundled packs
-//! Retro Arcade and Calm in the same format, and resolves which samples a sound plays: own
+//! Retro Arcade, Calm and Lo-fi in the same format, and resolves which samples a sound plays: own
 //! file, then the chosen pack, then the built-in theme.
 //!
 //! Everything here runs on the engine's command and event threads. The audio thread only gets
@@ -76,6 +76,10 @@ const BUILT_IN: &[(&str, &[u8])] = &[
     (
         "calm",
         include_bytes!("../../../../assets/sounds/packs/calm.mcsounds"),
+    ),
+    (
+        "lo-fi",
+        include_bytes!("../../../../assets/sounds/packs/lo-fi.mcsounds"),
     ),
 ];
 
@@ -676,7 +680,7 @@ mod tests {
     #[test]
     fn bundled_packs_cover_every_sound_within_the_cap() {
         let packs = built_in();
-        assert_eq!(packs.len(), 2);
+        assert_eq!(packs.len(), 3);
         for (id, pack, _) in packs {
             assert_eq!(pack.sounds.len(), SOUND_NAMES.len(), "{id}");
             assert!(pack.rejected.is_empty() && pack.skipped.is_empty(), "{id}");
@@ -691,7 +695,7 @@ mod tests {
             .into_iter()
             .map(|p| p.manifest.name)
             .collect();
-        assert_eq!(names, ["Retro Arcade", "Calm"]);
+        assert_eq!(names, ["Retro Arcade", "Calm", "Lo-fi"]);
         assert!(library.packs().iter().all(|p| p.built_in));
     }
 
@@ -807,7 +811,7 @@ mod tests {
         };
         assert_eq!(preview.replaces.as_deref(), Some("1.0"));
         library.install_pending().unwrap();
-        assert_eq!(library.packs().len(), 3);
+        assert_eq!(library.packs().len(), 4);
 
         assert!(matches!(library.remove("calm"), Err(LibraryError::BuiltIn)));
         assert!(matches!(
@@ -819,7 +823,7 @@ mod tests {
             Err(LibraryError::NotFound)
         ));
         library.remove("test-pack").unwrap();
-        assert_eq!(library.packs().len(), 2);
+        assert_eq!(library.packs().len(), 3);
     }
 
     #[test]
@@ -864,7 +868,7 @@ mod tests {
         ));
         let missing = library.inspect_pack(&dir.path().join("gone.mcsounds"));
         assert!(matches!(missing, PackReport::Invalid { .. }));
-        assert_eq!(library.packs().len(), 2);
+        assert_eq!(library.packs().len(), 3);
     }
 
     #[test]

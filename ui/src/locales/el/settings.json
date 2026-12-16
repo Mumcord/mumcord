@@ -529,6 +529,7 @@
     "volumeHint": "Η ένταση αυτών των ήχων, ξεχωριστά από τις φωνές.",
     "metaRetroArcade": "Ενσωματωμένο · 8-bit",
     "metaCalm": "Ενσωματωμένο · ήρεμοι τόνοι",
+    "metaLoFi": "Ενσωματωμένο · lo-fi",
     "metaImported": "Εισηγμένο · {{count}} από {{total}}",
     "managePacks": "Διαχείριση πακέτων",
     "importPack": "Εισαγωγή πακέτου ήχων",

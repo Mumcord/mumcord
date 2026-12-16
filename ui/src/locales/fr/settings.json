@@ -534,6 +534,7 @@
     "volumeHint": "Volume de ces sons, séparé de celui des voix.",
     "metaRetroArcade": "Intégré · 8 bits",
     "metaCalm": "Intégré · tons apaisants",
+    "metaLoFi": "Intégré · lo-fi",
     "metaImported": "Importé · {{count}} sur {{total}}",
     "managePacks": "Gérer les packs",
     "importPack": "Importer un pack de sons",

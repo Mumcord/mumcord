@@ -201,6 +201,7 @@ export function createMockSoundPacks({
   let packs: PackInfo[] = [
     builtIn("retro-arcade", "Retro Arcade"),
     builtIn("calm", "Calm"),
+    builtIn("lo-fi", "Lo-fi"),
     ...(demo ? [DEMO_PACK] : []),
   ];
   let packPick: MockPackPick = invalid ? "invalid" : "ok";

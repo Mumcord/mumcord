@@ -524,6 +524,7 @@
     "volumeHint": "這些音效的音量，與語音分開調整。",
     "metaRetroArcade": "內建 · 8 位元",
     "metaCalm": "內建 · 舒緩音調",
+    "metaLoFi": "內建 · Lo-fi",
     "metaImported": "已匯入 · {{total}} 個中的 {{count}} 個",
     "managePacks": "管理音效包",
     "importPack": "匯入音效包",

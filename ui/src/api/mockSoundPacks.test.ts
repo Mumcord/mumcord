@@ -5,7 +5,11 @@ import { soundPacksVariant } from "./mockSoundPacks";
 describe("mock sound packs", () => {
   it("start with the bundled packs, plus Lo-fi Desk and two own sounds in the demo", async () => {
     const ready = createMockApi({ seed: "ready" });
-    expect((await ready.soundPacksList()).map((pack) => pack.id)).toEqual(["retro-arcade", "calm"]);
+    expect((await ready.soundPacksList()).map((pack) => pack.id)).toEqual([
+      "retro-arcade",
+      "calm",
+      "lo-fi",
+    ]);
     expect((await ready.settingsGet()).soundPack).toBeNull();
     const demo = createMockApi({ seed: "demo" });
     const settings = await demo.settingsGet();

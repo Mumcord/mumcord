@@ -539,6 +539,7 @@
     "volumeHint": "Hlasitost těchto zvuků, nezávislá na hlasech.",
     "metaRetroArcade": "Vestavěný · 8bitový",
     "metaCalm": "Vestavěný · klidné tóny",
+    "metaLoFi": "Vestavěný · lo-fi",
     "metaImported": "Importováno · {{count}} z {{total}}",
     "managePacks": "Spravovat balíčky",
     "importPack": "Importovat zvukový balíček",

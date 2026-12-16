@@ -529,6 +529,7 @@
     "volumeHint": "Ezeknek a hangoknak a hangereje, a hangoktól függetlenül.",
     "metaRetroArcade": "Beépített · 8 bites",
     "metaCalm": "Beépített · nyugodt hangok",
+    "metaLoFi": "Beépített · lo-fi",
     "metaImported": "Importált · {{count}} / {{total}}",
     "managePacks": "Csomagok kezelése",
     "importPack": "Hangcsomag importálása",

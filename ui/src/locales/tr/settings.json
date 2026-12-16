@@ -529,6 +529,7 @@
     "volumeHint": "Bu seslerin yüksekliği, seslerden bağımsız.",
     "metaRetroArcade": "Yerleşik · 8 bit",
     "metaCalm": "Yerleşik · sakin tonlar",
+    "metaLoFi": "Yerleşik · lo-fi",
     "metaImported": "İçe aktarılan · {{count}} / {{total}}",
     "managePacks": "Paketleri yönet",
     "importPack": "Ses paketini içe aktar",

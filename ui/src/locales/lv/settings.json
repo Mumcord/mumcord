@@ -534,6 +534,7 @@
     "volumeHint": "Šo skaņu skaļums, atsevišķi no balsīm.",
     "metaRetroArcade": "Iebūvēts · 8 bitu",
     "metaCalm": "Iebūvēts · mierīgi toņi",
+    "metaLoFi": "Iebūvēts · lo-fi",
     "metaImported": "Importēts · {{count}} no {{total}}",
     "managePacks": "Pārvaldīt paketes",
     "importPack": "Importēt skaņu paketi",

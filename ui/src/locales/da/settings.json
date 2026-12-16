@@ -529,6 +529,7 @@
     "volumeHint": "Lydstyrken på disse lyde, adskilt fra stemmer.",
     "metaRetroArcade": "Indbygget · 8-bit",
     "metaCalm": "Indbygget · rolige toner",
+    "metaLoFi": "Indbygget · lo-fi",
     "metaImported": "Importeret · {{count}} af {{total}}",
     "managePacks": "Administrér pakker",
     "importPack": "Importér lydpakke",

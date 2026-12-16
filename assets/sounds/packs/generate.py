@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Synthesizes the two bundled Mumcord sound packs (FR-1.27b, #1113). CC0.
+"""Synthesizes the three bundled Mumcord sound packs (FR-1.27b, #1113). CC0.
 
-Writes retro-arcade.mcsounds and calm.mcsounds next to this script: zip files with a
-manifest.json and one 48 kHz mono 16-bit WAV per sound. Everything is computed from
+Writes retro-arcade.mcsounds, calm.mcsounds and lo-fi.mcsounds next to this script: zip
+files with a manifest.json and one 48 kHz mono 16-bit WAV per sound. Everything is computed from
 scratch (stdlib only, no third-party audio) and the zips are byte-for-byte reproducible.
 
 Run: python3 generate.py
 """
-import io, json, math, os, struct, wave, zipfile
+import io, json, math, os, struct, wave, zipfile, zlib
 
 RATE = 48000
 PEAK = 10 ** (-18.0 / 20)  # every sound peaks at -18 dBFS, like the built-in themes
@@ -266,6 +266,188 @@ CALM = {
 }
 
 
+# --- Lo-fi: electric piano, muted guitar and vibraphone, tape wow and a faint vinyl crackle ---
+
+
+class Lcg:
+    """A tiny fixed random generator, so the noise is the same on every Python version."""
+
+    def __init__(self, seed):
+        self.state = seed & 0xFFFFFFFF
+
+    def next(self):
+        self.state = (self.state * 1664525 + 1013904223) & 0xFFFFFFFF
+        return self.state / 2 ** 31 - 1.0  # -1 .. 1
+
+
+def lowpass(out, cutoff):
+    """Two gentle one-pole low-passes in a row: the dull, warm top end of an old recording."""
+    c = 1.0 - math.exp(-2 * math.pi * cutoff / RATE)
+    for _ in range(2):
+        y = 0.0
+        for i, v in enumerate(out):
+            y += c * (v - y)
+            out[i] = y
+    return out
+
+
+def wow(t, phase):
+    """Tape wow and flutter: a slow, subtle drift of the pitch plus a faster, tinier wobble."""
+    return 1.0 + 0.0025 * math.sin(2 * math.pi * 0.9 * t + phase) + 0.0006 * math.sin(
+        2 * math.pi * 6.5 * t + 2 * phase)
+
+
+def rhodes(n, freq, decay):
+    """Electric piano: FM whose brightness fades quickly (the tine), over a soft sine body."""
+    out = [0.0] * n
+    ph, wphase = 0.0, freq * 0.37 % (2 * math.pi)
+    for i in range(n):
+        t = i / RATE
+        ph += 2 * math.pi * freq * wow(t, wphase) / RATE
+        index = 1.1 * math.exp(-t / 0.05) + 0.15
+        s = math.sin(ph + index * math.sin(ph)) * math.exp(-t / decay)
+        s += 0.2 * math.sin(3 * ph) * math.exp(-t / 0.03)  # bell-like partial of the tine strike
+        s += 0.06 * math.sin(7 * ph) * math.exp(-t / 0.012)
+        out[i] = s * min(1.0, t / 0.003)
+    return out
+
+
+def vibes(n, freq, decay):
+    """Vibraphone: bar partials 1 : 4 : 10 with a gentle motor tremolo."""
+    out = [0.0] * n
+    ph, wphase = 0.0, freq * 0.53 % (2 * math.pi)
+    for i in range(n):
+        t = i / RATE
+        ph += 2 * math.pi * freq * wow(t, wphase) / RATE
+        s = math.sin(ph) * math.exp(-t / decay)
+        s += 0.25 * math.sin(4 * ph) * math.exp(-t / (decay * 0.3))
+        if freq * 10 < 12000.0:
+            s += 0.05 * math.sin(10 * ph) * math.exp(-t / (decay * 0.1))
+        trem = 1.0 - 0.12 * (0.5 - 0.5 * math.cos(2 * math.pi * 5.5 * t))
+        out[i] = s * trem * min(1.0, t / 0.002)
+    return out
+
+
+def guitar(n, freq, decay):
+    """Muted guitar pluck: Karplus-Strong string, palm-muted by a fast overall decay."""
+    period = RATE / freq - 0.5  # the averaging loop filter adds half a sample of delay
+    k, frac = int(period), period - int(period)
+    rng = Lcg(int(freq * 100))
+    burst, lp = [], 0.0
+    for _ in range(k):
+        lp += 0.5 * (rng.next() - lp)  # a soft, thumb-like pick instead of a bright noise burst
+        burst.append(lp)
+    mean = sum(burst) / k
+    pad = k + 2  # silence before the string starts, so the delay line never reads before it
+    y = [0.0] * (pad + n)
+    for i in range(pad, pad + n):
+        x = burst[i - pad] - mean if i - pad < k else 0.0
+        d0 = (1 - frac) * y[i - k] + frac * y[i - k - 1]
+        d1 = (1 - frac) * y[i - k - 1] + frac * y[i - k - 2]
+        y[i] = x + 0.996 * 0.5 * (d0 + d1)
+    return [v * math.exp(-i / RATE / decay) for i, v in enumerate(y[pad:])]
+
+
+def thump(n, freq, decay):
+    """A soft, low kick-drum thud: a sine falling an octave."""
+    out = [0.0] * n
+    ph = 0.0
+    for i in range(n):
+        t = i / RATE
+        ph += 2 * math.pi * freq * (1.0 + math.exp(-t / 0.03)) / RATE
+        out[i] = math.sin(ph) * math.exp(-t / decay) * min(1.0, t / 0.002)
+    return out
+
+
+def crackle(n, seed):
+    """Vinyl crackle: a few quiet, sparse clicks; no continuous hiss."""
+    rng = Lcg(seed)
+    out = [0.0] * n
+    for i in range(n - 8):
+        if rng.next() > 1.0 - 2 * 18 / RATE:  # about 18 clicks per second
+            amp = 0.04 + 0.03 * rng.next()
+            for j, v in enumerate((1.0, -0.6, 0.3, -0.12)):
+                out[i + j] += amp * v
+    return out
+
+
+LOFI_VOICES = {"rhodes": rhodes, "vibes": vibes, "guitar": guitar, "thump": thump}
+
+
+def lofi_note(dur, spec):
+    kind, freq, decay, gain, cutoff = spec
+    n = int(RATE * dur)
+    if kind == "crackle":
+        return lowpass(crackle(n, int(freq)), 5000.0)
+    out = LOFI_VOICES[kind](n, freq, decay)
+    rel = int(RATE * 0.025)
+    for i in range(n):
+        out[i] *= min(1.0, (n - i) / rel) * gain
+    return lowpass(out, cutoff)
+
+
+def keys(kind, midis, step, ring, decay, gain=1.0, start=0.0, cutoff=3500.0):
+    """Notes rolled one after the other and left ringing, like a quick jazzy arpeggio."""
+    return [(start + k * step, ring, (kind, hz(m), decay, gain, cutoff))
+            for k, m in enumerate(midis)]
+
+
+def kick(freq, ring, decay, gain=1.0, start=0.0):
+    return [(start, ring, ("thump", freq, decay, gain, 1200.0))]
+
+
+# Same families as the other packs: arrivals and starts rise, departures and stops fall.
+# Electric piano for people and voice, muted guitar for your own mic and camera, vibraphone
+# for messages and the watch party; chords are maj7, min7 and 9th voicings.
+LOFI = {
+    "user_joined": keys("rhodes", [64, 67, 71], 0.08, 0.5, 0.16),
+    "user_left": keys("rhodes", [71, 67, 64], 0.08, 0.5, 0.16),
+    "server_joined": keys("rhodes", [53, 57, 60, 64], 0.08, 0.55, 0.18, cutoff=2800.0),
+    "server_left": keys("rhodes", [64, 60, 57, 53], 0.08, 0.55, 0.18, cutoff=2800.0),
+    "mute": keys("guitar", [69, 64], 0.08, 0.3, 0.09),
+    "unmute": keys("guitar", [64, 69], 0.08, 0.3, 0.09),
+    "deafen": keys("guitar", [67, 62, 58], 0.09, 0.35, 0.1)
+    + keys("rhodes", [46], 0.0, 0.5, 0.15, gain=0.5, start=0.18, cutoff=2000.0),
+    "undeafen": keys("rhodes", [46], 0.0, 0.3, 0.1, gain=0.5, cutoff=2000.0)
+    + keys("guitar", [58, 62, 67], 0.09, 0.35, 0.1),
+    "message": keys("vibes", [79, 84], 0.06, 0.5, 0.14),
+    # you are mentioned: a high, bright vibraphone run over an electric-piano 9th, clearly on top
+    "mention": keys("vibes", [84, 88, 91, 95], 0.06, 0.55, 0.13)
+    + keys("rhodes", [62, 72, 76], 0.0, 0.5, 0.15, gain=0.5, cutoff=4500.0),
+    "voice_join": keys("rhodes", [62, 65, 69, 72, 76], 0.06, 0.55, 0.16),
+    "channel_switch": keys("guitar", [69, 74, 69], 0.08, 0.3, 0.09),
+    "hang_up": keys("rhodes", [70, 65, 62], 0.12, 0.55, 0.16, cutoff=2800.0),
+    "quit": keys("rhodes", [72, 69, 65, 62], 0.12, 0.5, 0.16, cutoff=2800.0)
+    + keys("rhodes", [50, 57], 0.0, 0.8, 0.3, gain=0.5, start=0.42, cutoff=2000.0),
+    "party_started": keys("vibes", [63, 67, 70, 74], 0.08, 0.6, 0.18)
+    + keys("rhodes", [51], 0.0, 0.7, 0.25, gain=0.6, cutoff=2000.0),
+    "party_joined": keys("vibes", [65, 72], 0.1, 0.5, 0.15),
+    "party_left": keys("vibes", [72, 65], 0.1, 0.5, 0.15),
+    "share_started": keys("rhodes", [65, 69, 72, 76], 0.05, 0.45, 0.13, cutoff=4500.0),
+    "share_stopped": keys("rhodes", [76, 72, 69, 65], 0.05, 0.45, 0.13, cutoff=4500.0),
+    "viewer_started": keys("rhodes", [79, 83], 0.09, 0.4, 0.11, cutoff=4500.0),
+    "viewer_stopped": keys("rhodes", [83, 79], 0.09, 0.4, 0.11, cutoff=4500.0),
+    "camera_started": keys("guitar", [76, 81], 0.07, 0.3, 0.08),
+    "camera_stopped": keys("guitar", [81, 76], 0.07, 0.3, 0.08),
+    "own_camera_started": keys("guitar", [71, 71, 76], 0.08, 0.3, 0.08),
+    "own_camera_stopped": keys("guitar", [76, 76, 71], 0.08, 0.3, 0.08),
+    "plugin_activity": keys("guitar", [79, 83, 86, 91], 0.05, 0.35, 0.1),
+    "plugin_event": keys("vibes", [74], 0.0, 0.4, 0.12)
+    + keys("guitar", [81], 0.0, 0.3, 0.08, start=0.03),
+    # the server kicks you: a soft kick drum under a dark, falling minor line
+    "kicked": kick(55.0, 0.3, 0.1)
+    + keys("rhodes", [62, 58, 53], 0.1, 0.45, 0.15, cutoff=1800.0),
+    # the server bans you: two kicks, a slower, lower fall and a long low chord
+    "banned": kick(55.0, 0.3, 0.1)
+    + keys("rhodes", [60, 56, 51], 0.16, 0.45, 0.15, cutoff=1500.0)
+    + kick(45.0, 0.5, 0.18, start=0.48)
+    + keys("rhodes", [39, 46, 49], 0.0, 0.95, 0.35, gain=0.6, start=0.48, cutoff=1200.0),
+}
+for _name, _notes in LOFI.items():
+    _end = max(start + dur for start, dur, _ in _notes)
+    _notes.append((0.0, _end, ("crackle", zlib.crc32(_name.encode()), 0.0, 1.0, 0.0)))
+
+
 PACKS = [
     ("retro-arcade.mcsounds", "Retro Arcade",
      "8-bit square and triangle wave blips and short arpeggios, like an old game console.",
@@ -273,6 +455,10 @@ PACKS = [
     ("calm.mcsounds", "Calm",
      "Soft sine, bell and marimba tones with a slow attack, gentle enough for long sessions.",
      CALM, calm_note),
+    ("lo-fi.mcsounds", "Lo-fi",
+     "Warm electric piano, muted guitar and vibraphone with jazzy chords, a little tape wobble "
+     "and a faint vinyl crackle.",
+     LOFI, lofi_note),
 ]
 
 

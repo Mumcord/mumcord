@@ -529,6 +529,7 @@
     "volumeHint": "Nende helide valjus, häältest eraldi.",
     "metaRetroArcade": "Sisseehitatud · 8-bitine",
     "metaCalm": "Sisseehitatud · rahulikud toonid",
+    "metaLoFi": "Sisseehitatud · lo-fi",
     "metaImported": "Imporditud · {{count}}/{{total}}",
     "managePacks": "Halda pakette",
     "importPack": "Impordi helipakett",

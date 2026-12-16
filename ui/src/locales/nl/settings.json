@@ -529,6 +529,7 @@
     "volumeHint": "Hoe luid deze geluiden zijn, los van stemmen.",
     "metaRetroArcade": "Ingebouwd · 8-bit",
     "metaCalm": "Ingebouwd · rustige tonen",
+    "metaLoFi": "Ingebouwd · lo-fi",
     "metaImported": "Geïmporteerd · {{count}} van {{total}}",
     "managePacks": "Pakketten beheren",
     "importPack": "Geluidspakket importeren",

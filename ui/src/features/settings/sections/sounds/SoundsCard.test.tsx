@@ -36,9 +36,10 @@ describe("SoundsCard sources", () => {
       within(cards)
         .getAllByRole("radio")
         .map((radio) => radio.closest("label")?.textContent),
-    ).toEqual(["Rich", "Classic", "Retro Arcade", "Calm", "Lo-fi Desk"]);
+    ).toEqual(["Rich", "Classic", "Retro Arcade", "Calm", "Lo-fi", "Lo-fi Desk"]);
     expect(cards).toHaveTextContent("Built in · 8-bit");
     expect(cards).toHaveTextContent("Built in · calm tones");
+    expect(cards).toHaveTextContent("Built in · lo-fi");
     expect(cards).toHaveTextContent("Imported · 18 of 29");
     expect(within(cards).getByRole("radio", { name: "Lo-fi Desk" })).toBeChecked();
     expect(within(cards).getByRole("radio", { name: "Rich" })).not.toBeChecked();
@@ -243,7 +244,7 @@ describe("Manage packs", () => {
       within(builtIn)
         .getAllByRole("listitem")
         .map((row) => row.querySelector("p")?.textContent),
-    ).toEqual(["Rich", "Classic", "Retro Arcade", "Calm"]);
+    ).toEqual(["Rich", "Classic", "Retro Arcade", "Calm", "Lo-fi"]);
     expect(builtIn).toHaveTextContent("Fuller sounds");
     expect(within(builtIn).queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
 
