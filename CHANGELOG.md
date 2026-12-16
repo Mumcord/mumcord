@@ -52,6 +52,7 @@
 - The profile card that opens when you point at a person no longer reaches past the edge of the window (#1112). When a picture in the profile comment made the card taller after it opened, its lower part was cut off at the bottom of the window. The card now moves to stay fully inside the window, opens to the left near the right edge, and scrolls inside when it is taller than the window. It uses the same placement as the emoji pickers.
 - Your camera now turns off and frees the camera device as soon as the server kicks or bans you or the connection is lost (#1124). Before, it kept running, with the camera light on, until you connected again.
 - Clicking into the message box no longer makes it taller and moves the chat messages up, and leaving it no longer moves them back (#1123). The box now always keeps the room for the formatting toolbar above the first line, so it has the same height with and without the focus.
+- USB webcams that send MJPEG no longer show too much contrast (#1147). Most USB 2 webcams send their picture in the full 0–255 range, but Mumcord sent and showed it as if it used the narrower video range, so dark parts turned black and bright parts white. Mumcord now converts these pictures to the video range before sending them, so your own preview and everyone who watches your camera, also on older Mumcord versions, see the right contrast. Cameras that already send the video range look the same as before.
 
 ### Security
 

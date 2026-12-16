@@ -54,3 +54,27 @@ fn acquiring_rendering_and_returning_frames_does_not_allocate() {
     assert_eq!(allocations() - before, 0, "the frame path allocated");
     assert_eq!(pool.available(), 4);
 }
+
+#[test]
+fn bringing_full_range_frames_into_limited_range_does_not_allocate() {
+    use std::time::Duration;
+
+    use mumcord_camera::{CameraFrame, ColorEncoding, ColorRange};
+
+    let pool = FramePool::new(4, nv12_len(1280, 720));
+    let before = allocations();
+    for frame in 0..60 {
+        let mut data = pool.acquire().expect("buffer");
+        TestCamera::render(frame, &mut data);
+        let mut frame = CameraFrame {
+            width: 1280,
+            height: 720,
+            timestamp: Duration::ZERO,
+            encoding: ColorEncoding::JPEG,
+            data,
+        };
+        frame.limit_range();
+        assert_eq!(frame.encoding.range, ColorRange::Limited);
+    }
+    assert_eq!(allocations() - before, 0, "the range conversion allocated");
+}
