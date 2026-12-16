@@ -18,7 +18,8 @@ base=$1
 head=$2
 repo=$3
 
-# The bot that reviews pull requests; an approval by anyone with write access counts too.
+# The review bot posts as claude[bot] (until 2026-12-15) or github-actions[bot]; an approval by
+# anyone with write access counts too.
 approved_reviews() {
   gh api --paginate "repos/$repo/pulls/$1/reviews" \
     --jq '.[] | select(.state == "APPROVED") | "\(.commit_id) \(.user.login)"'
@@ -26,7 +27,7 @@ approved_reviews() {
 
 last_review_by_bot() {
   gh api --paginate "repos/$repo/pulls/$1/reviews" \
-    --jq '.[] | select(.user.login == "claude[bot]") | .commit_id' | tail -n 1
+    --jq '.[] | select(.user.login == "claude[bot]" or .user.login == "github-actions[bot]") | .commit_id' | tail -n 1
 }
 
 reviewed=()
@@ -104,8 +105,8 @@ if ((${#findings[@]} > 0)); then
     echo
     echo "### #$pr"
     gh api --paginate "repos/$repo/pulls/$pr/comments" \
-      --jq ".[] | select(.user.login == \"claude[bot]\" and .original_commit_id == \"$pr_head\") | \"- \\(.path):\\(.original_line // .line): \\(.body | split(\"\\n\")[0])\""
+      --jq ".[] | select((.user.login == \"claude[bot]\" or .user.login == \"github-actions[bot]\") and .original_commit_id == \"$pr_head\") | \"- \\(.path):\\(.original_line // .line): \\(.body | split(\"\\n\")[0])\""
     gh api --paginate "repos/$repo/issues/$pr/comments" \
-      --jq '[.[] | select(.user.login == "claude[bot]")] | last | .body // empty'
+      --jq '[.[] | select(.user.login == "claude[bot]" or .user.login == "github-actions[bot]")] | last | .body // empty'
   done
 fi
