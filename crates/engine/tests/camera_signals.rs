@@ -11,12 +11,11 @@ use std::sync::{Arc, Mutex};
 
 use camera_support::{camera, client, meet, on_air, playing, tile};
 use fake::FakeServer;
-use fake::client::Client;
 use mumble_client_protocol::framing::MessageType;
 use mumble_client_protocol::proto;
 use mumcord_engine::EngineEvent;
 use mumcord_engine::camera::TileState;
-use mumcord_engine::camera::signal::{self, CameraMessage, Codec, DATA_ID};
+use mumcord_engine::camera::signal::{self, CameraMessage, DATA_ID};
 use mumcord_engine::store::CameraShow;
 
 /// Sends `message` to `to` as if `from` had sent it.
@@ -60,15 +59,6 @@ fn record(server: &FakeServer, drop_joins: bool) -> Arc<Mutex<Vec<(u32, CameraMe
     seen
 }
 
-/// The camera id Alice announces while on air.
-fn camera_id(alice: &Client) -> String {
-    alice
-        .engine
-        .camera_view()
-        .and_then(|v| v.broadcast)
-        .unwrap_or_default()
-}
-
 /// The id in the `on` Alice sent last.
 fn last_on(seen: &Mutex<Vec<(u32, CameraMessage)>>, sender: u32) -> Option<String> {
     seen.lock()
@@ -81,94 +71,114 @@ fn last_on(seen: &Mutex<Vec<(u32, CameraMessage)>>, sender: u32) -> Option<Strin
         })
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_newcomer_gets_the_running_camera_and_an_old_viewer_is_told_what_it_needs() {
-    let server = FakeServer::start().await;
-    let seen = record(&server, false);
-    let mut alice = client(&server, "alice").await;
-    on_air(&alice).await;
-    assert!(camera_id(&alice).is_empty(), "no broadcast without a relay");
+/// Alice streams to Bob before Carol joins: without libvpx the camera has no encoder for him and
+/// turns off, so Carol's join could find nothing to answer.
+#[cfg(feature = "vp9")]
+mod newcomer {
+    use super::*;
+    use fake::client::Client;
+    use mumcord_engine::camera::signal::Codec;
 
-    // Bob comes after the camera went on: Alice answers his hello with her `on`.
-    let mut bob = client(&server, "bob").await;
-    meet(&mut alice, &mut bob).await;
-    let sharer = alice.session;
-    bob.engine.camera_room_set_open(bob.server_id, true);
-    tile(&mut bob, sharer, TileState::Playing).await;
-    let id = last_on(&seen, sharer).expect("Alice's on");
-    assert_eq!(id.len(), 16);
-
-    // A viewer that does not read the media profile gets `needs` instead of a stream.
-    let carol = client(&server, "carol").await;
-    inject(
-        &server,
-        carol.session,
-        alice.session,
-        &CameraMessage::CamJoin {
-            id: id.clone(),
-            codecs: vec![Codec::Vp9],
-            media: false,
-        },
-    );
-    let carol_session = carol.session;
-    let needs = id.clone();
-    poll_seen(&seen, "needs for Carol", |(from, m)| {
-        *from == sharer && matches!(m, CameraMessage::Needs { id } if *id == needs)
-    })
-    .await;
-    assert!(
-        !alice
+    /// The camera id Alice announces while on air.
+    fn camera_id(alice: &Client) -> String {
+        alice
             .engine
             .camera_view()
-            .expect("on air")
-            .viewers
-            .iter()
-            .any(|v| v.session == carol_session)
-    );
+            .and_then(|v| v.broadcast)
+            .unwrap_or_default()
+    }
 
-    // A join for another camera and a leave from someone who does not watch change nothing.
-    inject(
-        &server,
-        carol.session,
-        alice.session,
-        &CameraMessage::CamJoin {
-            id: "ffffffffffffffff".into(),
-            codecs: vec![Codec::Av1],
-            media: true,
-        },
-    );
-    inject(
-        &server,
-        carol.session,
-        alice.session,
-        &CameraMessage::CamLeave { id: id.clone() },
-    );
-    // Nonsense is dropped.
-    inject_raw(
-        &server,
-        carol.session,
-        alice.session,
-        b"{not bovnar".to_vec(),
-    );
-    let viewers = alice.engine.camera_view().expect("on air").viewers;
-    assert_eq!(viewers.len(), 1, "only Bob watches");
-    alice.engine.camera_turn_off(alice.server_id);
-    drop(bob);
-}
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_newcomer_gets_the_running_camera_and_an_old_viewer_is_told_what_it_needs() {
+        let server = FakeServer::start().await;
+        let seen = record(&server, false);
+        let mut alice = client(&server, "alice").await;
+        on_air(&alice).await;
+        assert!(camera_id(&alice).is_empty(), "no broadcast without a relay");
 
-/// Waits until the server relayed a message `pick` accepts.
-async fn poll_seen(
-    seen: &Mutex<Vec<(u32, CameraMessage)>>,
-    what: &str,
-    pick: impl Fn(&(u32, CameraMessage)) -> bool,
-) {
-    let deadline = tokio::time::Instant::now() + fake::client::WAIT;
-    while !seen.lock().expect("lock").iter().any(&pick) {
-        assert!(
-            tokio::time::Instant::now() < deadline,
-            "timed out waiting for {what}"
+        // Bob comes after the camera went on: Alice answers his hello with her `on`.
+        let mut bob = client(&server, "bob").await;
+        meet(&mut alice, &mut bob).await;
+        let sharer = alice.session;
+        bob.engine.camera_room_set_open(bob.server_id, true);
+        tile(&mut bob, sharer, TileState::Playing).await;
+        let id = last_on(&seen, sharer).expect("Alice's on");
+        assert_eq!(id.len(), 16);
+
+        // A viewer that does not read the media profile gets `needs` instead of a stream.
+        let mut carol = client(&server, "carol").await;
+        // Alice drops a join from someone she does not know yet (not in her channel, no certificate).
+        meet(&mut alice, &mut carol).await;
+        inject(
+            &server,
+            carol.session,
+            alice.session,
+            &CameraMessage::CamJoin {
+                id: id.clone(),
+                codecs: vec![Codec::Vp9],
+                media: false,
+            },
         );
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        let carol_session = carol.session;
+        let needs = id.clone();
+        poll_seen(&seen, "needs for Carol", |(from, m)| {
+            *from == sharer && matches!(m, CameraMessage::Needs { id } if *id == needs)
+        })
+        .await;
+        assert!(
+            !alice
+                .engine
+                .camera_view()
+                .expect("on air")
+                .viewers
+                .iter()
+                .any(|v| v.session == carol_session)
+        );
+
+        // A join for another camera and a leave from someone who does not watch change nothing.
+        inject(
+            &server,
+            carol.session,
+            alice.session,
+            &CameraMessage::CamJoin {
+                id: "ffffffffffffffff".into(),
+                codecs: vec![Codec::Av1],
+                media: true,
+            },
+        );
+        inject(
+            &server,
+            carol.session,
+            alice.session,
+            &CameraMessage::CamLeave { id: id.clone() },
+        );
+        // Nonsense is dropped.
+        inject_raw(
+            &server,
+            carol.session,
+            alice.session,
+            b"{not bovnar".to_vec(),
+        );
+        let viewers = alice.engine.camera_view().expect("on air").viewers;
+        assert_eq!(viewers.len(), 1, "only Bob watches");
+        alice.engine.camera_turn_off(alice.server_id);
+        drop(bob);
+    }
+
+    /// Waits until the server relayed a message `pick` accepts.
+    async fn poll_seen(
+        seen: &Mutex<Vec<(u32, CameraMessage)>>,
+        what: &str,
+        pick: impl Fn(&(u32, CameraMessage)) -> bool,
+    ) {
+        let deadline = tokio::time::Instant::now() + fake::client::WAIT;
+        while !seen.lock().expect("lock").iter().any(&pick) {
+            assert!(
+                tokio::time::Instant::now() < deadline,
+                "timed out waiting for {what}"
+            );
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
     }
 }
 
