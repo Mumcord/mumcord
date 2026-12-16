@@ -89,11 +89,15 @@ struct Page {
     fast: bool,
     slow: bool,
     holder: Option<String>,
+    /// Messages that came again with their pictures restored before the page ended, by id.
+    /// The pictures load in the background, so on a fast link one can overtake the page's end.
+    restored: HashMap<String, String>,
 }
 
 /// Collects the synced messages of `channel` until its sync ends.
 async fn page(client: &mut Client, channel: u32) -> Page {
-    let mut messages = Vec::new();
+    let mut messages: Vec<ChatMessageView> = Vec::new();
+    let mut restored = HashMap::new();
     let mut fast = false;
     let mut slow = false;
     let mut holder = None;
@@ -103,7 +107,13 @@ async fn page(client: &mut Client, channel: u32) -> Page {
                 channel_id,
                 messages: m,
             } if *channel_id == channel => {
-                messages.extend(m.iter().cloned());
+                for message in m {
+                    if messages.iter().any(|known| known.id == message.id) {
+                        restored.insert(message.id.clone(), message.body.clone());
+                    } else {
+                        messages.push(message.clone());
+                    }
+                }
                 None
             }
             EngineEvent::HistorySyncStatus {
@@ -136,6 +146,7 @@ async fn page(client: &mut Client, channel: u32) -> Page {
         fast,
         slow,
         holder,
+        restored,
     }
 }
 
@@ -283,9 +294,12 @@ async fn history_and_its_pictures_arrive_over_a_direct_link_page_by_page() {
         "the picture comes as a placeholder first: {}",
         newest.body
     );
-    let again = restored(&mut bob, std::slice::from_ref(&newest.id)).await;
+    let again = match first.restored.get(&newest.id) {
+        Some(body) => body.clone(),
+        None => restored(&mut bob, std::slice::from_ref(&newest.id)).await[&newest.id].clone(),
+    };
     assert_eq!(
-        again[&newest.id],
+        again,
         mumcord_engine::chat::sanitize_message_html(&sent[500]),
         "the picture is back, exactly as Alice holds it"
     );
