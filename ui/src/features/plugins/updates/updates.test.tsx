@@ -101,7 +101,12 @@ describe("UpdatesTab", () => {
     expect(screen.getByRole("list", { name: "New permissions" })).toHaveTextContent("+");
     expect(apply).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /^Review and update\s+Poll/u }));
-    fireEvent.click(await screen.findByRole("button", { name: "Allow and update" }));
+    // The button shows while the update is still being prepared, and is disabled until then.
+    const allow = await screen.findByRole("button", { name: "Allow and update" });
+    await waitFor(() => {
+      expect(allow).toBeEnabled();
+    });
+    fireEvent.click(allow);
     await waitFor(() => {
       expect(apply).toHaveBeenCalledWith("poll", ["ui.panel"]);
     });
