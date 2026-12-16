@@ -306,7 +306,7 @@ describe("SettingsScreen", () => {
     const preview = vi.spyOn(api, "audioPreviewSoundTheme");
     await openSection("Notifications");
     const theme = screen.getByRole("radiogroup", { name: "Sound theme" });
-    expect(within(theme).getByRole("radio", { name: "Classic" })).toBeChecked();
+    expect(await within(theme).findByRole("radio", { name: "Lo-fi" })).toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "Preview Rich" }));
     expect(preview).toHaveBeenLastCalledWith("rich");
     fireEvent.click(within(theme).getByRole("radio", { name: "Rich" }));

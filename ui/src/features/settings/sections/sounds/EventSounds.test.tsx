@@ -7,9 +7,16 @@ import { SoundsHarness } from "./soundsTestHarness";
 
 let api: MockApi;
 
-async function renderEvents(seed: "demo" | "ready" = "demo") {
-  api = createMockApi({ seed });
+async function renderEvents(seed: "demo" | "ready" | "themeOnly" = "demo") {
+  api = createMockApi({ seed: seed === "themeOnly" ? "ready" : seed });
   setApi(api);
+  if (seed === "themeOnly") {
+    await api.settingsUpdate({
+      ...(await api.settingsGet()),
+      soundPack: null,
+      soundTheme: "classic",
+    });
+  }
   render(<SoundsHarness api={api} initial={await api.settingsGet()} Card={EventsCard} />);
   if (seed === "demo") await screen.findAllByText("Lo-fi Desk");
 }
@@ -57,7 +64,7 @@ describe("event rows", () => {
   });
 
   it("name the theme when no pack is chosen", async () => {
-    await renderEvents("ready");
+    await renderEvents("themeOnly");
     expect(row(MESSAGE)).toHaveTextContent("From Classic");
     expect(row(MESSAGE)).not.toHaveTextContent("not in");
   });

@@ -40,6 +40,9 @@ const SECOND_SOUNDS: Record<string, NotifyEvent> = {
 /** Every sound a pack can bring (`SOUND_NAMES`). */
 export const SOUND_COUNT = 29;
 
+/** The bundled pack new profiles start with (#1113); its card comes first. */
+export const DEFAULT_PACK = "lo-fi";
+
 /** The event a pack sound belongs to; `null` for a name Mumcord does not know. */
 export function eventOfSound(name: string): NotifyEvent | null {
   const second = SECOND_SOUNDS[name];

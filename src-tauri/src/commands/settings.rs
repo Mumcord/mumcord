@@ -761,7 +761,8 @@ pub struct Settings {
     pub other_apps_ducking_self: bool,
     /// "Never lower these apps": shown or program names.
     pub other_apps_ducking_exclusions: Vec<String>,
-    /// "Sound theme: Classic / Rich" (default classic, #339).
+    /// "Sound theme: Classic / Rich" (#339); new profiles start with Rich as the fallback of
+    /// the Lo-fi pack (#1113).
     pub sound_theme: SoundTheme,
     /// "Notification volume" in percent, 0–100 (default 100, #1115).
     pub notification_volume: u8,
@@ -1585,7 +1586,7 @@ mod tests {
         );
         assert_eq!(ui.notification_volume, 100);
         assert!(!ui.keep_activity_history);
-        assert_eq!(ui.sound_theme, SoundTheme::Classic);
+        assert_eq!(ui.sound_theme, SoundTheme::Rich);
 
         ui.wizard_completed = true;
         ui.talk_mode = TalkMode::PushToTalk;
@@ -1595,7 +1596,7 @@ mod tests {
         ui.events.channel_joins.with = super::super::events::NotifyWith::Notification;
         ui.events.hang_up.with = super::super::events::NotifyWith::Off;
         ui.events.quit.system = true;
-        assert_eq!(ui.sound_pack, None);
+        assert_eq!(ui.sound_pack.as_deref(), Some(store::DEFAULT_SOUND_PACK));
         assert!(ui.custom_sounds.is_empty());
         ui.notification_volume = 140;
         ui.sound_theme = SoundTheme::Classic;

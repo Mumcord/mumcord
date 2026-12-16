@@ -10,7 +10,7 @@ describe("mock sound packs", () => {
       "calm",
       "lo-fi",
     ]);
-    expect((await ready.settingsGet()).soundPack).toBeNull();
+    expect((await ready.settingsGet()).soundPack).toBe("lo-fi");
     const demo = createMockApi({ seed: "demo" });
     const settings = await demo.settingsGet();
     expect(settings.soundPack).toBe("lo-fi-desk");

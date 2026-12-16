@@ -5,7 +5,7 @@ import { Select } from "../../../../components/Select";
 import type { SettingsSectionProps } from "../types";
 import { PlayButton } from "./PlayButton";
 import { preview } from "./soundPacks";
-import { chosenPack } from "./soundSources";
+import { chosenPack, DEFAULT_PACK } from "./soundSources";
 import { packMeta, SOUND_THEMES, THEME_LABELS } from "./soundTexts";
 
 interface CardProps {
@@ -69,6 +69,28 @@ export function SoundSourceCards({
 }) {
   const { t } = useTranslation("settings");
   const group = useId();
+  const packCard = (pack: PackInfo) => (
+    <SourceCard
+      key={pack.id}
+      group={group}
+      name={pack.manifest.name}
+      meta={packMeta(pack, t)}
+      on={settings.soundPack === pack.id}
+      onChoose={() => {
+        update({ soundPack: pack.id });
+      }}
+      onPreview={() => {
+        preview(() => getApi().soundPackPreview(pack.id), "a sound pack");
+      }}
+      onRemove={
+        pack.builtIn
+          ? undefined
+          : () => {
+              onRemove(pack);
+            }
+      }
+    />
+  );
   return (
     <div
       className="ntf-theme__cards"
@@ -76,6 +98,7 @@ export function SoundSourceCards({
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
     >
+      {packs.filter((pack) => pack.id === DEFAULT_PACK).map(packCard)}
       {SOUND_THEMES.map((theme) => (
         <SourceCard
           key={theme}
@@ -91,28 +114,7 @@ export function SoundSourceCards({
           }}
         />
       ))}
-      {packs.map((pack) => (
-        <SourceCard
-          key={pack.id}
-          group={group}
-          name={pack.manifest.name}
-          meta={packMeta(pack, t)}
-          on={settings.soundPack === pack.id}
-          onChoose={() => {
-            update({ soundPack: pack.id });
-          }}
-          onPreview={() => {
-            preview(() => getApi().soundPackPreview(pack.id), "a sound pack");
-          }}
-          onRemove={
-            pack.builtIn
-              ? undefined
-              : () => {
-                  onRemove(pack);
-                }
-          }
-        />
-      ))}
+      {packs.filter((pack) => pack.id !== DEFAULT_PACK).map(packCard)}
     </div>
   );
 }

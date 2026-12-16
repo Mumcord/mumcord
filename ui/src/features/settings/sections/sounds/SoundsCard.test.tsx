@@ -36,7 +36,7 @@ describe("SoundsCard sources", () => {
       within(cards)
         .getAllByRole("radio")
         .map((radio) => radio.closest("label")?.textContent),
-    ).toEqual(["Rich", "Classic", "Retro Arcade", "Calm", "Lo-fi", "Lo-fi Desk"]);
+    ).toEqual(["Lo-fi", "Rich", "Classic", "Retro Arcade", "Calm", "Lo-fi Desk"]);
     expect(cards).toHaveTextContent("Built in · 8-bit");
     expect(cards).toHaveTextContent("Built in · calm tones");
     expect(cards).toHaveTextContent("Built in · lo-fi");
@@ -133,7 +133,7 @@ describe("Import sound pack", () => {
     expect(dialog).toHaveTextContent("Night Owl");
     expect(dialog).toHaveTextContent("by Alex · version 1.2 · 9 of 29 sounds");
     expect(dialog).toHaveTextContent(
-      "2 sounds were longer than 3 seconds or larger than 1 MB and were left out. Their events use Classic.",
+      "2 sounds were longer than 3 seconds or larger than 1 MB and were left out. Their events use Rich.",
     );
     expect(dialog).toHaveTextContent("1 sound was too loud and was made quieter.");
     const list = within(dialog).getByRole("list", { name: "Sounds in this pack" });

@@ -341,24 +341,33 @@ impl ReadAloudSettings {
 #[serde(default)]
 pub struct SoundSettings {
     /// Which set of sounds plays (#325); with a [`pack`](Self::pack) the theme the pack's
-    /// missing sounds come from (#1113).
+    /// missing sounds come from (#1113). A stored record without it had the old default,
+    /// Classic.
+    #[serde(default)]
     pub theme: SoundTheme,
     /// "Notification volume" (#1115): loudness of the notification sounds in percent, 0–100,
     /// separate from voices. Clamped on load.
     pub volume_percent: u8,
     /// The id of the chosen sound pack (#1113, FR-1.27b); `None` plays the theme alone. An id
-    /// whose pack is gone also plays the theme.
+    /// whose pack is gone also plays the theme. New profiles start with [`DEFAULT_SOUND_PACK`];
+    /// a stored record without it predates packs and keeps playing its theme.
+    #[serde(default)]
     pub pack: Option<String>,
     /// Own sound files replacing the sounds of single events (#1113), at most one per event.
     pub custom: Vec<CustomSound>,
 }
 
+/// The sound pack of new profiles (#1113): the bundled Lo-fi pack, with Rich as its fallback.
+pub const DEFAULT_SOUND_PACK: &str = "lo-fi";
+
 impl Default for SoundSettings {
+    /// The sounds of a new profile. Stored records fill missing fields from the field defaults
+    /// instead (Classic, no pack), so existing profiles keep what they had.
     fn default() -> Self {
         Self {
-            theme: SoundTheme::default(),
+            theme: SoundTheme::Rich,
             volume_percent: 100,
-            pack: None,
+            pack: Some(DEFAULT_SOUND_PACK.to_owned()),
             custom: Vec::new(),
         }
     }
@@ -1525,6 +1534,15 @@ impl Store {
                     // #1115: sounds and notifications became one list of events.
                     settings.events = EventSettings::migrate(&old);
                 }
+                if !has_key(&json, "sounds") {
+                    // A profile from before the sound settings kept the old default sounds;
+                    // only new profiles start with the Lo-fi pack (#1113).
+                    settings.sounds = SoundSettings {
+                        theme: SoundTheme::Classic,
+                        pack: None,
+                        ..SoundSettings::default()
+                    };
+                }
                 settings.events.normalize();
                 settings.sounds.normalize();
                 if settings.music_quality && !has_key(&json, "bitrate_kbps") {
@@ -2480,6 +2498,34 @@ mod tests {
     }
 
     #[test]
+    fn new_profiles_start_with_lo_fi_and_old_ones_keep_their_sounds() {
+        let (_dir, store) = temp_store();
+        let fresh = store.settings().expect("load").sounds;
+        assert_eq!(fresh.pack.as_deref(), Some(DEFAULT_SOUND_PACK));
+        assert_eq!(fresh.theme, SoundTheme::Rich);
+
+        for (stored, theme) in [
+            (
+                r#"{"sounds":{"theme":"rich","volume_percent":80}}"#,
+                SoundTheme::Rich,
+            ),
+            (r#"{"sounds":{"volume_percent":80}}"#, SoundTheme::Classic),
+            (r#"{"keep_activity_history":true}"#, SoundTheme::Classic),
+        ] {
+            store
+                .conn
+                .execute(
+                    "INSERT OR REPLACE INTO settings (id, data) VALUES (1, ?1)",
+                    params![stored],
+                )
+                .expect("store");
+            let loaded = store.settings().expect("load").sounds;
+            assert_eq!(loaded.pack, None, "{stored}");
+            assert_eq!(loaded.theme, theme, "{stored}");
+        }
+    }
+
+    #[test]
     fn sound_packs_need_no_migration_and_load_normalized() {
         let old: Settings =
             serde_json::from_str(r#"{"sounds":{"theme":"rich","volume_percent":60}}"#)
@@ -2512,7 +2558,7 @@ mod tests {
         let parsed: Settings =
             serde_json::from_str(r#"{"sounds":{"theme":"rich"}}"#).expect("parse");
         assert_eq!(parsed.sounds.theme, SoundTheme::Rich);
-        assert_eq!(Settings::default().sounds.theme, SoundTheme::Classic);
+        assert_eq!(Settings::default().sounds.theme, SoundTheme::Rich);
     }
 
     #[test]

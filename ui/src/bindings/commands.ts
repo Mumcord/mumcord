@@ -6753,7 +6753,10 @@ export type Settings = {
 	otherAppsDuckingSelf: boolean,
 	/**  "Never lower these apps": shown or program names. */
 	otherAppsDuckingExclusions: string[],
-	/**  "Sound theme: Classic / Rich" (default classic, #339). */
+	/**
+	 *  "Sound theme: Classic / Rich" (#339); new profiles start with Rich as the fallback of
+	 *  the Lo-fi pack (#1113).
+	 */
 	soundTheme: SoundTheme,
 	/**  "Notification volume" in percent, 0–100 (default 100, #1115). */
 	notificationVolume: number,

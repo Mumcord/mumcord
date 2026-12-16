@@ -458,9 +458,9 @@ const DEFAULT_SETTINGS: Settings = {
 
   closeBehaviour: "ask",
   chatDisplay: "cozy",
-  soundTheme: "classic",
+  soundTheme: "rich",
   notificationVolume: 100,
-  soundPack: null,
+  soundPack: "lo-fi",
   customSounds: [],
   events: defaultEvents(),
 
