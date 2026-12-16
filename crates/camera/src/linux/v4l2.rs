@@ -1036,7 +1036,7 @@ mod tests {
         let geometry = geometry_for(candidates[0], CaptureRequest::default()).unwrap();
         run_candidates(
             candidates,
-            (geometry, 1280),
+            (geometry, 1280, ColorEncoding::default()),
             CaptureRequest::default(),
             Box::new(Sink(tx)),
             &AtomicBool::new(false),
@@ -1045,7 +1045,7 @@ mod tests {
                 if Some(mode) == unconfigurable {
                     Err(CameraError::NoCamera)
                 } else {
-                    Ok(2560)
+                    Ok((2560, ColorEncoding::default()))
                 }
             },
             |mode, stride, _, _| {
@@ -1357,7 +1357,7 @@ mod tests {
         let session = spawn_session(
             "device",
             vec![requested],
-            (geometry, 128),
+            (geometry, 128, ColorEncoding::default()),
             CaptureRequest::default(),
             Box::new(Sink(tx)),
             |_, _| panic!("one candidate needs no reconfiguration"),

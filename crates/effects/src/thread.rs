@@ -365,6 +365,7 @@ mod tests {
             width,
             height,
             timestamp: Duration::ZERO,
+            encoding: ColorEncoding::default(),
             data,
         }
     }
