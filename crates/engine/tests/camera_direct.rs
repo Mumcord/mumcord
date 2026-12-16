@@ -103,22 +103,28 @@ mod steering {
     use crate::camera_support::{client, meet, on_air, tile};
     use crate::fake::{self, FakeServer};
 
-    /// What a frame sink saw: encoded frame sizes and decoded frame sizes, by sharer.
+    /// What a frame sink saw, by sharer: the height of every frame, encoded or decoded, and the
+    /// codec of each decoded one. FreeBSD always decodes in the engine, so its sink gets only
+    /// decoded pictures.
     #[derive(Default)]
     struct Seen {
-        encoded: Mutex<Vec<(u32, u16)>>,
+        heights: Mutex<Vec<(u32, u32)>>,
         decoded: Mutex<Vec<(u32, Codec)>>,
     }
 
     impl ScreenFrameSink for Seen {
         fn on_encoded(&self, _server: ServerId, sharer: u32, frame: &Frame) {
-            self.encoded
+            self.heights
                 .lock()
                 .expect("lock")
-                .push((sharer, frame.header.height));
+                .push((sharer, u32::from(frame.header.height)));
         }
 
-        fn on_decoded(&self, _server: ServerId, sharer: u32, codec: Codec, _frame: &I420Frame) {
+        fn on_decoded(&self, _server: ServerId, sharer: u32, codec: Codec, frame: &I420Frame) {
+            self.heights
+                .lock()
+                .expect("lock")
+                .push((sharer, frame.height()));
             self.decoded.lock().expect("lock").push((sharer, codec));
         }
     }
@@ -154,9 +160,9 @@ mod steering {
         );
         assert_eq!(bob.engine.camera_tile_path(bob.server_id, 999), None);
 
-        // Encoded frames reach the sink; no tile height yet: the usual 360p.
-        until("encoded camera frames", || {
-            seen.encoded
+        // Frames reach the sink; no tile height yet: the usual 360p.
+        until("camera frames", || {
+            seen.heights
                 .lock()
                 .expect("lock")
                 .iter()
@@ -168,7 +174,7 @@ mod steering {
         bob.engine
             .camera_tile_set_height(bob.server_id, sharer, 180);
         until("frames at the tile height", || {
-            seen.encoded
+            seen.heights
                 .lock()
                 .expect("lock")
                 .iter()
@@ -180,7 +186,7 @@ mod steering {
         bob.engine
             .camera_tile_set_quality(bob.server_id, sharer, TileQuality::Best);
         until("frames at 720p", || {
-            seen.encoded
+            seen.heights
                 .lock()
                 .expect("lock")
                 .iter()

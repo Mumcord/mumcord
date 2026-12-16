@@ -17,8 +17,9 @@ use mumcord_engine::store::{Consent, P2pMode, ScreenFps, ScreenResolution};
 
 /// Alice shares, Bob sees it live with nobody watching, watches it and gets frames that start
 /// with a keyframe; Alice sees Bob in her viewer list. Stopping ends the share for Bob.
-// Encoding and decoding the frames needs libvpx.
-#[cfg(feature = "vp9")]
+// Encoding and decoding the frames needs libvpx. FreeBSD always decodes in the engine, so the
+// encoded frames this test checks never reach the sink there.
+#[cfg(all(feature = "vp9", not(target_os = "freebsd")))]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_share_is_announced_watched_and_stopped() {
     use fake::share::Sink;

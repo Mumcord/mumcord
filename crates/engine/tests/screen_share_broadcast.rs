@@ -6,6 +6,10 @@
 //! refuses, the share falls back to direct copies with the reason for the notice, and when the
 //! relay is lost mid-share the viewers continue on direct copies (FR-7.49). Both broadcast
 //! formats run: the media profile and the old units.
+//!
+//! Not on FreeBSD: it always decodes in the engine, so the encoded frames (their keyframe flags
+//! and count) these tests check never reach the sink there.
+#![cfg(not(target_os = "freebsd"))]
 
 mod fake;
 
