@@ -20,7 +20,7 @@ mod runtime;
 mod segmenter;
 mod thread;
 
-pub use background::resolve;
+pub use background::{blur, resolve};
 pub use bgmatte::{Background, BackgroundImage, Level, Load, Stats as EffectStats};
 pub use runtime::availability;
 pub use segmenter::FixtureSegmenter;
