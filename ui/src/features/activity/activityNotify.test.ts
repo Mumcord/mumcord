@@ -1,15 +1,16 @@
 import { renderHook } from "@testing-library/react";
 import i18next from "i18next";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { resetNotifications, useToasts } from "../notifications/notificationStore";
 import {
   ACTIVITY_NOTICE_INTERVAL_MS,
   handleActivity,
+  leftVerb,
   noticeBody,
   resetActivityThrottle,
-  switchOf,
+  eventOf,
 } from "./activityNotify";
 import type { ActivityEvent } from "./activityStore";
 
@@ -45,16 +46,17 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   setApi(undefined);
 });
 
 describe("activity notifications (#597)", () => {
   it("never notifies own, earlier or stopped events", () => {
-    expect(switchOf(share)).toBe("screenShare");
-    expect(switchOf({ ...share, self: true })).toBeNull();
-    expect(switchOf({ ...share, started: false })).toBeNull();
-    expect(switchOf({ ...share, earlier: true })).toBeNull();
-    expect(switchOf(join)).toBe("joins");
+    expect(eventOf(share)).toBe("shareStarted");
+    expect(eventOf({ ...share, self: true })).toBeNull();
+    expect(eventOf({ ...share, started: false })).toBeNull();
+    expect(eventOf({ ...share, earlier: true })).toBeNull();
+    expect(eventOf(join)).toBe("serverPresence");
   });
 
   it("writes who did what, and where", () => {
@@ -77,7 +79,7 @@ describe("activity notifications (#597)", () => {
     const settings = await api.settingsGet();
     await api.settingsUpdate({
       ...settings,
-      activityNotify: { ...settings.activityNotify, screenShare: "both" },
+      events: { ...settings.events, shareStarted: { with: "both", system: true } },
     });
     api.mock.setWindowFocused(false);
     await handleActivity(share, context());
@@ -86,17 +88,63 @@ describe("activity notifications (#597)", () => {
     ]);
   });
 
-  it("follows the mode per kind (#660): off is quiet, in-app is a toast, system notifies", async () => {
+  it("follows the event's choice (#1115): off is quiet, the system checkbox notifies", async () => {
     api.mock.setWindowFocused(false);
     const settings = await api.settingsGet();
-    const set = (joins: "off" | "inApp" | "desktop") =>
-      api.settingsUpdate({ ...settings, activityNotify: { ...settings.activityNotify, joins } });
-    await set("off");
+    const set = (with_: "off" | "notification", system: boolean) =>
+      api.settingsUpdate({
+        ...settings,
+        events: { ...settings.events, serverPresence: { with: with_, system } },
+      });
+    await set("off", true);
     await handleActivity(join, context());
+    await set("notification", false);
+    await handleActivity({ ...join, at: 1 + ACTIVITY_NOTICE_INTERVAL_MS * 2 }, context());
     expect(api.mock.activityNotices()).toEqual([]);
-    await set("desktop");
-    await handleActivity(join, context());
-    expect(api.mock.activityNotices()).toEqual([expect.objectContaining({ kind: "joins" })]);
+    await set("notification", true);
+    await handleActivity({ ...join, at: 1 + ACTIVITY_NOTICE_INTERVAL_MS * 4 }, context());
+    expect(api.mock.activityNotices()).toEqual([
+      expect.objectContaining({ event: "serverPresence", left: false }),
+    ]);
+  });
+
+  it("maps every activity to its event; own-channel moves are the engine's", () => {
+    expect(eventOf(join)).toBe("serverPresence");
+    expect(eventOf({ ...join, ownChannel: true })).toBeNull();
+    expect(eventOf({ ...join, self: true })).toBeNull();
+    expect(eventOf(share)).toBe("shareStarted");
+    expect(eventOf({ ...share, started: false })).toBeNull();
+    expect(eventOf({ ...share, kind: "watchParty", live: { kind: "watchParty" } })).toBe(
+      "partyStarted",
+    );
+    expect(
+      eventOf({
+        ...share,
+        kind: "pluginActivity",
+        pluginName: "Dice",
+        live: { kind: "pluginActivity", id: "a" },
+      }),
+    ).toBe("pluginActivity");
+    expect(
+      eventOf({
+        kind: "pluginEvent",
+        serverId: SERVER,
+        at: 1,
+        plugin: { pluginId: "p", text: "Hi", actionLabel: null, actionId: null },
+      }),
+    ).toBe("pluginEvent");
+    expect(eventOf({ ...join, earlier: true })).toBeNull();
+  });
+
+  it("tells the engine that someone left, for the leave sound", async () => {
+    api.mock.setWindowFocused(false);
+    const settings = await api.settingsGet();
+    await api.settingsUpdate({
+      ...settings,
+      events: { ...settings.events, serverPresence: { with: "both", system: true } },
+    });
+    await handleActivity({ ...join, kind: "disconnected" }, context());
+    expect(api.mock.activityNotices()).toEqual([expect.objectContaining({ left: true })]);
   });
 
   it("stays quiet during Do Not Disturb", async () => {
@@ -107,13 +155,13 @@ describe("activity notifications (#597)", () => {
   });
 
   it("never notifies for a blocked person", async () => {
-    expect(switchOf({ ...join, blocked: true })).toBeNull();
-    expect(switchOf({ ...join, kind: "moved", channelName: "Raid", blocked: true })).toBeNull();
+    expect(eventOf({ ...join, blocked: true })).toBeNull();
+    expect(eventOf({ ...join, kind: "moved", channelName: "Raid", blocked: true })).toBeNull();
     api.mock.setWindowFocused(false);
     const settings = await api.settingsGet();
     await api.settingsUpdate({
       ...settings,
-      activityNotify: { ...settings.activityNotify, joins: "desktop" },
+      events: { ...settings.events, serverPresence: { with: "notification", system: true } },
     });
     await handleActivity({ ...join, blocked: true }, context());
     expect(api.mock.activityNotices()).toEqual([]);
@@ -124,7 +172,7 @@ describe("activity notifications (#597)", () => {
     const settings = await api.settingsGet();
     await api.settingsUpdate({
       ...settings,
-      activityNotify: { ...settings.activityNotify, joins: "desktop" },
+      events: { ...settings.events, serverPresence: { with: "notification", system: true } },
     });
     for (let i = 0; i < 5; i++) {
       await handleActivity(
@@ -137,5 +185,76 @@ describe("activity notifications (#597)", () => {
     expect(api.mock.activityNotices()).toHaveLength(2);
     await handleActivity({ ...join, at: 2_000 + ACTIVITY_NOTICE_INTERVAL_MS + 1 }, context());
     expect(api.mock.activityNotices()).toHaveLength(3);
+  });
+
+  it("names how someone left, and who removed them", () => {
+    const left: Extract<ActivityEvent, { kind: "disconnected" }> = {
+      ...join,
+      kind: "disconnected",
+    };
+    expect(leftVerb(left, t())).toBe("disconnected");
+    expect(leftVerb({ ...left, removedBy: { name: null, ban: false } }, t())).toBe("was kicked");
+    expect(leftVerb({ ...left, removedBy: { name: null, ban: true } }, t())).toBe("was banned");
+    expect(leftVerb({ ...left, removedBy: { name: "Mod", ban: false } }, t())).toBe(
+      "was kicked by Mod",
+    );
+    expect(leftVerb({ ...left, removedBy: { name: "Mod", ban: true } }, t())).toBe(
+      "was banned by Mod",
+    );
+  });
+
+  it("writes plugin and watch party events and uses a placeholder for an unnamed person", () => {
+    expect(noticeBody({ ...share, kind: "watchParty", name: null }, t())).toBe(
+      "someone started a watch party",
+    );
+    expect(
+      noticeBody(
+        {
+          ...share,
+          kind: "pluginActivity",
+          pluginName: "Karaoke",
+          live: { kind: "pluginActivity", id: "k" },
+        },
+        t(),
+      ),
+    ).toContain("Karaoke");
+    expect(
+      noticeBody(
+        {
+          serverId: SERVER,
+          at: 1,
+          kind: "pluginEvent",
+          plugin: { pluginId: "p", text: "Round over", actionLabel: null, actionId: null },
+        },
+        t(),
+      ),
+    ).toContain("Round over");
+  });
+
+  it("notifies for a plugin event whatever the person, without throttling", () => {
+    const event: ActivityEvent = {
+      serverId: SERVER,
+      at: 1,
+      kind: "pluginEvent",
+      plugin: { pluginId: "p", text: "Round over", actionLabel: null, actionId: null },
+    };
+    expect(eventOf(event)).toBe("pluginEvent");
+    expect(eventOf({ ...event, earlier: true })).toBeNull();
+  });
+
+  it("falls back to an in-app toast when the engine cannot decide", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "notifyActivity").mockRejectedValue(new Error("no"));
+    await handleActivity(share, context());
+    const { result } = renderHook(() => useToasts());
+    expect(result.current.map((toast) => toast.text)).toContain("Ben started a screen share");
+  });
+
+  it("stays quiet when the notification settings cannot be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "settingsGet").mockRejectedValue(new Error("no"));
+    const notify = vi.spyOn(api, "notifyActivity");
+    await handleActivity(share, context());
+    expect(notify).not.toHaveBeenCalled();
   });
 });

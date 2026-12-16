@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Цей сервер використовує {{name}}",
     "noReason": "Запропоновано сервером",
-    "install": "Встановити…",
+    "install": "Встановити",
     "installLabel": "Встановити {{name}}",
     "addRepositoryLabel": "Додати репозиторій для {{name}}",
     "details": "Переглянути відомості",

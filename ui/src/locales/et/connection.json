@@ -34,21 +34,23 @@
   "rating": {
     "good": "Hea",
     "fair": "Keskmine",
-    "poor": "Halb"
+    "poor": "Halb",
+    "measuring": "Mõõtmine…"
   },
   "reason": {
     "good_one": "Viimase minuti jooksul probleeme polnud",
     "good_other": "Viimase {{count}} minuti jooksul probleeme polnud",
     "network": "Osa teiste kõnest varjati: võrgukadu",
-    "cpu": "Sinu helitöötlus jääb maha: suur protsessori koormus",
-    "device": "Sinu heliseadmel oli katkestusi"
+    "cpu": "Sinu helitöötlus jääb vahel hiljaks",
+    "device": "Sinu heliseadmel oli katkestusi",
+    "measuring": "Andmeid pole veel piisavalt. Hinnang ilmub pärast esimest minutit."
   },
   "details": "Üksikasjad",
   "sinceConnected": "Loendurid alates ühendamisest. Graafikud: viimased {{minutes}} min.",
   "about": "Teave: {{label}}",
   "help": {
     "dropouts": "Lüngad, kui heliseade ei jõudnud järele (ületäitumine, alatäitumine või taaskäivitus). Tavaline: 0.",
-    "late": "Helikaadrid, mida arvuti töötles liiga hilja, tavaliselt suure protsessori koormuse tõttu. Tavaline: 0 või peaaegu 0.",
+    "late": "Helikaadrid, mida arvuti töötles liiga hilja või mille töötlemine võttis üle 10 ms. Sagedased põhjused: protsessori energiasääst, ilma reaalajaprioriteedita helilõimed või mürasummutus „Täiustatud (AI)“. Tavaline: 0 või peaaegu 0.",
     "concealed": "Teiste kõnekaadrid, mis ei jõudnud õigel ajal kohale, nii et klient täitis lünga. Põhjus: võrgukadu. Tavaline: peaaegu 0.",
     "jitter": "Viivitus, mis ühtlustab teiste ebaühtlaselt saabuvaid kõnepakette. Tavaline: 20–60 ms.",
     "processing": "Aeg ühe 10 ms mikrofonikaadri töötlemiseks. Tavaline: tublisti alla 10 ms.",
@@ -62,10 +64,10 @@
   "quick": {
     "open": "Hääle kvaliteet",
     "title": "Hääle kvaliteet",
-    "status": "Ping {{latency}}, kadu {{loss}}",
+    "status": "Ping {{latency}} · Kadu {{loss}}",
     "lowLatency": "Väikese viivitusega režiim",
     "lowLatencyHint": "Muusika koos tegemiseks reaalajas. Push-to-talk töötab kõige paremini.",
-    "voiceSettings": "Hääleseaded…",
+    "voiceSettings": "Hääleseaded",
     "applies": "Rakendub kohe, salvestub nagu Seaded → Heli",
     "keys": "Esc sulgeb · ↑↓ liigub · ← → muudab",
     "bandwidthLabel": "Hinnanguline ribalaius",
@@ -76,7 +78,6 @@
     "bandwidthHintWithin": "Väikese viivitusega režiimis: ≈ {{value}} kbit/s (10 ms paketid), endiselt piirangu sees.",
     "bandwidthHintOver": "Väikese viivitusega režiimis: ≈ {{value}} kbit/s (10 ms paketid), üle piirangu.",
     "bandwidthHintNoLimit": "Väikese viivitusega režiimis: ≈ {{value}} kbit/s (10 ms paketid).",
-    "beta": "Beta",
     "moreInfo": "Rohkem teavet: {{topic}}",
     "effectiveShort": "Praegu saadetakse",
     "effectiveTip": "Praegu saadetav bitikiirus pärast paketikaoga kohandamist.",

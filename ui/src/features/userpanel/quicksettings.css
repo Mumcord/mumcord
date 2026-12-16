@@ -1,6 +1,8 @@
 /* Quick-settings popover on the gear button: grouped rows of one line each, with every explanation
-   behind a "?" button, a collapsible Beta group and the footer link (#234). */
-.quick-settings {
+   behind a "?" button, the Sharing and Beta groups that open to the side (#1119) and the footer
+   link (#234). */
+.quick-settings,
+.quick-settings__submenu {
   position: fixed;
   z-index: 45;
   display: flex;
@@ -231,6 +233,12 @@
   pointer-events: none;
 }
 
+/* "Sharing settings" at the end of the Sharing group: a link to the page, in the accent colour. */
+.quick-settings__link,
+.quick-settings__link .quick-settings__glyph {
+  color: var(--color-accent-text);
+}
+
 .quick-settings__footer {
   display: flex;
   align-items: center;
@@ -255,22 +263,28 @@
   font-weight: var(--font-weight-bold);
 }
 
+/* The group whose submenu is open stays marked while the pointer or focus is in the submenu. */
+.quick-settings__group[aria-expanded="true"] {
+  background: var(--color-bg-selected);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
 .quick-settings__chevron {
   display: flex;
-  transition: transform var(--duration-normal) var(--ease-out);
+  color: var(--color-text-secondary);
+}
+
+.quick-settings__chevron .quick-settings__glyph {
+  width: 1rem;
+  height: 1rem;
+  color: inherit;
 }
 
 .quick-settings__group[aria-expanded="true"] .quick-settings__chevron {
-  transform: rotate(90deg);
+  color: var(--color-text);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .quick-settings__chevron {
-    transition: none;
-  }
-}
-
-/* Count next to "Beta", so the group does not look empty. */
+/* Count next to a group's name, so the group does not look empty. */
 .quick-settings__count {
   display: inline-grid;
   box-sizing: border-box;
@@ -286,14 +300,18 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* Grouped rows of the Beta section, marked by a guide line. */
-.quick-settings__beta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-inline-start: var(--space-4);
-  padding-inline-start: var(--space-3);
-  border-inline-start: 1px solid var(--color-border);
+/* A group's settings beside the menu (#1119); placed in script next to the group row. */
+.quick-settings__submenu {
+  z-index: 46;
+  width: min(22rem, calc(100vw - 2 * var(--space-2)));
+  gap: 2px;
+}
+
+.quick-settings__divider {
+  flex: none;
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--color-border);
 }
 
 /* Label with a status line under it (read aloud: why it is silent, FR-22.50). */

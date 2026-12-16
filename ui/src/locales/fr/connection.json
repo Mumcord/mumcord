@@ -34,22 +34,24 @@
   "rating": {
     "good": "Bon",
     "fair": "Moyen",
-    "poor": "Mauvais"
+    "poor": "Mauvais",
+    "measuring": "Mesure en cours…"
   },
   "reason": {
     "good_one": "Aucun problème au cours de la dernière minute",
     "good_many": "Aucun problème au cours des {{count}} dernières minutes",
     "good_other": "Aucun problème au cours des {{count}} dernières minutes",
     "network": "Une partie de la voix des autres a été masquée : perte réseau",
-    "cpu": "Le traitement de ton audio prend du retard : charge CPU élevée",
-    "device": "Ton périphérique audio a eu des coupures"
+    "cpu": "Le traitement de ton audio prend parfois du retard",
+    "device": "Ton périphérique audio a eu des coupures",
+    "measuring": "Pas encore assez de données. L’évaluation apparaît après la première minute."
   },
   "details": "Détails",
   "sinceConnected": "Compteurs depuis la connexion. Graphiques : {{minutes}} dernières min.",
   "about": "À propos de {{label}}",
   "help": {
     "dropouts": "Interruptions quand ton périphérique audio n’a pas suivi (débordements, sous-alimentations ou redémarrages). Normal : 0.",
-    "late": "Trames audio traitées trop tard par ton ordinateur, souvent à cause d’une charge CPU élevée. Normal : 0 ou presque.",
+    "late": "Trames audio traitées trop tard par ton ordinateur ou dont le traitement a pris plus de 10 ms. Causes fréquentes : économie d’énergie du processeur, threads audio sans priorité temps réel ou la suppression du bruit « Avancée (IA) ». Normal : 0 ou presque.",
     "concealed": "Trames vocales des autres arrivées trop tard, le client a donc comblé le vide. Cause : perte réseau. Normal : presque 0.",
     "jitter": "Délai qui lisse les paquets vocaux des autres arrivant de façon irrégulière. Normal : 20–60 ms.",
     "processing": "Temps de traitement d’une trame de 10 ms de ton micro. Normal : bien en dessous de 10 ms.",
@@ -63,10 +65,10 @@
   "quick": {
     "open": "Qualité vocale",
     "title": "Qualité vocale",
-    "status": "Ping {{latency}}, perte {{loss}}",
+    "status": "Ping {{latency}} · Perte {{loss}}",
     "lowLatency": "Mode faible latence",
     "lowLatencyHint": "Pour jouer de la musique ensemble en temps réel. Fonctionne mieux avec le Push-to-talk.",
-    "voiceSettings": "Paramètres vocaux…",
+    "voiceSettings": "Paramètres vocaux",
     "applies": "S’applique tout de suite, enregistré comme dans Paramètres → Audio",
     "keys": "Échap ferme · ↑↓ déplace · ← → ajuste",
     "bandwidthLabel": "Bande passante estimée",
@@ -77,7 +79,6 @@
     "bandwidthHintWithin": "Avec le mode faible latence : ≈ {{value}} kbit/s (paquets de 10 ms), toujours dans la limite.",
     "bandwidthHintOver": "Avec le mode faible latence : ≈ {{value}} kbit/s (paquets de 10 ms), au-dessus de la limite.",
     "bandwidthHintNoLimit": "Avec le mode faible latence : ≈ {{value}} kbit/s (paquets de 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Plus d’informations : {{topic}}",
     "effectiveShort": "Envoi actuel",
     "effectiveTip": "Le débit envoyé en ce moment, après adaptation à la perte de paquets.",

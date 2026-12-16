@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Start opptak",
-    "startWithKey": "Start opptak ({{key}})"
-  },
   "menu": {
-    "start": "Start opptak …",
+    "start": "Start opptak",
     "startHint": "Samlet fil eller én fil per person",
     "stop": "Stopp opptaket"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Mappe",
-    "browse": "Bla gjennom …",
+    "browse": "Bla gjennom",
     "choose": "Velg opptaksmappen",
     "useDefault": "Bruk standardmappen"
   },

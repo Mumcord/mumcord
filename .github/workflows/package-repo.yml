@@ -182,6 +182,9 @@ jobs:
         with:
           release: "15.1"
           usesh: true
+          # As in ci.yml: the action would save its VM image cache (1 GB) in a pull request that
+          # found none, where no other run can read it.
+          disable-cache: ${{ github.event_name == 'pull_request' }}
           # vmactions forwards only GITHUB_*, CI, and the names listed here.
           envs: FREEBSD_REPO_KEY VERSION
           run: |

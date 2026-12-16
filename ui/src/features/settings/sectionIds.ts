@@ -4,11 +4,14 @@ import type { SettingsIconName } from "./components/SettingsIcon";
 export const SECTION_IDS = [
   "general",
   "account",
-  "voiceAudio",
+  "microphone",
+  "audio",
   "screenSharing",
   "camera",
   "recording",
-  "chatNotifications",
+  "chat",
+  "notifications",
+  "sharing",
   "privacy",
   "plugins",
   "appearance",
@@ -25,11 +28,14 @@ export const SET_APART_SECTIONS: readonly SectionId[] = ["advanced", "about"];
 export const SECTION_ICONS: Record<SectionId, SettingsIconName> = {
   general: "settings",
   account: "user",
-  voiceAudio: "mic",
+  microphone: "mic",
+  audio: "headphones",
   screenSharing: "monitor",
   camera: "camera",
   recording: "music",
-  chatNotifications: "message",
+  chat: "message",
+  notifications: "bell",
+  sharing: "share",
   privacy: "shield",
   plugins: "puzzle",
   appearance: "palette",
@@ -40,4 +46,4 @@ export const SECTION_ICONS: Record<SectionId, SettingsIconName> = {
 };
 
 /** Groups that carry a "New" pill in the side list until the next release cycle. */
-export const NEW_SECTIONS: readonly SectionId[] = ["screenSharing", "camera", "recording"];
+export const NEW_SECTIONS: readonly SectionId[] = ["camera", "recording"];

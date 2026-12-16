@@ -108,11 +108,14 @@ async function openSection(name: string) {
 const GROUPS = [
   "General",
   "Account & Identity",
-  "Voice & Audio",
+  "Microphone",
+  "Audio",
   "Screen sharing",
   "Camera",
   "Recording",
-  "Chat & Notifications",
+  "Chat",
+  "Notifications",
+  "Sharing",
   "Privacy & Connections",
   "Plugins",
   "Appearance",
@@ -154,6 +157,15 @@ describe("SettingsScreen", () => {
     expect(screen.getByRole("tab", { name: "About" })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole("tab", { name: "About" }), { key: "Home" });
     expect(identity).toHaveFocus();
+  });
+
+  it("shows no New pill on Screen sharing any more, only on the newer Camera and Recording", () => {
+    renderScreen();
+    const list = screen.getByRole("tablist", { name: "Settings groups" });
+    const tab = (name: string) => within(list).getByRole("tab", { name });
+    expect(tab("Screen sharing").textContent).toBe("Screen sharing");
+    expect(tab("Camera").textContent).toBe("CameraNew");
+    expect(tab("Recording").textContent).toBe("RecordingNew");
   });
 
   // Axe scans are CPU-heavy: they pass in seconds alone but can exceed the default 5 s timeout
@@ -236,7 +248,7 @@ describe("SettingsScreen", () => {
 
   it("lets the user turn off the read-only connect", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     const toggle = screen.getByRole("switch", { name: "Connect muted until I join a channel" });
     expect(toggle).toBeChecked();
     fireEvent.click(toggle);
@@ -247,7 +259,7 @@ describe("SettingsScreen", () => {
 
   it("switches link previews off and applies it to the chat right away", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Privacy & Connections");
+    await openSection("Sharing");
     const toggle = screen.getByRole("switch", { name: "Show link previews and embeds" });
     expect(toggle).toBeChecked();
     expectTip(toggle, /see your IP address/);
@@ -289,149 +301,134 @@ describe("SettingsScreen", () => {
     });
   });
 
-  it("toggles notification sounds", async () => {
-    const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
-    const toggle = screen.getByRole("switch", { name: "You mute or unmute yourself" });
-    fireEvent.click(toggle);
-    await waitFor(() => {
-      expect(update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          sounds: {
-            joinLeave: true,
-            selfMute: false,
-            selfDeaf: true,
-            messages: true,
-            mention: true,
-            mentionNotify: true,
-            voiceJoin: true,
-            hangUp: true,
-            quit: true,
-            channelSwitch: true,
-            partyStarted: true,
-            partyJoined: true,
-            partyLeft: true,
-            shareStarted: true,
-            shareStopped: true,
-            viewerStarted: true,
-            viewerStopped: true,
-            kicked: true,
-            banned: true,
-          },
-        }),
-      );
-    });
-  });
-
-  it("switches the sound theme and previews the shown one", async () => {
+  it("switches the sound theme and previews each one", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
     const preview = vi.spyOn(api, "audioPreviewSoundTheme");
-    await openSection("Voice & Audio");
+    await openSection("Notifications");
     const theme = screen.getByRole("radiogroup", { name: "Sound theme" });
-    expect(within(theme).getByRole("radio", { name: "Classic" })).toBeChecked();
-    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
-    expect(preview).toHaveBeenLastCalledWith("classic");
+    expect(await within(theme).findByRole("radio", { name: "Lo-fi" })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Preview Rich" }));
+    expect(preview).toHaveBeenLastCalledWith("rich");
     fireEvent.click(within(theme).getByRole("radio", { name: "Rich" }));
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith(expect.objectContaining({ soundTheme: "rich" }));
     });
-    fireEvent.click(screen.getByRole("button", { name: "Preview" }));
-    expect(preview).toHaveBeenLastCalledWith("rich");
+    fireEvent.click(screen.getByRole("button", { name: "Preview Classic" }));
+    expect(preview).toHaveBeenLastCalledWith("classic");
   });
 
-  it("has a channel switch sound switch, on by default", async () => {
+  it("sets the notification volume", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
-    const toggle = screen.getByRole("switch", {
-      name: "You switch to another channel while in voice",
-    });
-    expect(toggle).toBeChecked();
-    fireEvent.click(toggle);
+    await openSection("Notifications");
+    const volume = screen.getByRole("slider", { name: "Notification volume" });
+    expect(volume).toHaveValue("100");
+    fireEvent.change(volume, { target: { value: "40" } });
     await waitFor(() => {
-      expect(update.mock.calls.at(-1)?.[0].sounds.channelSwitch).toBe(false);
+      expect(update.mock.lastCall?.[0].notificationVolume).toBe(40);
     });
+    expect(screen.getByText("40 %")).toBeInTheDocument();
   });
 
-  it("has separate mention sound and notification switches, both on by default", async () => {
+  it("lists every event once with four choices, own actions with two (#1115)", async () => {
+    await openSection("Notifications");
+    const events = screen.getByRole("group", { name: "Your voice" });
+    const mute = within(events).getByRole("radiogroup", { name: "You mute or unmute yourself" });
+    expect(
+      within(mute)
+        .getAllByRole("radio")
+        .map((r) => r.getAttribute("value")),
+    ).toEqual(["off", "sound"]);
+    expect(within(mute).getByRole("radio", { name: "Sound" })).toBeChecked();
+    const join = within(events).getByRole("radiogroup", { name: "You join a channel for voice" });
+    expect(within(join).getAllByRole("radio")).toHaveLength(4);
+    // Your own actions start on Sound only (#1144), messages on Both.
+    expect(within(join).getByRole("radio", { name: "Sound" })).toBeChecked();
+    const messages = screen.getByRole("group", { name: "Messages" });
+    expect(within(messages).getAllByRole("radio", { name: "Both", checked: true })).toHaveLength(2);
+    expect(screen.getAllByRole("radiogroup")).toHaveLength(25 + 1);
+    for (const name of [
+      "Messages",
+      "People",
+      "Watch party",
+      "Screen & camera sharing",
+      "Plugins",
+      "Moderation",
+    ]) {
+      expect(screen.getByRole("group", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByText("Someone turns on their camera in your channel")).toBeInTheDocument();
+  });
+
+  it("changes an event's choice and its system checkbox", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
-    const sound = screen.getByRole("switch", { name: "Sound when mentioned" });
-    const notify = screen.getByRole("switch", { name: "Notify when mentioned" });
-    expect(sound).toBeChecked();
-    expect(notify).toBeChecked();
-    fireEvent.click(notify);
+    await openSection("Notifications");
+    const label = "Someone joins or leaves your channel";
+    const choice = screen.getByRole("radiogroup", { name: label });
+    const system = screen.getByRole("checkbox", { name: `${label} System notification` });
+    // People joining and leaving start on Sound only (#1144), so the checkbox waits for a
+    // notification.
+    expect(system).toBeDisabled();
+    fireEvent.click(within(choice).getByRole("radio", { name: "Both" }));
     await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({
-        mention: true,
-        mentionNotify: false,
+      expect(system).toBeEnabled();
+    });
+    expect(system).not.toBeChecked();
+    fireEvent.click(system);
+    await waitFor(() => {
+      expect(update.mock.lastCall?.[0].events.channelJoins).toEqual({ with: "both", system: true });
+    });
+    fireEvent.click(within(choice).getByRole("radio", { name: "Sound" }));
+    await waitFor(() => {
+      expect(update.mock.lastCall?.[0].events.channelJoins).toEqual({
+        with: "sound",
+        system: true,
       });
     });
+    expect(screen.getByRole("checkbox", { name: `${label} System notification` })).toBeDisabled();
+    const quit = screen.getByRole("checkbox", {
+      name: "You quit Mumcord while in a voice channel System notification",
+    });
+    expect(quit).toBeDisabled();
   });
 
-  it("has its own quit sound switch, on by default", async () => {
+  it("previews an event's sound and resets every event", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
-    const quit = screen.getByRole("switch", { name: "You quit Mumcord while in a voice channel" });
-    expect(quit).toBeChecked();
-    fireEvent.click(quit);
+    const preview = vi.spyOn(api, "audioPreviewEventSound");
+    await openSection("Notifications");
+    fireEvent.click(screen.getByRole("button", { name: "Preview: Someone mentions you" }));
+    expect(preview).toHaveBeenLastCalledWith("mention");
+    const kicked = screen.getByRole("radiogroup", { name: "You are kicked from a server" });
+    fireEvent.click(within(kicked).getByRole("radio", { name: "Off" }));
     await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ hangUp: true, quit: false });
+      expect(update.mock.lastCall?.[0].events.kicked.with).toBe("off");
     });
+    fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }));
+    await waitFor(() => {
+      expect(update.mock.lastCall?.[0].events.kicked.with).toBe("both");
+    });
+    expect(update.mock.lastCall?.[0].events.selfMute.with).toBe("sound");
   });
 
-  it("toggles the own join and hang-up sounds separately", async () => {
-    const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
-    const join = screen.getByRole("switch", { name: "You join a channel for voice" });
-    const hangUp = screen.getByRole("switch", { name: "You disconnect from a server" });
-    expect(join).toBeChecked();
-    expect(hangUp).toBeChecked();
-    fireEvent.click(hangUp);
+  it("logs a failed preview", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "audioPreviewEventSound").mockRejectedValue(new Error("no audio"));
+    vi.spyOn(api, "audioPreviewSoundTheme").mockRejectedValue(new Error("no audio"));
+    await openSection("Notifications");
+    fireEvent.click(screen.getByRole("button", { name: "Preview: Plugin events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Preview Rich" }));
     await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ voiceJoin: true, hangUp: false });
+      expect(error).toHaveBeenCalledWith("Previewing an event sound failed", expect.any(Error));
     });
-    fireEvent.click(screen.getByRole("switch", { name: "You join a channel for voice" }));
-    await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ voiceJoin: false, hangUp: false });
-    });
+    expect(error).toHaveBeenCalledWith("Previewing the sound theme failed", expect.any(Error));
   });
 
-  it("toggles the kicked and banned sounds separately, both on by default", async () => {
-    const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
-    const kicked = screen.getByRole("switch", { name: "You are kicked from a server" });
-    const banned = screen.getByRole("switch", { name: "You are banned from a server" });
-    expect(kicked).toBeChecked();
-    expect(banned).toBeChecked();
-    fireEvent.click(banned);
-    await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ kicked: true, banned: false });
-    });
-    fireEvent.click(screen.getByRole("switch", { name: "You are kicked from a server" }));
-    await waitFor(() => {
-      expect(update.mock.lastCall?.[0].sounds).toMatchObject({ kicked: false, banned: false });
-    });
-  });
-
-  it("chooses how each kind of notification is shown (#660)", async () => {
-    const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Chat & Notifications");
-    const messages = screen.getByRole("combobox", { name: "New messages" });
-    expect(messages).toHaveTextContent("Both");
-    expect(optionLabels(messages)).toEqual(["Off", "In-app", "System", "Both"]);
-    chooseOption(messages, "Off");
-    await waitFor(() => {
-      expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ notifications: "off" }));
-    });
-    const shares = screen.getByRole("combobox", { name: "Someone starts a screen share" });
-    expect(shares).toHaveTextContent("In-app");
-    chooseOption(shares, "System");
-    await waitFor(() => {
-      expect(update.mock.lastCall?.[0].activityNotify).toMatchObject({
-        screenShare: "desktop",
-        joins: "inApp",
-      });
-    });
+  it("keeps read aloud on the Chat page and Do Not Disturb on Notifications", async () => {
+    await openSection("Chat");
+    expect(screen.getByRole("heading", { name: "Read aloud" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Do Not Disturb" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Notifications" }));
+    expect(await screen.findByRole("heading", { name: "Do Not Disturb" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Read aloud" })).not.toBeInTheDocument();
   });
 
   it("shows the overlay section", async () => {
@@ -448,7 +445,7 @@ describe("SettingsScreen", () => {
     const groups = [...document.querySelectorAll(".settings-group")];
     expect(groups.at(-1)).toBe(mumble.closest(".settings-group"));
     expect(screen.getByRole("switch", { name: /^Allow Mumble plugins/ })).not.toBeChecked();
-    expect(screen.getByRole("button", { name: "Install from file…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Install from file" })).toBeDisabled();
   });
 
   it("saves the Mumble plugins switch only after the warning is confirmed (AC-19.2)", async () => {
@@ -460,7 +457,7 @@ describe("SettingsScreen", () => {
       expect((await api.settingsGet()).mumblePluginsAllowed).toBe(true);
     });
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Install from file…" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Install from file" })).toBeEnabled();
     });
   });
 
@@ -496,7 +493,7 @@ describe("Audio section", () => {
       outputs: [],
     });
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     const mic = await screen.findByRole("combobox", { name: "Microphone" });
     await waitFor(() => {
       expect(optionLabels(mic)).toContain("Default ALSA Input");
@@ -513,7 +510,7 @@ describe("Audio section", () => {
   });
 
   it("follows hot-plugged devices", async () => {
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     const mic = await screen.findByRole("combobox", { name: "Microphone" });
     await waitFor(() => {
       expect(optionLabels(mic)).toContain("USB Headset");
@@ -529,16 +526,14 @@ describe("Audio section", () => {
   it("runs the microphone test through the engine's phases with a level meter", async () => {
     const start = vi.spyOn(api, "micTestStart").mockResolvedValue(null);
     const stop = vi.spyOn(api, "micTestStop");
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     vi.useFakeTimers();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Start test" }));
       await Promise.resolve();
     });
     expect(start).toHaveBeenCalled();
-    expect(
-      screen.getByRole("button", { name: "More information: Microphone test" }).dataset.tooltip,
-    ).toMatch(/played back to you/);
+    expect(screen.getByText(/played back to you/)).toBeInTheDocument();
     act(() => {
       api.mock.emit("micLevel", { level: 0.5 });
     });
@@ -560,7 +555,7 @@ describe("Audio section", () => {
   it("stops the microphone test when leaving the section", async () => {
     vi.spyOn(api, "micTestStart").mockResolvedValue(null);
     const stop = vi.spyOn(api, "micTestStop");
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     fireEvent.click(screen.getByRole("button", { name: "Start test" }));
     await screen.findByRole("button", { name: "Stop recording" });
     fireEvent.click(screen.getByRole("tab", { name: "General" }));
@@ -568,9 +563,79 @@ describe("Audio section", () => {
   });
 });
 
+describe("Audio page (#1117)", () => {
+  it("chooses the output device and sets the volume of everyone you hear", async () => {
+    vi.spyOn(api, "audioDevices").mockResolvedValue({
+      inputs: [],
+      outputs: [{ id: "speakers", name: "Desk speakers", isDefault: false }],
+    });
+    const update = vi.spyOn(api, "settingsUpdate");
+    await openSection("Audio");
+    const output = await screen.findByRole("combobox", { name: "Output device" });
+    await waitFor(() => {
+      expect(optionLabels(output)).toContain("Desk speakers");
+    });
+    chooseOption(output, "Desk speakers");
+    await waitFor(() => {
+      expect(update).toHaveBeenLastCalledWith(
+        expect.objectContaining({ outputDevice: "speakers" }),
+      );
+    });
+    const volume = screen.getByRole("slider", { name: "Volume" });
+    expect(volume).toHaveAttribute("aria-valuetext", "100 %");
+    expect(volume).toHaveAccessibleDescription(/Same as the volume in the voice bar/);
+    fireEvent.change(volume, { target: { value: "70" } });
+    await waitFor(() => {
+      expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ outputVolumePercent: 70 }));
+    });
+  });
+
+  it("shows a device loading error on both pages", async () => {
+    vi.spyOn(api, "audioDevices").mockRejectedValue(new Error("no sound server"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await openSection("Audio");
+    const speakers = screen.getByRole("region", { name: "Speakers or headphones" });
+    expect(await within(speakers).findByRole("alert")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Microphone" }));
+    const microphone = await screen.findByRole("region", { name: "Microphone" });
+    expect(await within(microphone).findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("keeps video sound and listened channels in a collapsed Advanced fold", async () => {
+    await openSection("Audio");
+    const fold = screen.getByText("Advanced").closest("details");
+    expect(fold).not.toBeNull();
+    expect(fold).not.toHaveAttribute("open");
+    expect(fold).toHaveTextContent(/Video sound \(lower while people talk\)/);
+    expect(within(fold as HTMLElement).getByRole("region", { name: "Video sound" })).toBeTruthy();
+    expect(
+      within(fold as HTMLElement).getByRole("region", { name: "Listened channels" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("region", { name: /^Positional audio/ })).toBeInTheDocument();
+  });
+
+  it("opens the fold when a search pick lands inside it", async () => {
+    renderScreen();
+    const field = screen.getByRole("searchbox", { name: "Search settings" });
+    fireEvent.change(field, { target: { value: "connect muted" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Connect muted until I join a channel/ }));
+    const toggle = await screen.findByRole("switch", {
+      name: "Connect muted until I join a channel",
+    });
+    await waitFor(() => {
+      expect(toggle).toHaveFocus();
+    });
+    expect(toggle.closest("details")).toHaveAttribute("open");
+    expect(screen.getByRole("tab", { name: "Microphone" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+});
+
 describe("Voice section", () => {
   async function openPushToTalk() {
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     fireEvent.click(await screen.findByRole("radio", { name: /Push-to-talk/ }));
     return screen.findByRole("button", { name: "Set key" });
   }
@@ -595,7 +660,7 @@ describe("Voice section", () => {
 
   it("offers always on as a third talk mode and hides the sensitivity options", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     expect(
       await screen.findByRole("group", { name: "Voice activation sensitivity" }),
     ).toBeInTheDocument();
@@ -659,7 +724,7 @@ describe("Voice section", () => {
       reason: "waylandNoPortal",
     });
     vi.spyOn(api, "pttMouseStatus").mockResolvedValue({ support: "evdev", state: "ready" });
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     expect(await screen.findByText(/does not offer global shortcuts/)).toHaveTextContent(
       "bind a desktop shortcut to Mumcord's remote control instead.",
     );
@@ -713,7 +778,7 @@ describe("Voice section", () => {
 
     it("shows the input group command when permission is missing", async () => {
       await api.settingsUpdate({ ...(await api.settingsGet()), allowMouseButtons: true });
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       expect(await screen.findByText("sudo usermod -aG input $USER")).toBeInTheDocument();
       expect(screen.getByText(/log out and back in/)).toBeInTheDocument();
     });
@@ -724,21 +789,21 @@ describe("Voice section", () => {
         reason: "waylandNoPortal",
       });
       await api.settingsUpdate({ ...(await api.settingsGet()), allowMouseButtons: true });
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       await screen.findByText(/does not offer global shortcuts/);
       expect(screen.getByRole("radio", { name: /Push-to-talk/ })).toBeEnabled();
     });
   });
 
   describe("noise suppression (FR-3.65)", () => {
-    it("offers Light, Standard, Advanced (AI) with a Beta badge and Off, Standard selected", async () => {
-      await openSection("Voice & Audio");
+    it("offers Light, Standard, Advanced (AI) and Off without a Beta badge (#1069), Standard selected", async () => {
+      await openSection("Microphone");
       const group = await screen.findByRole("group", { name: "Noise suppression" });
       const radios = within(group).getAllByRole("radio");
       expect(radios.map((radio) => radio.closest("label")?.textContent)).toEqual([
         "Light",
         "Standard",
-        "Advanced (AI) Beta",
+        "Advanced (AI)",
         "Off",
       ]);
       expect(within(group).getByRole("radio", { name: "Standard Recommended" })).toBeChecked();
@@ -746,7 +811,7 @@ describe("Voice section", () => {
 
     it("explains each level behind a ? and saves the choice", async () => {
       const update = vi.spyOn(api, "settingsUpdate");
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       const group = await screen.findByRole("group", { name: "Noise suppression" });
       expect(within(group).getByRole("button", { name: "About Advanced (AI)" })).toHaveAttribute(
         "data-tooltip",
@@ -780,7 +845,7 @@ describe("Voice section", () => {
 
   describe("compatibility mode (FR-1.48)", () => {
     it("is hidden outside Linux Wayland", async () => {
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       await screen.findByRole("group", { name: "Noise suppression" });
       expect(screen.queryByRole("switch", { name: /Compatibility mode/ })).not.toBeInTheDocument();
     });
@@ -794,7 +859,7 @@ describe("Voice section", () => {
       vi.spyOn(api, "pttMouseStatus").mockResolvedValue({ support: "evdev", state: "ready" });
       const update = vi.spyOn(api, "settingsUpdate");
       const restart = vi.spyOn(api, "appRestart");
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       const toggle = await screen.findByRole("switch", { name: /Compatibility mode/ });
       expect(toggle).not.toBeChecked();
       expectTip(toggle, /Legacy X11 App Support/);
@@ -817,7 +882,7 @@ describe("Voice section", () => {
       });
       vi.spyOn(api, "pttMouseStatus").mockResolvedValue({ support: "evdev", state: "ready" });
       await api.settingsUpdate({ ...(await api.settingsGet()), pttCompatibilityMode: true });
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       expect(await screen.findByRole("switch", { name: /Compatibility mode/ })).toBeChecked();
       expect(screen.getByText(/Compatibility mode is on/)).toBeInTheDocument();
       expect(screen.queryByRole("switch", { name: /Allow mouse buttons/ })).not.toBeInTheDocument();
@@ -831,7 +896,7 @@ describe("Voice section", () => {
         kde: true,
       });
       const open = vi.spyOn(api, "pttOpenKdeX11Settings");
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       const button = await screen.findByRole("button", { name: "Open KDE X11 settings" });
       fireEvent.click(button);
       expect(open).toHaveBeenCalledOnce();
@@ -849,7 +914,7 @@ describe("Voice section", () => {
       });
       const allow = vi.spyOn(api, "pttKdeX11AllowMouse");
       const undo = vi.spyOn(api, "pttKdeX11Undo");
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       fireEvent.click(await screen.findByRole("button", { name: "Allow mouse buttons" }));
       expect(allow).not.toHaveBeenCalled();
       fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
@@ -875,7 +940,7 @@ describe("Voice section", () => {
         kde: true,
       });
       vi.spyOn(api, "pttKdeX11Access").mockResolvedValue({ allowed: true, undoAvailable: false });
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       expect(await screen.findByText(/already allows mouse buttons/)).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Allow mouse buttons" })).toBeNull();
       expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
@@ -888,7 +953,7 @@ describe("Voice section", () => {
         kde: true,
       });
       vi.spyOn(console, "error").mockImplementation(() => undefined);
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       fireEvent.click(await screen.findByRole("button", { name: "Allow mouse buttons" }));
       api.mock.failNext("pttKdeX11AllowMouse", "io");
       fireEvent.click(await screen.findByRole("button", { name: "Allow" }));
@@ -901,7 +966,7 @@ describe("Voice section", () => {
         compatibilityActive: true,
         kde: false,
       });
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       await screen.findByRole("switch", { name: /Compatibility mode/ });
       expect(screen.queryByRole("button", { name: "Open KDE X11 settings" })).toBeNull();
     });
@@ -914,7 +979,7 @@ describe("Voice section", () => {
       });
       api.mock.failNext("appRestart", "internal");
       // Running in compatibility mode with the setting off: switching back is pending.
-      await openSection("Voice & Audio");
+      await openSection("Microphone");
       vi.spyOn(console, "error").mockImplementation(() => undefined);
       fireEvent.click(await screen.findByRole("button", { name: "Restart now" }));
       expect(await screen.findByText(/could not restart/)).toBeInTheDocument();
@@ -926,13 +991,13 @@ describe("Voice section", () => {
       support: "native",
       state: "accessibilityMissing",
     });
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     expect(await screen.findByText(/Privacy & Security → Accessibility/)).toBeInTheDocument();
   });
 
   it("offers a manual voice threshold as a slider over the live level meter", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     const threshold = () => screen.queryByRole("slider", { name: "Voice activation threshold" });
     expect(threshold()).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: /Manual threshold/ }));
@@ -960,7 +1025,7 @@ describe("Voice section", () => {
   });
 
   it("hides the threshold in push-to-talk mode", async () => {
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     fireEvent.click(screen.getByRole("radio", { name: /Push-to-talk/ }));
     await screen.findByRole("button", { name: "Set key" });
     expect(screen.queryByRole("radio", { name: /Manual threshold/ })).not.toBeInTheDocument();
@@ -968,7 +1033,7 @@ describe("Voice section", () => {
 
   it("saves the voice processing switches", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Microphone");
     fireEvent.click(screen.getByRole("switch", { name: "Echo cancellation" }));
     fireEvent.click(screen.getByRole("switch", { name: "Automatic volume" }));
     await waitFor(() => {
@@ -985,7 +1050,7 @@ describe("Voice section", () => {
 describe("Audio section music quality", () => {
   it("is off by default and saves the switch", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Audio");
     const toggle = screen.getByRole("switch", { name: "Music quality" });
     expect(toggle).not.toBeChecked();
     fireEvent.click(toggle);
@@ -998,7 +1063,7 @@ describe("Audio section music quality", () => {
 describe("Audio section video ducking (FR-2.76)", () => {
   it("is on at 30 % by default and saves the switch and the slider", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Audio");
     const toggle = screen.getByRole("switch", { name: "Lower video sound while people talk" });
     expect(toggle).toBeChecked();
     // "Other applications" has a "Lowered volume" slider of its own (spec 28).
@@ -1020,7 +1085,7 @@ describe("Audio section video ducking (FR-2.76)", () => {
 describe("Audio section listened channels (FR-17.26)", () => {
   it("has its own group below Video sound with a keyboard-operable level slider", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Audio");
     const video = screen.getByRole("heading", { name: "Video sound" });
     const listened = screen.getByRole("heading", { name: "Listened channels" });
     expect(video.compareDocumentPosition(listened)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -1064,7 +1129,7 @@ describe("Audio section listened channels (FR-17.26)", () => {
 
 describe("Audio section bitrate slider", () => {
   it("defaults to 96 kbit/s, says the maximum depends on the server while not connected", async () => {
-    await openSection("Voice & Audio");
+    await openSection("Audio");
     const slider = screen.getByRole("slider", { name: "Bitrate" });
     expect(slider).toHaveAttribute("aria-valuetext", "96 kbit/s");
     expect(slider).toHaveAttribute("min", "16");
@@ -1074,7 +1139,7 @@ describe("Audio section bitrate slider", () => {
   it("shows the server maximum, follows changes and saves a lower value live", async () => {
     vi.spyOn(api, "bitrateMax").mockResolvedValue(96);
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Voice & Audio");
+    await openSection("Audio");
     const slider = await screen.findByRole("slider", { name: "Bitrate" });
     await screen.findByText(/Maximum: 96 kbit\/s/);
     expect(slider).toHaveAttribute("max", "96");
@@ -1101,7 +1166,7 @@ describe("Audio section bitrate slider", () => {
 describe("Chat & history section", () => {
   it("offers the preview cache age with 7 days as the default and saves a change", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Privacy & Connections");
+    await openSection("Sharing");
     const select = screen.getByRole("combobox", { name: "Delete cached previews after" });
     expect(select).toHaveTextContent("7 days");
     expect(optionLabels(select)).toEqual(["1 day", "7 days", "30 days", "Never"]);
@@ -1117,7 +1182,7 @@ describe("Chat & history section", () => {
 
   it("clears the preview cache now and says how much space it freed", async () => {
     const clear = vi.spyOn(api, "previewCacheClear").mockResolvedValue(1_468_006);
-    await openSection("Privacy & Connections");
+    await openSection("Sharing");
     fireEvent.click(screen.getByRole("button", { name: "Clear now" }));
     expect(await screen.findByText("Cache cleared, 1.4 MB freed.")).toBeVisible();
     expect(clear).toHaveBeenCalledOnce();
@@ -1182,7 +1247,7 @@ describe("Chat & history section", () => {
   it("reports a failed cache clean-up", async () => {
     vi.spyOn(api, "previewCacheClear").mockRejectedValue({ kind: "io", message: "x" });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    await openSection("Privacy & Connections");
+    await openSection("Sharing");
     fireEvent.click(screen.getByRole("button", { name: "Clear now" }));
     await waitFor(() => {
       expect(screen.getByRole("status")).not.toBeEmptyDOMElement();
@@ -1192,7 +1257,7 @@ describe("Chat & history section", () => {
 
   it("deletes old history automatically only when asked: off by default, no confirmation", async () => {
     const update = vi.spyOn(api, "settingsUpdate");
-    await openSection("Chat & Notifications");
+    await openSection("Chat");
     const select = screen.getByRole("combobox", { name: "Delete chat history older than" });
     expect(select).toHaveTextContent("Never (keep everything)");
     expect(optionLabels(select)).toEqual([
@@ -1228,7 +1293,7 @@ describe("Chat & history section", () => {
     const clear = vi.spyOn(api, "historyClear");
     await openSection("Servers");
     const opener = await screen.findByRole("button", {
-      name: "Clear history of Local test server…",
+      name: "Clear history of Local test server",
     });
     opener.focus();
     fireEvent.click(opener);
@@ -1249,8 +1314,8 @@ describe("Chat & history section", () => {
     const onDocumentKey = vi.fn();
     document.addEventListener("keydown", onDocumentKey);
     const clear = vi.spyOn(api, "historyClear");
-    await openSection("Chat & Notifications");
-    fireEvent.click(screen.getByRole("button", { name: "Clear all history…" }));
+    await openSection("Chat");
+    fireEvent.click(screen.getByRole("button", { name: "Clear all history" }));
     const dialog = screen.getByRole("dialog", { name: "Clear history?" });
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     fireEvent.keyDown(dialog, { key: "Escape" });
@@ -1259,7 +1324,7 @@ describe("Chat & history section", () => {
     expect(clear).not.toHaveBeenCalled();
     document.removeEventListener("keydown", onDocumentKey);
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear all history…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear all history" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear history" }));
     await waitFor(() => {
       expect(clear).toHaveBeenCalledWith({ kind: "all" });
@@ -1276,7 +1341,7 @@ describe("Identity section", () => {
     const clear = screen.getByRole("button", { name: "Clear" });
     expect(clear).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Choose…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose" }));
     expect(await screen.findByRole("img", { name: "Default avatar preview" })).toBeInTheDocument();
     expect(setDefault).toHaveBeenCalledWith("/home/me/me.png");
 
@@ -1296,7 +1361,7 @@ describe("Identity section", () => {
     openPath.mockResolvedValue("/home/me/notes.txt");
     api.mock.failNext("defaultAvatarSet", "invalidInput", "not an image");
     await openSection("Account & Identity");
-    fireEvent.click(await screen.findByRole("button", { name: "Choose…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Choose" }));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Default avatar preview" })).not.toBeInTheDocument();
   });
@@ -1393,12 +1458,12 @@ describe("Identity section", () => {
     openPath.mockResolvedValue("/home/me/Old.p12");
     const importIdentity = vi.spyOn(api, "identityImport");
     await openSection("Account & Identity");
-    fireEvent.click(await screen.findByRole("button", { name: "Import…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Import" }));
     const dialog = await screen.findByRole("dialog", { name: "Import identity" });
     // AC-3.3: the label field suggests the file name, and an untouched label keeps the
     // certificate's common name, which is what the list shows.
     expect(within(dialog).getByLabelText("Label")).toHaveValue("Old");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Import…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
     await waitFor(() => {
       expect(importIdentity).toHaveBeenCalledWith("/home/me/Old.p12", null, null);
     });
@@ -1413,9 +1478,9 @@ describe("Identity section", () => {
     openPath.mockResolvedValue("/home/me/Old.p12");
     await openSection("Account & Identity");
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      fireEvent.click(await screen.findByRole("button", { name: "Import…" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Import" }));
       const dialog = await screen.findByRole("dialog", { name: "Import identity" });
-      fireEvent.click(within(dialog).getByRole("button", { name: "Import…" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
       if (attempt === 0) {
         await waitFor(() => {
           expect(within(dialog).queryByText(/already in your list/)).not.toBeInTheDocument();
@@ -1434,12 +1499,12 @@ describe("Identity section", () => {
     openPath.mockResolvedValue("/home/me/Old.p12");
     api.mock.failNext("identityImport", "invalidInput");
     await openSection("Account & Identity");
-    fireEvent.click(await screen.findByRole("button", { name: "Import…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Import" }));
     const dialog = await screen.findByRole("dialog", { name: "Import identity" });
     fireEvent.change(within(dialog).getByLabelText(/File password/), {
       target: { value: "wrong" },
     });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Import…" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Import" }));
     expect(await within(dialog).findByText(/password is not valid/)).toBeInTheDocument();
   });
 
@@ -1508,7 +1573,7 @@ describe("Diagnostics section", () => {
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith(expect.objectContaining({ logLevel: "debug" }));
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save diagnostic file" }));
     await waitFor(() => {
       expect(save).toHaveBeenCalledWith(
         expect.objectContaining({ defaultName: "mumcord-diagnostics.txt", extensions: ["txt"] }),
@@ -1619,14 +1684,14 @@ describe("Settings search", () => {
     fireEvent.change(search(), { target: { value: "noise" } });
     expect(screen.getByRole("tablist", { hidden: true })).not.toBeVisible();
     const results = screen.getByRole("group", { name: "Search results" });
-    const voice = within(results).getByRole("region", { name: /^Voice & Audio/ });
+    const voice = within(results).getByRole("region", { name: /^Microphone/ });
     const count = within(voice).getAllByRole("button").length;
     expect(count).toBeGreaterThan(1);
     expect(within(voice).getByRole("heading")).toHaveTextContent(
-      `Voice & Audio ${String(count)} results`,
+      `Microphone ${String(count)} results`,
     );
     const result = within(voice).getByRole("button", {
-      name: /^Noise suppression,\s*Processing & quality$/,
+      name: /^Noise suppression,\s*Sound of your voice$/,
     });
     expect(result.querySelector("mark")).toHaveTextContent("Noise");
     fireEvent.click(result);
@@ -1636,7 +1701,7 @@ describe("Settings search", () => {
     });
     expect(choice.closest("fieldset")).toHaveClass("settings-highlight");
     expect(search()).toHaveValue("");
-    expect(screen.getByRole("tab", { name: "Voice & Audio" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Microphone" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -1655,9 +1720,9 @@ describe("Settings search", () => {
   it("opens a matching section and focuses its tab", async () => {
     renderScreen();
     fireEvent.change(search(), { target: { value: "notifications" } });
-    fireEvent.click(screen.getByRole("button", { name: "Chat & Notifications" }));
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
     await waitFor(() => {
-      expect(screen.getByRole("tab", { name: "Chat & Notifications" })).toHaveFocus();
+      expect(screen.getByRole("tab", { name: "Notifications" })).toHaveFocus();
     });
   });
 
@@ -1724,7 +1789,7 @@ describe("Send to your phone", () => {
   it("is offered in Account & Identity", async () => {
     renderScreen();
     await switchSection("Account & Identity");
-    expect(await screen.findByRole("button", { name: "Send to your phone…" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Send to your phone" })).toBeInTheDocument();
   });
 });
 
@@ -1747,7 +1812,7 @@ describe("Overlay on macOS (QA.58)", () => {
     onMacos();
     renderScreen();
     await switchSection("Gaming & Overlay");
-    await screen.findAllByRole("heading", { name: /Positional audio/ });
+    await screen.findAllByRole("heading", { name: /Game plugins/ });
     await waitFor(() => {
       expect(screen.queryByRole("region", { name: OVERLAY_CARD })).toBeNull();
     });

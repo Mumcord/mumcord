@@ -16,7 +16,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { BetaBadge } from "../../components/BetaBadge";
 import { removeFavorite, saveFavorite, useGifFavorites } from "./favorites";
 import { useDisplaySrc } from "./displaySrc";
 import { useShownServerId } from "../channels/serverStore";
@@ -60,15 +59,11 @@ function FullImageHint({ state }: { state: ReturnType<typeof useFullImage> }) {
   const { t: tP2p } = useTranslation("p2p");
   const relay = useRelayInfo(useShownServerId());
   if (state.status === "loading") {
-    // The badge sits outside the live region so screen readers don't repeat it on every progress tick.
     return (
-      <p className="image-viewer__hint">
-        <span role="status">
-          {state.progress === null
-            ? t("viewer.fullLoading")
-            : t("viewer.fullProgress", { percent: Math.floor(state.progress * 100) })}
-        </span>{" "}
-        <BetaBadge />
+      <p className="image-viewer__hint" role="status">
+        {state.progress === null
+          ? t("viewer.fullLoading")
+          : t("viewer.fullProgress", { percent: Math.floor(state.progress * 100) })}
       </p>
     );
   }
@@ -99,6 +94,9 @@ export function ImageViewer({ images, index, onIndexChange, onClose }: ImageView
   const natural = useRef<Size>({ width: 0, height: 0 });
   const view = useRef<View>({ scale: 1, x: 0, y: 0 });
   const frame = useRef<number | null>(null);
+  // Whether the view fitted the stage when it was set: after a resize the stage has its new size,
+  // so the view can no longer be compared with it to tell "fit to window" from a manual zoom.
+  const fitted = useRef(true);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const drag = useRef<{ x: number; y: number } | null>(null);
   // A drag that ends on the empty stage must not count as a click that closes the viewer.
@@ -127,9 +125,10 @@ export function ImageViewer({ images, index, onIndexChange, onClose }: ImageView
   const apply = useCallback(
     (next: View) => {
       view.current = next;
+      fitted.current = isFit(next, stageSize(), natural.current);
       frame.current ??= requestAnimationFrame(flush);
     },
-    [flush],
+    [flush, stageSize],
   );
 
   const fit = useCallback(() => {
@@ -173,13 +172,20 @@ export function ImageViewer({ images, index, onIndexChange, onClose }: ImageView
   }, [shown, fit]);
 
   useEffect(() => {
+    // A manual zoom keeps its scale and its offset from the stage centre, so the same point of
+    // the image stays in the middle.
     function onResize() {
-      const size = stageSize();
-      if (isFit(view.current, size, natural.current) || natural.current.width === 0) fit();
-      else apply(clampView(view.current, size, natural.current));
+      if (fitted.current) fit();
+      else apply(clampView(view.current, stageSize(), natural.current));
     }
+    // The stage can change size without the window doing so (e.g. a new display scale).
+    const stage = stageRef.current;
+    const observer =
+      stage && typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
+    if (stage) observer?.observe(stage);
     window.addEventListener("resize", onResize);
     return () => {
+      observer?.disconnect();
       window.removeEventListener("resize", onResize);
       if (frame.current !== null) cancelAnimationFrame(frame.current);
       // Effects run twice in development; a stale handle would block every later frame.

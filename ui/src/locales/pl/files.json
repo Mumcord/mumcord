@@ -143,7 +143,6 @@
   },
   "settings": {
     "title": "Udostępnianie plików",
-    "new": "Nowość",
     "receive": "Odbieraj pliki od innych użytkowników Mumcorda",
     "receiveHint": "Pliki są pobierane od nadawcy, dopóki jest online. Zablokowane osoby nie mogą wysyłać ci plików.",
     "maxSize": "Maksymalny rozmiar pliku",
@@ -153,7 +152,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Zapisuj pliki w",
-    "change": "Zmień…",
+    "change": "Zmień",
     "relayNote": "Pliki zawsze przechodzą przez przekaźnik serwera, więc nikt nie widzi twojego adresu IP. Serwery bez przekaźnika nie mogą udostępniać plików. Nic nie jest pobierane bez twojego kliknięcia i potwierdzenia.",
     "encryptionNote": "Pliki są szyfrowane end-to-end i sprawdzane po pobraniu."
   }

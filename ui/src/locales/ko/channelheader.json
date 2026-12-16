@@ -58,8 +58,8 @@
       "jam": "⚡ 합주(저지연)",
       "custom": "사용자 지정"
     },
-    "audioEdit": "편집…",
-    "audioSet": "설정…",
+    "audioEdit": "편집",
+    "audioSet": "설정",
     "cleared": "마지막으로 기록을 지운 시간",
     "never": "없음",
     "copyLink": "링크 복사",
@@ -86,7 +86,6 @@
     "musicIncluded": "저지연 모드가 켜져 있으면 포함됩니다.",
     "lowLatency": "저지연 모드",
     "lowLatencyHint": "가장 작은 패킷. 대역폭은 더 쓰고 안정성은 낮아집니다.",
-    "beta": "베타",
     "on": "켜짐",
     "off": "꺼짐",
     "followsDefault": "기본값({{value}})",

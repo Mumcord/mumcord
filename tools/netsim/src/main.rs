@@ -28,7 +28,7 @@ enum Command {
     Ctl {
         #[arg(long, default_value = "127.0.0.1:64740")]
         control: SocketAddr,
-        /// loss [up|down|both] <pct> | latency <ms> | jitter <ms> | block-udp on|off | kill-tcp | reset | status
+        /// loss [up|down|both] <pct> | latency <ms> | jitter <ms> | block-udp on|off | kill-tcp | down on|off | reset | status
         #[arg(required = true, num_args = 1.., allow_hyphen_values = true)]
         words: Vec<String>,
     },

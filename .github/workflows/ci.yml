@@ -79,8 +79,17 @@ jobs:
       - name: Test retry helper
         run: bash scripts/ci/test-retry.sh
 
+      - name: Test FreeBSD package prefetch
+        run: bash scripts/ci/test-freebsd-pkg-prefetch.sh
+
       - name: Test native build job limits
         run: bash scripts/ci/test-native-build-jobs.sh
+
+      - name: Test coverage scripts
+        run: bash scripts/ci/test-coverage.sh
+
+      - name: Test patch coverage script
+        run: bash scripts/ci/test-coverage-patch.sh
 
   # Released versions' CHANGELOG.md sections are part of the release and must not change
   # (RELEASING.md, "Release integrity"). Cheap, so it runs on every pull request, outside the
@@ -670,6 +679,10 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      # As in build-and-smoke.yml: the VM's release and the repository its pkg uses.
+      FREEBSD_RELEASE: "15.1"
+      FREEBSD_PKG_REPO: https://pkg.FreeBSD.org/FreeBSD:15:amd64/latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The version the app shows, as on the other platforms (RELEASING.md).
@@ -680,32 +693,111 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: echo "value=dev~${SHA::7}" >> "$GITHUB_OUTPUT"
 
-      - name: Check, clippy and test in a FreeBSD VM
+      # The same package and crate caches as the FreeBSD build in build-and-smoke.yml (see there):
+      # one key over both package lists, so the two workflows share one package cache, which this
+      # job saves for both. Only pushes to main and the milestone branches save the package cache
+      # (main and manual runs the crate cache): a pull request reads its base branch's cache, but a
+      # copy of its own would be unreadable by other pull requests and would push the repository
+      # over its 10 GB cache limit. A new week or package list starts from the newest older package
+      # set, so only the packages that changed are downloaded.
+      - name: FreeBSD cache keys
+        id: keys
+        env:
+          LISTS_HASH: ${{ hashFiles('scripts/ci/freebsd-build-packages.txt', 'scripts/ci/freebsd-smoke-packages.txt') }}
+          LOCKS_HASH: ${{ hashFiles('Cargo.lock', 'scripts/smoke/seed/Cargo.lock') }}
+        run: |
+          echo "pkg=freebsd-pkg-$FREEBSD_RELEASE-$LISTS_HASH-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+          echo "cargo=freebsd-cargo-$FREEBSD_RELEASE-$LOCKS_HASH" >> "$GITHUB_OUTPUT"
+
+      - name: Restore FreeBSD packages
+        id: pkg-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .freebsd-pkg-cache
+          key: ${{ steps.keys.outputs.pkg }}
+          restore-keys: freebsd-pkg-${{ env.FREEBSD_RELEASE }}-
+
+      # Both lists, so the cache holds the same files whichever workflow saves it. A failed
+      # download only leaves more for pkg in the VM to fetch.
+      - name: Download FreeBSD packages on the runner
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          # The package names are one word each and must be split into arguments.
+          # shellcheck disable=SC2046
+          scripts/ci/freebsd-pkg-prefetch.sh "$FREEBSD_PKG_REPO" .freebsd-pkg-cache \
+            $(sed 's/#.*//' scripts/ci/freebsd-build-packages.txt scripts/ci/freebsd-smoke-packages.txt)
+
+      - name: Restore FreeBSD crate downloads
+        id: cargo-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .freebsd-cargo/registry/index
+            .freebsd-cargo/registry/cache
+            .freebsd-cargo/git/db
+          key: ${{ steps.keys.outputs.cargo }}
+          restore-keys: freebsd-cargo-${{ env.FREEBSD_RELEASE }}-
+
+      - name: Start the FreeBSD VM
         uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         with:
-          release: "15.1"
-          usesh: true
+          release: ${{ env.FREEBSD_RELEASE }}
           # 0.11.0 made the app crate's test build too big for 8 GB (rustc was killed).
           mem: 12288
           cpu: 4
-          prepare: |
-            # git: the plugin tool's publish test runs git. cmake and gmake build the bundled
-            # libopus (cpal -> opusic-sys) from source.
-            pkg install -y git rust node24 npm protobuf python3 pkgconf cmake gmake ca_root_nss \
-              alsa-lib alsa-plugins libvpx svt-av1 dav1d webkit2-gtk_41 gtk3 \
-              libayatana-appindicator
-          run: |
-            set -e
-            export PATH="$HOME/.cargo/bin:$PATH"
-            # The version the app reports, as on the other platforms. Set here rather than in the
-            # step's env: the action runs this script inside the VM, which does not see it.
-            export MUMCORD_VERSION="${{ steps.version.outputs.value }}"
-            export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=4
-            sh scripts/ci/test-freebsd-pkg.sh
-            node --test e2e/freebsd/gpu.test.mjs
-            cargo check --workspace --all-targets --locked
-            cargo clippy --workspace --all-targets --locked -- -D warnings
-            cargo test --workspace --locked
+          # The action caches the VM image (1 GB) and its apt packages itself and saves them
+          # whenever it found none, in a pull request too. Pull requests download the image
+          # instead (about 30 s longer), so they never store a copy of their own.
+          disable-cache: ${{ github.event_name == 'pull_request' }}
+
+      # The list and why each package is there: scripts/ci/freebsd-build-packages.txt. A stalled
+      # package mirror is retried after 30 and 60 seconds.
+      - name: Install build dependencies
+        shell: freebsd {0}
+        run: |
+          set -e
+          export ASSUME_ALWAYS_YES=yes
+          export PKG_CACHEDIR="$PWD/.freebsd-pkg-cache"
+          # The package names are one word each and must be split into arguments.
+          # shellcheck disable=SC2046
+          sh scripts/ci/retry.sh 3 30 pkg install -y $(sed 's/#.*//' scripts/ci/freebsd-build-packages.txt)
+
+      - name: Save FreeBSD packages
+        if: steps.pkg-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/milestone/'))
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .freebsd-pkg-cache
+          key: ${{ steps.keys.outputs.pkg }}
+
+      - name: Check, clippy and test
+        shell: freebsd {0}
+        run: |
+          set -e
+          export PATH="$HOME/.cargo/bin:$PATH"
+          # The version the app reports, as on the other platforms. Set here rather than in the
+          # step's env: this script runs inside the VM, which does not see it.
+          export MUMCORD_VERSION="${{ steps.version.outputs.value }}"
+          export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=4
+          # In the work directory, so the crate downloads come back to the runner for the cache.
+          export CARGO_HOME="$PWD/.freebsd-cargo"
+          sh scripts/ci/test-freebsd-pkg.sh
+          node --test e2e/freebsd/gpu.test.mjs
+          cargo check --workspace --all-targets --locked
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+          # The unpacked crate sources are not cached and need not be copied back to the runner.
+          rm -rf "$CARGO_HOME/registry/src"
+
+      - name: Save FreeBSD crate downloads
+        if: steps.cargo-cache.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .freebsd-cargo/registry/index
+            .freebsd-cargo/registry/cache
+            .freebsd-cargo/git/db
+          key: ${{ steps.keys.outputs.cargo }}
 
   result:
     name: ${{ matrix.os }}

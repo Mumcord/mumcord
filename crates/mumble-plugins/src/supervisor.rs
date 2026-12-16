@@ -27,7 +27,8 @@ use crate::protocol::{
     PositionalData, ProtocolError, ReportedInfo, ResultKind, SettingValue, StartFailure,
     WireVersion, read_frame, write_frame,
 };
-use crate::spawn::{ChannelCloser, HelperChild, Stream, helper_env, spawn_helper};
+use crate::sandbox::{SandboxLimits, SandboxRequest};
+use crate::spawn::{ChannelCloser, FilePass, HelperChild, Stream, helper_env, spawn_helper};
 
 /// Longest plugin name and author shown (FR-19.22), in characters.
 pub const MAX_NAME_CHARS: usize = 100;
@@ -85,6 +86,8 @@ pub struct HelperConfig {
     /// Extra environment variables for the helper, on top of the allow-list of
     /// [`crate::spawn::helper_env`]. Never put a secret here.
     pub extra_env: Vec<(OsString, OsString)>,
+    /// Set: the plugin runs in the OS sandbox (#981, off by default).
+    pub sandbox: Option<SandboxRequest>,
     pub timings: Timings,
 }
 
@@ -98,6 +101,7 @@ impl HelperConfig {
             plugin_id,
             deactivate_features: abi::FEATURE_POSITIONAL | abi::FEATURE_AUDIO,
             extra_env: Vec::new(),
+            sandbox: None,
             timings: Timings::default(),
         }
     }
@@ -115,6 +119,8 @@ pub struct PluginInfo {
     pub description: Option<String>,
     /// `abi::FEATURE_*` bits the plugin offers.
     pub features: u32,
+    /// What the sandbox blocks, if the plugin runs in one (#981).
+    pub sandbox: Option<SandboxLimits>,
 }
 
 /// How a plugin's helper ended. Final: nothing restarts by itself.
@@ -133,6 +139,8 @@ pub enum Outcome {
     CannotLoad { detail: String },
     /// `mumble_init` returned this error code.
     InitFailed { code: i32 },
+    /// The sandbox could not be set up, so the library was not loaded. Untrusted text.
+    SandboxFailed { detail: String },
     /// The helper sent something that is not part of the protocol; it was ended.
     ProtocolError { detail: String },
 }
@@ -147,6 +155,7 @@ impl Outcome {
             Self::Incompatible { .. } => "incompatible",
             Self::CannotLoad { .. } => "cannot load",
             Self::InitFailed { .. } => "init failed",
+            Self::SandboxFailed { .. } => "sandbox failed",
             Self::ProtocolError { .. } => "protocol error",
         }
     }
@@ -206,6 +215,8 @@ struct State {
 
 struct Shared {
     plugin_id: u32,
+    /// The sandbox the helper was asked for.
+    sandbox: Option<SandboxRequest>,
     pid: u32,
     timings: Timings,
     handler: Arc<dyn PluginHandler>,
@@ -216,6 +227,8 @@ struct Shared {
     outgoing: SyncSender<HostMessage>,
     child: Mutex<HelperChild>,
     closer: ChannelCloser,
+    /// Hands the helper the audio exchange file open (#981).
+    files: FilePass,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -317,7 +330,7 @@ fn clean_result(result: CallResult) -> Result<CallResult, &'static str> {
     })
 }
 
-fn plugin_info(reported: ReportedInfo) -> PluginInfo {
+fn plugin_info(reported: ReportedInfo, sandbox: Option<SandboxLimits>) -> PluginInfo {
     PluginInfo {
         api_version: reported.api_version,
         name: plain_text(&reported.name, MAX_NAME_CHARS),
@@ -329,6 +342,7 @@ fn plugin_info(reported: ReportedInfo) -> PluginInfo {
             .description
             .map(|description| plain_text(&description, MAX_DESCRIPTION_CHARS)),
         features: reported.features,
+        sandbox,
     }
 }
 
@@ -373,7 +387,7 @@ impl Shared {
         self.outgoing.try_send(message)
     }
 
-    fn call(&self, call: PluginCall, reply: Option<SyncSender<Option<CallResult>>>) -> bool {
+    fn call(&self, mut call: PluginCall, reply: Option<SyncSender<Option<CallResult>>>) -> bool {
         let sent = {
             let mut state = lock(&self.state);
             if state.phase != Phase::Running {
@@ -392,6 +406,16 @@ impl Shared {
                     expects: call.result_kind(),
                     reply,
                 });
+                // Handed over before the call is queued, so it is waiting when the helper
+                // reads the call. Without it the helper answers with no audio.
+                if let PluginCall::StartAudio { path, file } = &mut call {
+                    match self.files.send(path) {
+                        Ok(handed_over) => *file = handed_over,
+                        Err(error) => {
+                            tracing::warn!(plugin_id = self.plugin_id, %error, "could not hand the shared audio file to a Mumble plugin helper");
+                        }
+                    }
+                }
                 self.queue(HostMessage::Call { seq, call }).map_err(|_| ())
             }
         };
@@ -411,13 +435,22 @@ impl Shared {
     fn receive(&self, message: HelperMessage) -> bool {
         lock(&self.state).last_heard = Instant::now();
         match message {
-            HelperMessage::Ready { protocol, info } => {
+            HelperMessage::Ready {
+                protocol,
+                info,
+                sandbox,
+            } => {
                 if protocol != PROTOCOL_VERSION || info.api_version.major != abi::API_VERSION.major
                 {
                     self.protocol_error("the helper reported an unsupported version");
                     return false;
                 }
-                let info = plugin_info(info);
+                // A sandbox that was asked for must be confirmed; one that was not cannot be.
+                if self.sandbox.is_some() != sandbox.is_some() {
+                    self.protocol_error("the helper did not report the sandbox it was asked for");
+                    return false;
+                }
+                let info = plugin_info(info, sandbox);
                 let order = lock(&self.notify);
                 let started = {
                     let mut state = lock(&self.state);
@@ -454,6 +487,9 @@ impl Shared {
                             detail: plain_text(&detail, MAX_DETAIL_CHARS),
                         },
                         StartFailure::InitFailed { code } => Outcome::InitFailed { code },
+                        StartFailure::Sandbox { detail } => Outcome::SandboxFailed {
+                            detail: plain_text(&detail, MAX_DETAIL_CHARS),
+                        },
                     });
                 }
                 return false;
@@ -631,6 +667,7 @@ impl PluginProcess {
             plugin_id,
             deactivate_features,
             extra_env,
+            sandbox,
             timings,
         } = config;
         let (mut child, channel) = spawn_helper(&helper, &helper_env(&extra_env))?;
@@ -648,6 +685,7 @@ impl PluginProcess {
         let now = Instant::now();
         let shared = Arc::new(Shared {
             plugin_id,
+            sandbox,
             pid: child.id(),
             timings,
             handler,
@@ -669,12 +707,14 @@ impl PluginProcess {
             outgoing,
             child: Mutex::new(child),
             closer,
+            files: channel.files,
         });
         let start = HostMessage::Start {
             protocol: PROTOCOL_VERSION,
             library,
             plugin_id,
             deactivate_features,
+            sandbox,
         };
         let spawned = shared
             .queue(start)
@@ -793,14 +833,17 @@ mod tests {
 
     #[test]
     fn reported_text_becomes_one_capped_plain_line() {
-        let info = plugin_info(ReportedInfo {
-            api_version: abi::API_VERSION.into(),
-            name: format!("  <b>Na\u{0}me</b>\r\n\u{1b}[31m{}", "x".repeat(500)),
-            version: None,
-            author: Some("a".repeat(101)),
-            description: Some("d".repeat(1001)),
-            features: 0,
-        });
+        let info = plugin_info(
+            ReportedInfo {
+                api_version: abi::API_VERSION.into(),
+                name: format!("  <b>Na\u{0}me</b>\r\n\u{1b}[31m{}", "x".repeat(500)),
+                version: None,
+                author: Some("a".repeat(101)),
+                description: Some("d".repeat(1001)),
+                features: 0,
+            },
+            None,
+        );
         assert!(info.name.starts_with("<b>Na me</b>   [31mxxx"));
         assert_eq!(info.name.chars().count(), MAX_NAME_CHARS - 2);
         assert_eq!(info.author.map(|a| a.len()), Some(MAX_NAME_CHARS));
@@ -809,5 +852,42 @@ mod tests {
             Some(MAX_DESCRIPTION_CHARS)
         );
         assert_eq!(plain_text("ä\tö\u{7f}ü", 4), "ä ö");
+    }
+
+    #[test]
+    fn outcomes_have_a_short_word_for_logs_without_plugin_text() {
+        let text = || "secret".to_owned();
+        let words: Vec<_> = [
+            Outcome::Stopped,
+            Outcome::Crashed,
+            Outcome::NotResponding,
+            Outcome::Incompatible {
+                api_version: WireVersion {
+                    major: 2,
+                    minor: 0,
+                    patch: 0,
+                },
+            },
+            Outcome::CannotLoad { detail: text() },
+            Outcome::InitFailed { code: 3 },
+            Outcome::SandboxFailed { detail: text() },
+            Outcome::ProtocolError { detail: text() },
+        ]
+        .iter()
+        .map(Outcome::kind)
+        .collect();
+        assert_eq!(
+            words,
+            [
+                "stopped",
+                "crashed",
+                "not responding",
+                "incompatible",
+                "cannot load",
+                "init failed",
+                "sandbox failed",
+                "protocol error"
+            ]
+        );
     }
 }

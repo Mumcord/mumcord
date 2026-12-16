@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getApi, type HistoryScope, type SavedServer } from "../../../api";
-import { BetaBadge } from "../../../components/BetaBadge";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { DaysSelect } from "../components/DaysSelect";
 import { Group } from "../components/Section";
@@ -85,13 +84,29 @@ export function ExternalContentCard({ settings, update }: SettingsSectionProps) 
   };
 
   return (
-    <Group title={t("externalContent.title")} icon="link">
+    <Group title={t("externalContent.title")} icon="globe" wide>
       <Switch
         label={t("linkPreviews.switch")}
         description={t("linkPreviews.hint")}
         checked={settings.linkPreviews}
         onChange={(linkPreviews) => {
           update({ linkPreviews });
+        }}
+      />
+      <Switch
+        label={t("fullImages.offer")}
+        description={t("fullImages.offerHint")}
+        checked={settings.offerFullImages}
+        onChange={(offerFullImages) => {
+          update({ offerFullImages });
+        }}
+      />
+      <Switch
+        label={t("fullImages.load")}
+        description={t("fullImages.loadHint")}
+        checked={settings.loadFullImages}
+        onChange={(loadFullImages) => {
+          update({ loadFullImages });
         }}
       />
       <DaysSelect
@@ -110,24 +125,6 @@ export function ExternalContentCard({ settings, update }: SettingsSectionProps) 
         </button>
       </div>
       <StatusLine status={status} />
-      <Switch
-        label={t("fullImages.offer")}
-        badge={<BetaBadge />}
-        description={t("fullImages.offerHint")}
-        checked={settings.offerFullImages}
-        onChange={(offerFullImages) => {
-          update({ offerFullImages });
-        }}
-      />
-      <Switch
-        label={t("fullImages.load")}
-        badge={<BetaBadge />}
-        description={t("fullImages.loadHint")}
-        checked={settings.loadFullImages}
-        onChange={(loadFullImages) => {
-          update({ loadFullImages });
-        }}
-      />
     </Group>
   );
 }

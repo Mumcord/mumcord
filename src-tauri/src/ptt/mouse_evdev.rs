@@ -100,9 +100,25 @@ fn is_mouse(key_caps: &str, rel_caps: &str, button: Option<MouseButton>) -> bool
         && reports_button
 }
 
-/// `/dev/input/event*` nodes of the mice under `sys_root` (see [`is_mouse`]). Reads sysfs only.
-fn mice(sys_root: &Path, button: Option<MouseButton>) -> Vec<PathBuf> {
-    let Ok(entries) = std::fs::read_dir(sys_root) else {
+/// Where input devices are listed (sysfs) and where their nodes are.
+#[derive(Clone)]
+struct Roots {
+    sys: PathBuf,
+    dev: PathBuf,
+}
+
+impl Roots {
+    fn system() -> Self {
+        Self {
+            sys: PathBuf::from(SYS_INPUT),
+            dev: PathBuf::from(DEV_INPUT),
+        }
+    }
+}
+
+/// `event*` device nodes of the mice listed in `roots` (see [`is_mouse`]). Reads sysfs only.
+fn mice(roots: &Roots, button: Option<MouseButton>) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(&roots.sys) else {
         return Vec::new();
     };
     let mut nodes: Vec<PathBuf> = entries
@@ -113,7 +129,7 @@ fn mice(sys_root: &Path, button: Option<MouseButton>) -> Vec<PathBuf> {
             let read = |name: &str| std::fs::read_to_string(caps.join(name)).ok();
             matches!((read("key"), read("rel")), (Some(key), Some(rel)) if is_mouse(&key, &rel, button))
         })
-        .map(|entry| Path::new(DEV_INPUT).join(entry.file_name()))
+        .map(|entry| roots.dev.join(entry.file_name()))
         .collect();
     nodes.sort();
     nodes
@@ -180,7 +196,7 @@ fn open(node: &Path) -> io::Result<File> {
 /// Checks whether mice could be read, without opening any device (works with the setting off).
 pub fn probe() -> PttMouseState {
     classify(
-        mice(Path::new(SYS_INPUT), None)
+        mice(&Roots::system(), None)
             .iter()
             .map(|node| Access::check(node)),
     )
@@ -238,9 +254,18 @@ impl Drop for Listener {
 /// [`StartError::NeedsInputGroup`] when mice exist but none may be read. Without any mouse it
 /// still starts, so a mouse plugged in later works.
 pub fn start(button: MouseButton, on_change: OnChange) -> Result<Listener, StartError> {
+    start_in(Roots::system(), button, on_change)
+}
+
+/// [`start`] with the devices of `roots`.
+fn start_in(
+    roots: Roots,
+    button: MouseButton,
+    on_change: OnChange,
+) -> Result<Listener, StartError> {
     let mut opened = Vec::new();
     let mut outcomes = Vec::new();
-    for node in mice(Path::new(SYS_INPUT), Some(button)) {
+    for node in mice(&roots, Some(button)) {
         let result = open(&node);
         outcomes.push(Access::of(&result));
         if let Ok(file) = result {
@@ -254,7 +279,7 @@ pub fn start(button: MouseButton, on_change: OnChange) -> Result<Listener, Start
         "mouse push-to-talk: reading {} mouse device(s) via evdev",
         opened.len()
     );
-    let task = async_runtime::spawn(supervise(button, on_change, opened));
+    let task = async_runtime::spawn(supervise(roots, button, on_change, opened));
     Ok(Listener { task })
 }
 
@@ -268,7 +293,12 @@ fn track(tracker: &Tracker, device: &Path, pressed: bool) -> Option<bool> {
 }
 
 /// Runs one reader per mouse and rescans for new mice; aborting it drops all readers.
-async fn supervise(button: MouseButton, on_change: OnChange, initial: Vec<(PathBuf, File)>) {
+async fn supervise(
+    roots: Roots,
+    button: MouseButton,
+    on_change: OnChange,
+    initial: Vec<(PathBuf, File)>,
+) {
     let codes = button_codes(button);
     let tracker = Tracker::default();
     let mut readers = JoinSet::new();
@@ -297,7 +327,7 @@ async fn supervise(button: MouseButton, on_change: OnChange, initial: Vec<(PathB
                 }
             }
             _ = rescan.tick() => {
-                for node in mice(Path::new(SYS_INPUT), Some(button)) {
+                for node in mice(&roots, Some(button)) {
                     if watched.contains(&node) {
                         continue;
                     }
@@ -483,6 +513,254 @@ mod tests {
         assert_eq!(tracker.update(a, false), None);
         assert_eq!(tracker.update(b, false), Some(false));
         assert_eq!(tracker.update(b, false), None);
+    }
+
+    /// A fake `/sys/class/input` entry with the given capability bitmaps.
+    fn sys_device(root: &Path, name: &str, caps: Option<(&str, &str)>) {
+        let dir = root.join(name).join("device/capabilities");
+        std::fs::create_dir_all(&dir).expect("create sysfs dir");
+        if let Some((key, rel)) = caps {
+            std::fs::write(dir.join("key"), key).expect("write key caps");
+            std::fs::write(dir.join("rel"), rel).expect("write rel caps");
+        }
+    }
+
+    #[test]
+    fn finds_mice_in_sysfs_without_opening_them() {
+        let sys = tempfile::tempdir().expect("tempdir");
+        sys_device(
+            sys.path(),
+            "event3",
+            Some((RAZER_MOUSE_KEY, RAZER_MOUSE_REL)),
+        );
+        sys_device(sys.path(), "event1", Some(("70000 0 0 0 0", "3")));
+        sys_device(
+            sys.path(),
+            "event2",
+            Some((RAZER_KEYBOARD_KEY, RAZER_KEYBOARD_REL)),
+        );
+        sys_device(sys.path(), "event4", None);
+        sys_device(
+            sys.path(),
+            "mouse0",
+            Some((RAZER_MOUSE_KEY, RAZER_MOUSE_REL)),
+        );
+        let roots = Roots {
+            sys: sys.path().to_owned(),
+            dev: PathBuf::from("/dev/test-input"),
+        };
+        let dev = |name: &str| Path::new("/dev/test-input").join(name);
+        assert_eq!(mice(&roots, None), [dev("event1"), dev("event3")]);
+        assert_eq!(
+            mice(&roots, Some(MouseButton::Back)),
+            [dev("event3")],
+            "the three-button mouse has no side button"
+        );
+        let missing = Roots {
+            sys: sys.path().join("missing"),
+            ..roots
+        };
+        assert!(mice(&missing, None).is_empty());
+    }
+
+    #[test]
+    fn paths_with_nul_bytes_are_unavailable() {
+        use std::ffi::OsStr;
+
+        let path = Path::new(OsStr::from_bytes(b"/dev/input/event\0"));
+        assert_eq!(Access::check(path), Access::Unavailable);
+    }
+
+    /// A non-blocking pipe standing in for an evdev node: events written to the writer are
+    /// read by the reader like a mouse's, and closing the writer ends it like an unplug.
+    fn fake_device() -> (File, std::io::PipeWriter) {
+        let (reader, writer) = std::io::pipe().expect("pipe");
+        let file = File::from(std::os::fd::OwnedFd::from(reader));
+        let fd = std::os::fd::AsRawFd::as_raw_fd(&file);
+        // SAFETY: `fd` is the open descriptor owned by `file`.
+        let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
+        // SAFETY: as above; only the status flags change.
+        assert_eq!(
+            unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) },
+            0
+        );
+        (file, writer)
+    }
+
+    fn runtime() -> tokio::runtime::Runtime {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime")
+    }
+
+    fn recorder() -> (OnChange, std::sync::mpsc::Receiver<bool>) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let on_change: OnChange = Arc::new(move |pressed| {
+            let _ = tx.send(pressed);
+        });
+        (on_change, rx)
+    }
+
+    #[test]
+    fn reads_button_events_until_the_device_disappears() {
+        use std::io::Write;
+
+        let (file, mut writer) = fake_device();
+        let mut bytes = Vec::new();
+        for raw in [
+            event(EV_KEY, BTN_SIDE, 1),
+            event(EV_KEY, BTN_SIDE, 2),
+            event(EV_KEY, BTN_EXTRA, 1),
+            event(0x02, REL_X, 5),
+            event(EV_KEY, BTN_SIDE, 0),
+            event(EV_KEY, BTN_BACK, 1),
+        ] {
+            bytes.extend_from_slice(&raw);
+        }
+        writer.write_all(&bytes).expect("write events");
+        drop(writer);
+        let (on_change, rx) = recorder();
+        let node = PathBuf::from("/dev/input/event7");
+        let done = runtime().block_on(read_device(
+            node.clone(),
+            file,
+            button_codes(MouseButton::Back),
+            Tracker::default(),
+            on_change,
+        ));
+        assert_eq!(done, node);
+        // Repeat, other buttons and motion are ignored; the last press is still held.
+        assert_eq!(rx.try_iter().collect::<Vec<_>>(), [true, false, true]);
+    }
+
+    fn temp_roots() -> (tempfile::TempDir, Roots) {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let roots = Roots {
+            sys: dir.path().join("sys"),
+            dev: dir.path().join("dev"),
+        };
+        std::fs::create_dir_all(&roots.sys).expect("sys dir");
+        std::fs::create_dir_all(&roots.dev).expect("dev dir");
+        (dir, roots)
+    }
+
+    /// Waits on the test's runtime until `count` changes arrived.
+    fn changes(
+        rt: &tokio::runtime::Runtime,
+        rx: &std::sync::mpsc::Receiver<bool>,
+        count: usize,
+    ) -> Vec<bool> {
+        rt.block_on(async {
+            let mut seen = Vec::new();
+            while seen.len() < count {
+                match rx.try_recv() {
+                    Ok(pressed) => seen.push(pressed),
+                    Err(_) => tokio::task::yield_now().await,
+                }
+            }
+            seen
+        })
+    }
+
+    #[test]
+    fn an_unplugged_mouse_releases_its_held_button() {
+        use std::io::Write;
+
+        let (_dir, roots) = temp_roots();
+        let (file, mut writer) = fake_device();
+        let (on_change, rx) = recorder();
+        let rt = runtime();
+        let task = rt.spawn(supervise(
+            roots,
+            MouseButton::Middle,
+            on_change,
+            vec![(PathBuf::from("/dev/input/event7"), file)],
+        ));
+        writer
+            .write_all(&event(EV_KEY, BTN_MIDDLE, 1))
+            .expect("write press");
+        drop(writer);
+        let released = changes(&rt, &rx, 2);
+        task.abort();
+        assert_eq!(released, [true, false]);
+    }
+
+    #[test]
+    fn a_mouse_plugged_in_later_is_read() {
+        use std::io::Write;
+
+        let (_dir, roots) = temp_roots();
+        sys_device(
+            &roots.sys,
+            "event9",
+            Some((RAZER_MOUSE_KEY, RAZER_MOUSE_REL)),
+        );
+        let node = roots.dev.join("event9");
+        let path = CString::new(node.as_os_str().as_bytes()).expect("path");
+        // SAFETY: `path` is a valid NUL-terminated string for the duration of the call.
+        assert_eq!(unsafe { libc::mkfifo(path.as_ptr(), 0o600) }, 0);
+        // Holding the write end keeps the reader from seeing an unplug until it is dropped.
+        let mut mouse = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&node)
+            .expect("open fifo");
+        mouse
+            .write_all(&event(EV_KEY, BTN_MIDDLE, 1))
+            .expect("write press");
+        let (on_change, rx) = recorder();
+        let rt = runtime();
+        let task = rt.spawn(supervise(roots, MouseButton::Middle, on_change, Vec::new()));
+        assert_eq!(changes(&rt, &rx, 1), [true], "found by the rescan");
+        drop(mouse);
+        assert_eq!(changes(&rt, &rx, 1), [false], "released when it goes away");
+        task.abort();
+    }
+
+    #[test]
+    fn starts_with_readable_and_without_any_mice() {
+        let (_dir, roots) = temp_roots();
+        let (on_change, _rx) = recorder();
+        assert!(start_in(roots.clone(), MouseButton::Back, on_change.clone()).is_ok());
+        // A node that cannot be watched (a plain file) is read once and dropped.
+        sys_device(
+            &roots.sys,
+            "event5",
+            Some((RAZER_MOUSE_KEY, RAZER_MOUSE_REL)),
+        );
+        std::fs::write(roots.dev.join("event5"), b"").expect("node");
+        // Listed in sysfs, but without a node: unavailable, not denied.
+        sys_device(
+            &roots.sys,
+            "event6",
+            Some((RAZER_MOUSE_KEY, RAZER_MOUSE_REL)),
+        );
+        assert!(start_in(roots, MouseButton::Back, on_change).is_ok());
+    }
+
+    #[test]
+    fn mice_that_cannot_be_opened_need_the_input_group() {
+        use std::os::unix::fs::PermissionsExt;
+
+        // SAFETY: `geteuid` has no preconditions.
+        if unsafe { libc::geteuid() } == 0 {
+            return; // root opens anything
+        }
+        let (_dir, roots) = temp_roots();
+        sys_device(
+            &roots.sys,
+            "event4",
+            Some((RAZER_MOUSE_KEY, RAZER_MOUSE_REL)),
+        );
+        let node = roots.dev.join("event4");
+        std::fs::write(&node, b"").expect("node");
+        std::fs::set_permissions(&node, std::fs::Permissions::from_mode(0o000)).expect("chmod");
+        let (on_change, _rx) = recorder();
+        assert!(matches!(
+            start_in(roots, MouseButton::Back, on_change),
+            Err(StartError::NeedsInputGroup)
+        ));
     }
 
     /// Local check on a real machine: without `input` group membership the evdev path must

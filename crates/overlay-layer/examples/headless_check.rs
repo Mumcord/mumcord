@@ -53,13 +53,15 @@ mod linux {
     use std::time::{Duration, Instant};
 
     use ash::vk;
-    use mumcord_overlay_ipc::wire::{self, Config, Corner, Message, Person, Scene};
+    use ingame_overlay::wire::{self, Message};
+    use mumcord_overlay_ipc::{Config, Corner, Person, Scene};
 
     const WIDTH: u32 = 640;
     const HEIGHT: u32 = 360;
 
     pub fn serve_one_game() -> Result<(), String> {
-        let listener = mumcord_overlay_ipc::endpoint::bind().map_err(|e| e.to_string())?;
+        let listener =
+            ingame_overlay::endpoint::bind(&mumcord_overlay_ipc::APP).map_err(|e| e.to_string())?;
         std::thread::spawn(move || {
             let Ok((mut stream, _)) = listener.accept() else {
                 return;
@@ -91,11 +93,18 @@ mod linux {
                     is_self: false,
                 }],
             };
-            let _ = stream.write_all(&Message::Config(config).encode());
-            let _ = stream.write_all(&Message::Scene(scene).encode());
+            let content = mumcord_overlay_ipc::content::encode(&config, &scene);
+            let send = |stream: &mut std::os::unix::net::UnixStream, message: Message| {
+                message
+                    .encode()
+                    .is_ok_and(|frame| stream.write_all(&frame).is_ok())
+            };
+            if !send(&mut stream, Message::Content(content)) {
+                return;
+            }
             loop {
                 std::thread::sleep(Duration::from_millis(500));
-                if stream.write_all(&Message::Heartbeat.encode()).is_err() {
+                if !send(&mut stream, Message::Heartbeat) {
                     return;
                 }
             }

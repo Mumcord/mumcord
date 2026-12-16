@@ -11,8 +11,8 @@ import { hiddenEmbedKind } from "./embedHint";
 import { clearPreviews } from "./links";
 import { MessageList } from "./MessageList";
 
-const PRIVACY = "Settings > Privacy";
-const TAIL = `hidden because link previews and embeds are off in ${PRIVACY}.`;
+const SHARING = "Settings > Sharing";
+const TAIL = `hidden because link previews and embeds are off in ${SHARING}.`;
 
 function message(body: string, dismissedPreviews: string[] = []): ChatMessage {
   return {
@@ -42,11 +42,11 @@ function renderMessage(
   linkPreviews: boolean,
   {
     dismissed = [],
-    openPrivacy = vi.fn(),
-  }: { dismissed?: string[]; openPrivacy?: () => void } = {},
+    openSharing = vi.fn(),
+  }: { dismissed?: string[]; openSharing?: () => void } = {},
 ) {
   return render(
-    <ViewContext.Provider value={fakeView({ openPrivacySettings: openPrivacy })}>
+    <ViewContext.Provider value={fakeView({ openSharingSettings: openSharing })}>
       <main>
         <MessageList
           log={{
@@ -128,24 +128,24 @@ describe("EmbedHiddenHint", () => {
   it("keeps the settings path as plain text when no settings page can be opened", () => {
     render(<EmbedHiddenHint kinds={["image"]} />);
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByText(PRIVACY)).toBeVisible();
+    expect(screen.getByText(SHARING)).toBeVisible();
   });
 });
 
 describe("hint under a message", () => {
-  it("shows the hint when previews are off, opens Settings > Privacy and passes axe", async () => {
-    const openPrivacy = vi.fn();
+  it("shows the hint when previews are off, opens Settings > Sharing and passes axe", async () => {
+    const openSharing = vi.fn();
     const { container } = renderMessage(
       'look <a href="https://files.example/harbor.jpg">https://files.example/harbor.jpg</a>',
       false,
-      { openPrivacy },
+      { openSharing },
     );
     expect(hint(container)?.textContent).toBe(`Image ${TAIL}`);
     // Real text, not a live region: it is read with its message, not announced on every render.
     expect(container.querySelector(".embed-hint[role], .embed-hint [aria-live]")).toBeNull();
-    const link = screen.getByRole("button", { name: PRIVACY });
+    const link = screen.getByRole("button", { name: SHARING });
     fireEvent.click(link);
-    expect(openPrivacy).toHaveBeenCalledOnce();
+    expect(openSharing).toHaveBeenCalledOnce();
     expect(await axeViolations(container)).toEqual([]);
   });
 

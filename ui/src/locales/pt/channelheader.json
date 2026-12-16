@@ -62,8 +62,8 @@
       "jam": "⚡ Jam (baixa latência)",
       "custom": "Personalizado"
     },
-    "audioEdit": "Editar…",
-    "audioSet": "Configurar…",
+    "audioEdit": "Editar",
+    "audioSet": "Configurar",
     "cleared": "Histórico limpo pela última vez",
     "never": "Nunca",
     "copyLink": "Copiar ligação",
@@ -90,7 +90,6 @@
     "musicIncluded": "Incluído enquanto o modo de baixa latência estiver ativado.",
     "lowLatency": "Modo de baixa latência",
     "lowLatencyHint": "Pacotes mais pequenos. Mais largura de banda, menos robusto.",
-    "beta": "Beta",
     "on": "ativado",
     "off": "desativado",
     "followsDefault": "Predefinição ({{value}})",

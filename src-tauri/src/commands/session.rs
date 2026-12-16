@@ -186,6 +186,8 @@ impl From<mumcord_engine::LatencyEstimateView> for LatencyEstimate {
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum AudioRating {
+    /// Not enough data yet: voice started less than a minute ago.
+    Measuring,
     Good,
     Fair,
     Poor,
@@ -195,6 +197,7 @@ impl From<mumcord_engine::audio_rating::AudioRating> for AudioRating {
     fn from(r: mumcord_engine::audio_rating::AudioRating) -> Self {
         use mumcord_engine::audio_rating::AudioRating as R;
         match r {
+            R::Measuring => Self::Measuring,
             R::Good => Self::Good,
             R::Fair => Self::Fair,
             R::Poor => Self::Poor,
@@ -208,7 +211,8 @@ impl From<mumcord_engine::audio_rating::AudioRating> for AudioRating {
 pub enum AudioIssue {
     /// Voice from others was concealed: packets lost or late on the way.
     Network,
-    /// The audio threads ran late or processing was slow: high CPU load.
+    /// The audio threads ran late or processing was slow, usually through power saving, missing
+    /// real-time priority or heavy noise suppression rather than CPU load.
     Cpu,
     /// The audio device reported dropouts.
     Device,
@@ -230,7 +234,7 @@ impl From<mumcord_engine::audio_rating::AudioIssue> for AudioIssue {
 #[serde(rename_all = "camelCase")]
 pub struct AudioRatingLabel {
     pub rating: AudioRating,
-    /// `null` while the rating is good.
+    /// `null` while the rating is good or still measuring.
     pub issue: Option<AudioIssue>,
 }
 
@@ -253,7 +257,7 @@ pub struct AudioHealth {
     /// Whether the voice threads run with real-time scheduling.
     pub realtime: bool,
     pub rating: AudioRating,
-    /// `null` while the rating is good.
+    /// `null` while the rating is good or still measuring.
     pub issue: Option<AudioIssue>,
     /// Length of the recent window the `recent*` figures cover, in seconds.
     pub window_secs: u32,
@@ -581,7 +585,6 @@ impl From<ConnectionStatsView> for ConnectionStats {
 /// already connected server only that join happens. `password` replaces the saved password for
 /// this connection only (retry after `wrongPassword`); it is never stored or logged.
 #[tauri::command]
-#[specta::specta]
 pub fn connect(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -594,7 +597,6 @@ pub fn connect(
 /// Disconnects the server, also cancelling any pending reconnect. A server that is not
 /// connected is left alone.
 #[tauri::command]
-#[specta::specta]
 pub fn disconnect(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine.disconnect(to_engine_server_id(server_id));
     Ok(())
@@ -602,7 +604,6 @@ pub fn disconnect(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<(
 
 /// Stops automatic reconnecting of the server; its state becomes `disconnected`.
 #[tauri::command]
-#[specta::specta]
 pub fn reconnect_cancel(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     engine.reconnect_cancel(to_engine_server_id(server_id));
     Ok(())
@@ -610,7 +611,6 @@ pub fn reconnect_cancel(engine: State<'_, Engine>, server_id: ServerId) -> ApiRe
 
 /// Connection state of every server that is not disconnected (empty when none is).
 #[tauri::command]
-#[specta::specta]
 pub fn connections_list(engine: State<'_, Engine>) -> ApiResult<Vec<ServerConnection>> {
     Ok(engine
         .connections()
@@ -626,14 +626,12 @@ pub fn connections_list(engine: State<'_, Engine>) -> ApiResult<Vec<ServerConnec
 
 /// The server that has voice, or `null` when every connected server is read-only.
 #[tauri::command]
-#[specta::specta]
 pub fn voice_server_get(engine: State<'_, Engine>) -> ApiResult<Option<ServerId>> {
     Ok(engine.voice_server().map(to_api_server_id))
 }
 
 /// Current snapshot of the server, or `null` when it is not connected.
 #[tauri::command]
-#[specta::specta]
 pub fn session_snapshot(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -645,7 +643,6 @@ pub fn session_snapshot(
 
 /// Live link figures of the server, or `null` when it is not connected (AC-1.23).
 #[tauri::command]
-#[specta::specta]
 pub fn connection_stats(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -658,14 +655,12 @@ pub fn connection_stats(
 /// Estimated mouth-to-ear latency for Settings → Audio (issue #156); `null` while no audio
 /// device runs. Includes the voice server's ping while connected.
 #[tauri::command]
-#[specta::specta]
 pub fn latency_estimate(engine: State<'_, Engine>) -> ApiResult<Option<LatencyEstimate>> {
     Ok(engine.latency_estimate().map(LatencyEstimate::from))
 }
 
 /// Answers a `CertTrustRequired`; trusting is remembered for the server.
 #[tauri::command]
-#[specta::specta]
 pub fn cert_trust_decide(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -677,14 +672,12 @@ pub fn cert_trust_decide(
 
 /// Unmuting while deafened also undeafens.
 #[tauri::command]
-#[specta::specta]
 pub fn set_self_mute(engine: State<'_, Engine>, muted: bool) -> ApiResult<()> {
     Ok(engine.set_self_mute(muted)?)
 }
 
 /// Deafening also mutes; undeafening restores the previous mute state.
 #[tauri::command]
-#[specta::specta]
 pub fn set_self_deaf(engine: State<'_, Engine>, deafened: bool) -> ApiResult<()> {
     Ok(engine.set_self_deaf(deafened)?)
 }
@@ -698,5 +691,325 @@ mod tests {
         assert!(!allows_recording(Some(false)));
         assert!(allows_recording(None));
         assert!(allows_recording(Some(true)));
+    }
+
+    fn info() -> ServerInfoView {
+        ServerInfoView {
+            version: "1.5.735".into(),
+            release: Some("1.5.735".into()),
+            os: None,
+            follow_supported: true,
+            welcome_text: Some("Hi".into()),
+            default_channel_id: Some(0),
+            max_message_length: 5000,
+            max_image_message_length: 131_072,
+            allow_html: true,
+            max_bandwidth: Some(72_000),
+            max_users: Some(100),
+            recording_allowed: None,
+            server_label: Some("Home".into()),
+            server_address: Some("127.0.0.1".into()),
+            server_port: Some(64738),
+            tls_fingerprint: Some("ab".into()),
+            users_online: 3,
+            session_id: Some(9),
+            registered: false,
+            current_channel_permissions: Some(0x1),
+            mumcord_users: 2,
+            tls_trusted: true,
+            tls_issuer: None,
+            tls_valid_from: None,
+            tls_valid_until: None,
+            tls_certificate_pem: None,
+        }
+    }
+
+    #[test]
+    fn a_snapshot_keeps_ids_info_and_unread_counts() {
+        let snapshot = ServerSnapshot::from(Snapshot {
+            server_id: 4,
+            self_session: 9,
+            info: info(),
+            channels: Vec::new(),
+            users: Vec::new(),
+            followed_channel_ids: vec![2],
+            listened_channels: Vec::new(),
+            unread: vec![UnreadView {
+                conversation: mumcord_engine::ConversationRef::Channel { channel_id: 2 },
+                count: 5,
+            }],
+            read_only: true,
+            rejoin_channel_id: Some(2),
+        });
+        assert_eq!((snapshot.server_id, snapshot.self_session), (4, 9));
+        assert!(
+            snapshot.info.recording_allowed,
+            "no answer allows recording"
+        );
+        assert_eq!(snapshot.info.server_label.as_deref(), Some("Home"));
+        assert_eq!(
+            snapshot.unread,
+            [UnreadCount {
+                conversation: super::super::types::Conversation::Channel { channel_id: 2 },
+                count: 5,
+            }]
+        );
+        assert!(snapshot.read_only);
+        assert_eq!(snapshot.rejoin_channel_id, Some(2));
+    }
+
+    #[test]
+    fn connection_states_keep_their_server_and_retry_plan() {
+        assert_eq!(
+            ConnectionState::from(ConnState::Connecting { server_id: 3 }),
+            ConnectionState::Connecting { server_id: 3 }
+        );
+        assert_eq!(
+            ConnectionState::from(ConnState::Connected { server_id: 3 }),
+            ConnectionState::Connected { server_id: 3 }
+        );
+        assert_eq!(
+            ConnectionState::from(ConnState::Reconnecting {
+                server_id: 3,
+                attempt: 2,
+                max_attempts: 10,
+                next_retry_secs: 8,
+            }),
+            ConnectionState::Reconnecting {
+                server_id: 3,
+                attempt: 2,
+                max_attempts: 10,
+                next_retry_secs: 8,
+            }
+        );
+        assert_eq!(
+            ConnectionState::from(ConnState::Disconnected { error: None }),
+            ConnectionState::Disconnected { error: None }
+        );
+    }
+
+    #[test]
+    fn connection_stats_are_rounded_clamped_and_converted() {
+        use mumcord_engine::audio_rating::{AudioIssue as I, AudioRating as R, AudioRatingView};
+        let stats = |loss_percent: f32, rating: R, issue: Option<I>| {
+            ConnectionStats::from(ConnectionStatsView {
+                transport: Some(VoiceTransportKind::Tcp),
+                rtt_ms: Some(42.0),
+                loss_percent,
+                send_bitrate_bps: 40_999,
+                server_max_bandwidth_bps: Some(72_000),
+                packets_sent: u64::MAX,
+                packets_received: 10,
+                audio: Some(AudioHealthView {
+                    device_xruns: 1,
+                    stream_restarts: 2,
+                    capture_overruns: 3,
+                    playback_underruns: 4,
+                    capture_late_frames: 5,
+                    playback_late_wakeups: 6,
+                    realtime_threads: 1,
+                    rating: AudioRatingView {
+                        rating,
+                        issue,
+                        window_secs: 30,
+                        dropouts: 7,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                }),
+                latency: Some(mumcord_engine::LatencyEstimateView {
+                    input_buffer_ms: 10.0,
+                    encode_ms: -1.0,
+                    network_ms: Some(21.5),
+                    sound_server_block_ms: None,
+                    total_ms: 1.0004,
+                    ..Default::default()
+                }),
+            })
+        };
+        let s = stats(2.6, R::Poor, Some(I::Network));
+        assert_eq!(s.transport, Some(Transport::Tcp));
+        assert_eq!(s.loss_percent, 3);
+        assert_eq!(
+            (s.send_bitrate_kbps, s.server_max_bandwidth_kbps),
+            (40, Some(72))
+        );
+        assert_eq!((s.packets_sent, s.packets_received), (u32::MAX, 10));
+        let audio = s.audio.expect("audio health");
+        assert_eq!((audio.dropouts, audio.late_frames), (10, 11));
+        assert!(audio.realtime);
+        assert_eq!(
+            (audio.rating, audio.issue),
+            (AudioRating::Poor, Some(AudioIssue::Network))
+        );
+        assert_eq!((audio.window_secs, audio.recent_dropouts), (30, 7));
+        let latency = s.latency.expect("latency");
+        assert_eq!(latency.input_buffer_us, 10_000);
+        assert_eq!(latency.encode_us, 0, "never negative");
+        assert_eq!(latency.network_us, Some(21_500));
+        assert_eq!(latency.total_us, 1_000);
+
+        assert_eq!(stats(150.0, R::Good, None).loss_percent, 100);
+        assert_eq!(stats(-5.0, R::Good, None).loss_percent, 0);
+        for (rating, issue, expected) in [
+            (R::Measuring, None, (AudioRating::Measuring, None)),
+            (R::Good, None, (AudioRating::Good, None)),
+            (
+                R::Fair,
+                Some(I::Cpu),
+                (AudioRating::Fair, Some(AudioIssue::Cpu)),
+            ),
+            (
+                R::Poor,
+                Some(I::Device),
+                (AudioRating::Poor, Some(AudioIssue::Device)),
+            ),
+        ] {
+            let audio = stats(0.0, rating, issue).audio.expect("audio health");
+            assert_eq!((audio.rating, audio.issue), expected);
+        }
+        assert_eq!(Transport::from(VoiceTransportKind::Udp), Transport::Udp);
+    }
+
+    #[test]
+    fn every_denial_kind_and_right_has_its_name() {
+        use mumcord_engine::{DenialKind as D, Right as E};
+        let kinds = [
+            (D::Text, DenialKind::Text),
+            (D::Permission, DenialKind::Permission),
+            (D::SuperUser, DenialKind::SuperUser),
+            (D::ChannelName, DenialKind::ChannelName),
+            (D::TextTooLong, DenialKind::TextTooLong),
+            (D::TemporaryChannel, DenialKind::TemporaryChannel),
+            (D::MissingCertificate, DenialKind::MissingCertificate),
+            (D::UserName, DenialKind::UserName),
+            (D::ChannelFull, DenialKind::ChannelFull),
+            (D::NestingLimit, DenialKind::NestingLimit),
+            (D::ChannelCountLimit, DenialKind::ChannelCountLimit),
+            (D::ListenerLimit, DenialKind::ListenerLimit),
+            (D::Unknown, DenialKind::Unknown),
+        ];
+        for (engine, ui) in kinds {
+            assert_eq!(DenialKind::from(engine), ui);
+        }
+        let rights = [
+            (E::Write, Right::Write),
+            (E::Traverse, Right::Traverse),
+            (E::Enter, Right::Enter),
+            (E::Speak, Right::Speak),
+            (E::MuteDeafen, Right::MuteDeafen),
+            (E::Move, Right::Move),
+            (E::MakeChannel, Right::MakeChannel),
+            (E::LinkChannel, Right::LinkChannel),
+            (E::Whisper, Right::Whisper),
+            (E::TextMessage, Right::TextMessage),
+            (E::MakeTempChannel, Right::MakeTempChannel),
+            (E::Listen, Right::Listen),
+            (E::Kick, Right::Kick),
+            (E::Ban, Right::Ban),
+            (E::Register, Right::Register),
+            (E::SelfRegister, Right::SelfRegister),
+            (E::ResetUserContent, Right::ResetUserContent),
+        ];
+        for (engine, ui) in rights {
+            assert_eq!(Right::from(engine), ui);
+        }
+    }
+
+    #[test]
+    fn nothing_is_connected_on_a_fresh_profile() {
+        use super::super::types::ErrorCode;
+        let t = crate::test_support::TestApp::new();
+        assert!(connections_list(t.engine()).expect("list").is_empty());
+        assert_eq!(voice_server_get(t.engine()).expect("voice server"), None);
+        assert_eq!(session_snapshot(t.engine(), 1).expect("snapshot"), None);
+        assert_eq!(connection_stats(t.engine(), 1).expect("stats"), None);
+        disconnect(t.engine(), 1).expect("disconnecting nothing is fine");
+        reconnect_cancel(t.engine(), 1).expect("cancelling nothing is fine");
+        assert_eq!(
+            connect(t.engine(), 99, None, None)
+                .expect_err("unknown server")
+                .code,
+            ErrorCode::NotFound
+        );
+        assert!(cert_trust_decide(t.engine(), 1, "ab".into(), true).is_err());
+    }
+
+    #[test]
+    fn mute_and_deafen_without_a_server_are_kept_for_the_next_join() {
+        let t = crate::test_support::TestApp::new();
+        assert_eq!(latency_estimate(t.engine()).expect("estimate"), None);
+        set_self_deaf(t.engine(), true).expect("deafen");
+        let own = t.engine().own_mute_state();
+        assert!(own.deafened && own.muted, "deafening also mutes");
+        set_self_deaf(t.engine(), false).expect("undeafen");
+        let own = t.engine().own_mute_state();
+        assert!(
+            !own.deafened && !own.muted,
+            "undeafening restores the mute state"
+        );
+        set_self_mute(t.engine(), true).expect("mute");
+        let own = t.engine().own_mute_state();
+        assert!(own.muted && !own.deafened);
+    }
+
+    #[test]
+    fn a_refused_connection_ends_disconnected_with_a_reason() {
+        use super::super::servers::{PasswordUpdate, ServerInput, server_add};
+        use mumcord_engine::EngineEvent;
+        let mut t = crate::test_support::TestApp::new();
+        t.block_on(t.engine().identity_create("Anna".into(), None))
+            .expect("identity");
+        // A port nobody listens on: bind it, then let it go.
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .and_then(|l| l.local_addr())
+            .expect("free port")
+            .port();
+        let server = t
+            .block_on(server_add(
+                t.engine(),
+                ServerInput {
+                    label: "Local".into(),
+                    address: "127.0.0.1".into(),
+                    port,
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                },
+            ))
+            .expect("add server");
+        connect(t.engine(), server.id, None, None).expect("connect starts");
+        assert!(
+            connections_list(t.engine())
+                .expect("list")
+                .iter()
+                .any(|c| c.server_id == server.id),
+            "the attempt is listed while it runs"
+        );
+
+        let rt = t.rt.handle().clone();
+        let error = rt.block_on(async {
+            tokio::time::timeout(std::time::Duration::from_secs(30), async {
+                loop {
+                    match t.events.recv().await {
+                        Some(EngineEvent::StateChanged(ConnState::Disconnected { error })) => {
+                            break error;
+                        }
+                        Some(_) => {}
+                        None => panic!("engine stopped"),
+                    }
+                }
+            })
+            .await
+            .expect("the attempt ends")
+        });
+        let state = ConnectionState::from(ConnState::Disconnected { error });
+        let ConnectionState::Disconnected { error: Some(error) } = state else {
+            panic!("a refused connection must say why: {state:?}");
+        };
+        assert_eq!(
+            error.code,
+            super::super::types::ErrorCode::ServerUnreachable
+        );
+        assert!(connections_list(t.engine()).expect("list").is_empty());
     }
 }

@@ -21,6 +21,7 @@ use mumcord_mumble_plugins::protocol::{
     MAX_UPDATE_URL_CHARS, PROTOCOL_VERSION, PluginCall, PluginEvent, PositionalData, SettingKind,
     SettingValue, TalkingState, TransmissionMode, WireVersion, read_frame, write_frame,
 };
+use mumcord_mumble_plugins::sandbox::{self, FileLimit, SandboxNote, SandboxRequest};
 use mumcord_mumble_plugins::spawn::{helper_env, spawn_helper};
 use mumcord_mumble_plugins::supervisor::{
     HelperConfig, MAX_LOG_LINE_CHARS, MAX_NAME_CHARS, Outcome, PluginHandler, PluginInfo,
@@ -299,10 +300,20 @@ struct Run {
 
 impl Run {
     fn start(helper: &Path, env: &[(&str, &str)], timings: Timings) -> Self {
+        Self::start_with(helper, env, timings, None)
+    }
+
+    fn start_with(
+        helper: &Path,
+        env: &[(&str, &str)],
+        timings: Timings,
+        sandbox: Option<SandboxRequest>,
+    ) -> Self {
         let dir = tempfile::tempdir().expect("a folder for the result file");
         let result = dir.path().join("result.txt");
         let mut config = HelperConfig::new(helper.to_owned(), fixtures().plugin.clone(), 42);
         config.timings = timings;
+        config.sandbox = sandbox;
         config.extra_env = env
             .iter()
             .map(|(name, value)| (OsString::from(name), OsString::from(value)))
@@ -311,6 +322,13 @@ impl Run {
             "MUMCORD_TEST_MUMBLE_PLUGIN_RESULT".into(),
             result.clone().into(),
         ));
+        // A measured run (cargo llvm-cov) also counts what the helper process executes, unless
+        // the caller already chose where its counters go.
+        if let Some(profile) = std::env::var_os("LLVM_PROFILE_FILE")
+            && !env.iter().any(|(name, _)| *name == "LLVM_PROFILE_FILE")
+        {
+            config.extra_env.push(("LLVM_PROFILE_FILE".into(), profile));
+        }
         let (notes_in, notes) = mpsc::channel();
         let recorder = Recorder {
             // Every mode but "normal" stands for a plugin whose switches are on.
@@ -337,7 +355,13 @@ impl Run {
 
     /// The helper that misbehaves in `mode`.
     fn hostile(mode: &str, timings: Timings) -> Self {
-        let env = [("MUMCORD_TEST_HOSTILE_MODE", mode)];
+        let mut env = vec![("MUMCORD_TEST_HOSTILE_MODE", mode)];
+        // The supervisor kills a hostile helper whenever it misbehaves, also while it writes its
+        // coverage counters on the way out; a half-written file would break the merge of the
+        // whole measured run. The test program itself is not what is measured, so they go nowhere.
+        if std::env::var_os("LLVM_PROFILE_FILE").is_some() {
+            env.push(("LLVM_PROFILE_FILE", "/dev/null"));
+        }
         Self::start(&fixtures().hostile_helper, &env, timings)
     }
 
@@ -489,6 +513,7 @@ fn a_plugin_starts_sees_every_event_in_order_gets_api_answers_and_stops() {
             author: Some("Mumcord tests".into()),
             description: Some("Records what the host does".into()),
             features: abi::FEATURE_POSITIONAL | abi::FEATURE_AUDIO,
+            sandbox: None,
         }
     );
     assert_eq!(run.process.info(), Some(info));
@@ -770,8 +795,9 @@ fn the_helper_inherits_nothing_but_its_channel() {
         .collect();
     open.sort();
     // Standard input and output lead nowhere; the rest is the channel (one descriptor per
-    // direction). The file opened above would show up here with its path.
-    assert!((4..=5).contains(&open.len()), "{open:?}");
+    // direction) and the socket open files arrive through. The file opened above would show
+    // up here with its path.
+    assert!((5..=6).contains(&open.len()), "{open:?}");
     for (number, target) in &open {
         if *number <= 2 {
             assert_eq!(target, "/dev/null", "{open:?}");
@@ -797,6 +823,7 @@ fn the_helper_inherits_nothing_but_its_channel() {
     for name in names {
         assert!(
             name.starts_with("MUMCORD_TEST_")
+                || name == "LLVM_PROFILE_FILE"
                 || allowed.iter().any(|(n, _)| n.to_str() == Some(name)),
             "{name} reached the helper"
         );
@@ -824,6 +851,7 @@ fn the_helper_exits_when_its_channel_closes_even_while_a_plugin_call_hangs() {
         library: fixtures().plugin.clone(),
         plugin_id: 7,
         deactivate_features: 0,
+        sandbox: None,
     };
     write_frame(&mut channel.writer, &start).expect("send the start");
     let ready: HelperMessage =
@@ -1384,12 +1412,15 @@ impl Run {
     /// Starts the plugin's audio callbacks the way the engine does after "Audio access" was
     /// turned on.
     fn start_audio(&self) -> Audio {
+        self.start_audio_in(tempfile::tempdir().expect("a folder for the shared file"))
+    }
+
+    fn start_audio_in(&self, dir: tempfile::TempDir) -> Audio {
         use mumcord_mumble_plugins::audio::{ALL_LANES, AudioBridge, AudioHub};
-        let dir = tempfile::tempdir().expect("a folder for the shared file");
         let bridge = Arc::new(AudioBridge::create_in(dir.path()).expect("the shared file"));
         let path = bridge.path().expect("its file");
         assert_eq!(
-            self.call(PluginCall::StartAudio { path }),
+            self.call(PluginCall::StartAudio { path, file: None }),
             Some(CallResult::Audio { lanes: ALL_LANES })
         );
         bridge.remove_file();
@@ -1510,4 +1541,168 @@ fn a_crash_in_the_audio_path_ends_only_that_plugin_and_the_audio_goes_on() {
     other.wait_for_line("event onServerConnected 1");
     other.process.stop();
     assert_eq!(other.exited(), Outcome::Stopped);
+}
+
+/// What the game stand-in holds: the test process itself, whose memory the probe reads.
+static GAME_MEMORY: [u8; 16] = *b"mumcord-game-pos";
+
+/// Runs the probe plugin (see `MODE_SANDBOX_PROBE`) with or without the sandbox and returns
+/// its `probe ...` lines, how its start was reported and how many of its files were written.
+fn probe(sandbox: Option<SandboxRequest>) -> (Vec<String>, PluginInfo, usize) {
+    // Yama's default (ptrace_scope 1) lets only ancestors read a process; a game that allows
+    // any reader stands in for "Positional data works on this computer".
+    // SAFETY: changes only who may trace the test process.
+    unsafe { libc::prctl(libc::PR_SET_PTRACER, libc::PR_SET_PTRACER_ANY, 0, 0, 0) };
+    let outside = tempfile::tempdir().expect("a folder outside the sandbox");
+    let secret = outside.path().join("secret.txt");
+    std::fs::write(&secret, "secret").expect("write the secret");
+    let exchange = tempfile::tempdir().expect("an exchange folder");
+    std::os::unix::fs::symlink(
+        outside.path().join("escaped-symlink"),
+        exchange.path().join("escape"),
+    )
+    .expect("a link out of the exchange folder");
+    let pid = std::process::id().to_string();
+    let address = (GAME_MEMORY.as_ptr() as usize).to_string();
+    let len = GAME_MEMORY.len().to_string();
+    let env = [
+        ("MUMCORD_TEST_MUMBLE_PLUGIN_MODE", "sandbox_probe"),
+        (
+            "MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_READ",
+            secret.to_str().expect("utf-8"),
+        ),
+        (
+            "MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_DIR",
+            outside.path().to_str().expect("utf-8"),
+        ),
+        ("MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_PID", pid.as_str()),
+        ("MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_ADDR", address.as_str()),
+        ("MUMCORD_TEST_MUMBLE_PLUGIN_PROBE_LEN", len.as_str()),
+        // The folder the audio exchange files are created in.
+        ("XDG_RUNTIME_DIR", exchange.path().to_str().expect("utf-8")),
+    ];
+    let mut run = Run::start_with(Path::new(HELPER), &env, Timings::default(), sandbox);
+    let info = run.started();
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
+    let lines = run
+        .logs
+        .iter()
+        .filter(|line| line.starts_with("probe "))
+        .cloned()
+        .collect();
+    let written = ["written-by-plugin", "escaped-dotdot", "escaped-symlink"]
+        .iter()
+        .filter(|name| outside.path().join(name).exists())
+        .count();
+    (lines, info, written)
+}
+
+const GAME_READ: &str = "probe memory ok mumcord-game-pos";
+
+/// AC-19.S1: without the sandbox the plugin may do everything, as before.
+#[test]
+fn without_the_sandbox_a_plugin_keeps_full_access() {
+    let (lines, info, written) = probe(None);
+    assert_eq!(info.sandbox, None);
+    assert_eq!(
+        lines,
+        [
+            "probe read ok",
+            "probe write ok",
+            "probe network ok",
+            "probe exec ok",
+            GAME_READ,
+            "probe dotdot ok",
+            "probe symlink ok",
+        ]
+    );
+    assert_eq!(written, 3);
+}
+
+/// AC-19.S2: the sandbox blocks the files outside the plugin, the network, starting programs
+/// and reading other processes; the plugin still starts and runs.
+#[test]
+fn the_sandbox_blocks_files_network_programs_and_other_processes() {
+    let request = SandboxRequest { game_memory: false };
+    let (lines, info, written) = probe(Some(request));
+    let limits = info.sandbox.expect("the sandbox is reported");
+    assert_eq!(limits, sandbox::planned(request));
+    assert!(limits.network && limits.programs);
+    // A kernel without Landlock leaves reading open, and the user is told.
+    let read = match limits.files {
+        FileLimit::Blocked => "probe read blocked",
+        FileLimit::ChangesBlocked => {
+            assert_eq!(limits.note, Some(SandboxNote::NoLandlock));
+            "probe read ok"
+        }
+        FileLimit::Open => panic!("the sandbox left the files open"),
+    };
+    assert_eq!(
+        lines,
+        [
+            read,
+            "probe write blocked",
+            "probe network blocked",
+            "probe exec blocked",
+            "probe memory blocked",
+            "probe dotdot blocked",
+            "probe symlink blocked",
+        ]
+    );
+    assert_eq!(written, 0);
+}
+
+/// AC-19.S3: with "Positional data" the sandboxed plugin still reads the game's memory; it
+/// can read files, but changes, network and programs stay blocked.
+#[test]
+fn a_sandboxed_positional_plugin_still_reads_game_memory() {
+    let request = SandboxRequest { game_memory: true };
+    let (lines, info, written) = probe(Some(request));
+    let limits = info.sandbox.expect("the sandbox is reported");
+    assert_eq!(limits.files, FileLimit::ChangesBlocked);
+    assert_eq!(limits.note, Some(SandboxNote::GameMemory));
+    assert_eq!(
+        lines,
+        [
+            "probe read ok",
+            "probe write blocked",
+            "probe network blocked",
+            "probe exec blocked",
+            GAME_READ,
+            "probe dotdot blocked",
+            "probe symlink blocked",
+        ]
+    );
+    assert_eq!(written, 0);
+}
+
+/// The audio exchange works inside the sandbox: Mumcord hands the helper the file open, and
+/// the callbacks change the audio.
+#[test]
+fn audio_callbacks_run_inside_the_sandbox() {
+    let request = SandboxRequest { game_memory: false };
+    let exchange = tempfile::tempdir().expect("an exchange folder");
+    let folder = exchange.path().to_str().expect("utf-8").to_owned();
+    let env = [
+        ("MUMCORD_TEST_MUMBLE_PLUGIN_MODE", "audio_gain"),
+        ("XDG_RUNTIME_DIR", folder.as_str()),
+    ];
+    let mut run = Run::start_with(Path::new(HELPER), &env, Timings::default(), Some(request));
+    run.started();
+    let audio = run.start_audio_in(exchange);
+    let mut tap = audio.hub.input_tap();
+    let mut halved = 0;
+    for n in 1..40_i16 {
+        let mut frame = mic(n * 64);
+        tap.process(&mut frame, true);
+        if frame == mic((n - 1) * 32) {
+            halved += 1;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(halved > 0, "the sandboxed plugin never changed the audio");
+    drop(audio);
+    run.process.stop();
+    assert_eq!(run.exited(), Outcome::Stopped);
 }

@@ -456,14 +456,14 @@
     "output": "Mikrofonuna değil, çıkış cihazına çalınıyor"
   },
   "embedHint": {
-    "image": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Gizlilik</settings> bölümünde kapalı olduğu için resim gizlendi.",
-    "gif": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Gizlilik</settings> bölümünde kapalı olduğu için GIF gizlendi.",
-    "video": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Gizlilik</settings> bölümünde kapalı olduğu için video oynatıcı gizlendi.",
-    "audio": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Gizlilik</settings> bölümünde kapalı olduğu için ses oynatıcı gizlendi.",
-    "music": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Gizlilik</settings> bölümünde kapalı olduğu için müzik oynatıcı gizlendi.",
-    "link": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Gizlilik</settings> bölümünde kapalı olduğu için bağlantı önizlemesi gizlendi.",
-    "several_one": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Gizlilik</settings> bölümünde kapalı olduğu için {{count}} önizleme gizlendi.",
-    "several_other": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Gizlilik</settings> bölümünde kapalı olduğu için {{count}} önizleme gizlendi."
+    "image": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Paylaşım</settings> bölümünde kapalı olduğu için resim gizlendi.",
+    "gif": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Paylaşım</settings> bölümünde kapalı olduğu için GIF gizlendi.",
+    "video": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Paylaşım</settings> bölümünde kapalı olduğu için video oynatıcı gizlendi.",
+    "audio": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Paylaşım</settings> bölümünde kapalı olduğu için ses oynatıcı gizlendi.",
+    "music": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Paylaşım</settings> bölümünde kapalı olduğu için müzik oynatıcı gizlendi.",
+    "link": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Paylaşım</settings> bölümünde kapalı olduğu için bağlantı önizlemesi gizlendi.",
+    "several_one": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Paylaşım</settings> bölümünde kapalı olduğu için {{count}} önizleme gizlendi.",
+    "several_other": "Bağlantı önizlemeleri ve gömülü içerikler <settings>Ayarlar > Paylaşım</settings> bölümünde kapalı olduğu için {{count}} önizleme gizlendi."
   },
   "historyImage": {
     "loading": "Resim yükleniyor…",

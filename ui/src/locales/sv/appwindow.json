@@ -131,5 +131,14 @@
       "restart": "Starta om",
       "later": "Senare"
     }
+  },
+  "helpImprove": {
+    "title": "Vill du hjälpa till att förbättra Mumcord?",
+    "description": "Nytt i den här versionen: du kan dela några enkla siffror med Mumcord-teamet. De visar vilka versioner och system vi ska stödja och hjälper oss att hitta problem med ljud och anslutning. Båda är avstängda om du inte slår på dem.",
+    "askOnce": "Vi frågar bara en gång. Du kan ändra det när som helst i Inställningar → Integritet och anslutningar.",
+    "turnBothOn": "Slå på båda",
+    "keepOff": "Låt dem vara avstängda",
+    "save": "Spara val",
+    "failed": "Det gick inte. Försök igen."
   }
 }

@@ -195,6 +195,105 @@ describe("RichCommentEditor links", () => {
   });
 });
 
+describe("RichCommentEditor popovers and shortcuts", () => {
+  it("opens the link popover with Ctrl+K and inserts a new link from the typed text", () => {
+    const { field } = setup("<p>x</p>");
+    fireEvent.keyDown(field, { key: "k", ctrlKey: true });
+    const popover = screen.getByRole("dialog", { name: "Link" });
+    fireEvent.change(within(popover).getByRole("textbox", { name: "Text" }), {
+      target: { value: "Docs" },
+    });
+    fireEvent.change(within(popover).getByRole("textbox", { name: "Address" }), {
+      target: { value: "example.org" },
+    });
+    fireEvent.click(within(popover).getByRole("button", { name: "Apply" }));
+    expect(execCommand).toHaveBeenCalledWith(
+      "insertHTML",
+      false,
+      '<a href="https://example.org">Docs</a>',
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("runs the list shortcuts", () => {
+    const { field } = setup("<p>x</p>");
+    fireEvent.keyDown(field, { key: "*", code: "Digit8", ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(field, { key: "&", code: "Digit7", ctrlKey: true, shiftKey: true });
+    expect(execCommand).toHaveBeenCalledWith("insertUnorderedList", false, undefined);
+    expect(execCommand).toHaveBeenCalledWith("insertOrderedList", false, undefined);
+  });
+
+  it("closes a palette by clicking its button again or anywhere else", () => {
+    const { toolbar } = setup("<p>x</p>");
+    const colour = within(toolbar).getByRole("button", { name: "Text colour" });
+    fireEvent.click(colour);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    fireEvent.click(colour);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(colour);
+    fireEvent.mouseDown(screen.getByRole("dialog"));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const link = within(toolbar).getByRole("button", { name: "Link" });
+    fireEvent.click(link);
+    fireEvent.click(link);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("moves between colour swatches with the arrow keys", () => {
+    const { toolbar } = setup("<p>x</p>");
+    fireEvent.click(within(toolbar).getByRole("button", { name: "Text colour" }));
+    const swatches = within(screen.getByRole("radiogroup")).getAllByRole("radio");
+    const first = swatches[0] as HTMLElement;
+    expect(first).toHaveFocus();
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(swatches[1]).toHaveFocus();
+    fireEvent.keyDown(swatches[1] as HTMLElement, { key: "ArrowDown" });
+    expect(swatches[7]).toHaveFocus();
+    fireEvent.keyDown(swatches[7] as HTMLElement, { key: "ArrowUp" });
+    expect(swatches[1]).toHaveFocus();
+    fireEvent.keyDown(swatches[1] as HTMLElement, { key: "ArrowLeft" });
+    expect(first).toHaveFocus();
+  });
+
+  it("does not apply a custom colour that is not a colour", () => {
+    const { toolbar } = setup("<p>x</p>");
+    fireEvent.click(within(toolbar).getByRole("button", { name: "Text colour" }));
+    const hex = screen.getByRole("textbox", { name: "Custom colour (hex)" });
+    fireEvent.change(hex, { target: { value: "nope" } });
+    expect(hex).toHaveAttribute("aria-invalid", "true");
+    fireEvent.keyDown(hex, { key: "Enter" });
+    expect(execCommand).not.toHaveBeenCalledWith("foreColor", false, expect.anything());
+  });
+
+  it("cancels the link popover without changing the text", () => {
+    const { toolbar } = setup("<p>x</p>");
+    fireEvent.click(within(toolbar).getByRole("button", { name: "Link" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(execCommand).not.toHaveBeenCalled();
+  });
+
+  it("opens the file chooser from the image button", () => {
+    const { view, toolbar } = setup("<p>x</p>");
+    const input = view.container.querySelector<HTMLInputElement>('input[type="file"]');
+    const click = vi.spyOn(input as HTMLInputElement, "click");
+    fireEvent.click(within(toolbar).getByRole("button", { name: "Insert image" }));
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it("inserts pasted HTML after cleaning it", () => {
+    const { field } = setup();
+    const html = '<b onclick="x()">hi</b><script>bad()</script>';
+    const clipboardData = { files: [], getData: (t: string) => (t === "text/html" ? html : "") };
+    expect(fireEvent.paste(field, { clipboardData })).toBe(false);
+    const inserted = execCommand.mock.calls.find((c) => c[0] === "insertHTML")?.[2] as string;
+    expect(inserted).toContain("hi");
+    expect(inserted).not.toMatch(/script|onclick/);
+  });
+});
+
 describe("RichCommentEditor images", () => {
   const file = new File(["x"], "photo.png", { type: "image/png" });
   const pick = (view: ReturnType<typeof setup>["view"]) => {

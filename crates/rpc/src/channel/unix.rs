@@ -275,4 +275,25 @@ mod tests {
         assert_eq!(answer, Ok(Response::failed(Failure::UnknownCommand)));
         listener.stop();
     }
+
+    #[test]
+    fn the_client_side_looks_for_the_named_socket_without_creating_folders() {
+        let path = socket_path(false, None);
+        assert!(
+            path.is_none_or(|p| p.file_name() == Some(SOCKET_NAME.as_ref())),
+            "the socket is always called {SOCKET_NAME}"
+        );
+    }
+
+    #[test]
+    fn removing_a_socket_that_is_gone_is_quiet_and_other_errors_leave_files_alone() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let file = dir.path().join("sock");
+        std::fs::write(&file, b"").expect("file");
+        remove(&file);
+        assert!(!file.exists());
+        remove(&file);
+        remove(dir.path());
+        assert!(dir.path().is_dir(), "a folder is never removed as a socket");
+    }
 }

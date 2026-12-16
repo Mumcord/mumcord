@@ -6,8 +6,11 @@ import { $, browser } from "@wdio/globals";
 export const SETTINGS_GROUPS = [
   "General",
   "Account & Identity",
-  "Voice & Audio",
-  "Chat & Notifications",
+  "Microphone",
+  "Audio",
+  "Chat",
+  "Notifications",
+  "Sharing",
   "Privacy & Connections",
   "Plugins",
   "Appearance",
@@ -28,7 +31,7 @@ export function settingsTab(group: SettingsGroup) {
   );
 }
 
-/** Opens Settings through Quick settings → "All settings…" (no-op when it is already open). */
+/** Opens Settings through Quick settings → "All settings" (no-op when it is already open). */
 export async function openAllSettings(): Promise<void> {
   if (await $(".settings__nav").isExisting()) return;
   const quick = $("button[aria-label='Quick settings']");
@@ -77,6 +80,23 @@ export async function openSettingsGroup(group: SettingsGroup): Promise<void> {
   });
 }
 
+/**
+ * Opens the collapsed "Advanced" fold at the end of the open settings page (#1117), e.g. the
+ * hotkeys and "Connect muted" on Microphone. No-op when it is open already.
+ */
+export async function openSettingsAdvanced(): Promise<void> {
+  const fold = $("details.settings-fold");
+  await fold.waitForExist({ timeout: 10_000 });
+  if ((await fold.getAttribute("open")) !== null) return;
+  const summary = $("details.settings-fold > summary");
+  await summary.scrollIntoView();
+  await summary.click();
+  await browser.waitUntil(async () => (await fold.getAttribute("open")) !== null, {
+    timeout: 10_000,
+    timeoutMsg: "the Advanced fold did not open",
+  });
+}
+
 /** A section card on the open settings page, by its title. */
 export function settingsCard(title: string) {
   return $(`//section[contains(@class,'settings-group')][@data-title='${title}']`);
@@ -102,4 +122,17 @@ export async function turnOnDeveloperMode(): Promise<void> {
   await toggle.scrollIntoView();
   if (!(await toggle.isSelected())) await toggle.click();
   await browser.waitUntil(() => toggle.isSelected(), { timeoutMsg: "Developer mode stayed off" });
+}
+
+/**
+ * Picks Appearance → "Dark or light" (Dark, Light or Follow system) and closes Settings, so what
+ * the theme change reaches (a plugin page, say) is visible.
+ */
+export async function pickThemeMode(label: "Dark" | "Light" | "Follow system"): Promise<void> {
+  await openSettingsGroup("Appearance");
+  const combo = $("//label[normalize-space(.)='Dark or light']/following::*[@role='combobox'][1]");
+  await combo.click();
+  await $(`//*[@role='option' and normalize-space(.)='${label}']`).click();
+  await browser.keys("Escape");
+  await $(".settings__nav").waitForExist({ reverse: true, timeout: 10_000 });
 }

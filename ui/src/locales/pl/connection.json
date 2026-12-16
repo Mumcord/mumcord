@@ -34,7 +34,8 @@
   "rating": {
     "good": "Dobry",
     "fair": "Średni",
-    "poor": "Słaby"
+    "poor": "Słaby",
+    "measuring": "Pomiar…"
   },
   "reason": {
     "good_one": "Brak problemów w ostatniej minucie",
@@ -42,15 +43,16 @@
     "good_many": "Brak problemów w ostatnich {{count}} minutach",
     "good_other": "Brak problemów w ostatnich {{count}} minutach",
     "network": "Część głosu innych została zamaskowana: utrata pakietów w sieci",
-    "cpu": "Przetwarzanie twojego dźwięku się opóźnia: duże obciążenie procesora",
-    "device": "Twoje urządzenie audio miało przerwy"
+    "cpu": "Przetwarzanie twojego dźwięku czasem się opóźnia",
+    "device": "Twoje urządzenie audio miało przerwy",
+    "measuring": "Za mało danych. Ocena pojawi się po pierwszej minucie."
   },
   "details": "Szczegóły",
   "sinceConnected": "Liczniki od połączenia. Wykresy: ostatnie {{minutes}} min.",
   "about": "Informacje: {{label}}",
   "help": {
     "dropouts": "Przerwy, gdy urządzenie audio nie nadążało (przepełnienie, niedopełnienie lub restart). Norma: 0.",
-    "late": "Ramki dźwięku przetworzone przez komputer zbyt późno, zwykle przy dużym obciążeniu procesora. Norma: 0 lub prawie 0.",
+    "late": "Ramki dźwięku przetworzone przez komputer zbyt późno lub takie, których przetwarzanie trwało ponad 10 ms. Częste przyczyny: oszczędzanie energii procesora, wątki dźwięku bez priorytetu czasu rzeczywistego lub tłumienie szumów „Zaawansowane (AI)”. Norma: 0 lub prawie 0.",
     "concealed": "Ramki głosu innych, które nie dotarły na czas, więc klient wypełnił lukę. Przyczyna: utrata pakietów w sieci. Norma: prawie 0.",
     "jitter": "Opóźnienie wyrównujące nierówno docierające pakiety głosu innych. Norma: 20–60 ms.",
     "processing": "Czas przetwarzania jednej 10-milisekundowej ramki z mikrofonu. Norma: wyraźnie poniżej 10 ms.",
@@ -64,10 +66,10 @@
   "quick": {
     "open": "Jakość głosu",
     "title": "Jakość głosu",
-    "status": "Ping {{latency}}, utrata {{loss}}",
+    "status": "Ping {{latency}} · Utrata {{loss}}",
     "lowLatency": "Tryb niskich opóźnień",
     "lowLatencyHint": "Do wspólnego grania muzyki w czasie rzeczywistym. Najlepiej działa z Push-to-talk.",
-    "voiceSettings": "Ustawienia głosu…",
+    "voiceSettings": "Ustawienia głosu",
     "applies": "Działa od razu, zapisywane jak w sekcji Ustawienia → Dźwięk",
     "keys": "Esc zamyka · ↑↓ przesuwa · ← → reguluje",
     "bandwidthLabel": "Szacowana przepustowość",
@@ -78,7 +80,6 @@
     "bandwidthHintWithin": "Z trybem niskich opóźnień: ≈ {{value}} kbit/s (pakiety po 10 ms), nadal w limicie.",
     "bandwidthHintOver": "Z trybem niskich opóźnień: ≈ {{value}} kbit/s (pakiety po 10 ms), ponad limitem.",
     "bandwidthHintNoLimit": "Z trybem niskich opóźnień: ≈ {{value}} kbit/s (pakiety po 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Więcej informacji: {{topic}}",
     "effectiveShort": "Aktualnie wysyłane",
     "effectiveTip": "Przepływność wysyłana w tej chwili, po dostosowaniu do utraty pakietów.",

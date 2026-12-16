@@ -1,0 +1,32 @@
+# Files left out of the coverage measurement, one path per line relative to the repository root
+# (CONTRIBUTING.md, "Test coverage"). Read by scripts/ci/coverage.sh for the Rust tests
+# (cargo llvm-cov --ignore-filename-regex) and by vitest.config.ts for the UI tests.
+#
+# Only for code that does nothing but talk to hardware or the operating system (audio and camera
+# devices, windows, the GPU), which the tests cannot reach, and for the UI's mock backend, which
+# stands in for the engine in tests, `vite dev` and E2E builds and never ships as app logic. Move
+# all logic out of a hardware or OS file into a tested one first, so what stays here is a thin
+# layer. Every entry needs a comment line above it that says why the file is left out. Whole files
+# only, no patterns.
+
+# The UI's mock backend (ui/src/api/index.ts picks it with VITE_MUMCORD_MOCK): fake data and fake
+# engine behaviour for tests, `vite dev` and E2E builds. It is test infrastructure, not app logic.
+ui/src/api/mock.ts
+# Mock backend: fake camera devices and frames.
+ui/src/api/mockCamera.ts
+# Mock backend: fake game plugins.
+ui/src/api/mockGamePlugins.ts
+# Mock backend: fake packet inspector data.
+ui/src/api/mockInspector.ts
+# Mock backend: fake Mumble plugins.
+ui/src/api/mockMumblePlugins.ts
+# Mock backend: fake pop-out windows.
+ui/src/api/mockPopout.ts
+# Mock backend: fake positional audio data.
+ui/src/api/mockPositional.ts
+# Mock backend: fake public server list.
+ui/src/api/mockPublicServers.ts
+# Mock backend: load generator for UI stress tests.
+ui/src/api/mockStress.ts
+# Mock backend: fake updater.
+ui/src/api/mockUpdater.ts

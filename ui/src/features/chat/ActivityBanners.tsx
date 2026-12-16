@@ -5,7 +5,7 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useEmbedsAllowed } from "../../app/preferences";
-import { useOpenPrivacySettings } from "../../app/view";
+import { useOpenSharingSettings } from "../../app/view";
 import type { ScreenShare } from "../../api";
 import { useServerState, useShownServerId } from "../channels";
 import { startWatching, useScreenShares, useWatchedShare } from "../screenshare";
@@ -41,7 +41,7 @@ export function ActivityBanners({ channelId }: { channelId: number }) {
   const { t: tP2p } = useTranslation("p2p");
   const reasonId = useId();
   const embeds = useEmbedsAllowed();
-  const openPrivacy = useOpenPrivacySettings();
+  const openSharing = useOpenSharingSettings();
   const serverId = useShownServerId();
   const { users, selfSession } = useServerState();
   const shares = useScreenShares(serverId);
@@ -80,9 +80,9 @@ export function ActivityBanners({ channelId }: { channelId: number }) {
         : {
             key: "party",
             text: tParty("embedsOffJoin"),
-            action: tParty("openPrivacy"),
+            action: tParty("openSharing"),
             run: () => {
-              openPrivacy?.();
+              openSharing?.();
             },
           },
     );

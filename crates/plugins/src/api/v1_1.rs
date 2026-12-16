@@ -986,4 +986,394 @@ mod tests {
             Some(v1_0::webview::Place::Dialog)
         ));
     }
+
+    use crate::api::io::recording::fixture;
+
+    fn text_node() -> wit::ui::Node {
+        wit::ui::Node {
+            component: wit::ui::Component::Divider,
+            animation: None,
+            children: vec![],
+        }
+    }
+
+    #[test]
+    fn ui_and_chat_calls_reach_the_host_unchanged() {
+        let (mut st, io, _rx) = fixture(
+            "p",
+            &[
+                "ui.panel",
+                "ui.dialog",
+                "ui.user-menu",
+                "chat.send",
+                "chat.supersedes",
+                "ui.chat-card",
+            ],
+        );
+        wit::ui::Host::set_tree(&mut st, wit::ui::Slot::Panel, vec![text_node()]).expect("tree");
+        wit::ui::Host::clear(&mut st, wit::ui::Slot::Panel);
+        wit::ui::Host::open_dialog(&mut st, "T".into()).expect("dialog");
+        wit::ui::Host::open_dialog_with(&mut st, "T".into(), Some("S".into())).expect("dialog");
+        wit::ui::Host::close_dialog(&mut st);
+        wit::ui::Host::set_user_menu_entry(&mut st, Some("Poke".into())).expect("entry");
+        wit::ui::Host::set_user_menu_entry_for(
+            &mut st,
+            "Poke".into(),
+            wit::ui::UserMenuFilter {
+                bot_name: None,
+                bot_module: None,
+                sessions: vec![1],
+            },
+        )
+        .expect("entry for");
+        wit::ui::Host::open_panel_popover(&mut st).expect("popover");
+        wit::ui::Host::close_panel_popover(&mut st);
+        wit::ui::Host::open_permissions(&mut st).expect("permissions");
+        wit::chat::Host::send(&mut st, "hi".into()).expect("send");
+        assert_eq!(wit::chat::Host::line_hash(&mut st, "four".into()), 4);
+        wit::chat::Host::supersede(&mut st, "c".into(), 2, 9).expect("supersede");
+        assert_eq!(wit::chat::Host::current_message(&mut st), None);
+        assert!(!wit::chat::Host::is_replay(&mut st));
+        wit::chat::Host::replace(&mut st, 5, "c".into()).expect("replace");
+        wit::chat::Host::hide(&mut st, 5).expect("hide");
+        assert_eq!(
+            io.take(),
+            [
+                "set_tree 1",
+                "clear",
+                "open_dialog T None",
+                "open_dialog T Some(\"S\")",
+                "close_dialog",
+                "set_user_menu_entry Some(\"Poke\")",
+                "set_user_menu_entry_for Poke",
+                "open_panel_popover",
+                "close_panel_popover",
+                "open_permissions",
+                "chat_send hi",
+                "supersede c 2 9",
+                "replace_message 5 Some(\"c\")",
+                "replace_message 5 None",
+            ]
+        );
+    }
+
+    #[test]
+    fn the_stage_slot_is_invalid_through_the_ui_interface() {
+        let (mut st, io, _rx) = fixture("p", &["ui.panel", "ui.stage"]);
+        assert_eq!(
+            wit::ui::Host::set_tree(&mut st, wit::ui::Slot::Stage, vec![text_node()]),
+            Err(Error::Invalid)
+        );
+        wit::ui::Host::clear(&mut st, wit::ui::Slot::Stage);
+        assert_eq!(
+            wit::ui::Host::set_user_menu_entry_for(
+                &mut st,
+                "x".into(),
+                wit::ui::UserMenuFilter {
+                    bot_name: None,
+                    bot_module: None,
+                    sessions: vec![],
+                }
+            ),
+            Err(Error::NotPermitted)
+        );
+        assert!(io.take().is_empty());
+    }
+
+    #[test]
+    fn peers_calls_and_their_answers_cross_over() {
+        let (mut st, io, _rx) = fixture("p", &["peers.messages", "events.presence"]);
+        wit::peers::Host::send(&mut st, wit::peers::Target::Direct(4), 7, vec![1, 2])
+            .expect("send");
+        wit::peers::Host::send(&mut st, wit::peers::Target::Channel, 7, vec![1]).expect("send");
+        wit::peers::Host::start_game_burst(&mut st).expect("burst");
+        let present = wit::peers::Host::presence(&mut st).expect("presence");
+        assert_eq!((present[0].session, present[0].name.as_str()), (1, "Ada"));
+        assert!(wit::peers::Host::bot(&mut st, 3).expect("bot").is_none());
+        assert_eq!(
+            io.take(),
+            [
+                "peer_send 7 2",
+                "peer_send 7 1",
+                "start_game_burst",
+                "presence",
+                "bot 3"
+            ]
+        );
+    }
+
+    #[test]
+    fn small_host_calls_delegate_to_1_0() {
+        let (mut st, _io, mut rx) = fixture("p", &["notify", "random.bytes"]);
+        wit::log::Host::write(&mut st, wit::log::Level::Info, "hello".into());
+        assert_eq!(st.log.lock().expect("log").lines().count(), 1);
+        wit::notify::Host::send(&mut st, "T".into(), "B".into()).expect("notify");
+        assert!(matches!(rx.try_recv(), Ok(crate::HostEvent::Notify { .. })));
+        assert_eq!(
+            wit::random::Host::bytes(&mut st, 8).expect("bytes").len(),
+            8
+        );
+        assert_eq!(
+            wit::random::Host::bytes(&mut st, 1 << 30),
+            Err(Error::TooLarge)
+        );
+        let timer = wit::timers::Host::start(&mut st, 1000, false);
+        if let Ok(id) = timer {
+            wit::timers::Host::cancel(&mut st, id);
+        }
+        assert!(wit::clock::Host::now(&mut st).unix_seconds > 1_700_000_000);
+        let _ = wit::theme::Host::current(&mut st);
+        assert_eq!(
+            wit::secrets::Host::exists(&mut st, "k".into()),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(
+            wit::secrets::Host::delete(&mut st, "k".into()),
+            Err(Error::NotPermitted)
+        );
+    }
+
+    #[test]
+    fn storage_through_1_1_uses_the_scopes_of_1_0() {
+        use mumcord_store::{PluginRecord, PluginVisibility, Store};
+        use std::sync::{Arc, Mutex};
+        let dir = tempfile::tempdir().expect("tempdir");
+        let store = Store::open(dir.path()).expect("store");
+        store
+            .save_plugin(&PluginRecord {
+                id: "p".into(),
+                version: "1.0.0".into(),
+                previous_version: None,
+                source: "official".into(),
+                sha256: None,
+                author_key: None,
+                enabled: true,
+                disabled_reason: None,
+                visibility: PluginVisibility::Friends,
+                granted: vec![],
+                pinned: false,
+                notifications: true,
+                removed_at: None,
+                installed_at: 0,
+            })
+            .expect("save");
+        let ctx = crate::HostContext {
+            storage: crate::api::storage::Storage::new(Arc::new(Mutex::new(store))),
+            ..Default::default()
+        };
+        let (mut st, _events) = PluginState::for_test("p", Arc::new(ctx));
+        let global = wit::storage::Scope::Global;
+        wit::storage::Host::set(&mut st, global, "k".into(), b"v".to_vec()).expect("set");
+        assert_eq!(
+            wit::storage::Host::get(&mut st, global, "k".into()),
+            Ok(Some(b"v".to_vec()))
+        );
+        assert_eq!(
+            wit::storage::Host::list_keys(&mut st, global, "".into()),
+            Ok(vec!["k".to_owned()])
+        );
+        wit::storage::Host::delete(&mut st, global, "k".into()).expect("delete");
+        assert_eq!(
+            wit::storage::Host::get(&mut st, global, "k".into()),
+            Ok(None)
+        );
+    }
+
+    #[test]
+    fn webview_calls_check_both_permissions_before_the_host() {
+        let (mut st, io, _rx) = fixture("p", &["ui.webview"]);
+        assert_eq!(
+            wit::webview::Host::show(&mut st, wit::webview::Place::SidePanel, "a.html".into()),
+            Err(Error::NotPermitted)
+        );
+        wit::webview::Host::show(&mut st, wit::webview::Place::Dialog, "a.html".into())
+            .expect("dialog needs only ui.webview");
+        wit::webview::Host::hide(&mut st);
+        wit::webview::Host::post(&mut st, "msg".into()).expect("post");
+        assert_eq!(
+            wit::webview::Host::set_size_hint(&mut st, 100, 200),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(
+            wit::webview::Host::set_status(&mut st, "x".into()),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(
+            io.take(),
+            [
+                "webview_show Dialog a.html",
+                "webview_hide",
+                "webview_post msg"
+            ]
+        );
+
+        let (mut st, io, _rx) = fixture("p", &["ui.webview", "ui.side-panel"]);
+        wit::webview::Host::set_size_hint(&mut st, 100, 200).expect("hint");
+        wit::webview::Host::set_status(&mut st, "Ready".into()).expect("status");
+        assert_eq!(
+            wit::webview::Host::set_status(&mut st, "<b>".into()),
+            Err(Error::Invalid)
+        );
+        assert_eq!(
+            io.take(),
+            ["webview_set_size_hint 100 200", "webview_set_status Ready"]
+        );
+    }
+
+    #[test]
+    fn stage_calls_convert_trees_and_refuse_the_stage_slot() {
+        let (mut st, io, _rx) = fixture("p", &["ui.stage"]);
+        let id = wit::stage::Host::start(
+            &mut st,
+            "Board".into(),
+            wit::stage::StageContent::Tree(vec![text_node()]),
+        )
+        .expect("start");
+        assert_eq!(id, "act-1");
+        wit::stage::Host::join(&mut st, "act-1".into()).expect("join");
+        wit::stage::Host::set_tree(&mut st, vec![text_node()]).expect("tree");
+        wit::stage::Host::leave(&mut st);
+        wit::stage::Host::end(&mut st);
+        assert_eq!(
+            io.take(),
+            [
+                "stage_start Board",
+                "stage_join act-1",
+                "stage_set_tree 1",
+                "stage_leave",
+                "stage_end"
+            ]
+        );
+        assert_eq!(
+            wit::stage::Host::start(
+                &mut st,
+                "Web".into(),
+                wit::stage::StageContent::Web("a.html".into())
+            ),
+            Err(Error::NotPermitted),
+            "web content also needs ui.webview"
+        );
+    }
+
+    #[test]
+    fn app_menu_and_relay_calls_reach_the_host() {
+        let (mut st, io, _rx) = fixture("p", &["ui.app-menu", "peers.relay"]);
+        let _ = wit::app_menu::Host::set_state(&mut st, "open".into(), false, Some("why".into()));
+        assert_eq!(
+            wit::relay::Host::status(&mut st),
+            wit::relay::RelayStatus::Available
+        );
+        wit::relay::Host::send_channel(&mut st, vec![1, 2], true).expect("channel");
+        wit::relay::Host::send_direct(&mut st, 5, vec![1], false).expect("direct");
+        let too_big = vec![0; crate::api::relay::MAX_MESSAGE + 1];
+        assert_eq!(
+            wit::relay::Host::send_channel(&mut st, too_big, false),
+            Err(Error::TooLarge)
+        );
+        let calls = io.take();
+        assert!(calls.contains(&"relay_send Channel 2 true true".to_owned()));
+        assert!(calls.contains(&"relay_send Direct(5) 1 false true".to_owned()));
+    }
+
+    #[test]
+    fn relay_statuses_and_errors_map_to_their_wit_cases() {
+        use crate::api::relay::{RelayStatus as S, SendError};
+        assert_eq!(
+            relay_status(S::NotAllowed),
+            wit::relay::RelayStatus::NotAllowed
+        );
+        assert_eq!(relay_status(S::NoRelay), wit::relay::RelayStatus::NoRelay);
+        assert_eq!(
+            relay_status(S::SwitchedOff),
+            wit::relay::RelayStatus::SwitchedOff
+        );
+        assert_eq!(
+            relay_result(Err(SendError::Unavailable)),
+            Err(Error::RelayUnavailable)
+        );
+        assert_eq!(
+            relay_result(Err(SendError::Error(v1_0::types::Error::RateLimited))),
+            Err(Error::RateLimited)
+        );
+        assert_eq!(relay_result(Ok(())), Ok(()));
+    }
+
+    #[test]
+    fn files_activity_and_chat_images_wait_for_the_host() {
+        let (mut st, io, mut rx) = fixture(
+            "p",
+            &[
+                "files.save",
+                "files.import-picture",
+                "chat.post-image",
+                "activity",
+            ],
+        );
+        assert_eq!(
+            wit::files::Host::save(&mut st, "a.txt".into(), vec![1, 2]),
+            Ok(true)
+        );
+        let picture = wit::files::Host::import_picture(&mut st)
+            .expect("picker")
+            .expect("picked");
+        assert_eq!((picture.name.as_str(), picture.data.len()), ("a.png", 3));
+        let png = crate::api::host_calls::tests::image_bytes(image::ImageFormat::Png);
+        assert_eq!(
+            wit::chat::Host::post_image(&mut st, png.clone(), "alt".into()),
+            Ok(wit::chat::PostOutcome::FileOffer)
+        );
+        assert_eq!(
+            wit::chat::Host::post_image(&mut st, b"nope".to_vec(), String::new()),
+            Err(Error::Invalid)
+        );
+        assert_eq!(
+            io.take(),
+            [
+                "files_save a.txt 2".to_owned(),
+                "files_import_picture".to_owned(),
+                format!("chat_post_image {}", png.len())
+            ]
+        );
+        wit::activity::Host::push(
+            &mut st,
+            "joined".into(),
+            Some(wit::activity::Action {
+                label: "Open".into(),
+                id: "open".into(),
+            }),
+        )
+        .expect("push");
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(crate::HostEvent::Activity { text, action: Some((label, _)), .. })
+                if text == "joined" && label == "Open"
+        ));
+    }
+
+    #[test]
+    fn without_the_permissions_files_and_images_are_refused() {
+        let (mut st, io, _rx) = fixture("p", &[]);
+        assert_eq!(
+            wit::files::Host::save(&mut st, "a".into(), vec![]),
+            Err(Error::NotPermitted)
+        );
+        assert!(matches!(
+            wit::files::Host::import_picture(&mut st),
+            Err(Error::NotPermitted)
+        ));
+        assert_eq!(
+            wit::chat::Host::post_image(&mut st, vec![], String::new()),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(
+            wit::activity::Host::push(&mut st, "x".into(), None),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(
+            wit::audio::Host::play(&mut st, "win.ogg".into(), None),
+            Err(Error::NotPermitted)
+        );
+        wit::audio::Host::stop_all(&mut st);
+        assert!(io.take().is_empty());
+    }
 }

@@ -1,4 +1,12 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockApi } from "../../api";
 import { getServerState } from "../channels/serverStore";
@@ -12,6 +20,7 @@ import { resetPersonAction } from "../admin/personActionStore";
 import { PersonMenuHost } from "./PersonMenu";
 import { closePersonMenu, openPersonMenu } from "./personMenuStore";
 import { ProfilePreviewHost } from "./ProfilePreview";
+import { resetWhisperStore, useWhisperDraft } from "../whisper/whisperStore";
 import { VOLUME_THROTTLE_MS } from "./ProfileCard";
 
 let api: MockApi;
@@ -371,9 +380,9 @@ describe("PersonMenu", () => {
     fireEvent.click(admin);
     const submenu = screen.getAllByRole("menu").at(-1);
     if (!submenu) throw new Error("the Admin sub-menu did not open");
-    expect(within(submenu).getByRole("menuitem", { name: "Register on server…" })).toBeTruthy();
+    expect(within(submenu).getByRole("menuitem", { name: "Register on server" })).toBeTruthy();
 
-    fireEvent.click(within(submenu).getByRole("menuitem", { name: "Register on server…" }));
+    fireEvent.click(within(submenu).getByRole("menuitem", { name: "Register on server" }));
     await waitFor(() => {
       expect(getServerState().users.get(60)?.registered).toBe(true);
     });
@@ -665,5 +674,51 @@ describe("moderation in the person menu (issue #257, FR-10.15, FR-10.19)", () =>
     await waitFor(() => {
       expect(anna()?.hasComment).toBe(false);
     });
+  });
+});
+
+describe("PersonMenu keyboard and whisper", () => {
+  const keys = (key: string) => fireEvent.keyDown(document.activeElement as Element, { key });
+
+  it("jumps to the first and last entry with Home and End and wraps upwards", async () => {
+    await renderPanel();
+    fireEvent.contextMenu(member(/^Anna/), { clientX: 1, clientY: 1 });
+    keys("End");
+    expect(screen.getByRole("menuitem", { name: "Block" })).toHaveFocus();
+    keys("Home");
+    expect(screen.getByRole("menuitem", { name: "Send message" })).toHaveFocus();
+    keys("ArrowUp");
+    expect(screen.getByRole("menuitem", { name: "Block" })).toHaveFocus();
+  });
+
+  it("leaves Home and End to the volume slider while it has focus", async () => {
+    await renderPanel();
+    fireEvent.contextMenu(member(/^Anna/), { clientX: 1, clientY: 1 });
+    screen.getByRole("slider", { name: "Volume" }).focus();
+    keys("Home");
+    keys("End");
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveFocus();
+  });
+
+  it("closes on Tab and gives focus back to the member", async () => {
+    await renderPanel();
+    member(/^Anna/).focus();
+    fireEvent.contextMenu(member(/^Anna/), { clientX: 1, clientY: 1 });
+    keys("Tab");
+    expect(menu()).not.toBeInTheDocument();
+    expect(member(/^Anna/)).toHaveFocus();
+  });
+
+  it("starts a whisper target for the person from the menu", async () => {
+    await renderPanel();
+    const draft = renderHook(() => useWhisperDraft());
+    fireEvent.contextMenu(member(/^Anna/), { clientX: 1, clientY: 1 });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Whisper to" }));
+    expect(menu()).not.toBeInTheDocument();
+    expect(draft.result.current).toEqual({
+      name: "Anna",
+      receivers: { kind: "people", names: ["Anna"] },
+    });
+    act(resetWhisperStore);
   });
 });

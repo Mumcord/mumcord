@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Failide jagamine",
-    "new": "Uus",
     "receive": "Võta vastu faile teistelt Mumcordi kasutajatelt",
     "receiveHint": "Failid tulevad saatjalt, kuni ta on võrgus. Blokeeritud isikud ei saa sulle faile saata.",
     "maxSize": "Faili maksimaalne suurus",
@@ -149,7 +148,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Salvesta failid kausta",
-    "change": "Muuda…",
+    "change": "Muuda",
     "relayNote": "Failid liiguvad alati serveri releeserveri kaudu, nii et keegi ei näe sinu IP-aadressi. Ilma releeserverita serverid ei saa faile jagada. Midagi ei laadita alla ilma sinu klõpsu ja kinnituseta.",
     "encryptionNote": "Failid on otspunktkrüptitud ja neid kontrollitakse pärast allalaadimist."
   }

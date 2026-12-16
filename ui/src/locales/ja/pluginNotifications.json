@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "このサーバーは{{name}}を使用しています",
     "noReason": "サーバーのおすすめ",
-    "install": "インストール…",
+    "install": "インストール",
     "installLabel": "{{name}}をインストール",
     "addRepositoryLabel": "{{name}}のリポジトリを追加",
     "details": "詳細を表示",

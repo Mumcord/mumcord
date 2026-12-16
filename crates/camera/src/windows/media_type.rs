@@ -2,14 +2,19 @@
 //! buffers and turning HRESULTs into [`CameraError`]s. Kept free of COM so it is unit tested
 //! on every platform.
 
-use crate::CameraError;
 use crate::mode::{Mode, PixelFormat, Rate};
 use crate::pump::Raw;
+use crate::{CameraError, ColorEncoding, ColorMatrix, ColorRange};
 
 /// `MFVideoFormat_NV12`, `MFVideoFormat_YUY2` and `MFVideoFormat_MJPG`: FourCC subtypes.
 const SUBTYPE_NV12: u128 = 0x3231564e_0000_0010_8000_00aa00389b71;
 const SUBTYPE_YUY2: u128 = 0x32595559_0000_0010_8000_00aa00389b71;
 const SUBTYPE_MJPG: u128 = 0x47504a4d_0000_0010_8000_00aa00389b71;
+
+/// `MFVideoTransferMatrix_BT709` (`MF_MT_YUV_MATRIX`) and `MFNominalRange_0_255`
+/// (`MF_MT_VIDEO_NOMINAL_RANGE`); every other value keeps BT.601 limited range.
+const MATRIX_BT709: u32 = 1;
+const RANGE_0_255: u32 = 1;
 
 /// `E_ACCESSDENIED`: the camera privacy setting blocks this app (or all desktop apps).
 const E_ACCESSDENIED: u32 = 0x8007_0005;
@@ -56,6 +61,22 @@ pub fn mode(subtype: u128, frame_size: u64, frame_rate: u64) -> Option<Mode> {
         height,
         rate: Rate { num, den },
     })
+}
+
+/// The colour encoding of a media type from `MF_MT_YUV_MATRIX` and
+/// `MF_MT_VIDEO_NOMINAL_RANGE`, either of which may be missing. Unknown values, BT.2020 and
+/// SMPTE 240M stay BT.601, and the 48–208 and 64–127 ranges stay limited.
+pub fn encoding(matrix: Option<u32>, range: Option<u32>) -> ColorEncoding {
+    ColorEncoding {
+        matrix: match matrix {
+            Some(MATRIX_BT709) => ColorMatrix::Bt709,
+            _ => ColorMatrix::Bt601,
+        },
+        range: match range {
+            Some(RANGE_0_255) => ColorRange::Full,
+            _ => ColorRange::Limited,
+        },
+    }
 }
 
 /// Bytes per row of an uncompressed picture without padding.
@@ -124,6 +145,57 @@ mod tests {
 
     const fn pack(high: u32, low: u32) -> u64 {
         ((high as u64) << 32) | low as u64
+    }
+
+    // MFVideoTransferMatrix and MFNominalRange values.
+    const MATRIX_UNKNOWN: u32 = 0;
+    const MATRIX_BT601: u32 = 2;
+    const MATRIX_SMPTE240M: u32 = 3;
+    const MATRIX_BT2020_10: u32 = 4;
+    const RANGE_UNKNOWN: u32 = 0;
+    const RANGE_16_235: u32 = 2;
+    const RANGE_48_208: u32 = 3;
+
+    #[test]
+    fn matrix_and_nominal_range_become_the_encoding() {
+        use ColorMatrix::{Bt601, Bt709};
+        use ColorRange::{Full, Limited};
+        let encoding_of = |matrix, range| {
+            let ColorEncoding { matrix, range } = encoding(matrix, range);
+            (matrix, range)
+        };
+        assert_eq!(
+            encoding_of(Some(MATRIX_BT709), Some(RANGE_16_235)),
+            (Bt709, Limited)
+        );
+        assert_eq!(
+            encoding_of(Some(MATRIX_BT709), Some(RANGE_0_255)),
+            (Bt709, Full)
+        );
+        assert_eq!(
+            encoding_of(Some(MATRIX_BT601), Some(RANGE_0_255)),
+            (Bt601, Full)
+        );
+        assert_eq!(
+            encoding_of(Some(MATRIX_BT601), Some(RANGE_16_235)),
+            (Bt601, Limited)
+        );
+        assert_eq!(encoding_of(Some(MATRIX_BT709), None), (Bt709, Limited));
+    }
+
+    #[test]
+    fn a_media_type_without_colour_attributes_stays_bt601_limited() {
+        assert_eq!(encoding(None, None), ColorEncoding::default());
+        assert_eq!(
+            encoding(Some(MATRIX_UNKNOWN), Some(RANGE_UNKNOWN)),
+            ColorEncoding::default()
+        );
+        for unusable in [MATRIX_SMPTE240M, MATRIX_BT2020_10] {
+            assert_eq!(
+                encoding(Some(unusable), Some(RANGE_48_208)),
+                ColorEncoding::default()
+            );
+        }
     }
 
     #[test]

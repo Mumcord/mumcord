@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ChatMessage, Conversation, MockApi, NotificationMode } from "../../api";
+import type { ChatMessage, Conversation, EventNotify, MockApi } from "../../api";
 import { axeViolations } from "../../test/axe";
 import { getSelectedConversation, selectConversation, shownServerId } from "../channels";
 import { connectedMock, resetAll } from "../channels/testUtils";
@@ -20,16 +20,18 @@ const ANNA = 2;
 let api: MockApi;
 
 async function setup(
-  options: { mode?: NotificationMode; overlayOpen?: boolean; muted?: boolean } = {},
+  options: { message?: EventNotify; overlayOpen?: boolean; muted?: boolean } = {},
 ) {
   resetNotifications();
   api = await connectedMock();
   resetChatStore();
   if (options.muted) await api.serverSetNotificationsMuted(1, true);
-  if (options.mode) {
-    const settings = await api.settingsGet();
-    await api.settingsUpdate({ ...settings, notifications: options.mode });
-  }
+  // Messages notify with the toast in front and a system notification in the background.
+  const settings = await api.settingsGet();
+  await api.settingsUpdate({
+    ...settings,
+    events: { ...settings.events, message: options.message ?? { with: "both", system: true } },
+  });
   const onOpenChat = vi.fn();
   const view = render(
     <>
@@ -262,7 +264,8 @@ describe("a deleted message (spec 21, FR-21.38, FR-21.41)", () => {
   });
 
   it("withdraws the system notification that shows it, not one that shows a later message", async () => {
-    await setup({ mode: "desktop" });
+    await setup();
+    api.mock.setWindowFocused(false);
     const dismiss = vi.spyOn(api, "notificationDismiss");
     let first!: ChatMessage;
     let second!: ChatMessage;
@@ -319,15 +322,16 @@ describe("a deleted message (spec 21, FR-21.38, FR-21.41)", () => {
 
 describe("notification setting", () => {
   it("off shows nothing", async () => {
-    await setup({ mode: "off" });
+    await setup({ message: { with: "off", system: true } });
     receive(RAID, "quiet");
     await act(() => Promise.resolve());
     expect(within(toastRegion()).queryByRole("button")).toBeNull();
     expect(api.mock.desktopNotices()).toEqual([]);
   });
 
-  it("desktop sends a system notification instead of a toast", async () => {
-    await setup({ mode: "desktop" });
+  it("the system checkbox sends a system notification in the background instead of a toast", async () => {
+    await setup();
+    api.mock.setWindowFocused(false);
     receive(RAID, "one");
     let newest: ChatMessage | undefined;
     act(() => {
@@ -357,8 +361,8 @@ describe("notification setting", () => {
     expect(within(toastRegion()).queryByRole("button")).toBeNull();
   });
 
-  it("in-app shows nothing while the window is in the background", async () => {
-    await setup({ mode: "inApp" });
+  it("without the system checkbox nothing shows while the window is in the background", async () => {
+    await setup({ message: { with: "notification", system: false } });
     api.mock.setWindowFocused(false);
     receive(RAID, "later");
     await act(() => Promise.resolve());
@@ -397,17 +401,32 @@ describe("mentions", () => {
   it("plays the message sound for a mention when the ping is off", async () => {
     await setup();
     const settings = await api.settingsGet();
-    await api.settingsUpdate({ ...settings, sounds: { ...settings.sounds, mention: false } });
+    await api.settingsUpdate({
+      ...settings,
+      events: { ...settings.events, mention: { with: "notification", system: false } },
+    });
     receive(RAID, "<p>hi @zoe</p>");
     await waitFor(() => {
       expect(api.mock.messageSounds()).toEqual(["message"]);
     });
   });
 
-  it("keeps the plain notification when notifying on mentions is off", async () => {
+  it("a message with only a sound plays it but shows nothing", async () => {
+    await setup({ message: { with: "sound", system: true } });
+    receive(RAID, "quiet");
+    await waitFor(() => {
+      expect(api.mock.messageSounds()).toEqual(["message"]);
+    });
+    expect(within(toastRegion()).queryByRole("button")).toBeNull();
+  });
+
+  it("keeps the plain notification when the mention's choice has no notification", async () => {
     await setup();
     const settings = await api.settingsGet();
-    await api.settingsUpdate({ ...settings, sounds: { ...settings.sounds, mentionNotify: false } });
+    await api.settingsUpdate({
+      ...settings,
+      events: { ...settings.events, mention: { with: "sound", system: false } },
+    });
     receive(AFK, "<p>hey @zoe, look</p>");
     const toast = await within(toastRegion()).findByRole("button", { name: /#AFK/ });
     expect(toast).toHaveTextContent("Anna: hey @zoe, look");

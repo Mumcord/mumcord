@@ -460,7 +460,7 @@ A fake backend that is chosen with an environment variable (`MUMCORD_TEST_SPEECH
 All flows against the local test server (`testenv/`) with a second client (the test bot) that writes messages and joins or leaves, and with the **fake speech backend** (section 8.6). "Spoken" means: the fake backend recorded this utterance. No real voice and no Speech Dispatcher are needed.
 
 - **AC-22.1** Fresh profile: Read aloud is off. The second client writes in the channel, writes privately, joins and leaves → nothing is spoken; sounds and notifications behave as before.
-- **AC-22.2** Settings → Chat & Notifications shows the "Read aloud" card below "Notifications" with the controls and defaults of section 5.1; settings search for "speech", "TTS" and "read aloud" finds it; the pointer in the Accessibility card jumps to it.
+- **AC-22.2** Settings → Chat & Notifications shows the "Read aloud" card below "Notifications" (since 0.14.0, #1115: the last card of Settings → Chat) with the controls and defaults of section 5.1; settings search for "speech", "TTS" and "read aloud" finds it; the pointer in the Accessibility card jumps to it.
 - **AC-22.3** Read aloud on, defaults: "see you in five" from Alex in the own channel is spoken as "Alex: see you in five"; with "Read the sender's name first" off, as "see you in five".
 - **AC-22.4** A private message from Alex is spoken as "Alex, private: …"; with "Private messages" off it is not spoken while channel messages still are.
 - **AC-22.5** "Only messages that mention me" on: the two chat options are disabled and keep their values; a channel message without a mention and a private message without a mention are not spoken; a message that mentions the user is spoken. Off again: the earlier behaviour returns.

@@ -191,21 +191,11 @@
   background: var(--color-border);
 }
 
-.reaction-picker {
+/* Where the quick row stood: the full picker from "More" opens below it (#1110). */
+.reaction-quick__anchor {
   position: absolute;
-  z-index: 6;
-  right: var(--space-4);
-  bottom: calc(100% + var(--space-1));
-}
-
-.reaction-chip-wrap > .reaction-picker {
-  right: auto;
-  left: 0;
-}
-
-.chat-message > .reaction-picker {
   top: calc(var(--space-3) + 2rem);
-  bottom: auto;
+  right: var(--space-4);
 }
 
 .reactions-dialog__tabs {

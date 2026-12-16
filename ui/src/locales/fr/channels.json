@@ -102,7 +102,7 @@
   "section": {
     "state": {
       "connected": "Connecté",
-      "connecting": "Connexion…",
+      "connecting": "Connexion",
       "reconnecting": "Reconnexion…",
       "disconnected": "Déconnecté"
     },

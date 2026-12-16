@@ -491,6 +491,20 @@ pub(crate) fn on_tick(state: &ServerPeers, ctx: &SessionCtx) {
     send(&ctx.handle, &due, true);
 }
 
+/// The oldest Mumbot version on `server_id`, for the usage report (issue #908); `None` without
+/// a Mumbot that announced one.
+pub(crate) fn mumbot_version(state: &ServerPeers, server_id: ServerId) -> Option<String> {
+    let numbers =
+        |v: &str| -> Vec<u32> { v.split(['.', '-']).map_while(|p| p.parse().ok()).collect() };
+    lock(state)
+        .get(&server_id)?
+        .bots
+        .values()
+        .filter(|bot| bot.product.eq_ignore_ascii_case("Mumbot"))
+        .filter_map(|bot| bot.version.clone())
+        .min_by_key(|v| numbers(v))
+}
+
 pub(crate) fn on_disconnect(state: &ServerPeers, server_id: ServerId) {
     lock(state).remove(&server_id);
 }

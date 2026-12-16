@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Kaydı başlat",
-    "startWithKey": "Kaydı başlat ({{key}})"
-  },
   "menu": {
-    "start": "Kaydı başlat…",
+    "start": "Kaydı başlat",
     "startHint": "Karışık dosya veya kişi başına bir dosya",
     "stop": "Kaydı durdur"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Klasör",
-    "browse": "Göz at…",
+    "browse": "Göz at",
     "choose": "Kayıt klasörünü seç",
     "useDefault": "Varsayılan klasörü kullan"
   },

@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Pokreni snimanje",
-    "startWithKey": "Pokreni snimanje ({{key}})"
-  },
   "menu": {
-    "start": "Pokreni snimanje…",
+    "start": "Pokreni snimanje",
     "startHint": "Miješana datoteka ili jedna datoteka po osobi",
     "stop": "Zaustavi snimanje"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Mapa",
-    "browse": "Pregledaj…",
+    "browse": "Pregledaj",
     "choose": "Odaberi mapu za snimke",
     "useDefault": "Koristi zadanu mapu"
   },

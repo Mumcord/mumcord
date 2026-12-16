@@ -464,15 +464,15 @@
     "output": "Riprodotto sul tuo dispositivo di uscita, non nel microfono"
   },
   "embedHint": {
-    "image": "Immagine nascosta, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>.",
-    "gif": "GIF nascosta, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>.",
-    "video": "Lettore video nascosto, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>.",
-    "audio": "Lettore audio nascosto, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>.",
-    "music": "Lettore musicale nascosto, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>.",
-    "link": "Anteprima del link nascosta, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>.",
-    "several_one": "{{count}} anteprima nascosta, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>.",
-    "several_many": "{{count}} di anteprime nascoste, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>.",
-    "several_other": "{{count}} anteprime nascoste, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Privacy</settings>."
+    "image": "Immagine nascosta, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>.",
+    "gif": "GIF nascosta, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>.",
+    "video": "Lettore video nascosto, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>.",
+    "audio": "Lettore audio nascosto, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>.",
+    "music": "Lettore musicale nascosto, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>.",
+    "link": "Anteprima del link nascosta, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>.",
+    "several_one": "{{count}} anteprima nascosta, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>.",
+    "several_many": "{{count}} di anteprime nascoste, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>.",
+    "several_other": "{{count}} anteprime nascoste, perché le anteprime e gli incorporamenti dei link sono disattivati in <settings>Impostazioni > Condivisione</settings>."
   },
   "historyImage": {
     "loading": "Caricamento immagine…",

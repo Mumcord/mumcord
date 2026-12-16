@@ -183,7 +183,7 @@ pub fn os_description() -> String {
 
 /// The kernel release, where asking costs nothing: FreeBSD's `kern.osrelease`.
 #[cfg(target_os = "freebsd")]
-fn os_release() -> Option<String> {
+pub(crate) fn os_release() -> Option<String> {
     let mut value = [0 as libc::c_char; 256];
     let mut size = value.len();
     // SAFETY: `value` and `size` match what the syscall writes, as `sysctlbyname` documents.
@@ -417,9 +417,23 @@ pub fn set_disk_logging(
     level: LogLevel,
     max_files: usize,
 ) -> anyhow::Result<()> {
-    let shared = GLOBAL
+    disk_logging(global()?, enabled, logs_dir, level, max_files)
+}
+
+/// The logging set up by [`init_early`].
+fn global() -> anyhow::Result<&'static Arc<Shared>> {
+    GLOBAL
         .get()
-        .ok_or_else(|| anyhow::anyhow!("logging not initialised"))?;
+        .ok_or_else(|| anyhow::anyhow!("logging not initialised"))
+}
+
+fn disk_logging(
+    shared: &Shared,
+    enabled: bool,
+    logs_dir: &Path,
+    level: LogLevel,
+    max_files: usize,
+) -> anyhow::Result<()> {
     if enabled {
         if matches!(&*lock(&shared.sink), Sink::Pending(_) | Sink::Off) {
             std::fs::create_dir_all(logs_dir)?;
@@ -430,7 +444,7 @@ pub fn set_disk_logging(
         sink.flush();
         *sink = Sink::Off;
     }
-    set_log_level(level)
+    reload_level(shared, level)
 }
 
 fn attach(shared: &Shared, logs_dir: &Path, max_files: usize) -> anyhow::Result<()> {
@@ -477,9 +491,10 @@ pub fn flush_log() {
 
 /// Changes the log level at runtime (settings `logLevel`).
 pub fn set_log_level(level: LogLevel) -> anyhow::Result<()> {
-    let shared = GLOBAL
-        .get()
-        .ok_or_else(|| anyhow::anyhow!("logging not initialised"))?;
+    reload_level(global()?, level)
+}
+
+fn reload_level(shared: &Shared, level: LogLevel) -> anyhow::Result<()> {
     shared.level.reload(level.filter())?;
     Ok(())
 }
@@ -530,6 +545,7 @@ fn audio_health(audio: Option<&crate::AudioHealthView>) -> Value {
                 ("window_secs", int(r.window_secs)),
                 ("dropouts", int(r.dropouts)),
                 ("late_frames", int(r.late_frames)),
+                ("slow_frames", int(r.slow_frames)),
                 ("concealed_frames", int(r.concealed_frames)),
                 ("received_frames", int(r.received_frames)),
                 ("processing_max_us", int(r.processing_max_us)),
@@ -549,6 +565,7 @@ fn audio_health(audio: Option<&crate::AudioHealthView>) -> Value {
         ("capture_time_max_us", int(a.capture_time_max_us)),
         ("mix_time_avg_us", int(a.mix_time_avg_us)),
         ("mix_time_max_us", int(a.mix_time_max_us)),
+        ("slow_frames", int(a.slow_frames)),
     ])
 }
 
@@ -899,6 +916,84 @@ mod tests {
         let _ = open_appender(dir.path(), 3).unwrap();
         let count = std::fs::read_dir(dir.path()).unwrap().count();
         assert!(count <= 3, "{count} files kept");
+    }
+
+    fn log_text(dir: &Path) -> String {
+        std::fs::read_dir(dir)
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| std::fs::read_to_string(e.path()).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn disk_logging_can_be_switched_off_and_on_with_a_new_level() {
+        let dir = tempfile::tempdir().unwrap();
+        let logs = dir.path().join("logs");
+        let (sub, shared) = build_with(Sink::Pending(Vec::new()), LogLevel::Info);
+        tracing::subscriber::with_default(sub, || {
+            disk_logging(&shared, true, &logs, LogLevel::Warn, 7).unwrap();
+            tracing::info!("below the level");
+            tracing::warn!("first on disk");
+            lock(&shared.sink).flush();
+            let text = log_text(&logs);
+            assert!(text.contains("first on disk"), "{text}");
+            assert!(!text.contains("below the level"), "{text}");
+
+            // Off: the ring keeps recording, the file gets nothing new.
+            disk_logging(&shared, false, &logs, LogLevel::Debug, 7).unwrap();
+            tracing::debug!("only in memory");
+            assert!(matches!(&*lock(&shared.sink), Sink::Off));
+            assert!(!log_text(&logs).contains("only in memory"));
+            assert!(
+                shared
+                    .recent_lines()
+                    .iter()
+                    .any(|l| l.contains("only in memory"))
+            );
+
+            // On again: a file sink again, and switching on twice keeps it.
+            disk_logging(&shared, true, &logs, LogLevel::Info, 7).unwrap();
+            disk_logging(&shared, true, &logs, LogLevel::Info, 7).unwrap();
+            tracing::info!("back on disk");
+            lock(&shared.sink).flush();
+        });
+        assert!(log_text(&logs).contains("back on disk"));
+    }
+
+    #[test]
+    fn a_log_directory_that_cannot_be_created_is_an_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let blocker = dir.path().join("file");
+        std::fs::write(&blocker, "not a directory").unwrap();
+        let (_sub, shared) = build_with(Sink::Pending(Vec::new()), LogLevel::Info);
+        assert!(disk_logging(&shared, true, &blocker.join("logs"), LogLevel::Info, 7).is_err());
+        assert!(matches!(&*lock(&shared.sink), Sink::Pending(_)));
+    }
+
+    #[test]
+    fn the_global_log_needs_init_early_first() {
+        // No test sets up the process-wide logging, so these report it instead of panicking.
+        let dir = tempfile::tempdir().unwrap();
+        assert!(set_log_level(LogLevel::Debug).is_err());
+        assert!(attach_file(dir.path(), LogLevel::Info, 7).is_err());
+        assert!(recent_log_lines().is_empty());
+        flush_log();
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn the_saved_diagnostic_file_has_the_collected_info() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("diag.bovnar");
+        let info = collect_info("9.8.7");
+        assert_eq!(info.app_version, "9.8.7");
+        assert_eq!(info.os, os_description());
+        assert!(info.os.starts_with(std::env::consts::OS));
+        assert!(info.os.ends_with(std::env::consts::ARCH));
+        save_diagnostic_file(&file, &info).unwrap();
+        let text = String::from_utf8_lossy(&std::fs::read(&file).unwrap()).into_owned();
+        assert!(text.contains("9.8.7"));
     }
 
     #[test]

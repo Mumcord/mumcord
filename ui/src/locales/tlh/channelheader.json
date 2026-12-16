@@ -58,8 +58,8 @@
       "jam": "⚡ QoQ ghom (mIm mach)",
       "custom": "DaH choHlu'"
     },
-    "audioEdit": "yIchoH…",
-    "audioSet": "yIlan…",
+    "audioEdit": "yIchoH",
+    "audioSet": "yIlan",
     "cleared": "qun Qav teqlu'ta'",
     "never": "not",
     "copyLink": "rarwI' yIghItlhqa'",
@@ -86,7 +86,6 @@
     "musicIncluded": "mIm mach mIw chu'lu'taHvIS chellu'.",
     "lowLatency": "mIm mach mIw",
     "lowLatencyHint": "De' ngaSwI'mey machqu'. HeH law', HoS puS.",
-    "beta": "nID",
     "on": "chu'",
     "off": "chu'Ha'",
     "followsDefault": "motlh ({{value}})",

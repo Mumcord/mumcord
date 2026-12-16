@@ -34,6 +34,10 @@ interface StepFrameProps {
   footerNote?: ReactNode;
   /** Shown before the heading, e.g. the summary's check mark. */
   badge?: ReactNode;
+  /** The primary button's text when the step's own answer fits better than Next. */
+  primaryLabel?: string;
+  /** A second answer next to the primary button, e.g. "Turn on and continue". */
+  secondary?: ReactNode;
   children: ReactNode;
 }
 
@@ -47,6 +51,8 @@ export function StepFrame({
   onSubmit,
   footerNote,
   badge,
+  primaryLabel,
+  secondary,
   children,
 }: StepFrameProps) {
   const { t } = useTranslation("wizard");
@@ -146,13 +152,14 @@ export function StepFrame({
             {t("common:back")}
           </button>
         )}
+        {secondary}
         <button
           type="submit"
           className="button button--primary"
           aria-disabled={busy || blocked}
           aria-busy={busy}
         >
-          {t(PRIMARY_LABELS[nav.primary])}
+          {primaryLabel ?? t(PRIMARY_LABELS[nav.primary])}
           <span aria-hidden="true"> →</span>
         </button>
       </div>

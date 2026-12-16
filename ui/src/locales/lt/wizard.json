@@ -38,7 +38,8 @@
     "features": "Funkcijos",
     "appearance": "Išvaizda",
     "startup": "Paleidimas ir naujiniai",
-    "summary": "Viskas paruošta"
+    "summary": "Viskas paruošta",
+    "helpImprove": "Padėk tobulinti"
   },
   "welcome": {
     "title": "Balso pokalbiai, kuriuose jautiesi kaip",
@@ -66,7 +67,7 @@
     "import": "Importuoti esamą tapatybę",
     "name": "Numatytasis rodomas vardas",
     "nameHint": "Naudojamas serveriuose, kurie tavęs dar nepažįsta. Gali jį keisti kiekvienam serveriui.",
-    "chooseFile": "Pasirinkti failą…",
+    "chooseFile": "Pasirinkti failą",
     "noFile": "Failas nepasirinktas",
     "chosenFile": "Pasirinktas failas: {{file}}",
     "password": "Failo slaptažodis",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Mikrofonas įsijungia, kai kalbi. Nieko nereikia laikyti ar spausti.",
     "pushToTalkDesc": "Geriausia triukšmingoms patalpoms. Klavišą pasirenki pats.",
     "sensitivity": "Jautrumas",
-    "changeLater": "Visa tai vėliau gali pakeisti: Nustatymai → Balsas ir garsas."
+    "changeLater": "Visa tai vėliau gali pakeisti: Nustatymai → Mikrofonas."
   },
   "style": {
     "title": "Kiek nori bendrinti?",
@@ -247,7 +248,8 @@
       "features": "Pasirink priedus",
       "appearance": "Pasirink išvaizdą",
       "startup": "Mumcord paleidimas",
-      "summary": "Patikrink savo pasirinkimus"
+      "summary": "Patikrink savo pasirinkimus",
+      "helpImprove": "Padėk tobulinti"
     },
     "hints": {
       "welcome": "Labas, aš Aaronas! Padėsiu tau per sąranką. Tai užtruks tik minutę.",
@@ -261,7 +263,46 @@
       "features": "Įjunk tik tuos priedus, kurie tau patinka. Kiekvienoje kortelėje parašyta, kas ją mato.",
       "appearance": "Šviesi, tamsi ar kaip tavo sistema: čia pasirink savo išvaizdą.",
       "startup": "Pasirink, kaip Mumcord paleidžiamas, kai prisijungi prie kompiuterio.",
-      "summary": "Viskas paruošta! Čia peržiūrėk savo pasirinkimus; „Redaguoti“ grąžina tave prie bet kurio žingsnio."
+      "summary": "Viskas paruošta! Čia peržiūrėk savo pasirinkimus; „Redaguoti“ grąžina tave prie bet kurio žingsnio.",
+      "helpImprove": "Tavo pasirinkimas: pasidalyk keliais paprastais skaičiais su komanda arba palik abu išjungtus."
     }
+  },
+  "helpImprove": {
+    "title": "Padėk tobulinti Mumcord",
+    "subtitle": "Mumcord kuria maža komanda. Keli paprasti skaičiai iš tavo programos parodo, kurias sistemas verta toliau palaikyti ir kur sutrinka balsas ar ryšys. Sprendimas tavo: abu lieka išjungti, kol jų neįjungsi.",
+    "canShare": "Kuo gali pasidalyti",
+    "installWhen": "Siunčiama kartą, kai įdiegi ar naujini Mumcord.",
+    "installItems": {
+      "version": "Mumcord versija",
+      "system": "Operacinė sistema ir procesoriaus tipas",
+      "kind": "Naujas įdiegimas arba naujinimas iš kokios versijos"
+    },
+    "installKept": "Saugoma 1 metus",
+    "noId": "Be atskiro ID kiekvienam įdiegimui",
+    "installWhy": "Parodo, kurias versijas ir sistemas palaikyti.",
+    "metricsWhen": "Siunčiama retkarčiais, kol Mumcord veikia.",
+    "metricsItems": {
+      "system": "Sistema: versija, operacinės sistemos leidimas ar distribucija, procesorius, RAM, vaizdo plokštė",
+      "voice": "Balso delsa, paketų nuostoliai ir jitter buferis skaičiais",
+      "connections": "Ryšiai: trukmė, pakartotiniai prisijungimai, klaidų kodai, serverio mumpeer ir mumbot versijos",
+      "shares": "Ekrano bendrinimas ir kameros: kodekas, skiriamoji geba, kadrų dažnis, kodavimo priemonė, praleisti kadrai"
+    },
+    "metricsKept": "Saugoma 3 mėnesius",
+    "hardware": "Procesoriaus ir vaizdo plokštės modelis, suapvalinta RAM",
+    "metricsWhy": "Padeda rasti ir ištaisyti garso bei ryšio problemas.",
+    "neverSent": "Niekada nesiunčiama",
+    "never": {
+      "names": "Tavo ar kieno nors kito vardas",
+      "servers": "Serverių adresai",
+      "chat": "Pokalbių žinutės",
+      "media": "Garsas, paveikslėliai ar vaizdo įrašai",
+      "certificates": "Sertifikatų maišos (tavo tapatybė)",
+      "plugins": "Bet kas apie papildinius"
+    },
+    "goodToKnow": "Verta žinoti",
+    "noSlowdown": "Siuntimas niekada nesulėtina Mumcord. Jei mūsų paslauga nepasiekiama, duomenys tiesiog išmetami.",
+    "changeLater": "Tai gali bet kada pakeisti: Nustatymai → Privatumas ir ryšiai.",
+    "turnOn": "Įjungti ir tęsti",
+    "continueWithout": "Tęsti be to"
   }
 }

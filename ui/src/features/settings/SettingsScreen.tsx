@@ -19,7 +19,7 @@ import { SettingsNavigationContext, type SettingsNavigation } from "./settingsNa
 import { onSettingsJump } from "./settingsOpener";
 import { SettingsSearch } from "./SettingsSearch";
 import type { SearchResult } from "./settingsIndex";
-import { findGroup, findTarget, headingOf, type JumpTarget } from "./settingsJump";
+import { findGroup, findTarget, headingOf, revealFolds, type JumpTarget } from "./settingsJump";
 import { SettingsPageCards } from "./SettingsPages";
 import {
   NEW_SECTIONS,
@@ -121,14 +121,14 @@ export function SettingsScreen({
       openCompatibilityMode: () => {
         setQuery("");
         setJump(null);
-        setActive("voiceAudio");
+        setActive("microphone");
         setCompatibilityFocusPending(true);
       },
     }),
     [compatibilityFocusPending],
   );
 
-  // "Game plugins…" in the positional audio viewer and similar links from outside Settings.
+  // "Game plugins" in the positional audio viewer and similar links from outside Settings.
   useEffect(() => onSettingsJump(navigation.jumpTo), [navigation.jumpTo]);
 
   const select = (id: SectionId) => {
@@ -171,6 +171,7 @@ export function SettingsScreen({
     const group = t(jump.entry.group);
     const control = jump.entry.control === undefined ? undefined : t(jump.entry.control);
     const land = (target: JumpTarget) => {
+      revealFolds(target.focus);
       target.focus.focus();
       target.focus.scrollIntoView({ block: "center" });
       flash(target.highlight);

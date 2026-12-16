@@ -95,6 +95,65 @@ describe("Select", () => {
   });
 });
 
+describe("Select closing and keys", () => {
+  it("closes on a click outside, on scrolling and on losing focus", () => {
+    const { box } = setup();
+    fireEvent.click(box);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(box);
+    fireEvent.scroll(window);
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(box);
+    fireEvent.blur(box);
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("stays open for a pointer press inside the list and when the window resizes", () => {
+    const { box } = setup();
+    fireEvent.click(box);
+    fireEvent.pointerDown(screen.getByRole("option", { name: "Banana" }));
+    fireEvent(window, new Event("resize"));
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.click(box);
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("highlights the option under the pointer and picks it with Enter", () => {
+    const { box, onChange } = setup();
+    fireEvent.click(box);
+    fireEvent.mouseMove(screen.getByRole("option", { name: "Cherry" }));
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith("c");
+  });
+
+  it("picks the highlighted option when Tab leaves the field, and walks up with ArrowUp", () => {
+    const { box, onChange } = setup("c");
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    fireEvent.keyDown(box, { key: "Tab" });
+    expect(onChange).toHaveBeenCalledWith("b");
+  });
+
+  it("jumps to the first and last option without opening", () => {
+    const { box, onChange } = setup("b");
+    fireEvent.keyDown(box, { key: "Home" });
+    expect(onChange).toHaveBeenLastCalledWith("a");
+    fireEvent.keyDown(box, { key: "End" });
+    expect(onChange).toHaveBeenLastCalledWith("c");
+  });
+
+  it("moves the highlight to a typed letter while open and ignores other keys", () => {
+    const { box, onChange } = setup();
+    fireEvent.click(box);
+    fireEvent.keyDown(box, { key: "c" });
+    fireEvent.keyDown(box, { key: "x" });
+    fireEvent.keyDown(box, { key: "F5" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith("c");
+  });
+});
+
 describe("Select list placement", () => {
   /** A button rect as `getBoundingClientRect` would report it. */
   const rect = (top: number, height = 32) =>

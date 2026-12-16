@@ -1134,6 +1134,10 @@ fn mark_unsupported(hub: &Arc<PluginHub>, server_id: ServerId) {
 }
 
 #[cfg(test)]
+#[path = "plugins_tests.rs"]
+mod engine_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

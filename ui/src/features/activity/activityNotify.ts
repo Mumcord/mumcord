@@ -1,10 +1,13 @@
 /**
  * Activity notifications (#597): a new event in the activity feed notifies like a message, as an
- * in-app toast or a system notification. The engine applies Do Not Disturb, a muted server, the
- * window focus and the mode of the event's kind (#660); a kind set to Off stops here already. Own events, blocked people's events, events from before this connection and "stopped" events never notify.
+ * in-app toast or a system notification, and for the server-wide presence and plugin activity
+ * also plays its sound. The engine applies Do Not Disturb, a muted server, the window focus and
+ * the event's choice in Settings → Notifications (#1115); an event set to Off stops here already.
+ * Own events, blocked people's events, events from before this connection and "stopped" events
+ * never notify. Joins and leaves of the own channel are the engine's sound hub's (`eventNotices`).
  */
 import type { TFunction } from "i18next";
-import { getApi, type ActivityNotifySettings } from "../../api";
+import { getApi, type EventSettings, type NotifyEvent } from "../../api";
 import { getServerStateOf } from "../channels";
 import { showToast } from "../notifications/notificationStore";
 import type { ActivityEvent } from "./activityStore";
@@ -29,29 +32,43 @@ export function resetActivityThrottle(): void {
   lastNoticeAt.clear();
 }
 
-/** True when this person was already announced inside the interval; otherwise records it. */
-function throttled(event: ActivityEvent): boolean {
-  if (event.kind === "pluginEvent") return false;
-  const key = `${String(event.serverId)}:${event.name ?? String(event.session ?? "")}`;
-  const last = lastNoticeAt.get(key);
-  if (last !== undefined && event.at - last < ACTIVITY_NOTICE_INTERVAL_MS) return true;
-  lastNoticeAt.set(key, event.at);
+/**
+ * True when this person was already announced inside the interval; otherwise records it. `key`
+ * tells apart notices of different kinds about the same person.
+ */
+export function throttledPerson(
+  serverId: number,
+  person: string,
+  at: number,
+  key = "presence",
+): boolean {
+  const id = `${key}:${String(serverId)}:${person}`;
+  const last = lastNoticeAt.get(id);
+  if (last !== undefined && at - last < ACTIVITY_NOTICE_INTERVAL_MS) return true;
+  lastNoticeAt.set(id, at);
   return false;
 }
 
-/** The switch that decides about an event, or `null` when the event never notifies. */
-export function switchOf(event: ActivityEvent): keyof ActivityNotifySettings | null {
+function throttled(event: ActivityEvent): boolean {
+  if (event.kind === "pluginEvent") return false;
+  return throttledPerson(event.serverId, event.name ?? String(event.session ?? ""), event.at);
+}
+
+/** The event whose choice decides (#1115), or `null` when the activity never notifies here. */
+export function eventOf(event: ActivityEvent): NotifyEvent | null {
   if (event.earlier === true) return null;
   if (event.kind !== "pluginEvent" && event.blocked === true) return null;
   switch (event.kind) {
     case "connected":
     case "disconnected":
     case "moved":
-      return event.self ? null : "joins";
+      return event.self || event.ownChannel === true ? null : "serverPresence";
     case "screenShare":
+      return event.self || !event.started ? null : "shareStarted";
     case "watchParty":
+      return event.self || !event.started ? null : "partyStarted";
     case "pluginActivity":
-      return event.self || !event.started ? null : event.kind;
+      return event.self || !event.started ? null : "pluginActivity";
     case "pluginEvent":
       return "pluginEvent";
   }
@@ -110,9 +127,9 @@ function channelIdOf(event: ActivityEvent): number {
   return 0;
 }
 
-async function switches(): Promise<ActivityNotifySettings | null> {
+async function choices(): Promise<EventSettings | null> {
   try {
-    return (await getApi().settingsGet()).activityNotify;
+    return (await getApi().settingsGet()).events;
   } catch (error) {
     console.error("Reading the activity notification settings failed", error);
     return null;
@@ -123,18 +140,19 @@ export async function handleActivity(
   event: ActivityEvent,
   context: ActivityNoticeContext,
 ): Promise<void> {
-  const kind = switchOf(event);
+  const kind = eventOf(event);
   if (kind === null) return;
-  const modes = await switches();
-  if (modes === null || modes[kind] === "off") return;
-  if (kind === "joins" && throttled(event)) return;
+  const events = await choices();
+  if (events === null || events[kind].with === "off") return;
+  if (kind === "serverPresence" && throttled(event)) return;
   const summary = context.serverName(event.serverId) ?? "";
   const body = noticeBody(event, context.t);
   const channelId = channelIdOf(event);
   let outcome;
   try {
     outcome = await getApi().notifyActivity({
-      kind,
+      event: kind,
+      left: event.kind === "disconnected",
       serverId: event.serverId,
       channelId,
       summary,

@@ -21,7 +21,6 @@ import type {
   MumbleImportDone,
   MumbleImportFound,
   MumbleLinkStats,
-  NotifyOutcome,
   SystemDnd,
   SystemEchoReferenceStatus,
   WhisperSetup,
@@ -30,6 +29,12 @@ import type {
   WindowLook,
 } from "../bindings/commands";
 import { parseMumbleLink } from "../features/chat/mumbleLink";
+import {
+  defaultEvents,
+  hasNotification,
+  hasSound,
+  outcomeOf,
+} from "../features/notifications/events";
 import type {
   AcceptedConversation,
   EmojiUsage,
@@ -100,6 +105,7 @@ import type {
   QualityChoice,
   ShareFanout,
   Settings,
+  TelemetryPreview,
   User,
   PluginPlatformSettings,
   RepositoryPreview,
@@ -127,6 +133,14 @@ import {
   MOCK_POSITIONAL_SETTINGS,
   positionalVariant,
 } from "./mockPositional";
+import {
+  createMockSoundPacks,
+  DEMO_CUSTOM_SOUNDS,
+  DEMO_PACK,
+  soundPacksVariant,
+  type MockCustomPick,
+  type MockPackPick,
+} from "./mockSoundPacks";
 import { createMockUpdater } from "./mockUpdater";
 
 export interface MockOptions {
@@ -254,6 +268,10 @@ export interface MockControls {
   offerRejoin(serverId: number, channelPath: string[]): void;
   /** Whether the main window counts as focused for message notifications (default true). */
   setWindowFocused(focused: boolean): void;
+  /** What the next "Import sound pack" picker answers: a valid pack (default), an invalid one or nothing. */
+  setSoundPackPick(pick: MockPackPick): void;
+  /** What the next "Replace sound" picker answers: a usable file (default), a too long one or nothing. */
+  setCustomSoundPick(pick: MockCustomPick): void;
   /** Simulates the desktop's own Do Not Disturb (FR-3.112). */
   setSystemDnd(system: SystemDnd): void;
   /**
@@ -437,38 +455,15 @@ const DEFAULT_SETTINGS: Settings = {
   otherAppsDuckingSelf: false,
   otherAppsDuckingExclusions: [],
   bitrateKbps: 96,
-  sounds: {
-    joinLeave: true,
-    selfMute: true,
-    selfDeaf: true,
-    messages: true,
-    mention: true,
-    mentionNotify: true,
-    voiceJoin: true,
-    hangUp: true,
-    quit: true,
-    channelSwitch: true,
-    partyStarted: true,
-    partyJoined: true,
-    partyLeft: true,
-    shareStarted: true,
-    shareStopped: true,
-    viewerStarted: true,
-    viewerStopped: true,
-    kicked: true,
-    banned: true,
-  },
+
   closeBehaviour: "ask",
   chatDisplay: "cozy",
-  soundTheme: "classic",
-  notifications: "both",
-  activityNotify: {
-    joins: "inApp",
-    screenShare: "inApp",
-    watchParty: "inApp",
-    pluginActivity: "inApp",
-    pluginEvent: "inApp",
-  },
+  soundTheme: "rich",
+  notificationVolume: 100,
+  soundPack: "lo-fi",
+  customSounds: [],
+  events: defaultEvents(),
+
   keepActivityHistory: false,
   readAloud: {
     enabled: false,
@@ -529,6 +524,9 @@ const DEFAULT_SETTINGS: Settings = {
   windowOverlayNoticeShown: false,
   whatsNewAuto: true,
   whatsNewSeen: null,
+  telemetryInstall: false,
+  telemetryMetrics: false,
+  telemetryAsked: false,
   setupPreset: null,
   privateMessages: {
     rule: "everyone",
@@ -575,6 +573,60 @@ const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Fictional titles and covers for the demo party's videos (issue #163). */
+/** "Show what's sent" (#908): the example reports, as the engine builds them for this machine. */
+function mockTelemetryPreview(settings: Settings): TelemetryPreview {
+  return {
+    install: {
+      v: 1,
+      app_version: "0.14.0",
+      os: "linux",
+      arch: "x86_64",
+      kind: "update",
+      from_version: "0.13.0",
+    },
+    installSource: settings.telemetryInstall ? "pending" : "example",
+    metrics: {
+      v: 1,
+      system: {
+        app_version: "0.14.0",
+        os: "linux",
+        os_version: "6.17",
+        os_distro: "Ubuntu 24.04",
+        arch: "x86_64",
+        cpu: "AMD Ryzen 7",
+        cpu_model: "AMD Ryzen 7 5800X3D",
+        ram_gb: 32,
+        gpu: "NVIDIA GeForce RTX 40",
+        gpu_model: "NVIDIA GeForce RTX 4070 Ti",
+      },
+      voice: {
+        transport: "udp",
+        latency_ms: 42,
+        total_latency_ms: 88,
+        packet_loss_pct: 0.4,
+        jitter_buffer_ms: 40,
+        send_bitrate_kbps: 64,
+        server_limit_kbps: 128,
+        audio_health: "good",
+        dropouts: 0,
+        late_frames: 3,
+        concealed_frames: 2,
+        processing_avg_ms: 1.2,
+        processing_max_ms: 4.8,
+        realtime_audio: true,
+      },
+      connection: {
+        duration_s: 4320,
+        reconnects: 1,
+        error_codes: ["connection_timeout"],
+        mumpeer_version: "0.5.1",
+        mumbot_version: "0.9.0",
+      },
+    },
+    metricsSource: "example",
+  };
+}
+
 const DEMO_VIDEOS: Record<string, { title: string; hue: number }> = {
   dQw4w9WgXcQ: { title: "Northern Lights over a Quiet Lake", hue: 300 },
   tk1a2b3c4d5: { title: "Tide Pools at Dawn", hue: 190 },
@@ -1542,11 +1594,32 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   let settings: Settings = {
     ...DEFAULT_SETTINGS,
     wizardCompleted: !fresh,
+    // The seeds with a finished setup stand for someone who already answered "Help improve
+    // Mumcord" (#908), so the one-time question does not cover every mocked screen.
+    telemetryAsked: !fresh,
     // Both only exist for someone who allowed update checks.
     ...(mockUpdate || mockCompanions ? { updateCheck: "yes" } : {}),
     mumblePluginsAllowed: mumblePluginsSeed !== null,
     ...(positionalSeed === null ? {} : { positional: MOCK_POSITIONAL_SETTINGS }),
+    // The demo plays an imported pack with two own sounds, as in the mockup of #1113.
+    ...(demo
+      ? {
+          soundTheme: "rich",
+          notificationVolume: 80,
+          soundPack: DEMO_PACK.id,
+          customSounds: DEMO_CUSTOM_SOUNDS,
+        }
+      : {}),
   };
+  const soundPacks = createMockSoundPacks({
+    demo,
+    invalid:
+      soundPacksVariant(typeof window === "undefined" ? "" : window.location.search) === "invalid",
+    sound: () => settings,
+    setSound: (patch) => {
+      settings = { ...settings, ...patch };
+    },
+  });
   // The command line and D-Bus are ready exactly while remote control is allowed; the mock never
   // fails them.
   const remoteControlState = (): RemoteControlState => ({
@@ -2553,7 +2626,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       withAvatar({ ...person(2, "Maya", 1, "mayahash"), hasComment: true, isMumcord: true }),
       withAvatar({ ...person(5, "Jonas", 1, "jonashash"), isMumcord: true, recording: true }),
       withAvatar(person(7, "Priya", 1, "priyahash")),
-      // A guest: "Register on server…" has someone to offer it to, and the friend and profile
+      // A guest: "Register on server" has someone to offer it to, and the friend and profile
       // tests keep showing what a person without a certificate cannot do (issue #256).
       { ...person(3, "Ben", 1, null), registered: false, selfMute: true },
       { ...person(4, "Carla", 7, "carlahash"), listeningChannelIds: [1] },
@@ -4586,6 +4659,10 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       mumblePlugins.setPermission(id, permission, on);
       return Promise.resolve(null);
     },
+    mumblePluginsSetSandbox: (id, on) => {
+      mumblePlugins.setSandbox(id, on);
+      return Promise.resolve(null);
+    },
     mumblePluginsKeyEvent: () => Promise.resolve(null),
     mumblePluginsCancel: (token) => {
       mumblePlugins.cancel(token);
@@ -4623,11 +4700,13 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     // settings
     settingsGet: () => Promise.resolve({ ...settings }),
     settingsDefault: () => Promise.resolve({ ...DEFAULT_SETTINGS }),
+    telemetryPreview: () => Promise.resolve(mockTelemetryPreview(settings)),
     settingsUpdate: (next) => {
       const positionalSwitched = next.positional.enabled !== settings.positional.enabled;
       const mumblePluginsSwitched = next.mumblePluginsAllowed !== settings.mumblePluginsAllowed;
       const remoteSwitched = next.remoteControl !== settings.remoteControl;
-      settings = { ...next };
+      // The own sounds are read-only here, as in the engine: the custom_sound commands change them.
+      settings = { ...next, customSounds: settings.customSounds };
       emit("readAloudChanged", { status: readAloudStatus() });
       if (remoteSwitched) emit("remoteControlState", remoteControlState());
       if (mumblePluginsSwitched) mumblePlugins.allowedChanged();
@@ -4685,6 +4764,8 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     },
     audioTestSound: () => Promise.resolve(null),
     audioPreviewSoundTheme: () => Promise.resolve(null),
+    audioPreviewEventSound: () => Promise.resolve(null),
+    ...soundPacks.commands,
     micTestStop: () => {
       clearInterval(micTimer);
       clearTimeout(micPhaseTimer);
@@ -4881,6 +4962,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     pluginsUiTrees: () => Promise.resolve([]),
     pluginAsset: () => fail("notFound", "no such asset"),
     pluginsSetAppearance: () => Promise.resolve(null),
+    pluginsSetPageTheme: () => Promise.resolve(null),
     pluginUiAction: () => fail("invalidInput", "no such action on screen"),
     pluginReenableWeb: () => Promise.resolve(null),
     pluginFramesMute: (plugin, muted) => {
@@ -5033,28 +5115,21 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     // message notifications: same decision as the engine (src-tauri/src/notifications.rs)
     notifyMessage: (notice) => {
       if (dndActive()) return Promise.resolve("none");
-      const mode = settings.notifications;
+      const { events } = settings;
       // Same choice as the engine: the ping replaces the message sound (gating by chat omitted).
-      if (notice.mention && settings.sounds.mention) messageSounds.push("mention");
-      else if (settings.sounds.messages) messageSounds.push("message");
-      let outcome: NotifyOutcome;
-      if (windowFocused && notice.onScreen) outcome = "none";
-      else if (mode === "off") outcome = "none";
-      else if (mode === "desktop") outcome = "desktop";
-      else if (windowFocused) outcome = "toast";
-      else outcome = mode === "both" ? "desktop" : "none";
+      if (notice.mention && hasSound(events.mention.with)) messageSounds.push("mention");
+      else if (hasSound(events.message.with)) messageSounds.push("message");
+      const choice =
+        notice.mention && hasNotification(events.mention.with) ? events.mention : events.message;
+      const outcome = windowFocused && notice.onScreen ? "none" : outcomeOf(choice, windowFocused);
       if (outcome === "desktop") desktopNotices.push(notice);
       return Promise.resolve(outcome);
     },
     notifyActivity: (notice) => {
       if (dndActive()) return Promise.resolve("none");
-      const mode =
-        notice.kind === null ? settings.notifications : settings.activityNotify[notice.kind];
-      let outcome: NotifyOutcome;
-      if (mode === "off") outcome = "none";
-      else if (mode === "desktop") outcome = "desktop";
-      else if (windowFocused) outcome = "toast";
-      else outcome = mode === "both" ? "desktop" : "none";
+      const choice =
+        notice.event === null ? settings.events.message : settings.events[notice.event];
+      const outcome = outcomeOf(choice, windowFocused);
       if (outcome === "desktop") activityNotices.push(notice);
       return Promise.resolve(outcome);
     },
@@ -6152,6 +6227,12 @@ export function createMockApi(options: MockOptions = {}): MockApi {
     setGamePluginManagedElsewhere: (id, managed) => {
       gamePlugins.setManagedElsewhere(id, managed);
       emit("gamePluginsChanged", {});
+    },
+    setSoundPackPick: (pick) => {
+      soundPacks.setPackPick(pick);
+    },
+    setCustomSoundPick: (pick) => {
+      soundPacks.setCustomPick(pick);
     },
     setGamePluginsNotice: (on) => {
       gamePlugins.setNotice(on);

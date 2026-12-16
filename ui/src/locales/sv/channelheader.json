@@ -60,8 +60,8 @@
       "jam": "⚡ Jam (låg latens)",
       "custom": "Anpassad"
     },
-    "audioEdit": "Redigera…",
-    "audioSet": "Konfigurera…",
+    "audioEdit": "Redigera",
+    "audioSet": "Konfigurera",
     "cleared": "Historiken senast rensad",
     "never": "Aldrig",
     "copyLink": "Kopiera länk",
@@ -88,7 +88,6 @@
     "musicIncluded": "Ingår medan läget för låg latens är på.",
     "lowLatency": "Läge för låg latens",
     "lowLatencyHint": "Minsta paket. Mer bandbredd, mindre robust.",
-    "beta": "Beta",
     "on": "på",
     "off": "av",
     "followsDefault": "Standard ({{value}})",

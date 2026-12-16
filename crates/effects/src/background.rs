@@ -12,6 +12,22 @@ use crate::EffectsError;
 /// File extensions tried for a built-in image id.
 const BUILTIN_EXTENSIONS: [&str; 3] = ["jpg", "png", "webp"];
 
+/// The bgmatte strength where its background is all light blur. Mumcord's blur strength
+/// (FR-8.32) starts at the light blur (0 Light … 100 Strong, the UI writes 50 or 100), while
+/// bgmatte 0.2 starts at a sharp background and reaches the light blur at 25.
+const BGMATTE_LIGHT_BLUR: u16 = 25;
+
+/// The blur for Mumcord's stored blur strength (0 light … 100 strong, larger counting as 100),
+/// mapped onto bgmatte's scale so every stored value keeps the look it had: 0 → 25 (light),
+/// 50 → 63 (halfway to strong), 100 → 100 (strong).
+pub fn blur(strength: u8) -> Background {
+    let span = 100 - BGMATTE_LIGHT_BLUR;
+    let scaled = (u16::from(strength.min(100)) * span + 50) / 100;
+    Background::Blur {
+        strength: u8::try_from(BGMATTE_LIGHT_BLUR + scaled).unwrap_or(100),
+    }
+}
+
 /// Turns the stored setting into an effect. Built-in images are looked up as
 /// `{builtin_dir}/{id}.jpg|png|webp`; own images through the store (FR-8.14). The id is checked
 /// so a crafted settings value can't point outside the folder.
@@ -23,9 +39,7 @@ pub fn resolve(
 ) -> Result<Background, EffectsError> {
     match setting {
         CameraBackground::None => Ok(Background::None),
-        CameraBackground::Blur => Ok(Background::Blur {
-            strength: blur_strength.min(100),
-        }),
+        CameraBackground::Blur => Ok(blur(blur_strength)),
         CameraBackground::Builtin(id) => {
             if !is_plain_id(id) {
                 return Err(EffectsError::UnknownBackground);
@@ -77,6 +91,25 @@ mod tests {
             .write_to(&mut Cursor::new(&mut bytes), image::ImageFormat::Png)
             .expect("encode png");
         bytes
+    }
+
+    fn strength(background: Background) -> u8 {
+        match background {
+            Background::Blur { strength } => strength,
+            _ => panic!("not a blur"),
+        }
+    }
+
+    #[test]
+    fn blur_keeps_the_light_and_strong_look() {
+        // Light (50) stays halfway between the light and the strong blur, Strong (100) stays
+        // the strong blur, and no stored value turns into a sharp background.
+        assert_eq!(strength(blur(0)), 25);
+        assert_eq!(strength(blur(50)), 63);
+        assert_eq!(strength(blur(100)), 100);
+        assert_eq!(strength(blur(255)), 100);
+        let all: Vec<u8> = (0..=100).map(|s| strength(blur(s))).collect();
+        assert!(all.windows(2).all(|pair| pair[0] <= pair[1]));
     }
 
     #[test]

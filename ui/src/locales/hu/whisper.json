@@ -36,7 +36,7 @@
   "panel": {
     "open": "Suttogás vagy kiabálás",
     "menu": "Suttogás és kiabálás céljai",
-    "manage": "Célok kezelése…",
+    "manage": "Célok kezelése",
     "none": "Még nincs cél",
     "indicatorWhisper": "Suttogsz: {{target}}",
     "indicatorShout": "Kiabálsz: {{target}}",

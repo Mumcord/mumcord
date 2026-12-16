@@ -1,7 +1,8 @@
 # Notification sounds
 
 Short, soft sounds for FR-1.27 (join/leave, self mute/deafen, new message, own voice join,
-channel switch, hang up, quit). No speech.
+channel switch, hang up, quit) and the activity sounds of FR-2.77 and #1115. Every event has a
+file of its own (#1116). No speech.
 
 There are two sound themes (#325), chosen in Settings > Sounds:
 
@@ -14,27 +15,36 @@ plays from the other.
 
 Format: 48 kHz, mono, 16-bit PCM. Peak about -18 dBFS.
 
-| File                            | Event                                                        |
-| ------------------------------- | ------------------------------------------------------------ |
-| user_joined.wav / user_left.wav | someone joins / leaves your channel                          |
-| mute.wav / unmute.wav           | you mute / unmute                                            |
-| deafen.wav / undeafen.wav       | you deafen / undeafen                                        |
-| message.wav                     | new message in a followed channel or private chat            |
-| mention.wav                     | someone mentions you (`@Name`); replaces message.wav (QA.41) |
-| voice_join.wav                  | you join a channel for voice (QA.23)                         |
-| channel_switch.wav              | you switch to another channel while in voice (#325)          |
-| hang_up.wav                     | you disconnect from a server (QA.19)                         |
-| quit.wav                        | you quit Mumcord while in a voice channel (#325)             |
-| kicked.wav                      | the server kicks you (#205)                                  |
-| banned.wav                      | the server bans you (#205)                                   |
+| File                                            | Event                                                        |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| user_joined.wav / user_left.wav                 | someone joins / leaves your channel                          |
+| mute.wav / unmute.wav                           | you mute / unmute                                            |
+| deafen.wav / undeafen.wav                       | you deafen / undeafen                                        |
+| message.wav                                     | new message in a followed channel or private chat            |
+| mention.wav                                     | someone mentions you (`@Name`); replaces message.wav (QA.41) |
+| voice_join.wav                                  | you join a channel for voice (QA.23)                         |
+| channel_switch.wav                              | you switch to another channel while in voice (#325)          |
+| hang_up.wav                                     | you disconnect from a server (QA.19)                         |
+| quit.wav                                        | you quit Mumcord while in a voice channel (#325)             |
+| kicked.wav                                      | the server kicks you (#205)                                  |
+| banned.wav                                      | the server bans you (#205)                                   |
+| party_started.wav                               | someone starts a watch party in your channel (FR-2.77)       |
+| party_joined.wav / party_left.wav               | someone joins / leaves the watch party                       |
+| share_started.wav / share_stopped.wav           | someone starts / stops a screen share in your channel        |
+| viewer_started.wav / viewer_stopped.wav         | someone starts / stops watching your screen share            |
+| camera_started.wav / camera_stopped.wav         | someone turns their camera on / off in your channel          |
+| own_camera_started.wav / own_camera_stopped.wav | you start / stop sharing your camera                         |
+| server_joined.wav / server_left.wav             | someone connects to / leaves the server (#1115)              |
+| plugin_activity.wav                             | someone starts a plugin activity (#1115)                     |
+| plugin_event.wav                                | a plugin pushed an event (#1115)                             |
 
-In both themes, voice_join.wav is also used for the party-started and share-started activity
-sounds, hang_up.wav for share stopped, user_joined.wav for party joined and viewer started, and
-user_left.wav for party left and viewer stopped.
+No two events share a file; a test in `sounds.rs` checks that, and that every file exists in both
+themes. Related events stay a family: arrivals and starts rise, departures and stops fall.
 
 ## Classic
 
-All classic sounds except kicked.wav and banned.wav are synthesized from scratch by
+All classic sounds except kicked.wav and banned.wav, including the activity and camera sounds of
+#1116, are synthesized from scratch by
 `classic/generate.py` (plain sine tones with a small second harmonic, fast attack, exponential
 decay; stdlib only). No third-party audio is used for them, so there is nothing to attribute.
 They are dedicated to the public domain under CC0 1.0. All stay under 500 ms. Regenerate them
@@ -81,3 +91,73 @@ The classic kicked.wav and banned.wav are not synthesized by `generate.py`:
   - user_left.wav: "Someone leaving", first 0.8 s of 1.48 s, 150 ms fade-out.
   - quit.wav: "Elegant device", leading silence removed, cut from 2 s to 750 ms (the rest was below
     -60 dBFS), 150 ms fade-out. The app waits for it at most 1.5 s on quit.
+
+### Activity and camera sounds (#1116)
+
+Every event that used to borrow another file got its own sound. Same source, licence and
+processing as above: ElevenLabs sound effects (`eleven_text_to_sound_v2`, prompt influence 0.8 or
+0.9), generated 2026-12-16, four takes per prompt; the take was picked by its measured pitch
+direction (starts and arrivals rise, stops and departures fall), length and loudness. Converted to
+48 kHz mono 16-bit PCM, leading silence removed, the tail cut where it falls below -50 dB, 3 ms
+fade-in, fade-out as listed, normalized to a -18 dBFS peak.
+
+| File                   | Prompt (shortened)                                                             | Take | Length, fade-out |
+| ---------------------- | ------------------------------------------------------------------------------ | ---- | ---------------- |
+| party_started.wav      | "a watch party starts, bright cheerful rising sparkling chime arpeggio"        | 3    | 750 ms, 150 ms   |
+| party_joined.wav       | "two soft warm marimba notes ascending, low note then higher note"             | 3    | 540 ms, 100 ms   |
+| party_left.wav         | "two soft warm marimba notes descending, high note then lower note"            | 4    | 700 ms, 150 ms   |
+| share_started.wav      | "screen sharing starts, soft rising airy whoosh ending in a glass chime"       | 2    | 460 ms, 60 ms    |
+| share_stopped.wav      | "screen sharing stops, soft falling airy whoosh ending in a muted chime"       | 1    | 660 ms, 150 ms   |
+| viewer_started.wav     | "two delicate glass ping notes ascending"                                      | 1    | 600 ms, 100 ms   |
+| viewer_stopped.wav     | "two delicate glass ping notes descending"                                     | 1    | 700 ms, 150 ms   |
+| camera_started.wav     | "someone turns their camera on, soft shutter click and a gentle rising tone"   | 1    | 305 ms, 40 ms    |
+| camera_stopped.wav     | "someone turns their camera off, soft shutter click and a gentle falling tone" | 1    | 240 ms, 40 ms    |
+| own_camera_started.wav | "camera turned on, a crisp soft lens click with a tiny rising blip"            | 3    | 400 ms, 40 ms    |
+| own_camera_stopped.wav | "camera turned off, a crisp soft lens cap click with a tiny falling blip"      | 3    | 295 ms, 40 ms    |
+| server_joined.wav      | "two very soft muted wooden tones ascending, quiet subtle"                     | 1    | 700 ms, 150 ms   |
+| server_left.wav        | "two very soft muted wooden tones descending, quiet subtle"                    | 4    | 590 ms, 100 ms   |
+| plugin_activity.wav    | "an activity starts, playful rising three-note kalimba arpeggio"               | 3    | 650 ms, 150 ms   |
+| plugin_event.wav       | "an app event, a single gentle kalimba pluck with a soft sparkle"              | 3    | 650 ms, 150 ms   |
+
+Loudness: like the other rich sounds, every file peaks at -18 dBFS; the RMS of the audible part
+(10 ms frames above -50 dBFS) lies between -27 and -36 dBFS, the range of the existing rich sounds.
+
+## Sound packs: Retro Arcade, Calm and Lo-fi
+
+Mumcord ships three sound packs in the `.mcsounds` format of FR-1.27b (#1113), in `packs/`:
+
+- `retro-arcade.mcsounds` ("Retro Arcade"): 8-bit square, pulse and triangle waves, NES-style
+  noise and short arpeggios. Joins and starts rise, leaves and stops fall, mute/deafen step down
+  and unmute/undeafen step up, the mention is a bright double "coin" pickup, kicked is a harsh
+  noise hit with a falling buzz and banned three heavier falling hits ending low (about 1 s).
+- `calm.mcsounds` ("Calm"): soft sine, bell and marimba-like tones (sine partials with
+  exponential decay) with a 25 ms rounded attack and no sharp transients, for long sessions.
+  Same rising/falling logic, gentler.
+- `lo-fi.mcsounds` ("Lo-fi"): lo-fi hip-hop / chillhop. A warm electric piano (FM with a quickly
+  fading bright "tine" strike over a soft sine body), a palm-muted guitar pluck (Karplus-Strong
+  string) and a vibraphone with a gentle tremolo, playing short maj7, min7 and 9th arpeggios
+  through a gentle low-pass. A slight tape wow and flutter bends the pitch, and a very quiet,
+  sparse vinyl crackle (fixed seed, no hiss) sits underneath, about 30 to 45 dB below the notes.
+  Electric piano for people and voice, muted guitar for mute, deafen and the camera, vibraphone
+  for messages and the watch party. Same rising/falling logic; the mention is a high vibraphone
+  run over an electric-piano 9th, kicked is a soft kick drum under a dark falling minor line and
+  banned two kicks, a slower, lower fall and a long low chord (about 1.4 s).
+
+Each pack is a zip with `manifest.json` and one 48 kHz mono 16-bit WAV per sound for all 29
+sounds. All three are synthesized from scratch by `packs/generate.py` (stdlib only, no third-party
+audio), so there is nothing to attribute; they are dedicated to the public domain under CC0 1.0,
+like the classic sounds. Regenerate them with `python3 packs/generate.py`; it writes all three
+packs next to itself. The output is byte-for-byte reproducible (fixed zip dates, permissions
+and entry order).
+
+Loudness: every sound peaks at -18 dBFS like the built-in themes, and the loudest 100 ms stay
+under the app's cap of -22 dBFS RMS (the script fails if a sound does not), so the app never turns
+them down.
+
+| Pack         | Loudest 100 ms RMS (median) | Audible RMS (median)        | Length         |
+| ------------ | --------------------------- | --------------------------- | -------------- |
+| Retro Arcade | -31.1 to -25.6 dBFS (-27.9) | -32.0 to -26.3 dBFS (-29.1) | 0.14 to 1.04 s |
+| Calm         | -28.6 to -26.1 dBFS (-26.8) | -31.5 to -29.1 dBFS (-30.0) | 0.41 to 1.44 s |
+| Lo-fi        | -31.1 to -25.4 dBFS (-27.2) | -34.6 to -30.1 dBFS (-31.3) | 0.37 to 1.43 s |
+
+Audible RMS is measured like for the rich sounds: 10 ms frames above -50 dBFS.

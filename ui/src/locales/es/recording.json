@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Iniciar grabación",
-    "startWithKey": "Iniciar grabación ({{key}})"
-  },
   "menu": {
-    "start": "Iniciar grabación…",
+    "start": "Iniciar grabación",
     "startHint": "Archivo mezclado o un archivo por persona",
     "stop": "Detener grabación"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Carpeta",
-    "browse": "Examinar…",
+    "browse": "Examinar",
     "choose": "Elige la carpeta de grabaciones",
     "useDefault": "Usar la carpeta predeterminada"
   },

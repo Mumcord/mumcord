@@ -15,7 +15,7 @@ use mumcord_engine::files::sender::{ChipError as EngineChipError, ChipState as E
 use mumcord_engine::files::share::EndReason as EngineEnd;
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Manager, Runtime, State, WebviewWindow};
 use tauri_specta::Event;
 
 use super::chat::ChatMessage;
@@ -424,7 +424,7 @@ impl From<ChipView> for FileChip {
     }
 }
 
-fn downloads_dir(app: &AppHandle) -> ApiResult<PathBuf> {
+fn downloads_dir<R: Runtime>(app: &AppHandle<R>) -> ApiResult<PathBuf> {
     let paths = app.path();
     downloads_or_home(paths.download_dir().ok(), paths.home_dir().ok())
         .ok_or_else(|| ApiError::new(ErrorCode::Io, "no Downloads folder"))
@@ -470,7 +470,6 @@ pub(crate) fn reveal_file(path: &Path) -> ApiResult<()> {
 /// Why file sharing is unavailable on the server, or `null` when it works (FR-7.9). The
 /// paperclip button's disabled state and tooltip.
 #[tauri::command]
-#[specta::specta]
 pub fn files_availability(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -486,7 +485,6 @@ pub fn files_availability(
 /// dropped onto the window or picked with `files_pick` is accepted, once; any other path fails
 /// with `notFound`, so a script in the page cannot attach files the user never chose.
 #[tauri::command]
-#[specta::specta]
 pub fn files_chip_add(
     engine: State<'_, Engine>,
     dropped: State<'_, DroppedFiles>,
@@ -512,23 +510,26 @@ fn ensure_attachable(dropped: &DroppedFiles, path: &Path, now: Instant) -> ApiRe
 /// empty when the user cancelled. Each may then be added once with `files_chip_add`. Paths that
 /// are not valid UTF-8 are skipped: the UI could not hand them back unchanged.
 #[tauri::command]
-#[specta::specta]
 pub async fn files_pick(
     window: WebviewWindow,
     dropped: State<'_, DroppedFiles>,
     title: String,
 ) -> ApiResult<Vec<String>> {
     let paths = file_dialog::pick_files(&window, &title).await?;
-    dropped.allow_attach(&paths, Instant::now());
-    Ok(paths
+    Ok(allow_picked(&dropped, paths, Instant::now()))
+}
+
+/// Lets each picked path be attached once and hands back those the UI can pass back unchanged.
+fn allow_picked(dropped: &DroppedFiles, paths: Vec<PathBuf>, now: Instant) -> Vec<String> {
+    dropped.allow_attach(&paths, now);
+    paths
         .into_iter()
         .filter_map(|path| path.into_os_string().into_string().ok())
-        .collect())
+        .collect()
 }
 
 /// Takes a chip out of the tray (and drops its zip).
 #[tauri::command]
-#[specta::specta]
 pub fn files_chip_remove(engine: State<'_, Engine>, chip_id: u32) {
     engine.files_chip_remove(chip_id.into());
 }
@@ -537,7 +538,6 @@ pub fn files_chip_remove(engine: State<'_, Engine>, chip_id: u32) {
 /// messages. A chip the server refused stays in the tray as failed. Errors: `invalidInput`
 /// above 10 chips, `permissionDenied` when file sharing is unavailable.
 #[tauri::command]
-#[specta::specta]
 pub async fn files_send(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -556,14 +556,12 @@ pub async fn files_send(
 
 /// Ends an own share ("Stop sharing", FR-7.16).
 #[tauri::command]
-#[specta::specta]
 pub fn files_stop(engine: State<'_, Engine>, share_id: String) {
     engine.files_stop(&share_id);
 }
 
 /// The current card of a share, or `null` when unknown.
 #[tauri::command]
-#[specta::specta]
 pub fn files_card(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -577,30 +575,39 @@ pub fn files_card(
 /// Starts the download of a card after the user confirmed it (FR-7.22); also used by Retry.
 /// Returns once the request is on its way; the card reports progress as `fileCardChanged`.
 #[tauri::command]
-#[specta::specta]
 pub fn files_download(
     app: AppHandle,
     engine: State<'_, Engine>,
     server_id: ServerId,
     share_id: String,
 ) -> ApiResult<()> {
-    let downloads = downloads_dir(&app)?;
-    Ok(engine.files_download(to_engine_server_id(server_id), &share_id, &downloads)?)
+    download(&app, &engine, server_id, &share_id)
+}
+
+fn download<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    server_id: ServerId,
+    share_id: &str,
+) -> ApiResult<()> {
+    let downloads = downloads_dir(app)?;
+    Ok(engine.files_download(to_engine_server_id(server_id), share_id, &downloads)?)
 }
 
 /// Cancels a running download of the card.
 #[tauri::command]
-#[specta::specta]
 pub fn files_cancel(engine: State<'_, Engine>, server_id: ServerId, share_id: String) {
     engine.files_cancel(to_engine_server_id(server_id), &share_id);
 }
 
 /// The folder downloads are saved to: the setting, else `Mumcord` inside the system Downloads folder.
 #[tauri::command]
-#[specta::specta]
 pub fn files_save_folder(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<String> {
-    let downloads = downloads_dir(&app)?;
-    Ok(path_text(&engine.files_save_folder(&downloads)))
+    Ok(path_text(&save_folder(&app, &engine)?))
+}
+
+fn save_folder<R: Runtime>(app: &AppHandle<R>, engine: &Engine) -> ApiResult<PathBuf> {
+    Ok(engine.files_save_folder(&downloads_dir(app)?))
 }
 
 /// Opens the system folder picker and makes the chosen folder the download folder; returns it,
@@ -608,29 +615,32 @@ pub fn files_save_folder(app: AppHandle, engine: State<'_, Engine>) -> ApiResult
 /// `settings_update` keeps the stored value, so a script in the page cannot point downloads at
 /// an autostart folder.
 #[tauri::command]
-#[specta::specta]
 pub async fn files_save_folder_choose(
     app: AppHandle,
     window: WebviewWindow,
     engine: State<'_, Engine>,
     title: String,
 ) -> ApiResult<Option<String>> {
-    let current = engine.files_save_folder(&downloads_dir(&app)?);
+    let current = save_folder(&app, &engine)?;
     let Some(folder) = file_dialog::pick_folder(&window, &title, &current).await? else {
         return Ok(None);
     };
-    let folder = path_text(&folder);
+    Ok(Some(store_save_folder(&engine, &folder).await?))
+}
+
+/// Keeps the chosen folder for the next downloads and returns it as the UI shows it.
+async fn store_save_folder(engine: &Engine, folder: &Path) -> ApiResult<String> {
+    let folder = path_text(folder);
     let mut settings = engine.settings()?;
     settings.files_save_folder = Some(folder.clone());
     engine.update_settings(settings).await?;
-    Ok(Some(folder))
+    Ok(folder)
 }
 
 /// Opens a downloaded file with the system's default program (FR-7.29). The saved file keeps
 /// its mark-of-the-web, so the system still warns about it. Errors: `notFound` with "The file is
 /// no longer in {folder}" when it was moved or deleted.
 #[tauri::command]
-#[specta::specta]
 pub fn files_open(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -642,7 +652,6 @@ pub fn files_open(
 
 /// Shows a downloaded file in the system's file manager (FR-7.29). Same errors as `files_open`.
 #[tauri::command]
-#[specta::specta]
 pub fn files_open_folder(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -655,6 +664,7 @@ pub fn files_open_folder(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
     use mumcord_engine::peer::RelayUnavailable as EngineRelay;
     use mumcord_engine::store::{FilesMaxSize as StoreMax, P2pMode as StoreMode};
 
@@ -802,5 +812,158 @@ mod tests {
             state: EngineChipState::Ready,
         });
         assert_eq!((chip.id, chip.size), (7, None));
+    }
+
+    #[test]
+    fn the_remaining_reasons_and_states_map() {
+        let block = DownloadBlock::from(EngineBlock::Unavailable(EngineUnavailable::NoRelay));
+        assert_eq!(json(&block)["reason"]["kind"], "noRelay");
+        assert_eq!(
+            json(&DownloadBlock::from(EngineBlock::ReceiveOff))["kind"],
+            "receiveOff"
+        );
+        let large = DownloadBlock::from(EngineBlock::TooLarge(StoreMax::M100));
+        assert_eq!(json(&large)["kind"], "tooLarge");
+        for (engine, reason) in [
+            (EngineGone::SenderOffline, "senderOffline"),
+            (EngineGone::Expired, "expired"),
+        ] {
+            let state = FileCardState::from(CardState::Unavailable(engine));
+            assert_eq!(json(&state)["reason"], reason);
+        }
+        for (engine, kind) in [
+            (CardState::Available, "available"),
+            (CardState::Requested, "requested"),
+            (CardState::Checking, "checking"),
+            (CardState::Mismatch, "mismatch"),
+            (CardState::Cancelled, "cancelled"),
+        ] {
+            assert_eq!(json(&FileCardState::from(engine))["kind"], kind);
+        }
+        for (engine, reason) in [
+            (EngineEnd::Expired, ShareEndReason::Expired),
+            (EngineEnd::LeftServer, ShareEndReason::LeftServer),
+            (EngineEnd::Quit, ShareEndReason::Quit),
+            (EngineEnd::FileChanged, ShareEndReason::FileChanged),
+        ] {
+            assert_eq!(ShareEndReason::from(engine), reason);
+        }
+        let unreadable = ChipError::from(EngineChipError::Unreadable(PathBuf::from("/x/a")));
+        assert_eq!(json(&unreadable)["path"], "/x/a");
+        let other = ChipError::from(EngineChipError::Other("odd".into()));
+        assert_eq!(json(&other)["message"], "odd");
+        let checking = ChipState::from(EngineChipState::Checking { done: 2, total: 3 });
+        assert_eq!(json(&checking)["done"], 2);
+        assert_eq!(
+            json(&ChipState::from(EngineChipState::Sent))["kind"],
+            "sent"
+        );
+    }
+
+    #[test]
+    fn a_file_card_keeps_its_details_and_clamps_sizes() {
+        let card = FileCard::from(FileCardView {
+            share_id: "s1".into(),
+            name: "a.zip".into(),
+            size: u64::MAX,
+            mime: "application/zip".into(),
+            sha256: "ab".into(),
+            expires: 60,
+            sender_name: "Anna".into(),
+            own: true,
+            risky: true,
+            state: CardState::Available,
+            download_block: Some(EngineBlock::Own),
+            share: Some(OwnShareView {
+                ended: None,
+                downloaded_by: Vec::new(),
+                sending_to: None,
+                waiting: 0,
+            }),
+        });
+        assert_eq!(card.share_id, "s1");
+        assert_eq!(card.size, u32::MAX);
+        assert_eq!(card.expires, 60);
+        assert!(card.own && card.risky);
+        assert_eq!(json(&card)["downloadBlock"]["kind"], "own");
+        assert_eq!(card.share.map(|s| s.ended), Some(false));
+    }
+
+    #[test]
+    fn file_commands_without_a_connection() {
+        let t = TestApp::new();
+        assert!(files_availability(t.engine(), 9).is_some());
+        assert_eq!(files_card(t.engine(), 9, "s1".into()), None);
+        files_stop(t.engine(), "s1".into());
+        files_cancel(t.engine(), 9, "s1".into());
+        let sent = t.block_on(files_send(t.engine(), 9, 1, vec![1]));
+        assert!(sent.is_err());
+        let open = files_open(t.engine(), 9, "s1".into());
+        assert!(open.is_err());
+        let reveal = files_open_folder(t.engine(), 9, "s1".into());
+        assert!(reveal.is_err());
+    }
+
+    #[test]
+    fn a_chosen_save_folder_is_kept_for_the_next_downloads() {
+        let t = TestApp::new();
+        let downloads = PathBuf::from("/home/anna/Downloads");
+        let chosen = PathBuf::from("/data/incoming");
+        let stored = t
+            .block_on(store_save_folder(&t.engine(), &chosen))
+            .expect("store");
+        assert_eq!(stored, path_text(&chosen));
+        assert_eq!(t.engine().files_save_folder(&downloads), chosen);
+        let handle = t.app.handle();
+        assert_eq!(save_folder(handle, &t.engine()), Ok(chosen));
+    }
+
+    #[test]
+    fn downloads_go_to_mumcord_in_the_downloads_folder_by_default() {
+        let t = TestApp::new();
+        let handle = t.app.handle();
+        let downloads = downloads_dir(handle).expect("downloads folder");
+        assert_eq!(
+            save_folder(handle, &t.engine()),
+            Ok(downloads.join("Mumcord"))
+        );
+        let unknown = download(handle, &t.engine(), 9, "s1");
+        assert!(unknown.is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn picked_files_are_attachable_once_and_listed_when_utf8() {
+        use std::os::unix::ffi::OsStringExt;
+        let dropped = DroppedFiles::default();
+        let path = PathBuf::from("/home/me/notes.txt");
+        let odd = PathBuf::from(std::ffi::OsString::from_vec(b"/home/me/\xFF".to_vec()));
+        let now = Instant::now();
+        let listed = allow_picked(&dropped, vec![path.clone(), odd.clone()], now);
+        assert_eq!(listed, vec![path_text(&path)]);
+        assert!(ensure_attachable(&dropped, &path, now).is_ok());
+        assert!(ensure_attachable(&dropped, &path, now).is_err());
+        // Not listed, but still attachable: the UI simply cannot name it.
+        assert!(ensure_attachable(&dropped, &odd, now).is_ok());
+    }
+
+    #[test]
+    fn only_a_dropped_file_becomes_a_chip() {
+        let t = TestApp::new();
+        t.app.manage(DroppedFiles::default());
+        let dir = tempfile::tempdir().expect("test setup");
+        let path = dir.path().join("notes.txt");
+        std::fs::write(&path, b"hello").expect("test setup");
+        let text = path_text(&path);
+
+        let refused = files_chip_add(t.engine(), t.app.state(), text.clone());
+        assert_eq!(refused.err().map(|e| e.code), Some(ErrorCode::NotFound));
+
+        t.app
+            .state::<DroppedFiles>()
+            .allow_attach(std::slice::from_ref(&path), Instant::now());
+        let chip = files_chip_add(t.engine(), t.app.state(), text).expect("chip");
+        assert_eq!(chip.name, "notes.txt");
+        files_chip_remove(t.engine(), chip.id);
     }
 }

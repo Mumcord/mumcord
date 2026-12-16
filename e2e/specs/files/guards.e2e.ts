@@ -25,7 +25,7 @@ import { bot } from "../../helpers/bot.ts";
 import { composer, selectChannel } from "../../helpers/chat-ui.ts";
 import * as files from "../../helpers/files-ui.ts";
 import { runOk } from "../../helpers/run.ts";
-import { openSettingsGroup } from "../../helpers/settings-ui.ts";
+import { openSettingsGroup, type SettingsGroup } from "../../helpers/settings-ui.ts";
 import { addAndConnect, completeWizard, personRow } from "../../helpers/voice-ui.ts";
 
 const MB = 1024 * 1024;
@@ -71,9 +71,9 @@ async function expectPaperclip(reason: string | null): Promise<void> {
     });
 }
 
-/** Settings → Privacy & Connections, File sharing card. */
-async function fileSettings<T>(fn: () => Promise<T>): Promise<T> {
-  await openSettingsGroup("Privacy & Connections");
+/** Opens a settings group, runs `fn` and closes the settings again. */
+async function inSettings<T>(group: SettingsGroup, fn: () => Promise<T>): Promise<T> {
+  await openSettingsGroup(group);
   try {
     return await fn();
   } finally {
@@ -90,9 +90,12 @@ async function pickMaxSize(label: string): Promise<void> {
   await $(`//*[@role='option' and normalize-space(.)='${label}']`).click();
 }
 
+/** Settings → Sharing, File sharing card. */
+const fileSettings = <T>(fn: () => Promise<T>) => inSettings("Sharing", fn);
+
 /** Settings → Privacy & Connections: picks the peer-to-peer mode. */
 async function setMode(mode: "directRelay" | "relayOnly" | "directOnly"): Promise<void> {
-  await fileSettings(async () => {
+  await inSettings("Privacy & Connections", async () => {
     const radio = $(`fieldset.p2p-modes input[type='radio'][value='${mode}']`);
     await radio.waitForExist();
     await radio.parentElement().click();

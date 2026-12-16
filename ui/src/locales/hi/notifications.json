@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "नॉइज़ सप्रेशन बहुत धीमा है",
     "text": "अभी इस कंप्यूटर पर बहुत धीमा है। जब तक यह साथ नहीं दे पाता, “{{standard}}” इस्तेमाल हो रहा है।"
+  },
+  "event": {
+    "someone": "कोई",
+    "userJoined": "{{name}} आपके चैनल से जुड़ा",
+    "userLeft": "{{name}} ने आपका चैनल छोड़ा",
+    "voiceJoin": "आप {{channel}} से जुड़े",
+    "channelSwitch": "आप {{channel}} में गए",
+    "hangUp": "आपने कनेक्शन तोड़ा",
+    "partyJoined": "{{name}} आपकी वॉच पार्टी से जुड़ा",
+    "partyLeft": "{{name}} ने आपकी वॉच पार्टी छोड़ी",
+    "shareStopped": "{{name}} ने अपनी स्क्रीन शेयर करना बंद किया",
+    "viewerStarted": "{{name}} ने आपकी स्क्रीन शेयर देखना शुरू किया",
+    "viewerStopped": "{{name}} ने आपकी स्क्रीन शेयर देखना बंद किया",
+    "cameraStarted": "{{name}} ने अपना कैमरा चालू किया",
+    "cameraStopped": "{{name}} ने अपना कैमरा बंद किया",
+    "ownCameraStarted": "आपने अपना कैमरा शेयर करना शुरू किया",
+    "ownCameraStopped": "आपने अपना कैमरा शेयर करना बंद किया",
+    "kicked": "आपको सर्वर से किक किया गया",
+    "banned": "आपको सर्वर से बैन किया गया"
   }
 }

@@ -38,7 +38,8 @@
     "features": "Funkcije",
     "appearance": "Videz",
     "startup": "Zagon in posodobitve",
-    "summary": "Vse je pripravljeno"
+    "summary": "Vse je pripravljeno",
+    "helpImprove": "Pomagaj izboljšati"
   },
   "welcome": {
     "title": "Glasovni klepet, v katerem se počutiš",
@@ -66,7 +67,7 @@
     "import": "Uvozi obstoječo identiteto",
     "name": "Privzeto prikazno ime",
     "nameHint": "Uporabi se na strežnikih, ki te še ne poznajo. Spremeniš ga lahko za vsak strežnik posebej.",
-    "chooseFile": "Izberi datoteko …",
+    "chooseFile": "Izberi datoteko",
     "noFile": "Ni izbrane datoteke",
     "chosenFile": "Izbrana datoteka: {{file}}",
     "password": "Geslo datoteke",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Mikrofon se odpre, ko govoriš. Ničesar ni treba držati ali pritiskati.",
     "pushToTalkDesc": "Najboljše za hrupne prostore. Tipko izbereš sam.",
     "sensitivity": "Občutljivost",
-    "changeLater": "Vse to lahko pozneje spremeniš v razdelku Nastavitve → Glas in zvok."
+    "changeLater": "Vse to lahko pozneje spremeniš v razdelku Nastavitve → Mikrofon."
   },
   "style": {
     "title": "Koliko želiš deliti?",
@@ -247,7 +248,8 @@
       "features": "Izberi svoje dodatke",
       "appearance": "Izberi svoj videz",
       "startup": "Zagon Mumcorda",
-      "summary": "Preveri svoje izbire"
+      "summary": "Preveri svoje izbire",
+      "helpImprove": "Pomagaj izboljšati"
     },
     "hints": {
       "welcome": "Živjo, jaz sem Aaron! Popeljal te bom skozi nastavitev. Vzame le minuto.",
@@ -261,7 +263,46 @@
       "features": "Vklopi samo dodatke, ki so ti všeč. Vsaka kartica pove, kdo jo vidi.",
       "appearance": "Svetlo, temno ali kot tvoj sistem: tukaj izberi svoj videz.",
       "startup": "Izberi, kako se Mumcord zažene, ko se prijaviš v računalnik.",
-      "summary": "Vse je pripravljeno! Tukaj preveri svoje izbire; Uredi te vrne na kateri koli korak."
+      "summary": "Vse je pripravljeno! Tukaj preveri svoje izbire; Uredi te vrne na kateri koli korak.",
+      "helpImprove": "Tvoja odločitev: deli nekaj preprostih števil z ekipo ali pusti obe možnosti izklopljeni."
     }
+  },
+  "helpImprove": {
+    "title": "Pomagaj izboljšati Mumcord",
+    "subtitle": "Mumcord izdeluje majhna ekipa. Nekaj preprostih števil iz tvoje aplikacije nam pove, katere sisteme moramo še naprej podpirati in kje se zatika pri glasu ali povezavah. Odločitev je tvoja: obe možnosti sta privzeto izklopljeni.",
+    "canShare": "Kaj lahko deliš",
+    "installWhen": "Pošlje se enkrat, ko namestiš ali posodobiš Mumcord.",
+    "installItems": {
+      "version": "Različica Mumcord",
+      "system": "Operacijski sistem in vrsta procesorja",
+      "kind": "Nova namestitev ali posodobitev s katere različice"
+    },
+    "installKept": "Hrani se 1 leto",
+    "noId": "Brez ID-ja namestitve",
+    "installWhy": "Pokaže nam, katere različice in sisteme moramo podpirati.",
+    "metricsWhen": "Pošilja se občasno med delovanjem Mumcord.",
+    "metricsItems": {
+      "system": "Sistem: različica, izdaja ali distribucija operacijskega sistema, procesor, RAM, grafična kartica",
+      "voice": "Zakasnitev glasu, izguba paketov in medpomnilnik jitterja kot števila",
+      "connections": "Povezave: trajanje, ponovna povezovanja, kode napak, različici mumpeer in mumbot na strežniku",
+      "shares": "Deljenje zaslona in kamere: kodek, ločljivost, hitrost sličic, kodirnik, izpuščene sličice"
+    },
+    "metricsKept": "Hrani se 3 mesece",
+    "hardware": "Model procesorja in grafične kartice, zaokrožen RAM",
+    "metricsWhy": "Pomaga nam najti in odpraviti težave z zvokom in povezavo.",
+    "neverSent": "Nikoli se ne pošlje",
+    "never": {
+      "names": "Tvoje ime ali ime koga drugega",
+      "servers": "Naslovi strežnikov",
+      "chat": "Sporočila v klepetu",
+      "media": "Zvok, slike ali video",
+      "certificates": "Zgoščene vrednosti certifikatov (tvoja identiteta)",
+      "plugins": "Karkoli o vtičnikih"
+    },
+    "goodToKnow": "Dobro je vedeti",
+    "noSlowdown": "Pošiljanje Mumcorda nikoli ne upočasni. Če naša storitev ni dosegljiva, se podatki preprosto zavržejo.",
+    "changeLater": "To lahko kadar koli spremeniš v Nastavitve → Zasebnost in povezave.",
+    "turnOn": "Vklopi in nadaljuj",
+    "continueWithout": "Nadaljuj brez"
   }
 }

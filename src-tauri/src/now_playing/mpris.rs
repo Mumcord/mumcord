@@ -71,13 +71,7 @@ impl Reader {
 async fn current(connection: &Connection) -> zbus::Result<(Vec<String>, Option<LocalTrack>)> {
     let names = DBusProxy::new(connection).await?.list_names().await?;
     let mut players = Vec::new();
-    let mut found: Vec<String> = names
-        .iter()
-        .map(|n| n.as_str())
-        .filter(|n| n.starts_with(PREFIX))
-        .map(|n| n.trim_start_matches(PREFIX).to_owned())
-        .collect();
-    found.sort();
+    let found = player_names(names.iter().map(|n| n.as_str()));
     for name in names.iter().map(|n| n.as_str()) {
         if !name.starts_with(PREFIX) {
             continue;
@@ -93,6 +87,16 @@ async fn current(connection: &Connection) -> zbus::Result<(Vec<String>, Option<L
         }
     }
     Ok((found, pick(players)))
+}
+
+/// The MPRIS players among the bus names, without the common prefix, sorted.
+fn player_names<'a>(bus_names: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut found: Vec<String> = bus_names
+        .filter(|n| n.starts_with(PREFIX))
+        .map(|n| n.trim_start_matches(PREFIX).to_owned())
+        .collect();
+    found.sort();
+    found
 }
 
 async fn properties(
@@ -351,6 +355,42 @@ mod tests {
             Some("song".into())
         );
         assert_eq!(pick_title(vec![]), None);
+    }
+
+    #[test]
+    fn only_mpris_bus_names_are_players() {
+        let names = [
+            "org.freedesktop.DBus",
+            "org.mpris.MediaPlayer2.vlc",
+            ":1.42",
+            "org.mpris.MediaPlayer2.firefox.instance_1_7",
+        ];
+        assert_eq!(
+            player_names(names.into_iter()),
+            ["firefox.instance_1_7", "vlc"]
+        );
+    }
+
+    #[test]
+    fn every_integer_type_counts_as_microseconds() {
+        assert_eq!(micros_as_ms(&Variant::from(5_000_i32)), Some(5));
+        assert_eq!(micros_as_ms(&Variant::from(7_000_u32)), Some(7));
+        assert_eq!(micros_as_ms(&Variant::from(9_999.0_f64)), Some(9));
+        assert_eq!(micros_as_ms(&Variant::from(f64::NAN)), None);
+        assert_eq!(micros_as_ms(&Variant::from("1000")), None);
+        assert_eq!(text(&Variant::from(1_u32)), None);
+        assert_eq!(text(&Variant::from("  ")), None);
+    }
+
+    #[test]
+    fn metadata_must_be_a_dictionary_with_text_keys() {
+        let mut props = player("Playing", spotify_metadata(), 0);
+        props.insert("Metadata".to_owned(), owned(Variant::from("Song")));
+        assert!(parse_player(&props).is_none());
+
+        let numbered = HashMap::from([(1_u32, Variant::from("Song"))]);
+        props.insert("Metadata".to_owned(), owned(Variant::from(numbered)));
+        assert!(parse_player(&props).is_none(), "no key names the title");
     }
 
     /// Manual check against the players on this machine's session bus:

@@ -227,7 +227,6 @@ impl From<ServerInput> for ServerFields {
 
 /// Saved servers in server-bar order.
 #[tauri::command]
-#[specta::specta]
 pub async fn servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<SavedServer>> {
     Ok(engine
         .servers()
@@ -239,7 +238,6 @@ pub async fn servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<SavedServe
 
 /// One-shot login probe for the add/edit dialog: ping, server version and certificate state.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_test_connection(
     engine: State<'_, Engine>,
     input: ServerTestInput,
@@ -249,13 +247,11 @@ pub async fn server_test_connection(
 
 /// Adds a server at the end of the server bar.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_add(engine: State<'_, Engine>, input: ServerInput) -> ApiResult<SavedServer> {
     Ok(engine.server_add(input.into()).await?.into())
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn server_update(
     engine: State<'_, Engine>,
     id: ServerId,
@@ -269,7 +265,6 @@ pub async fn server_update(
 
 /// Removes the server with its password, trust decision, follows and history.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_remove(engine: State<'_, Engine>, id: ServerId) -> ApiResult<()> {
     Ok(engine.server_remove(to_engine_server_id(id)).await?)
 }
@@ -277,7 +272,6 @@ pub async fn server_remove(engine: State<'_, Engine>, id: ServerId) -> ApiResult
 /// Marks the server "Always connect at start" (FR-2.7). Errors: `serverLimitReached` when
 /// more servers would be marked than `maxConnectedServers` allows.
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_always_connect(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -291,7 +285,6 @@ pub async fn server_set_always_connect(
 
 /// Mutes or unmutes all notifications of the server, mentions included (FR-2.10).
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_notifications_muted(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -305,7 +298,6 @@ pub async fn server_set_notifications_muted(
 
 /// Turns `@all` and `@channel` mentions on the server off or back on (issue #70).
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_group_mentions_muted(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -319,7 +311,6 @@ pub async fn server_set_group_mentions_muted(
 
 /// Sets the P2P mode of the server; `null` goes back to the global setting (spec 04, FR-4.2).
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_p2p_mode_override(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -335,7 +326,6 @@ pub async fn server_set_p2p_mode_override(
 
 /// Sets the theme shown with the server; `null` goes back to the app theme (FR-2.17).
 #[tauri::command]
-#[specta::specta]
 pub async fn server_set_theme(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -349,7 +339,6 @@ pub async fn server_set_theme(
 
 /// Sets the server-bar order; `ids` must contain every saved server exactly once.
 #[tauri::command]
-#[specta::specta]
 pub fn servers_reorder(engine: State<'_, Engine>, ids: Vec<ServerId>) -> ApiResult<()> {
     let ids: Vec<_> = ids.into_iter().map(to_engine_server_id).collect();
     Ok(engine.servers_reorder(&ids)?)
@@ -357,7 +346,6 @@ pub fn servers_reorder(engine: State<'_, Engine>, ids: Vec<ServerId>) -> ApiResu
 
 /// Parses a pasted `mumble://` link; fails with `invalidInput` if malformed.
 #[tauri::command]
-#[specta::specta]
 pub fn parse_mumble_link(url: String) -> ApiResult<MumbleLink> {
     parse_link(&url)
 }
@@ -417,6 +405,73 @@ fn percent_decode(s: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
+
+    fn input(label: &str, password: PasswordUpdate) -> ServerInput {
+        ServerInput {
+            label: label.into(),
+            address: "voice.example.org".into(),
+            port: DEFAULT_PORT,
+            username: "Anna".into(),
+            password,
+        }
+    }
+
+    #[test]
+    fn saved_servers_round_trip_through_the_commands() {
+        let t = TestApp::new();
+        let a = t
+            .block_on(server_add(t.engine(), input("A", PasswordUpdate::Keep)))
+            .expect("add a");
+        let b = t
+            .block_on(server_add(
+                t.engine(),
+                input("B", PasswordUpdate::Set { value: "pw".into() }),
+            ))
+            .expect("add b");
+        assert!(!a.has_password);
+        assert!(b.has_password);
+
+        let renamed = t
+            .block_on(server_update(
+                t.engine(),
+                a.id,
+                input("A2", PasswordUpdate::Keep),
+            ))
+            .expect("update");
+        assert_eq!(renamed.label, "A2");
+
+        servers_reorder(t.engine(), vec![b.id, a.id]).expect("reorder");
+        let labels: Vec<String> = t
+            .block_on(servers_list(t.engine()))
+            .expect("list")
+            .into_iter()
+            .map(|s| s.label)
+            .collect();
+        assert_eq!(labels, ["B", "A2"]);
+
+        let muted = t
+            .block_on(server_set_notifications_muted(t.engine(), b.id, true))
+            .expect("mute");
+        assert!(muted.notifications_muted);
+        let group = t
+            .block_on(server_set_group_mentions_muted(t.engine(), b.id, true))
+            .expect("group mute");
+        assert!(group.group_mentions_muted);
+        let always = t
+            .block_on(server_set_always_connect(t.engine(), b.id, true))
+            .expect("always connect");
+        assert!(always.always_connect_at_start);
+        let themed = t
+            .block_on(server_set_theme(t.engine(), b.id, Some("dark".into())))
+            .expect("theme");
+        assert_eq!(themed.theme_id.as_deref(), Some("dark"));
+
+        t.block_on(server_remove(t.engine(), a.id)).expect("remove");
+        let left = t.block_on(servers_list(t.engine())).expect("list");
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].id, b.id);
+    }
 
     #[test]
     fn parses_full_link() {
@@ -462,5 +517,105 @@ mod tests {
             assert_eq!(err.code, ErrorCode::InvalidInput, "{bad}");
         }
         assert!(parse_link("mumble://example.org/%ZZ").is_err());
+        assert_eq!(
+            parse_mumble_link("mumble://example.org".into())
+                .expect("valid")
+                .address,
+            "example.org"
+        );
+    }
+
+    #[test]
+    fn certificate_states_map_one_to_one() {
+        use mumcord_engine::CertificateState as C;
+        assert_eq!(
+            CertificateState::from(C::Trusted),
+            CertificateState::Trusted
+        );
+        assert_eq!(
+            CertificateState::from(C::Unknown),
+            CertificateState::Unknown
+        );
+        assert_eq!(
+            CertificateState::from(C::Changed),
+            CertificateState::Changed
+        );
+        let test = TestConnection::from(TestConnectionView {
+            ping_ms: 12,
+            version: "1.5.0".into(),
+            fingerprint: "ab:cd".into(),
+            certificate: C::Changed,
+        });
+        assert_eq!(test.certificate, CertificateState::Changed);
+        assert_eq!((test.ping_ms, test.version.as_str()), (12, "1.5.0"));
+    }
+
+    #[test]
+    fn unknown_servers_are_not_found_and_a_password_can_be_cleared() {
+        let t = TestApp::new();
+        let not_found = |e: ApiError| e.code;
+        let missing = 99;
+        assert_eq!(
+            not_found(
+                t.block_on(server_update(
+                    t.engine(),
+                    missing,
+                    input("X", PasswordUpdate::Keep)
+                ))
+                .expect_err("unknown")
+            ),
+            ErrorCode::NotFound
+        );
+        for result in [
+            t.block_on(server_set_always_connect(t.engine(), missing, true)),
+            t.block_on(server_set_notifications_muted(t.engine(), missing, true)),
+            t.block_on(server_set_group_mentions_muted(t.engine(), missing, true)),
+            t.block_on(server_set_theme(t.engine(), missing, None)),
+        ] {
+            assert_eq!(not_found(result.expect_err("unknown")), ErrorCode::NotFound);
+        }
+        assert!(servers_reorder(t.engine(), vec![missing]).is_err());
+
+        let saved = t
+            .block_on(server_add(
+                t.engine(),
+                input("A", PasswordUpdate::Set { value: "pw".into() }),
+            ))
+            .expect("add");
+        assert!(saved.has_password);
+        let cleared = t
+            .block_on(server_update(
+                t.engine(),
+                saved.id,
+                input("A", PasswordUpdate::Clear),
+            ))
+            .expect("clear");
+        assert!(!cleared.has_password);
+    }
+
+    #[test]
+    fn a_test_connection_to_a_closed_port_reports_unreachable() {
+        let t = TestApp::new();
+        t.block_on(t.engine().identity_create("Anna".into(), None))
+            .expect("identity");
+        // A port nobody listens on: bind it, then let it go.
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .and_then(|l| l.local_addr())
+            .expect("free port")
+            .port();
+        let error = t
+            .block_on(server_test_connection(
+                t.engine(),
+                ServerTestInput {
+                    address: "127.0.0.1".into(),
+                    port,
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                    server_id: None,
+                    identity_id: None,
+                },
+            ))
+            .expect_err("nobody listens");
+        assert_eq!(error.code, ErrorCode::ServerUnreachable);
     }
 }

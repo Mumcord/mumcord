@@ -29,6 +29,8 @@
 //! whether it is buffering, so the party can show each person as in sync, buffering or behind.
 //! Version 1 clients drop messages they cannot read and ignore unknown fields.
 
+#[cfg(test)]
+mod engine_tests;
 mod playlist;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -172,10 +174,11 @@ enum Msg {
         #[serde(default)]
         hist: Vec<HistoryItem>,
     },
-    /// The sender went back to the already played entry `id` (version 3, issue #163).
+    /// The sender went back to the already played entry `id` (version 3, issue #163). The video
+    /// is `video`, not `v`: a `v` here clashes with the message version beside it (issue #1127).
     Prev {
         id: u32,
-        v: String,
+        video: String,
     },
     /// Playlist edits, bundled (version 2).
     Pl {
@@ -358,7 +361,7 @@ impl Party {
         self.advance(item.id, item.v.clone(), None);
         Some(Msg::Prev {
             id: item.id,
-            v: item.v.clone(),
+            video: item.v.clone(),
         })
     }
 
@@ -700,16 +703,16 @@ pub(crate) fn on_plugin_data(state: &ServerParties, ctx: &SessionCtx, data: &Plu
             }
             _ => false,
         },
-        Msg::Prev { id, v } => match servers.get_mut(&ctx.server_id) {
+        Msg::Prev { id, video } => match servers.get_mut(&ctx.server_id) {
             // Going back only works for a video this client already has in its past, so a forged
             // or out-of-order message changes nothing.
             Some(party)
                 if party.participants.contains(&sender)
-                    && valid_video_id(&v)
+                    && valid_video_id(&video)
                     && party.history.iter().any(|h| h.id == id) =>
             {
                 party.history.retain(|h| h.id != id);
-                party.advance(id, v, None);
+                party.advance(id, video, None);
                 true
             }
             _ => false,
@@ -1211,9 +1214,32 @@ mod tests {
             Msg::Join,
             Msg::Leave,
             Msg::Cmd {
+                cmd: WatchCommand::Play {
+                    position_ms: u32::MAX,
+                },
+            },
+            Msg::Cmd {
+                cmd: WatchCommand::Pause {
+                    position_ms: u32::MAX,
+                },
+            },
+            Msg::Cmd {
                 cmd: WatchCommand::Seek {
                     position_ms: 61_000,
                 },
+            },
+            Msg::Prev {
+                id: u32::MAX,
+                video: "dQw4w9WgXcQ".into(),
+            },
+            Msg::Pl {
+                ops: vec![Op::Add {
+                    id: u32::MAX,
+                    v: "dQw4w9WgXcQ".into(),
+                    k: -0.123_456_789_012_345_6,
+                    c: u32::MAX,
+                    by: Some(u32::MAX),
+                }],
             },
             Msg::State {
                 video: "dQw4w9WgXcQ".into(),
@@ -1284,6 +1310,14 @@ mod tests {
             std::str::from_utf8(&data).expect("utf-8"),
             r#"{"v":3,"t":"pl","ops":[{"o":"add","id":7,"v":"dQw4w9WgXcQ","k":1.5,"c":3}]}"#
         );
+        let data = encode(Msg::Prev {
+            id: 7,
+            video: "dQw4w9WgXcQ".into(),
+        });
+        assert_eq!(
+            std::str::from_utf8(&data).expect("utf-8"),
+            r#"{"v":3,"t":"prev","id":7,"video":"dQw4w9WgXcQ"}"#
+        );
     }
 
     #[test]
@@ -1304,7 +1338,7 @@ mod tests {
             party.previous(),
             Some(Msg::Prev {
                 id: 0,
-                v: "dQw4w9WgXcQ".into(),
+                video: "dQw4w9WgXcQ".into(),
             })
         );
         assert_eq!(party.view().current_entry, 0);

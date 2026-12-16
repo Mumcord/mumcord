@@ -38,7 +38,8 @@
     "features": "Gnéithe",
     "appearance": "Cuma",
     "startup": "Tosú agus nuashonruithe",
-    "summary": "Réidh"
+    "summary": "Réidh",
+    "helpImprove": "Cabhraigh"
   },
   "welcome": {
     "title": "Comhrá gutha a mhothaíonn cosúil le",
@@ -66,7 +67,7 @@
     "import": "Iompórtáil aitheantas atá ann cheana",
     "name": "Ainm taispeána réamhshocraithe",
     "nameHint": "Úsáidtear é ar fhreastalaithe nach n-aithníonn thú go fóill. Is féidir leat é a athrú do gach freastalaí.",
-    "chooseFile": "Roghnaigh comhad…",
+    "chooseFile": "Roghnaigh comhad",
     "noFile": "Gan comhad roghnaithe",
     "chosenFile": "Comhad roghnaithe: {{file}}",
     "password": "Pasfhocal an chomhaid",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Osclaíonn do mhicreafón nuair a labhraíonn tú. Níl aon rud le coinneáil ná le brú.",
     "pushToTalkDesc": "Is fearr do sheomraí glórmhara. Roghnaíonn tú an eochair.",
     "sensitivity": "Íogaireacht",
-    "changeLater": "Is féidir leat é seo go léir a athrú níos déanaí i Socruithe → Guth agus fuaim."
+    "changeLater": "Is féidir leat é seo go léir a athrú níos déanaí i Socruithe → Micreafón."
   },
   "style": {
     "title": "Cé mhéad atá tú ag iarraidh a chomhroinnt?",
@@ -247,7 +248,8 @@
       "features": "Roghnaigh na gnéithe breise",
       "appearance": "Roghnaigh do chuma",
       "startup": "Mumcord a thosú",
-      "summary": "Seiceáil do roghanna"
+      "summary": "Seiceáil do roghanna",
+      "helpImprove": "Cabhraigh"
     },
     "hints": {
       "welcome": "Dia duit, is mise Aaron! Taispeánfaidh mé duit conas an socrú a dhéanamh. Ní thógann sé ach nóiméad.",
@@ -261,7 +263,46 @@
       "features": "Ná cas air ach na gnéithe breise is maith leat. Insíonn gach cárta cé a fheiceann é.",
       "appearance": "Geal, dorcha nó de réir do chórais: roghnaigh do chuma anseo.",
       "startup": "Roghnaigh conas a thosaíonn Mumcord nuair a logálann tú isteach ar do ríomhaire.",
-      "summary": "Réidh! Seiceáil do roghanna anseo; tugann Cuir in eagar ar ais tú chuig aon chéim."
+      "summary": "Réidh! Seiceáil do roghanna anseo; tugann Cuir in eagar ar ais tú chuig aon chéim.",
+      "helpImprove": "Do rogha féin: roinn cúpla uimhir shimplí leis an bhfoireann, nó fág an dá cheann as."
     }
+  },
+  "helpImprove": {
+    "title": "Cabhraigh le Mumcord a fheabhsú",
+    "subtitle": "Is foireann bheag a dhéanann Mumcord. Insíonn cúpla uimhir shimplí ó d’aip dúinn cé na córais atá le tacú leo i gcónaí agus cá n-éiríonn le guth nó ceangail dul in olcas. Is leatsa an rogha: tá an dá cheann as mura gcasann tú orthu iad.",
+    "canShare": "An méid is féidir leat a roinnt",
+    "installWhen": "Seoltar é uair amháin nuair a shuiteálann nó a nuashonraíonn tú Mumcord.",
+    "installItems": {
+      "version": "Leagan Mumcord",
+      "system": "Córas oibriúcháin agus cineál próiseálaí",
+      "kind": "Suiteáil nua, nó nuashonrú ó cén leagan"
+    },
+    "installKept": "Coinnithe ar feadh 1 bhliain",
+    "noId": "Gan aon ID in aghaidh na suiteála",
+    "installWhy": "Léiríonn sé dúinn cé na leaganacha agus córais atá le tacú leo.",
+    "metricsWhen": "Seoltar anois is arís é agus Mumcord ag rith.",
+    "metricsItems": {
+      "system": "Córas: leagan, eagrán nó dáileadh an chórais oibriúcháin, próiseálaí, RAM, cárta grafaice",
+      "voice": "Moill ghutha, caillteanas paicéad agus maolán jitter, mar uimhreacha",
+      "connections": "Ceangail: fad, athcheangail, cóid earráide, leaganacha mumpeer agus mumbot an fhreastalaí",
+      "shares": "Comhroinnt scáileáin agus ceamaraí: códec, taifeach, ráta fráma, ionchódóir, frámaí scoite"
+    },
+    "metricsKept": "Coinnithe ar feadh 3 mhí",
+    "hardware": "Samhail próiseálaí agus cárta grafaice, RAM cruinnithe",
+    "metricsWhy": "Cabhraíonn sé linn fadhbanna fuaime agus ceangail a aimsiú agus a réiteach.",
+    "neverSent": "Ní sheoltar choíche",
+    "never": {
+      "names": "D’ainm nó ainm aon duine eile",
+      "servers": "Seoltaí freastalaí",
+      "chat": "Teachtaireachtaí comhrá",
+      "media": "Fuaim, pictiúir nó físeán",
+      "certificates": "Hashanna deimhnithe (d’aitheantas)",
+      "plugins": "Aon rud faoi bhreiseáin"
+    },
+    "goodToKnow": "Maith le fios",
+    "noSlowdown": "Ní chuireann seoladh moill ar Mumcord riamh. Mura féidir teacht ar ár seirbhís, scriostar na sonraí go simplí.",
+    "changeLater": "Is féidir leat é seo a athrú am ar bith in Socruithe → Príobháideachas agus ceangail.",
+    "turnOn": "Cas air agus lean ar aghaidh",
+    "continueWithout": "Lean ar aghaidh gan iad"
   }
 }

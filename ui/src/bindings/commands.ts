@@ -6,1677 +6,1715 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
-	/**  The default identity, or `null` before the wizard created one (first start). */
+	/** The default identity, or `null` before the wizard created one (first start). */
 	identityGet: (options?: InvokeOptions) => typedError<Identity | null, ApiError>(__TAURI_INVOKE("identity_get", undefined, options)),
-	/**  Every identity: the default first, then by the date it was added. */
+	/** Every identity: the default first, then by the date it was added. */
 	identityList: (options?: InvokeOptions) => typedError<Identity[], ApiError>(__TAURI_INVOKE("identity_list", undefined, options)),
-	/**  Creates a new self-signed identity and stores it in the OS secure storage. */
+	/** Creates a new self-signed identity and stores it in the OS secure storage. */
 	identityCreate: (name: string, label: string | null, options?: InvokeOptions) => typedError<Identity, ApiError>(__TAURI_INVOKE("identity_create", { name, label }, options)),
-	/**  Imports a PKCS#12 file (e.g. exported from the official client) as another identity. */
+	/** Imports a PKCS#12 file (e.g. exported from the official client) as another identity. */
 	identityImport: (path: string, password: string | null, label: string | null, options?: InvokeOptions) => typedError<Identity, ApiError>(__TAURI_INVOKE("identity_import", { path, password, label }, options)),
-	/**  Changes the local label of an identity; the certificate stays the same. */
+	/** Changes the local label of an identity; the certificate stays the same. */
 	identityRename: (id: number, label: string, options?: InvokeOptions) => typedError<Identity, ApiError>(__TAURI_INVOKE("identity_rename", { id, label }, options)),
-	/**  Exports the identity as a password-protected PKCS#12 file. */
+	/** Exports the identity as a password-protected PKCS#12 file. */
 	identityExport: (id: number, path: string, password: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("identity_export", { id, path, password }, options)),
-	/**  Removes an identity with its key material; the last identity cannot be removed. */
+	/** Removes an identity with its key material; the last identity cannot be removed. */
 	identityDelete: (id: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("identity_delete", { id }, options)),
-	/**  Makes an identity the default one; returns the new list. */
+	/** Makes an identity the default one; returns the new list. */
 	identitySetDefault: (id: number, options?: InvokeOptions) => typedError<Identity[], ApiError>(__TAURI_INVOKE("identity_set_default", { id }, options)),
-	/**  Chooses the identity a saved server connects with; `null` uses the default. */
+	/** Chooses the identity a saved server connects with; `null` uses the default. */
 	serverSetIdentity: (serverId: number, identityId: number | null, options?: InvokeOptions) => typedError<SavedServer, ApiError>(__TAURI_INVOKE("server_set_identity", { serverId, identityId }, options)),
 	/**
-	 *  Builds a new transfer of the chosen identities and, if wanted, the server list and puts it
-	 *  on show. A transfer that was shown before is dropped first, so calling this again is how
-	 *  the dialog gets new codes after a change of the selection or after the expiry. Saved server
-	 *  passwords and channel access tokens are never part of it (FR-5.66).
+	 * Builds a new transfer of the chosen identities and, if wanted, the server list and puts it
+	 * on show. A transfer that was shown before is dropped first, so calling this again is how
+	 * the dialog gets new codes after a change of the selection or after the expiry. Saved server
+	 * passwords and channel access tokens are never part of it (FR-5.66).
 	 */
 	phoneTransferStart: (identityIds: number[], includeServers: boolean, options?: InvokeOptions) => typedError<PhoneTransfer, ApiError>(__TAURI_INVOKE("phone_transfer_start", { identityIds, includeServers }, options)),
-	/**  Drops the transfer; the dialog calls it when it closes. */
+	/** Drops the transfer; the dialog calls it when it closes. */
 	phoneTransferCancel: (options?: InvokeOptions) => __TAURI_INVOKE<void>("phone_transfer_cancel", undefined, options),
-	/**  Looks for an installed official Mumble client; `null` when there is none. */
+	/** Looks for an installed official Mumble client; `null` when there is none. */
 	mumbleImportScan: (options?: InvokeOptions) => typedError<MumbleImportFound | null, ApiError>(__TAURI_INVOKE("mumble_import_scan", undefined, options)),
 	/**
-	 *  Imports the chosen favourites, passwords and certificate into Mumcord. Settings are saved
-	 *  by the UI with `settings_update`.
+	 * Imports the chosen favourites, passwords and certificate into Mumcord. Settings are saved
+	 * by the UI with `settings_update`.
 	 */
 	mumbleImportApply: (request: MumbleImportRequest, options?: InvokeOptions) => typedError<MumbleImportDone, ApiError>(__TAURI_INVOKE("mumble_import_apply", { request }, options)),
-	/**  Removes the servers and the identity the last import added. */
+	/** Removes the servers and the identity the last import added. */
 	mumbleImportUndo: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_import_undo", undefined, options)),
-	/**  Saved servers in server-bar order. */
+	/** Saved servers in server-bar order. */
 	serversList: (options?: InvokeOptions) => typedError<SavedServer[], ApiError>(__TAURI_INVOKE("servers_list", undefined, options)),
-	/**  Adds a server at the end of the server bar. */
+	/** Adds a server at the end of the server bar. */
 	serverAdd: (input: ServerInput, options?: InvokeOptions) => typedError<SavedServer, ApiError>(__TAURI_INVOKE("server_add", { input }, options)),
-	/**  One-shot login probe for the add/edit dialog: ping, server version and certificate state. */
+	/** One-shot login probe for the add/edit dialog: ping, server version and certificate state. */
 	serverTestConnection: (input: ServerTestInput, options?: InvokeOptions) => typedError<TestConnection, ApiError>(__TAURI_INVOKE("server_test_connection", { input }, options)),
 	serverUpdate: (id: number, input: ServerInput, options?: InvokeOptions) => typedError<SavedServer, ApiError>(__TAURI_INVOKE("server_update", { id, input }, options)),
-	/**  Removes the server with its password, trust decision, follows and history. */
+	/** Removes the server with its password, trust decision, follows and history. */
 	serverRemove: (id: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("server_remove", { id }, options)),
-	/**  Sets the server-bar order; `ids` must contain every saved server exactly once. */
+	/** Sets the server-bar order; `ids` must contain every saved server exactly once. */
 	serversReorder: (ids: number[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("servers_reorder", { ids }, options)),
 	/**
-	 *  Marks the server "Always connect at start" (FR-2.7). Errors: `serverLimitReached` when
-	 *  more servers would be marked than `maxConnectedServers` allows.
+	 * Marks the server "Always connect at start" (FR-2.7). Errors: `serverLimitReached` when
+	 * more servers would be marked than `maxConnectedServers` allows.
 	 */
 	serverSetAlwaysConnect: (serverId: number, enabled: boolean, options?: InvokeOptions) => typedError<SavedServer, ApiError>(__TAURI_INVOKE("server_set_always_connect", { serverId, enabled }, options)),
-	/**  Mutes or unmutes all notifications of the server, mentions included (FR-2.10). */
+	/** Mutes or unmutes all notifications of the server, mentions included (FR-2.10). */
 	serverSetNotificationsMuted: (serverId: number, muted: boolean, options?: InvokeOptions) => typedError<SavedServer, ApiError>(__TAURI_INVOKE("server_set_notifications_muted", { serverId, muted }, options)),
-	/**  Turns `@all` and `@channel` mentions on the server off or back on (issue #70). */
+	/** Turns `@all` and `@channel` mentions on the server off or back on (issue #70). */
 	serverSetGroupMentionsMuted: (serverId: number, muted: boolean, options?: InvokeOptions) => typedError<SavedServer, ApiError>(__TAURI_INVOKE("server_set_group_mentions_muted", { serverId, muted }, options)),
-	/**  Sets the P2P mode of the server; `null` goes back to the global setting (spec 04, FR-4.2). */
+	/** Sets the P2P mode of the server; `null` goes back to the global setting (spec 04, FR-4.2). */
 	serverSetP2pModeOverride: (serverId: number, mode: P2pMode | null, options?: InvokeOptions) => typedError<SavedServer, ApiError>(__TAURI_INVOKE("server_set_p2p_mode_override", { serverId, mode }, options)),
-	/**  Sets the theme shown with the server; `null` goes back to the app theme (FR-2.17). */
+	/** Sets the theme shown with the server; `null` goes back to the app theme (FR-2.17). */
 	serverSetTheme: (serverId: number, themeId: string | null, options?: InvokeOptions) => typedError<SavedServer, ApiError>(__TAURI_INVOKE("server_set_theme", { serverId, themeId }, options)),
-	/**  Parses a pasted `mumble://` link; fails with `invalidInput` if malformed. */
+	/** Parses a pasted `mumble://` link; fails with `invalidInput` if malformed. */
 	parseMumbleLink: (url: string, options?: InvokeOptions) => typedError<MumbleLink, ApiError>(__TAURI_INVOKE("parse_mumble_link", { url }, options)),
 	/**
-	 *  Connects to a saved server next to the connected ones (FR-2.1, FR-2.6), read-only.
-	 *  Errors: `serverLimitReached` when `maxConnectedServers` servers are connected already.
-	 *  `channel_path` (from a `mumble://` link) joins that channel and moves voice there; on an
-	 *  already connected server only that join happens. `password` replaces the saved password for
-	 *  this connection only (retry after `wrongPassword`); it is never stored or logged.
+	 * Connects to a saved server next to the connected ones (FR-2.1, FR-2.6), read-only.
+	 * Errors: `serverLimitReached` when `maxConnectedServers` servers are connected already.
+	 * `channel_path` (from a `mumble://` link) joins that channel and moves voice there; on an
+	 * already connected server only that join happens. `password` replaces the saved password for
+	 * this connection only (retry after `wrongPassword`); it is never stored or logged.
 	 */
 	connect: (serverId: number, channelPath: string[] | null, password: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("connect", { serverId, channelPath, password }, options)),
 	/**
-	 *  Disconnects the server, also cancelling any pending reconnect. A server that is not
-	 *  connected is left alone.
+	 * Disconnects the server, also cancelling any pending reconnect. A server that is not
+	 * connected is left alone.
 	 */
 	disconnect: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("disconnect", { serverId }, options)),
-	/**  Stops automatic reconnecting of the server; its state becomes `disconnected`. */
+	/** Stops automatic reconnecting of the server; its state becomes `disconnected`. */
 	reconnectCancel: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("reconnect_cancel", { serverId }, options)),
-	/**  Connection state of every server that is not disconnected (empty when none is). */
+	/** Connection state of every server that is not disconnected (empty when none is). */
 	connectionsList: (options?: InvokeOptions) => typedError<ServerConnection[], ApiError>(__TAURI_INVOKE("connections_list", undefined, options)),
-	/**  The server that has voice, or `null` when every connected server is read-only. */
+	/** The server that has voice, or `null` when every connected server is read-only. */
 	voiceServerGet: (options?: InvokeOptions) => typedError<number | null, ApiError>(__TAURI_INVOKE("voice_server_get", undefined, options)),
-	/**  Current snapshot of the server, or `null` when it is not connected. */
+	/** Current snapshot of the server, or `null` when it is not connected. */
 	sessionSnapshot: (serverId: number, options?: InvokeOptions) => typedError<ServerSnapshot | null, ApiError>(__TAURI_INVOKE("session_snapshot", { serverId }, options)),
-	/**  Live link figures of the server, or `null` when it is not connected (AC-1.23). */
+	/** Live link figures of the server, or `null` when it is not connected (AC-1.23). */
 	connectionStats: (serverId: number, options?: InvokeOptions) => typedError<ConnectionStats | null, ApiError>(__TAURI_INVOKE("connection_stats", { serverId }, options)),
 	/**
-	 *  Estimated mouth-to-ear latency for Settings → Audio (issue #156); `null` while no audio
-	 *  device runs. Includes the voice server's ping while connected.
+	 * Estimated mouth-to-ear latency for Settings → Audio (issue #156); `null` while no audio
+	 * device runs. Includes the voice server's ping while connected.
 	 */
 	latencyEstimate: (options?: InvokeOptions) => typedError<LatencyEstimate | null, ApiError>(__TAURI_INVOKE("latency_estimate", undefined, options)),
-	/**  Answers a `CertTrustRequired`; trusting is remembered for the server. */
+	/** Answers a `CertTrustRequired`; trusting is remembered for the server. */
 	certTrustDecide: (serverId: number, fingerprint: string, trust: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("cert_trust_decide", { serverId, fingerprint, trust }, options)),
-	/**  Unmuting while deafened also undeafens. */
+	/** Unmuting while deafened also undeafens. */
 	setSelfMute: (muted: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("set_self_mute", { muted }, options)),
-	/**  Deafening also mutes; undeafening restores the previous mute state. */
+	/** Deafening also mutes; undeafening restores the previous mute state. */
 	setSelfDeaf: (deafened: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("set_self_deaf", { deafened }, options)),
-	/**  Enters the channel's voice; fails with `permissionDenied` if not permitted. */
+	/** Enters the channel's voice; fails with `permissionDenied` if not permitted. */
 	channelJoin: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_join", { serverId, channelId }, options)),
 	/**
-	 *  Stops voice on the voice server but keeps every connection: the server turns read-only
-	 *  (self-deafened) and no server has voice until the next explicit join.
+	 * Stops voice on the voice server but keeps every connection: the server turns read-only
+	 * (self-deafened) and no server has voice until the next explicit join.
 	 */
 	voiceLeave: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("voice_leave", undefined, options)),
 	/**
-	 *  Retries a refused join with a channel password, which is stored for the server; the
-	 *  outcome arrives as `channelPasswordPrompt` (FR-2.78).
+	 * Retries a refused join with a channel password, which is stored for the server; the
+	 * outcome arrives as `channelPasswordPrompt` (FR-2.78).
 	 */
 	channelJoinWithPassword: (serverId: number, channelId: number, password: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_join_with_password", { serverId, channelId, password }, options)),
 	/**
-	 *  The stored channel passwords of a server, in order, with the channels they were entered
-	 *  for; the passwords themselves are never handed out.
+	 * The stored channel passwords of a server, in order, with the channels they were entered
+	 * for; the passwords themselves are never handed out.
 	 */
 	channelPasswords: (serverId: number, options?: InvokeOptions) => typedError<SavedChannelPassword[], ApiError>(__TAURI_INVOKE("channel_passwords", { serverId }, options)),
-	/**  Names a stored channel password by its position; an empty label goes back to the default. */
+	/** Names a stored channel password by its position; an empty label goes back to the default. */
 	channelPasswordRename: (serverId: number, index: number, label: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_password_rename", { serverId, index, label }, options)),
-	/**  Removes stored channel passwords by their position in the list. */
+	/** Removes stored channel passwords by their position in the list. */
 	channelPasswordsRemove: (serverId: number, indices: number[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_passwords_remove", { serverId, indices }, options)),
 	/**
-	 *  Whether an access token is already stored for the server (issue #870); the stored tokens
-	 *  themselves are never handed out.
+	 * Whether an access token is already stored for the server (issue #870); the stored tokens
+	 * themselves are never handed out.
 	 */
 	accessTokenKnown: (serverId: number, token: string, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("access_token_known", { serverId, token }, options)),
 	/**
-	 *  Adds an access token to the server, with an optional local-only label; a connected server
-	 *  gets it at once (issue #870).
+	 * Adds an access token to the server, with an optional local-only label; a connected server
+	 * gets it at once (issue #870).
 	 */
 	accessTokenAdd: (serverId: number, token: string, label: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("access_token_add", { serverId, token, label }, options)),
 	/**
-	 *  Fetches a description the server announced only by its hash (FR-1.48b). The text arrives
-	 *  as `ChannelUpserted`; repeated calls for the same description send nothing.
+	 * Fetches a description the server announced only by its hash (FR-1.48b). The text arrives
+	 * as `ChannelUpserted`; repeated calls for the same description send nothing.
 	 */
 	channelDescriptionRequest: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_description_request", { serverId, channelId }, options)),
 	/**
-	 *  Moves a person to another channel; the server checks the move permission and answers with the
-	 *  person's `userUpserted` (issue #172). `confirmed` says the server answered the move at all,
-	 *  which the `/move` result line needs (issue #378, FR-10.35).
+	 * Moves a person to another channel; the server checks the move permission and answers with the
+	 * person's `userUpserted` (issue #172). `confirmed` says the server answered the move at all,
+	 * which the `/move` result line needs (issue #378, FR-10.35).
 	 */
 	personMove: (serverId: number, session: number, channelId: number, options?: InvokeOptions) => typedError<PersonAction, ApiError>(__TAURI_INVOKE("person_move", { serverId, session, channelId }, options)),
-	/**  Sets local volume (0–200 %); remembered by certificate hash per server. */
+	/** Sets local volume (0–200 %); remembered by certificate hash per server. */
 	personSetVolume: (serverId: number, session: number, volume: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("person_set_volume", { serverId, session, volume }, options)),
 	/**
-	 *  Sets the volume of a person's screen share sound (0–200 %), separate from their voice;
-	 *  remembered like the voice volume.
+	 * Sets the volume of a person's screen share sound (0–200 %), separate from their voice;
+	 * remembered like the voice volume.
 	 */
 	personSetShareVolume: (serverId: number, session: number, volume: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("person_set_share_volume", { serverId, session, volume }, options)),
-	/**  Mutes a person locally; remembered by certificate hash per server. */
+	/** Mutes a person locally; remembered by certificate hash per server. */
 	personSetLocalMute: (serverId: number, session: number, muted: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("person_set_local_mute", { serverId, session, muted }, options)),
 	/**
-	 *  Saves the private note about a person (at most 1000 characters; empty removes it);
-	 *  remembered by certificate hash per server.
+	 * Saves the private note about a person (at most 1000 characters; empty removes it);
+	 * remembered by certificate hash per server.
 	 */
 	personSetNote: (serverId: number, session: number, note: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("person_set_note", { serverId, session, note }, options)),
-	/**  Comment and avatar of a person, fetched from the server when not known yet. */
+	/** Comment and avatar of a person, fetched from the server when not known yet. */
 	personProfile: (serverId: number, session: number, options?: InvokeOptions) => typedError<PersonProfile, ApiError>(__TAURI_INVOKE("person_profile", { serverId, session }, options)),
 	/**
-	 *  Reads the server's ban list for the window (FR-10.51). Fails with `permissionDenied` without
-	 *  the Ban right, and with `serverUnreachable` when the server does not answer within 5 s.
+	 * Reads the server's ban list for the window (FR-10.51). Fails with `permissionDenied` without
+	 * the Ban right, and with `serverUnreachable` when the server does not answer within 5 s.
 	 */
 	banListOpen: (serverId: number, options?: InvokeOptions) => typedError<BanEntry[], ApiError>(__TAURI_INVOKE("ban_list_open", { serverId }, options)),
 	/**
-	 *  Saves the window's changes together. Before sending, the engine re-reads the list; if an entry
-	 *  the user touched changed meanwhile it answers with `conflict` instead of saving (FR-10.66).
-	 *  `force` is the UI's "Save mine anyway".
+	 * Saves the window's changes together. Before sending, the engine re-reads the list; if an entry
+	 * the user touched changed meanwhile it answers with `conflict` instead of saving (FR-10.66).
+	 * `force` is the UI's "Save mine anyway".
 	 */
 	banListSave: (serverId: number, changes: BanChangeInput[], force: boolean, options?: InvokeOptions) => typedError<BanSaveResult, ApiError>(__TAURI_INVOKE("ban_list_save", { serverId, changes, force }, options)),
-	/**  The window closed: what it held is dropped (FR-10.63). */
+	/** The window closed: what it held is dropped (FR-10.63). */
 	banListClose: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("ban_list_close", { serverId }, options)),
 	/**
-	 *  Reads what the kick or ban dialog needs about a person (issue #253). Fails with
-	 *  `permissionDenied` without the Kick or the Ban right in the root channel.
+	 * Reads what the kick or ban dialog needs about a person (issue #253). Fails with
+	 * `permissionDenied` without the Kick or the Ban right in the root channel.
 	 */
 	personTarget: (serverId: number, session: number, options?: InvokeOptions) => typedError<PersonTarget, ApiError>(__TAURI_INVOKE("person_target", { serverId, session }, options)),
 	/**
-	 *  Kicks a person with an optional reason (FR-10.11). A refusal arrives as an error, which the open
-	 *  dialog shows; yourself is never offered, so it is refused here too.
+	 * Kicks a person with an optional reason (FR-10.11). A refusal arrives as an error, which the open
+	 * dialog shows; yourself is never offered, so it is refused here too.
 	 */
 	personKick: (serverId: number, session: number, reason: string | null, options?: InvokeOptions) => typedError<PersonAction, ApiError>(__TAURI_INVOKE("person_kick", { serverId, session, reason }, options)),
 	/**
-	 *  Bans a person: one entry added to the server's ban list with the safe save of FR-10.66, then the
-	 *  person is removed when the dialog asked for it. Without a readable ban list the dialog sends the
-	 *  server's own message instead (FR-10.13).
+	 * Bans a person: one entry added to the server's ban list with the safe save of FR-10.66, then the
+	 * person is removed when the dialog asked for it. Without a readable ban list the dialog sends the
+	 * server's own message instead (FR-10.13).
 	 */
 	personBan: (serverId: number, session: number, input: BanInput, options?: InvokeOptions) => typedError<BanResult, ApiError>(__TAURI_INVOKE("person_ban", { serverId, session, input }, options)),
-	/**  The dialog closed: what it held is dropped (FR-10.63). */
+	/** The dialog closed: what it held is dropped (FR-10.63). */
 	personActionClose: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("person_action_close", { serverId }, options)),
 	/**
-	 *  Server mute, deafen, priority speaker, un-suppress, reset comment or avatar (FR-10.15,
-	 *  FR-10.19). Acts at once; a refusal arrives as a `serverDenied` notice with the server's reason.
+	 * Server mute, deafen, priority speaker, un-suppress, reset comment or avatar (FR-10.15,
+	 * FR-10.19). Acts at once; a refusal arrives as a `serverDenied` notice with the server's reason.
 	 */
 	personModerate: (serverId: number, session: number, action: ModerateInput, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("person_moderate", { serverId, session, action }, options)),
 	/**
-	 *  Reads the server's registered accounts for the window (issue #256). Fails with
-	 *  `permissionDenied` without the Register right in the root channel, and with `serverUnreachable`
-	 *  when the server does not answer within 5 s. Nothing is stored on disk (FR-10.63).
+	 * Reads the server's registered accounts for the window (issue #256). Fails with
+	 * `permissionDenied` without the Register right in the root channel, and with `serverUnreachable`
+	 * when the server does not answer within 5 s. Nothing is stored on disk (FR-10.63).
 	 */
 	registeredUsersOpen: (serverId: number, options?: InvokeOptions) => typedError<RegisteredUserEntry[], ApiError>(__TAURI_INVOKE("registered_users_open", { serverId }, options)),
 	/**
-	 *  Renames one account (FR-10.52, AC-10.37). One `UserList` entry carries the new name; the answer
-	 *  is the list the server holds afterwards, which is what tells whether it took the name.
+	 * Renames one account (FR-10.52, AC-10.37). One `UserList` entry carries the new name; the answer
+	 * is the list the server holds afterwards, which is what tells whether it took the name.
 	 */
 	registeredUserRename: (serverId: number, userId: number, name: string, options?: InvokeOptions) => typedError<RegisteredSaveResult, ApiError>(__TAURI_INVOKE("registered_user_rename", { serverId, userId, name }, options)),
 	/**
-	 *  Removes one registration (FR-10.52, AC-10.37). The person can still connect, as a guest, and
-	 *  loses the name and the group memberships that name them.
+	 * Removes one registration (FR-10.52, AC-10.37). The person can still connect, as a guest, and
+	 * loses the name and the group memberships that name them.
 	 */
 	registeredUserUnregister: (serverId: number, userId: number, options?: InvokeOptions) => typedError<RegisteredSaveResult, ApiError>(__TAURI_INVOKE("registered_user_unregister", { serverId, userId }, options)),
 	/**
-	 *  The groups that name one account in a channel (issue #256). A server that will not show its
-	 *  groups answers with an empty list rather than an error.
+	 * The groups that name one account in a channel (issue #256). A server that will not show its
+	 * groups answers with an empty list rather than an error.
 	 */
 	registeredUserGroups: (serverId: number, userId: number, options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("registered_user_groups", { serverId, userId }, options)),
-	/**  The window closed: what it held is dropped (FR-10.63). */
+	/** The window closed: what it held is dropped (FR-10.63). */
 	registeredUsersClose: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("registered_users_close", { serverId }, options)),
-	/**  Creates a channel (FR-10.21, FR-10.22). A temporary channel moves you into it. */
+	/** Creates a channel (FR-10.21, FR-10.22). A temporary channel moves you into it. */
 	channelCreate: (serverId: number, input: ChannelCreateInput, options?: InvokeOptions) => typedError<ChannelResult, ApiError>(__TAURI_INVOKE("channel_create", { serverId, input }, options)),
 	/**
-	 *  Edits, moves or links a channel (FR-10.23, FR-10.24, FR-10.27); also the menu's quick "Link with
-	 *  my channel" and "Unlink all".
+	 * Edits, moves or links a channel (FR-10.23, FR-10.24, FR-10.27); also the menu's quick "Link with
+	 * my channel" and "Unlink all".
 	 */
 	channelEdit: (serverId: number, channelId: number, change: ChannelChangeInput, options?: InvokeOptions) => typedError<ChannelResult, ApiError>(__TAURI_INVOKE("channel_edit", { serverId, channelId, change }, options)),
-	/**  Deletes a channel with its sub-channels; the people in them go to the parent (FR-10.25). */
+	/** Deletes a channel with its sub-channels; the people in them go to the parent (FR-10.25). */
 	channelRemove: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<ChannelResult, ApiError>(__TAURI_INVOKE("channel_remove", { serverId, channelId }, options)),
 	/**
-	 *  Reads a channel's rules and groups (FR-10.36). Fails with `permissionDenied` without the right
-	 *  to edit them, and `serverUnreachable` without an answer within 5 s (FR-10.43).
+	 * Reads a channel's rules and groups (FR-10.36). Fails with `permissionDenied` without the right
+	 * to edit them, and `serverUnreachable` without an answer within 5 s (FR-10.43).
 	 */
 	channelAclRead: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<ChannelAclView, ApiError>(__TAURI_INVOKE("channel_acl_read", { serverId, channelId }, options)),
 	/**
-	 *  Saves the channel's own rules and groups; `started_from` is what the editor read, so a change by
-	 *  someone else meanwhile comes back as a conflict unless `force` (FR-10.43).
+	 * Saves the channel's own rules and groups; `started_from` is what the editor read, so a change by
+	 * someone else meanwhile comes back as a conflict unless `force` (FR-10.43).
 	 */
 	channelAclSave: (serverId: number, acl: ChannelAclView, startedFrom: ChannelAclView, force: boolean, options?: InvokeOptions) => typedError<AclSaveResult, ApiError>(__TAURI_INVOKE("channel_acl_save", { serverId, acl, startedFrom, force }, options)),
-	/**  Sets or clears the channel password (FR-10.28); `None` or an empty text clears it. */
+	/** Sets or clears the channel password (FR-10.28); `None` or an empty text clears it. */
 	channelPasswordSave: (serverId: number, channelId: number, password: string | null, startedFrom: ChannelAclView, force: boolean, options?: InvokeOptions) => typedError<AclSaveResult, ApiError>(__TAURI_INVOKE("channel_password_save", { serverId, channelId, password, startedFrom, force }, options)),
 	/**
-	 *  Works out the grid rows for the editor's (possibly unsaved) rules (FR-10.40, FR-10.45). Runs in
-	 *  the core, on the open channel only.
+	 * Works out the grid rows for the editor's (possibly unsaved) rules (FR-10.40, FR-10.45). Runs in
+	 * the core, on the open channel only.
 	 */
 	channelAclEvaluate: (serverId: number, acl: ChannelAclView, rows: AclRowInput[], options?: InvokeOptions) => typedError<AclCell[][], ApiError>(__TAURI_INVOKE("channel_acl_evaluate", { serverId, acl, rows }, options)),
 	/**
-	 *  The rights the user would lose here with these rules, as permission bits (FR-10.41); empty for
-	 *  the SuperUser.
+	 * The rights the user would lose here with these rules, as permission bits (FR-10.41); empty for
+	 * the SuperUser.
 	 */
 	channelAclLockout: (serverId: number, acl: ChannelAclView, options?: InvokeOptions) => typedError<number[], ApiError>(__TAURI_INVOKE("channel_acl_lockout", { serverId, acl }, options)),
 	/**
-	 *  Server mute of another person (Epic 4, issue #378, FR-10.15). The server checks the Mute others
-	 *  right in the channel the person is in and answers with their new state.
+	 * Server mute of another person (Epic 4, issue #378, FR-10.15). The server checks the Mute others
+	 * right in the channel the person is in and answers with their new state.
 	 */
 	personSetServerMute: (serverId: number, session: number, muted: boolean, options?: InvokeOptions) => typedError<PersonAction, ApiError>(__TAURI_INVOKE("person_set_server_mute", { serverId, session, muted }, options)),
-	/**  Server deafen of another person (FR-10.15). Deafening always mutes too (spec 10, A5). */
+	/** Server deafen of another person (FR-10.15). Deafening always mutes too (spec 10, A5). */
 	personSetServerDeafen: (serverId: number, session: number, deaf: boolean, options?: InvokeOptions) => typedError<PersonAction, ApiError>(__TAURI_INVOKE("person_set_server_deafen", { serverId, session, deaf }, options)),
-	/**  Priority speaker of another person (issue #378); the same right as server mute. */
+	/** Priority speaker of another person (issue #378); the same right as server mute. */
 	personSetPrioritySpeaker: (serverId: number, session: number, priority: boolean, options?: InvokeOptions) => typedError<PersonAction, ApiError>(__TAURI_INVOKE("person_set_priority_speaker", { serverId, session, priority }, options)),
 	/**
-	 *  Registers an online guest under their current name (issue #378, FR-10.20); only a guest, and
-	 *  only with the Register right in the root channel.
+	 * Registers an online guest under their current name (issue #378, FR-10.20); only a guest, and
+	 * only with the Register right in the root channel.
 	 */
 	personRegister: (serverId: number, session: number, options?: InvokeOptions) => typedError<PersonAction, ApiError>(__TAURI_INVOKE("person_register", { serverId, session }, options)),
 	/**
-	 *  Moves everyone in the admin's own channel to another one (`/moveall`, FR-10.17). The moves go
-	 *  out at the paced rate of FR-10.18, so the answer comes after they all arrived or were refused;
-	 *  a second call while one runs answers `alreadyRunning`.
+	 * Moves everyone in the admin's own channel to another one (`/moveall`, FR-10.17). The moves go
+	 * out at the paced rate of FR-10.18, so the answer comes after they all arrived or were refused;
+	 * a second call while one runs answers `alreadyRunning`.
 	 */
 	personMoveAll: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<MassMoveResult, ApiError>(__TAURI_INVOKE("person_move_all", { serverId, channelId }, options)),
-	/**  Friends with their online state, online first. */
+	/** Friends with their online state, online first. */
 	friendsList: (options?: InvokeOptions) => typedError<Friend[], ApiError>(__TAURI_INVOKE("friends_list", undefined, options)),
 	/**
-	 *  Adds a person on a connected server as a friend; fails for people without a
-	 *  certificate.
+	 * Adds a person on a connected server as a friend; fails for people without a
+	 * certificate.
 	 */
 	friendAdd: (serverId: number, session: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("friend_add", { serverId, session }, options)),
-	/**  Removes a friend by certificate hash. */
+	/** Removes a friend by certificate hash. */
 	friendRemove: (certHash: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("friend_remove", { certHash }, options)),
-	/**  Held and sent requests of a connected server. */
+	/** Held and sent requests of a connected server. */
 	pmRequests: (serverId: number, options?: InvokeOptions) => typedError<PmRequests, ApiError>(__TAURI_INVOKE("pm_requests", { serverId }, options)),
-	/**  Accepts a request: held messages are shown and the sender may keep messaging. */
+	/** Accepts a request: held messages are shown and the sender may keep messaging. */
 	pmRequestAccept: (serverId: number, id: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("pm_request_accept", { serverId, id }, options)),
-	/**  Declines a request silently. */
+	/** Declines a request silently. */
 	pmRequestDecline: (serverId: number, id: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("pm_request_decline", { serverId, id }, options)),
-	/**  Sends a chat request with an optional note to another Mumcord user. */
+	/** Sends a chat request with an optional note to another Mumcord user. */
 	chatRequestSend: (serverId: number, session: number, note: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("chat_request_send", { serverId, session, note }, options)),
-	/**  Accepted conversations of every own identity, by name. */
+	/** Accepted conversations of every own identity, by name. */
 	acceptedConversations: (options?: InvokeOptions) => typedError<AcceptedConversation[], ApiError>(__TAURI_INVOKE("accepted_conversations", undefined, options)),
-	/**  Revokes an accepted conversation of one own identity. */
+	/** Revokes an accepted conversation of one own identity. */
 	acceptedConversationRevoke: (ownCertHash: string, certHash: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("accepted_conversation_revoke", { ownCertHash, certHash }, options)),
-	/**  Blocked users of every own identity, by name. */
+	/** Blocked users of every own identity, by name. */
 	blockedUsers: (options?: InvokeOptions) => typedError<BlockedUser[], ApiError>(__TAURI_INVOKE("blocked_users", undefined, options)),
 	/**
-	 *  Blocks a person on a connected server: by certificate, or by name on this server when
-	 *  they have none.
+	 * Blocks a person on a connected server: by certificate, or by name on this server when
+	 * they have none.
 	 */
 	blockUser: (serverId: number, session: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("block_user", { serverId, session }, options)),
-	/**  Blocks a person by certificate who need not be online, for the identity `serverId` uses. */
+	/** Blocks a person by certificate who need not be online, for the identity `serverId` uses. */
 	blockCert: (serverId: number, certHash: string, name: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("block_cert", { serverId, certHash, name }, options)),
-	/**  Removes a block. */
+	/** Removes a block. */
 	unblock: (id: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("unblock", { id }, options)),
-	/**  The newest stored message of every private conversation on a connected server, newest first. */
+	/** The newest stored message of every private conversation on a connected server, newest first. */
 	privateConversations: (serverId: number, options?: InvokeOptions) => typedError<PrivateConversation[], ApiError>(__TAURI_INVOKE("private_conversations", { serverId }, options)),
-	/**  Pin and mute state of every private conversation that has any. */
+	/** Pin and mute state of every private conversation that has any. */
 	pmConversationPrefs: (options?: InvokeOptions) => typedError<PmConversationPrefs[], ApiError>(__TAURI_INVOKE("pm_conversation_prefs", undefined, options)),
-	/**  Pins a private conversation to the top of the overview, or unpins it. */
+	/** Pins a private conversation to the top of the overview, or unpins it. */
 	pmConversationSetPinned: (serverId: number, certHash: string, pinned: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("pm_conversation_set_pinned", { serverId, certHash, pinned }, options)),
-	/**  Mutes a private conversation for `minutes`, or until turned back on (`null`). */
+	/** Mutes a private conversation for `minutes`, or until turned back on (`null`). */
 	pmConversationMute: (serverId: number, certHash: string, minutes: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("pm_conversation_mute", { serverId, certHash, minutes }, options)),
-	/**  Turns notifications of a muted private conversation back on. */
+	/** Turns notifications of a muted private conversation back on. */
 	pmConversationUnmute: (serverId: number, certHash: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("pm_conversation_unmute", { serverId, certHash }, options)),
 	/**
-	 *  Sends Mumble-compatible HTML (the UI converts Markdown and scales images).
-	 *  Waits briefly for the server's refusal (FR-2.47). Fails with `messageTooLarge` above the
-	 *  server limit or `permissionDenied` (the message is then not stored).
+	 * Sends Mumble-compatible HTML (the UI converts Markdown and scales images).
+	 * Waits briefly for the server's refusal (FR-2.47). Fails with `messageTooLarge` above the
+	 * server limit or `permissionDenied` (the message is then not stored).
 	 */
 	sendChannelMessage: (serverId: number, channelId: number, html: string, options?: InvokeOptions) => typedError<ChatMessage, ApiError>(__TAURI_INVOKE("send_channel_message", { serverId, channelId, html }, options)),
 	sendPrivateMessage: (serverId: number, session: number, html: string, options?: InvokeOptions) => typedError<ChatMessage, ApiError>(__TAURI_INVOKE("send_private_message", { serverId, session, html }, options)),
 	/**
-	 *  Replaces the text of an own message (spec 21). `html` is the complete new body: the kept
-	 *  quote block and pictures plus the newly typed text, converted like a new message.
-	 *  `quote_snippet` is the quote text a reply to the version being replaced carries (as
-	 *  `reply.ts` builds it), or `null` if that version has no quotable text. Works on stored
-	 *  messages also while the server is not connected. Text that says the same as before changes
-	 *  nothing and returns the message as it is. Fails with `permissionDenied` for a message that
-	 *  is not the user's own, `invalidInput` for empty text, a deleted message or one sent more
-	 *  than 24 hours ago, `messageTooLarge` above the limits of a new message and `notFound` for
-	 *  an unknown message or one that was not stored (`tmp-` id).
+	 * Replaces the text of an own message (spec 21). `html` is the complete new body: the kept
+	 * quote block and pictures plus the newly typed text, converted like a new message.
+	 * `quote_snippet` is the quote text a reply to the version being replaced carries (as
+	 * `reply.ts` builds it), or `null` if that version has no quotable text. Works on stored
+	 * messages also while the server is not connected. Text that says the same as before changes
+	 * nothing and returns the message as it is. Fails with `permissionDenied` for a message that
+	 * is not the user's own, `invalidInput` for empty text, a deleted message or one sent more
+	 * than 24 hours ago, `messageTooLarge` above the limits of a new message and `notFound` for
+	 * an unknown message or one that was not stored (`tmp-` id).
 	 */
 	editMessage: (serverId: number, messageId: string, html: string, quoteSnippet: string | null, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("edit_message", { serverId, messageId, html, quoteSnippet }, options)),
 	/**
-	 *  Adds (`add` true) or removes the user's reaction `emoji` on a stored message (spec 27).
-	 *  It shows at once; other Mumcord clients get the final state a second after the last click.
-	 *  Returns the message's chips. Fails with `notConnected` while the server is not connected,
-	 *  `notFound` for an unknown message or one that was not stored (`tmp-` id), and
-	 *  `invalidInput` for a deleted message, anything that is not one emoji, and a reaction over
-	 *  the limits (20 different emoji per message, 10 per person).
+	 * Adds (`add` true) or removes the user's reaction `emoji` on a stored message (spec 27).
+	 * It shows at once; other Mumcord clients get the final state a second after the last click.
+	 * Returns the message's chips. Fails with `notConnected` while the server is not connected,
+	 * `notFound` for an unknown message or one that was not stored (`tmp-` id), and
+	 * `invalidInput` for a deleted message, anything that is not one emoji, and a reaction over
+	 * the limits (20 different emoji per message, 10 per person).
 	 */
 	messageReact: (serverId: number, messageId: string, emoji: string, add: boolean, options?: InvokeOptions) => typedError<Reaction[], ApiError>(__TAURI_INVOKE("message_react", { serverId, messageId, emoji, add }, options)),
 	/**
-	 *  Deletes an own message (spec 21), at any time: its text, pictures and file card are erased
-	 *  here at once and the placeholder stays. `quote_snippet` is the quote text a reply to the
-	 *  message carries, or `null`. Works on stored messages also while the server is not
-	 *  connected. Fails like `edit_message`; a second deletion gives `invalidInput`.
+	 * Deletes an own message (spec 21), at any time: its text, pictures and file card are erased
+	 * here at once and the placeholder stays. `quote_snippet` is the quote text a reply to the
+	 * message carries, or `null`. Works on stored messages also while the server is not
+	 * connected. Fails like `edit_message`; a second deletion gives `invalidInput`.
 	 */
 	deleteMessage: (serverId: number, messageId: string, quoteSnippet: string | null, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("delete_message", { serverId, messageId, quoteSnippet }, options)),
 	/**
-	 *  "Retry": sends the pending change of a message again (FR-21.34). Fails with `notConnected`
-	 *  while the server is not connected (the change keeps waiting), `notFound` without a pending
-	 *  change and `invalidInput` for an edit that was not sent in time.
+	 * "Retry": sends the pending change of a message again (FR-21.34). Fails with `notConnected`
+	 * while the server is not connected (the change keeps waiting), `notFound` without a pending
+	 * change and `invalidInput` for an edit that was not sent in time.
 	 */
 	messageChangeRetry: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_change_retry", { serverId, messageId }, options)),
 	/**
-	 *  "Discard edit": drops the pending edit of a message, which then shows the text other people
-	 *  still see (FR-21.34); also dismisses an edit that was not sent in time (FR-21.35). Fails
-	 *  with `notFound` without a pending change and `invalidInput` for a pending deletion, which
-	 *  cannot be taken back.
+	 * "Discard edit": drops the pending edit of a message, which then shows the text other people
+	 * still see (FR-21.34); also dismisses an edit that was not sent in time (FR-21.35). Fails
+	 * with `notFound` without a pending change and `invalidInput` for a pending deletion, which
+	 * cannot be taken back.
 	 */
 	messageChangeDiscard: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_change_discard", { serverId, messageId }, options)),
 	/**
-	 *  "Show message" (spec 21 FR-21.20): brings back a message that is hidden because someone
-	 *  else's history reported it deleted (`reported.kind` is `deletion`). Fails with
-	 *  `invalidInput` for a message that is not hidden and `notFound` for an unknown one.
+	 * "Show message" (spec 21 FR-21.20): brings back a message that is hidden because someone
+	 * else's history reported it deleted (`reported.kind` is `deletion`). Fails with
+	 * `invalidInput` for a message that is not hidden and `notFound` for an unknown one.
 	 */
 	messageShowReported: (serverId: number, messageId: string, options?: InvokeOptions) => typedError<MessageChange, ApiError>(__TAURI_INVOKE("message_show_reported", { serverId, messageId }, options)),
 	/**
-	 *  The quote key of each quote in `conversation` (lower-case hex), in the order given
-	 *  (FR-21.40). Compare them with the `quoteKeys` of messages: a match is the message a reply
-	 *  quotes, also once its text was edited or deleted. Fails with `notConnected` for a channel
-	 *  while the server is not connected.
+	 * The quote key of each quote in `conversation` (lower-case hex), in the order given
+	 * (FR-21.40). Compare them with the `quoteKeys` of messages: a match is the message a reply
+	 * quotes, also once its text was edited or deleted. Fails with `notConnected` for a channel
+	 * while the server is not connected.
 	 */
 	quoteKeys: (serverId: number, conversation: Conversation, quotes: QuoteRef[], options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("quote_keys", { serverId, conversation, quotes }, options)),
 	/**
-	 *  Asks where to save the image of a `data:` URL and writes it there (the viewer's "Save image",
-	 *  FR-1.56). The data is already in the UI, so nothing is fetched again. Returns false when the
-	 *  user cancelled the save dialog.
+	 * Asks where to save the image of a `data:` URL and writes it there (the viewer's "Save image",
+	 * FR-1.56). The data is already in the UI, so nothing is fetched again. Returns false when the
+	 * user cancelled the save dialog.
 	 */
 	saveImage: (dialog: SaveDialog, dataUrl: string, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("save_image", { dialog, dataUrl }, options)),
 	/**
-	 *  Puts the image of a `data:` URL on the system clipboard as image data ("Copy image", issue
-	 *  #115). Fails with `messageTooLarge` above the size limits, `invalidInput` when the data is not
-	 *  a readable image and `io` when the clipboard does not take it.
+	 * Puts the image of a `data:` URL on the system clipboard as image data ("Copy image", issue
+	 * #115). Fails with `messageTooLarge` above the size limits, `invalidInput` when the data is not
+	 * a readable image and `io` when the clipboard does not take it.
 	 */
 	copyImage: (dataUrl: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("copy_image", { dataUrl }, options)),
 	/**
-	 *  Asks where to save text the UI already has and writes it there (a chat code block's
-	 *  "Download", issue #111, or a plugin's data export). Returns false when the user cancelled the
-	 *  save dialog.
+	 * Asks where to save text the UI already has and writes it there (a chat code block's
+	 * "Download", issue #111, or a plugin's data export). Returns false when the user cancelled the
+	 * save dialog.
 	 */
 	saveText: (dialog: SaveDialog, contents: string, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("save_text", { dialog, contents }, options)),
 	/**
-	 *  Puts plain text on the system clipboard (copying chat text, issue #114). The webview's own
-	 *  clipboard access does not reach the desktop everywhere (WebKitGTK on Linux), so the copy
-	 *  goes through the Tauri clipboard plugin instead. Fails with `messageTooLarge` above 10 MB and
-	 *  `io` when the clipboard does not take the text.
+	 * Puts plain text on the system clipboard (copying chat text, issue #114). The webview's own
+	 * clipboard access does not reach the desktop everywhere (WebKitGTK on Linux), so the copy
+	 * goes through the Tauri clipboard plugin instead. Fails with `messageTooLarge` above 10 MB and
+	 * `io` when the clipboard does not take the text.
 	 */
 	copyText: (text: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("copy_text", { text }, options)),
 	/**
-	 *  Reads an image file that was just dropped onto the window (once per drop). Fails with
-	 *  `notFound` for any other path, `messageTooLarge` above 25 MB and `invalidInput` when the
-	 *  file is not a PNG, JPEG, GIF or WebP image.
+	 * Reads an image file that was just dropped onto the window (once per drop). Fails with
+	 * `notFound` for any other path, `messageTooLarge` above 25 MB and `invalidInput` when the
+	 * file is not a PNG, JPEG, GIF or WebP image.
 	 */
 	readDroppedImage: (path: string, options?: InvokeOptions) => typedError<DroppedImage, ApiError>(__TAURI_INVOKE("read_dropped_image", { path }, options)),
 	/**
-	 *  Paths of the files copied to the clipboard, for a paste the webview cannot hand over
-	 *  (issue #50). Each may then be read once with `read_dropped_image`. Paths that are not
-	 *  valid UTF-8 are skipped: the UI could not hand them back unchanged.
+	 * Paths of the files copied to the clipboard, for a paste the webview cannot hand over
+	 * (issue #50). Each may then be read once with `read_dropped_image`. Paths that are not
+	 * valid UTF-8 are skipped: the UI could not hand them back unchanged.
 	 */
 	clipboardFiles: (options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("clipboard_files", undefined, options)),
 	/**
-	 *  The image data copied to the clipboard, for a paste the webview cannot hand over (issue
-	 *  #110); `null` when the clipboard holds none. Fails with `messageTooLarge` above 25 MB and
-	 *  `invalidInput` when the data is not a PNG image.
+	 * The image data copied to the clipboard, for a paste the webview cannot hand over (issue
+	 * #110); `null` when the clipboard holds none. Fails with `messageTooLarge` above 25 MB and
+	 * `invalidInput` when the data is not a PNG image.
 	 */
 	clipboardImage: (options?: InvokeOptions) => typedError<DroppedImage | null, ApiError>(__TAURI_INVOKE("clipboard_image", undefined, options)),
 	/**
-	 *  Keeps the full image of a picture about to be sent (the original file as a `data:` URL;
-	 *  re-encoded when larger than 512 KiB or 3840 px) and returns the reference to put into the
-	 *  thumbnail's `data-mumcord-full` attribute. Errors: `invalidInput` for anything that is not
-	 *  a usable PNG, JPEG, GIF or WebP image.
+	 * Keeps the full image of a picture about to be sent (the original file as a `data:` URL;
+	 * re-encoded when larger than 512 KiB or 3840 px) and returns the reference to put into the
+	 * thumbnail's `data-mumcord-full` attribute. Errors: `invalidInput` for anything that is not
+	 * a usable PNG, JPEG, GIF or WebP image.
 	 */
 	fullImageKeep: (dataUrl: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("full_image_keep", { dataUrl }, options)),
 	/**
-	 *  The full image behind a thumbnail as a `data:` URL: from the cache, else fetched from the
-	 *  message's sender while they are online (progress as `fullImageProgress`). `null` when it
-	 *  cannot be had; keep showing the thumbnail then.
+	 * The full image behind a thumbnail as a `data:` URL: from the cache, else fetched from the
+	 * message's sender while they are online (progress as `fullImageProgress`). `null` when it
+	 * cannot be had; keep showing the thumbnail then.
 	 */
 	fullImageFetch: (serverId: number, reference: string, senderSession: number | null, senderCertHash: string | null, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("full_image_fetch", { serverId, reference, senderSession, senderCertHash }, options)),
 	/**
-	 *  Cancels a running `full_image_fetch` of the reference, e.g. when the image viewer closes
-	 *  (FR-2.38); the fetch then resolves with `null`. Does nothing when none runs.
+	 * Cancels a running `full_image_fetch` of the reference, e.g. when the image viewer closes
+	 * (FR-2.38); the fetch then resolves with `null`. Does nothing when none runs.
 	 */
 	fullImageCancel: (serverId: number, reference: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("full_image_cancel", { serverId, reference }, options)),
 	/**
-	 *  Why file sharing is unavailable on the server, or `null` when it works (FR-7.9). The
-	 *  paperclip button's disabled state and tooltip.
+	 * Why file sharing is unavailable on the server, or `null` when it works (FR-7.9). The
+	 * paperclip button's disabled state and tooltip.
 	 */
 	filesAvailability: (serverId: number, options?: InvokeOptions) => __TAURI_INVOKE<FilesUnavailable | null>("files_availability", { serverId }, options),
 	/**
-	 *  Adds a file or folder to the attachment tray (FR-7.11 – 7.13) and returns its chip; a folder
-	 *  is zipped in the background and reported as `fileChipChanged`. Only a path the user just
-	 *  dropped onto the window or picked with `files_pick` is accepted, once; any other path fails
-	 *  with `notFound`, so a script in the page cannot attach files the user never chose.
+	 * Adds a file or folder to the attachment tray (FR-7.11 – 7.13) and returns its chip; a folder
+	 * is zipped in the background and reported as `fileChipChanged`. Only a path the user just
+	 * dropped onto the window or picked with `files_pick` is accepted, once; any other path fails
+	 * with `notFound`, so a script in the page cannot attach files the user never chose.
 	 */
 	filesChipAdd: (path: string, options?: InvokeOptions) => typedError<FileChip, ApiError>(__TAURI_INVOKE("files_chip_add", { path }, options)),
 	/**
-	 *  Opens the system file picker for the paperclip (several files) and returns the chosen paths;
-	 *  empty when the user cancelled. Each may then be added once with `files_chip_add`. Paths that
-	 *  are not valid UTF-8 are skipped: the UI could not hand them back unchanged.
+	 * Opens the system file picker for the paperclip (several files) and returns the chosen paths;
+	 * empty when the user cancelled. Each may then be added once with `files_chip_add`. Paths that
+	 * are not valid UTF-8 are skipped: the UI could not hand them back unchanged.
 	 */
 	filesPick: (title: string, options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("files_pick", { title }, options)),
-	/**  Takes a chip out of the tray (and drops its zip). */
+	/** Takes a chip out of the tray (and drops its zip). */
 	filesChipRemove: (chipId: number, options?: InvokeOptions) => __TAURI_INVOKE<void>("files_chip_remove", { chipId }, options),
 	/**
-	 *  Posts one offer message per chip into the channel (FR-7.14) and returns the posted own
-	 *  messages. A chip the server refused stays in the tray as failed. Errors: `invalidInput`
-	 *  above 10 chips, `permissionDenied` when file sharing is unavailable.
+	 * Posts one offer message per chip into the channel (FR-7.14) and returns the posted own
+	 * messages. A chip the server refused stays in the tray as failed. Errors: `invalidInput`
+	 * above 10 chips, `permissionDenied` when file sharing is unavailable.
 	 */
 	filesSend: (serverId: number, channelId: number, chipIds: number[], options?: InvokeOptions) => typedError<ChatMessage[], ApiError>(__TAURI_INVOKE("files_send", { serverId, channelId, chipIds }, options)),
-	/**  Ends an own share ("Stop sharing", FR-7.16). */
+	/** Ends an own share ("Stop sharing", FR-7.16). */
 	filesStop: (shareId: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("files_stop", { shareId }, options),
-	/**  The current card of a share, or `null` when unknown. */
+	/** The current card of a share, or `null` when unknown. */
 	filesCard: (serverId: number, shareId: string, options?: InvokeOptions) => __TAURI_INVOKE<FileCard | null>("files_card", { serverId, shareId }, options),
 	/**
-	 *  Starts the download of a card after the user confirmed it (FR-7.22); also used by Retry.
-	 *  Returns once the request is on its way; the card reports progress as `fileCardChanged`.
+	 * Starts the download of a card after the user confirmed it (FR-7.22); also used by Retry.
+	 * Returns once the request is on its way; the card reports progress as `fileCardChanged`.
 	 */
 	filesDownload: (serverId: number, shareId: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("files_download", { serverId, shareId }, options)),
-	/**  Cancels a running download of the card. */
+	/** Cancels a running download of the card. */
 	filesCancel: (serverId: number, shareId: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("files_cancel", { serverId, shareId }, options),
-	/**  The folder downloads are saved to: the setting, else `Mumcord` inside the system Downloads folder. */
+	/** The folder downloads are saved to: the setting, else `Mumcord` inside the system Downloads folder. */
 	filesSaveFolder: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("files_save_folder", undefined, options)),
 	/**
-	 *  Opens the system folder picker and makes the chosen folder the download folder; returns it,
-	 *  or `null` when the user cancelled. This is the only way to change `filesSaveFolder`:
-	 *  `settings_update` keeps the stored value, so a script in the page cannot point downloads at
-	 *  an autostart folder.
+	 * Opens the system folder picker and makes the chosen folder the download folder; returns it,
+	 * or `null` when the user cancelled. This is the only way to change `filesSaveFolder`:
+	 * `settings_update` keeps the stored value, so a script in the page cannot point downloads at
+	 * an autostart folder.
 	 */
 	filesSaveFolderChoose: (title: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("files_save_folder_choose", { title }, options)),
-	/**  The folder recordings go to: the setting, else the default folder. */
+	/** The folder recordings go to: the setting, else the default folder. */
 	recordingFolder: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder", undefined, options)),
 	/**
-	 *  Opens the folder picker and makes the chosen folder the recordings folder; returns it, or
-	 *  `null` when the user cancelled. The only way to change it (see `Settings.recordingFolder`).
+	 * Opens the folder picker and makes the chosen folder the recordings folder; returns it, or
+	 * `null` when the user cancelled. The only way to change it (see `Settings.recordingFolder`).
 	 */
 	recordingFolderChoose: (title: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("recording_folder_choose", { title }, options)),
-	/**  Goes back to the default folder, offered when the chosen one cannot be used (FR-26.38). */
+	/** Goes back to the default folder, offered when the chosen one cannot be used (FR-26.38). */
 	recordingFolderReset: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("recording_folder_reset", undefined, options)),
 	/**
-	 *  Starts recording the call on the voice server with the given mode and format into the
-	 *  recordings folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
+	 * Starts recording the call on the voice server with the given mode and format into the
+	 * recordings folder. `Err` names why not; the consent notice is the UI's business (FR-26.33).
 	 */
 	recordingStart: (mode: RecordingMode, format: RecordingFormat, options?: InvokeOptions) => typedError<Result<null, RecordingStartFailure>, ApiError>(__TAURI_INVOKE("recording_start", { mode, format }, options)),
-	/**  Stops the running recording and saves it; `RecordingSaved` follows. */
+	/** Stops the running recording and saves it; `RecordingSaved` follows. */
 	recordingStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_stop", undefined, options)),
-	/**  The running recording, or `null`. */
+	/** The running recording, or `null`. */
 	recordingStatus: (options?: InvokeOptions) => __TAURI_INVOKE<RecordingStatus | null>("recording_status", undefined, options),
 	/**
-	 *  Repairs recordings interrupted by a crash or power loss and returns them, once per start
-	 *  (FR-26.29).
+	 * Repairs recordings interrupted by a crash or power loss and returns them, once per start
+	 * (FR-26.29).
 	 */
 	recordingRepair: (options?: InvokeOptions) => typedError<RepairedRecording[], ApiError>(__TAURI_INVOKE("recording_repair", undefined, options)),
-	/**  Shows the last saved or repaired recording in the file manager (FR-26.35). */
+	/** Shows the last saved or repaired recording in the file manager (FR-26.35). */
 	recordingOpenFolder: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("recording_open_folder", undefined, options)),
 	/**
-	 *  Opens a downloaded file with the system's default program (FR-7.29). The saved file keeps
-	 *  its mark-of-the-web, so the system still warns about it. Errors: `notFound` with "The file is
-	 *  no longer in {folder}" when it was moved or deleted.
+	 * Opens a downloaded file with the system's default program (FR-7.29). The saved file keeps
+	 * its mark-of-the-web, so the system still warns about it. Errors: `notFound` with "The file is
+	 * no longer in {folder}" when it was moved or deleted.
 	 */
 	filesOpen: (serverId: number, shareId: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("files_open", { serverId, shareId }, options)),
-	/**  Shows a downloaded file in the system's file manager (FR-7.29). Same errors as `files_open`. */
+	/** Shows a downloaded file in the system's file manager (FR-7.29). Same errors as `files_open`. */
 	filesOpenFolder: (serverId: number, shareId: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("files_open_folder", { serverId, shareId }, options)),
 	/**
-	 *  Preview of an http(s) link in a message; `null` when previews are switched off in the
-	 *  settings (then nothing is fetched) or there is nothing to show.
+	 * Preview of an http(s) link in a message; `null` when previews are switched off in the
+	 * settings (then nothing is fetched) or there is nothing to show.
 	 */
 	linkPreview: (url: string, options?: InvokeOptions) => typedError<LinkPreview | null, ApiError>(__TAURI_INVOKE("link_preview", { url }, options)),
 	/**
-	 *  Opens a link from a message in the system browser after the user clicked it. Only
-	 *  http(s) and mailto links open.
+	 * Opens a link from a message in the system browser after the user clicked it. Only
+	 * http(s) and mailto links open.
 	 */
 	openLink: (url: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("open_link", { url }, options)),
 	/**
-	 *  Live figures for the card of a `mumble://` link. Only the engine contacts the network, the
-	 *  query never connects, and nothing is asked while the link-preview switch is off (issue #175).
+	 * Live figures for the card of a `mumble://` link. Only the engine contacts the network, the
+	 * query never connects, and nothing is asked while the link-preview switch is off (issue #175).
 	 */
 	mumbleLinkStats: (url: string, refresh: boolean, options?: InvokeOptions) => typedError<MumbleLinkStats, ApiError>(__TAURI_INVOKE("mumble_link_stats", { url, refresh }, options)),
 	/**
-	 *  A card's Join: the same handling as a `mumble://` link that came from outside (FR-2.13), so the
-	 *  server bar shows the server, a running connection joins the channel and an unknown server is
-	 *  offered for saving. Only a click on the card gets here.
+	 * A card's Join: the same handling as a `mumble://` link that came from outside (FR-2.13), so the
+	 * server bar shows the server, a running connection joins the channel and an unknown server is
+	 * offered for saving. Only a click on the card gets here.
 	 */
 	mumbleLinkJoin: (url: string, options?: InvokeOptions) => typedError<LinkOutcome, ApiError>(__TAURI_INVOKE("mumble_link_join", { url }, options)),
 	/**
-	 *  Downloads the public server list. The UI calls this only when the user opens the browser or
-	 *  presses Refresh (FR-3.92); nothing is fetched in the background.
+	 * Downloads the public server list. The UI calls this only when the user opens the browser or
+	 * presses Refresh (FR-3.92); nothing is fetched in the background.
 	 */
 	publicServersList: (options?: InvokeOptions) => typedError<PublicServer[], ApiError>(__TAURI_INVOKE("public_servers_list", undefined, options)),
 	/**
-	 *  Pings one listed server; `null` when it did not answer. The engine paces all pings (one every
-	 *  50 ms, a few in flight), whatever the UI asks for.
+	 * Pings one listed server; `null` when it did not answer. The engine paces all pings (one every
+	 * 50 ms, a few in flight), whatever the UI asks for.
 	 */
 	publicServerPing: (host: string, port: number, options?: InvokeOptions) => typedError<PublicServerPing | null, ApiError>(__TAURI_INVOKE("public_server_ping", { host, port }, options)),
 	/**
-	 *  An external image (`<img src>` in a message) or direct image link, ready to show inline;
-	 *  `null` when previews are switched off in the settings (then nothing is fetched) or the
-	 *  image cannot be shown (blocked address, too large, unsupported format).
+	 * An external image (`<img src>` in a message) or direct image link, ready to show inline;
+	 * `null` when previews are switched off in the settings (then nothing is fetched) or the
+	 * image cannot be shown (blocked address, too large, unsupported format).
 	 */
 	inlineImage: (url: string, options?: InvokeOptions) => typedError<InlineImage | null, ApiError>(__TAURI_INVOKE("inline_image", { url }, options)),
 	/**
-	 *  Format and size of a direct audio link (issue #260), read from the start of the file;
-	 *  `null` when previews are switched off in the settings (then nothing is fetched) or the link
-	 *  is not a playable audio file (blocked address, too large, unsupported format).
+	 * Format and size of a direct audio link (issue #260), read from the start of the file;
+	 * `null` when previews are switched off in the settings (then nothing is fetched) or the link
+	 * is not a playable audio file (blocked address, too large, unsupported format).
 	 */
 	audioInfo: (url: string, options?: InvokeOptions) => typedError<AudioInfo | null, ApiError>(__TAURI_INVOKE("audio_info", { url }, options)),
 	/**
-	 *  The audio file of a direct audio link as a `data:` URL of its sniffed type, fetched by the
-	 *  engine after the user clicked play (issue #260); `null` when previews are switched off or
-	 *  the file cannot be played.
+	 * The audio file of a direct audio link as a `data:` URL of its sniffed type, fetched by the
+	 * engine after the user clicked play (issue #260); `null` when previews are switched off or
+	 * the file cannot be played.
 	 */
 	audioFile: (url: string, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("audio_file", { url }, options)),
 	/**
-	 *  Asks where to save the audio file of a direct audio link and saves it there (issue #260).
-	 *  The engine fetches it again with the same checks as for playing. Returns false when the user
-	 *  cancelled the save dialog.
+	 * Asks where to save the audio file of a direct audio link and saves it there (issue #260).
+	 * The engine fetches it again with the same checks as for playing. Returns false when the user
+	 * cancelled the save dialog.
 	 */
 	audioSave: (url: string, dialog: SaveDialog, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("audio_save", { url, dialog }, options)),
 	/**
-	 *  Hides the preview card of `url` under a message for good (QA.42). Messages that were not
-	 *  stored (history saving off) keep nothing; the UI hides the card for the session.
+	 * Hides the preview card of `url` under a message for good (QA.42). Messages that were not
+	 * stored (history saving off) keep nothing; the UI hides the card for the session.
 	 */
 	previewDismiss: (messageId: string, url: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("preview_dismiss", { messageId, url }, options)),
 	/**
-	 *  URL of the loopback page that plays a YouTube or Twitch card inline (FR-2.41a); starts its
-	 *  server on first use. Every call needs a later `embed_player_close`.
+	 * URL of the loopback page that plays a YouTube or Twitch card inline (FR-2.41a); starts its
+	 * server on first use. Every call needs a later `embed_player_close`.
 	 */
 	embedPlayerOpen: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("embed_player_open", undefined, options)),
-	/**  The inline player of a chat card closed; the server stops once nothing plays. */
+	/** The inline player of a chat card closed; the server stops once nothing plays. */
 	embedPlayerClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("embed_player_close", undefined, options)),
-	/**  The emoji the person used, most recently used first. Local only, never synced. */
+	/** The emoji the person used, most recently used first. Local only, never synced. */
 	emojiUsage: (options?: InvokeOptions) => typedError<EmojiUsage[], ApiError>(__TAURI_INVOKE("emoji_usage", undefined, options)),
-	/**  Counts one use of an emoji (base form without skin tone) in text or as a reaction. */
+	/** Counts one use of an emoji (base form without skin tone) in text or as a reaction. */
 	emojiUse: (emoji: string, reaction: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("emoji_use", { emoji, reaction }, options)),
-	/**  Links of the saved GIF favorites, most recently used first. */
+	/** Links of the saved GIF favorites, most recently used first. */
 	gifFavorites: (options?: InvokeOptions) => typedError<string[], ApiError>(__TAURI_INVOKE("gif_favorites", undefined, options)),
-	/**  Saves an http(s) image link as a favorite (at most 200; the least recently used go first). */
+	/** Saves an http(s) image link as a favorite (at most 200; the least recently used go first). */
 	gifFavoriteAdd: (url: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("gif_favorite_add", { url }, options)),
 	gifFavoriteRemove: (url: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("gif_favorite_remove", { url }, options)),
-	/**  Moves a favorite to the front of the list after it was sent. */
+	/** Moves a favorite to the front of the list after it was sent. */
 	gifFavoriteUse: (url: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("gif_favorite_use", { url }, options)),
 	/**
-	 *  "Clear now": deletes all cached link previews, thumbnails and images. Returns the freed
-	 *  size in bytes (capped at 4 GB; the cache is far smaller).
+	 * "Clear now": deletes all cached link previews, thumbnails and images. Returns the freed
+	 * size in bytes (capped at 4 GB; the cache is far smaller).
 	 */
 	previewCacheClear: (options?: InvokeOptions) => typedError<number, ApiError>(__TAURI_INVOKE("preview_cache_clear", undefined, options)),
-	/**  Measures the caches off the UI thread. */
+	/** Measures the caches off the UI thread. */
 	cacheSizes: (options?: InvokeOptions) => typedError<CacheSizes, ApiError>(__TAURI_INVOKE("cache_sizes", undefined, options)),
 	/**
-	 *  Deletes the selected caches, and only caches (never history, settings, servers,
-	 *  certificates, friends or notes).
+	 * Deletes the selected caches, and only caches (never history, settings, servers,
+	 * certificates, friends or notes).
 	 */
 	cacheClear: (kinds: CacheKind[], options?: InvokeOptions) => typedError<CacheCleared, ApiError>(__TAURI_INVOKE("cache_clear", { kinds }, options)),
 	/**
-	 *  Starts listening to the channel with its audio muted locally.
-	 *  Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
+	 * Starts listening to the channel with its audio muted locally.
+	 * Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
 	 */
 	channelFollow: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_follow", { serverId, channelId }, options)),
 	channelUnfollow: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_unfollow", { serverId, channelId }, options)),
 	/**
-	 *  Follows every channel the user may listen to, except the own voice channel; stops at the
-	 *  server's listener limit. Fails with `serverTooOld`.
+	 * Follows every channel the user may listen to, except the own voice channel; stops at the
+	 * server's listener limit. Fails with `serverTooOld`.
 	 */
 	channelFollowAll: (serverId: number, options?: InvokeOptions) => typedError<FollowAllSummary, ApiError>(__TAURI_INVOKE("channel_follow_all", { serverId }, options)),
 	channelUnfollowAll: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_unfollow_all", { serverId }, options)),
 	/**
-	 *  Starts playing the channel's voices while the user stays in their own channel. Returns
-	 *  once the server confirmed.
-	 *  Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
+	 * Starts playing the channel's voices while the user stays in their own channel. Returns
+	 * once the server confirmed.
+	 * Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
 	 */
 	channelListen: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_listen", { serverId, channelId }, options)),
-	/**  Stops playing the channel's voices; following it, if switched on, goes on. */
+	/** Stops playing the channel's voices; following it, if switched on, goes on. */
 	channelUnlisten: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_unlisten", { serverId, channelId }, options)),
 	/**
-	 *  Sets the volume of a listened channel in percent, 0–150 (0 = muted). It multiplies with
-	 *  each person's own volume. `save` remembers it for the channel, also after listening stops;
-	 *  pass `false` while a slider is dragged and `true` when the drag ends.
-	 *  Fails with `invalidInput` above 150.
+	 * Sets the volume of a listened channel in percent, 0–150 (0 = muted). It multiplies with
+	 * each person's own volume. `save` remembers it for the channel, also after listening stops;
+	 * pass `false` while a slider is dragged and `true` when the drag ends.
+	 * Fails with `invalidInput` above 150.
 	 */
 	channelSetListenVolume: (serverId: number, channelId: number, percent: number, save: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_set_listen_volume", { serverId, channelId, percent, save }, options)),
 	/**
-	 *  Switches "Lower while my channel talks" for a channel: while on, the channel drops to the
-	 *  `listenDuckingPercent` setting whenever someone in the own channel talks. Remembered per
-	 *  server and channel like the volume.
+	 * Switches "Lower while my channel talks" for a channel: while on, the channel drops to the
+	 * `listenDuckingPercent` setting whenever someone in the own channel talks. Remembered per
+	 * server and channel like the volume.
 	 */
 	channelSetListenLowering: (serverId: number, channelId: number, lower: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_set_listen_lowering", { serverId, channelId, lower }, options)),
 	/**
-	 *  Level of auto-lowered listened channels, 0.0–1.0 as a share of each channel's own volume:
-	 *  the lowered level while someone in the own channel talks, 1 otherwise. Sent by the same
-	 *  ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
+	 * Level of auto-lowered listened channels, 0.0–1.0 as a share of each channel's own volume:
+	 * the lowered level while someone in the own channel talks, 1 otherwise. Sent by the same
+	 * ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
 	 */
 	listenSetLoweredLevel: (level: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("listen_set_lowered_level", { level }, options)),
 	otherAppsAvailability: (options?: InvokeOptions) => typedError<OtherAppsAvailability, ApiError>(__TAURI_INVOKE("other_apps_availability", undefined, options)),
-	/**  The applications that have sound right now, playing ones first. */
+	/** The applications that have sound right now, playing ones first. */
 	otherAppsRunning: (options?: InvokeOptions) => typedError<RunningApp[], ApiError>(__TAURI_INVOKE("other_apps_running", undefined, options)),
 	/**
-	 *  Who talks in the own voice channel (FR-28.3 – FR-28.6): other people, and the user. Both
-	 *  false without voice or while deafened. Sent by the same logic as the video ducking; the
-	 *  engine adds the release delay and the fades.
+	 * Who talks in the own voice channel (FR-28.3 – FR-28.6): other people, and the user. Both
+	 * false without voice or while deafened. Sent by the same logic as the video ducking; the
+	 * engine adds the release delay and the fades.
 	 */
 	otherAppsSetTalking: (others: boolean, me: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("other_apps_set_talking", { others, me }, options)),
-	/**  Resets the unread count of a conversation. */
+	/** Resets the unread count of a conversation. */
 	conversationMarkRead: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("conversation_mark_read", { serverId, conversation }, options)),
 	/**
-	 *  Tells the backend which conversation is open in the chat column (`shown`) or that it
-	 *  closed. Messages from the server itself that name no channel are placed there (spec 24
-	 *  FR-24.22).
+	 * Tells the backend which conversation is open in the chat column (`shown`) or that it
+	 * closed. Messages from the server itself that name no channel are placed there (spec 24
+	 * FR-24.22).
 	 */
 	conversationShown: (serverId: number, conversation: Conversation, shown: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("conversation_shown", { serverId, conversation, shown }, options),
 	/**
-	 *  Stored messages of a conversation on the connected server, oldest first.
-	 *  `before` is a message id to page backwards from; `null` loads the newest.
+	 * Stored messages of a conversation on the connected server, oldest first.
+	 * `before` is a message id to page backwards from; `null` loads the newest.
 	 */
 	historyLoad: (serverId: number, conversation: Conversation, before: string | null, limit: number, options?: InvokeOptions) => typedError<ChatMessage[], ApiError>(__TAURI_INVOKE("history_load", { serverId, conversation, before, limit }, options)),
 	historyClear: (scope: HistoryScope, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("history_clear", { scope }, options)),
 	/**
-	 *  When the user last cleared the history of a channel (RFC 3339), for channel info (issue
-	 *  #170); `null` if never.
+	 * When the user last cleared the history of a channel (RFC 3339), for channel info (issue
+	 * #170); `null` if never.
 	 */
 	historyClearedAt: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("history_cleared_at", { serverId, channelId }, options)),
-	/**  "Save history" switch per server (default on). */
+	/** "Save history" switch per server (default on). */
 	historySetSaving: (serverId: number, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("history_set_saving", { serverId, enabled }, options)),
 	/**
-	 *  "Load earlier messages" (FR-1.60, spec 16 FR-16.16): asks other Mumcord users and history
-	 *  bots for the next page of the channel's messages from before the user started receiving it
-	 *  live; every call continues below the page before. The channel must be the own or a followed
-	 *  one (`notFound` otherwise); `serverTooOld` on servers that cannot forward plugin data.
-	 *  Progress arrives as `historySyncStatus`, messages as `historySynced`.
+	 * "Load earlier messages" (FR-1.60, spec 16 FR-16.16): asks other Mumcord users and history
+	 * bots for the next page of the channel's messages from before the user started receiving it
+	 * live; every call continues below the page before. The channel must be the own or a followed
+	 * one (`notFound` otherwise); `serverTooOld` on servers that cannot forward plugin data.
+	 * Progress arrives as `historySyncStatus`, messages as `historySynced`.
 	 */
 	historySyncRequest: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("history_sync_request", { serverId, channelId }, options)),
 	/**
-	 *  Searches a conversation on this device, newest first (spec 16 FR-16.32). Words shorter
-	 *  than 3 characters are left out; `invalid` when none is left or the query is longer than 8
-	 *  words or 128 bytes. `before` is the `next` of the page before.
+	 * Searches a conversation on this device, newest first (spec 16 FR-16.32). Words shorter
+	 * than 3 characters are left out; `invalid` when none is left or the query is longer than 8
+	 * words or 128 bytes. `before` is the `next` of the page before.
 	 */
 	historySearchLocal: (serverId: number, conversation: Conversation, query: string, before: SearchCursor | null, options?: InvokeOptions) => typedError<LocalSearchPage, ApiError>(__TAURI_INVOKE("history_search_local", { serverId, conversation, query, before }, options)),
 	/**
-	 *  The history bots a remote search of the channel would ask (at most 2); empty when there is
-	 *  none or the channel's history cannot be read from others.
+	 * The history bots a remote search of the channel would ask (at most 2); empty when there is
+	 * none or the channel's history cannot be read from others.
 	 */
 	historySearchHolders: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<SearchHolder[], ApiError>(__TAURI_INVOKE("history_search_holders", { serverId, channelId }, options)),
 	/**
-	 *  Searches the channel on the history bots (spec 16 FR-16.33 … 16.35); one result per bot.
-	 *  The query never goes to other people's clients. Hits are never stored.
+	 * Searches the channel on the history bots (spec 16 FR-16.33 … 16.35); one result per bot.
+	 * The query never goes to other people's clients. Hits are never stored.
 	 */
 	historySearchRemote: (serverId: number, channelId: number, query: string, beforeMs: number | null, options?: InvokeOptions) => typedError<RemoteSearchResult[], ApiError>(__TAURI_INVOKE("history_search_remote", { serverId, channelId, query, beforeMs }, options)),
 	/**
-	 *  Up to 20 messages before and after a remote hit, from the bot that returned it (spec 16
-	 *  FR-16.30); shown read-only in the search panel and never stored.
+	 * Up to 20 messages before and after a remote hit, from the bot that returned it (spec 16
+	 * FR-16.30); shown read-only in the search panel and never stored.
 	 */
 	historySearchContext: (serverId: number, channelId: number, holder: number, refKey: string, sentAtMs: number | null, options?: InvokeOptions) => typedError<SearchContextMessage[], ApiError>(__TAURI_INVOKE("history_search_context", { serverId, channelId, holder, refKey, sentAtMs }, options)),
 	/**
-	 *  "Load image" on the placeholder of a synced message (FR-1.60f): fetches the referenced
-	 *  image from the person whose history it came from, also while "Load full-size images from
-	 *  others" is off. `notFound` when nobody offers it any more. The outcome arrives as
-	 *  `historySynced` (updated message) or `historyImageStatus`.
+	 * "Load image" on the placeholder of a synced message (FR-1.60f): fetches the referenced
+	 * image from the person whose history it came from, also while "Load full-size images from
+	 * others" is off. `notFound` when nobody offers it any more. The outcome arrives as
+	 * `historySynced` (updated message) or `historyImageStatus`.
 	 */
 	historyImageLoad: (serverId: number, reference: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("history_image_load", { serverId, reference }, options)),
-	/**  Sets the own avatar from an image file, scaled to the server limit; `null` removes it. */
+	/** Sets the own avatar from an image file, scaled to the server limit; `null` removes it. */
 	setOwnAvatar: (serverId: number, path: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("set_own_avatar", { serverId, path }, options)),
-	/**  The default avatar as a `data:` URL, or `null` if none is set. */
+	/** The default avatar as a `data:` URL, or `null` if none is set. */
 	defaultAvatarGet: (options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("default_avatar_get", undefined, options)),
 	/**
-	 *  Sets the default avatar from an image file (stored as a 128×128 PNG) or clears it with
-	 *  `null`; returns the stored image as a `data:` URL.
+	 * Sets the default avatar from an image file (stored as a 128×128 PNG) or clears it with
+	 * `null`; returns the stored image as a `data:` URL.
 	 */
 	defaultAvatarSet: (path: string | null, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("default_avatar_set", { path }, options)),
-	/**  Sets the own profile comment (Mumble-compatible HTML; empty removes it). */
+	/** Sets the own profile comment (Mumble-compatible HTML; empty removes it). */
 	setOwnComment: (serverId: number, html: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("set_own_comment", { serverId, html }, options)),
-	/**  Registers the current name on the connected server with the current identity. */
+	/** Registers the current name on the connected server with the current identity. */
 	registerSelf: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("register_self", { serverId }, options)),
 	settingsGet: (options?: InvokeOptions) => typedError<Settings, ApiError>(__TAURI_INVOKE("settings_get", undefined, options)),
-	/**  Replaces the whole record and applies changes immediately; returns the stored record. */
+	/** Replaces the whole record and applies changes immediately; returns the stored record. */
 	settingsUpdate: (settings: Settings, options?: InvokeOptions) => typedError<Settings, ApiError>(__TAURI_INVOKE("settings_update", { settings }, options)),
 	/**
-	 *  The values a fresh install starts with. Settings marks what differs from them as changed and
-	 *  "Reset section" goes back to them (#161).
+	 * The values a fresh install starts with. Settings marks what differs from them as changed and
+	 * "Reset section" goes back to them (#161).
 	 */
 	settingsDefault: (options?: InvokeOptions) => __TAURI_INVOKE<Settings>("settings_default", undefined, options),
-	/**  Whether the one-time notice about the removed window overlay still has to be shown. */
+	/** Whether the one-time notice about the removed window overlay still has to be shown. */
 	windowOverlayNoticePending: (options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("window_overlay_notice_pending", undefined, options)),
-	/**  Marks the notice as shown so it never comes back. */
+	/** Marks the notice as shown so it never comes back. */
 	windowOverlayNoticeDismiss: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("window_overlay_notice_dismiss", undefined, options)),
 	/**
-	 *  Whether the user still has to be told that their saved audio device was reset to the system
-	 *  default because it could not be matched to the new device list (issue #183).
+	 * Whether the user still has to be told that their saved audio device was reset to the system
+	 * default because it could not be matched to the new device list (issue #183).
 	 */
 	audioDeviceNoticePending: (options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("audio_device_notice_pending", undefined, options)),
-	/**  Marks the audio device notice as shown so it never comes back. */
+	/** Marks the audio device notice as shown so it never comes back. */
 	audioDeviceNoticeDismiss: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("audio_device_notice_dismiss", undefined, options)),
 	audioDevices: (options?: InvokeOptions) => typedError<AudioDevices, ApiError>(__TAURI_INVOKE("audio_devices", undefined, options)),
 	/**
-	 *  Highest bitrate in kbit/s the bitrate slider can reach (FR-2.64); `null` without a voice
-	 *  server. Follow `BitrateMaxChanged` afterwards.
+	 * Highest bitrate in kbit/s the bitrate slider can reach (FR-2.64); `null` without a voice
+	 * server. Follow `BitrateMaxChanged` afterwards.
 	 */
 	bitrateMax: (options?: InvokeOptions) => typedError<number | null, ApiError>(__TAURI_INVOKE("bitrate_max", undefined, options)),
 	/**
-	 *  How "Also remove other apps' sound" is doing right now. Follow `SystemEchoReferenceChanged`
-	 *  afterwards, and ask again after changing echo cancellation, low-latency mode or the option
-	 *  itself.
+	 * How "Also remove other apps' sound" is doing right now. Follow `SystemEchoReferenceChanged`
+	 * afterwards, and ask again after changing echo cancellation, low-latency mode or the option
+	 * itself.
 	 */
 	systemEchoReferenceStatus: (options?: InvokeOptions) => typedError<SystemEchoReferenceStatus, ApiError>(__TAURI_INVOKE("system_echo_reference_status", undefined, options)),
 	/**
-	 *  Asks macOS for the "System Audio Recording Only" permission that "Also remove other apps'
-	 *  sound" needs, so the system prompt appears now, right after the user turned the option on and
-	 *  confirmed Mumcord's explanation, and never later on connect (FR-20.16). Does nothing on other
-	 *  systems.
+	 * Asks macOS for the "System Audio Recording Only" permission that "Also remove other apps'
+	 * sound" needs, so the system prompt appears now, right after the user turned the option on and
+	 * confirmed Mumcord's explanation, and never later on connect (FR-20.16). Does nothing on other
+	 * systems.
 	 */
 	systemEchoReferenceRequestPermission: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("system_echo_reference_request_permission", undefined, options)),
 	/**
-	 *  Opens the macOS System Settings page where the permission for "Also remove other apps'
-	 *  sound" is granted ("macOS has not allowed this yet."). Does nothing on other systems.
+	 * Opens the macOS System Settings page where the permission for "Also remove other apps'
+	 * sound" is granted ("macOS has not allowed this yet."). Does nothing on other systems.
 	 */
 	systemEchoReferenceOpenPermissionSettings: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("system_echo_reference_open_permission_settings", undefined, options)),
-	/**  The channels of a connected server that have an audio profile. */
+	/** The channels of a connected server that have an audio profile. */
 	channelAudioProfiles: (serverId: number, options?: InvokeOptions) => typedError<ChannelAudioEntry[], ApiError>(__TAURI_INVOKE("channel_audio_profiles", { serverId }, options)),
 	/**
-	 *  Saves the audio profile of a channel, or removes it with `null` ("Remove profile"). Applies
-	 *  at once when the user is in that channel.
+	 * Saves the audio profile of a channel, or removes it with `null` ("Remove profile"). Applies
+	 * at once when the user is in that channel.
 	 */
 	channelAudioProfileSet: (serverId: number, channelId: number, profile: ChannelAudioProfile | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("channel_audio_profile_set", { serverId, channelId, profile }, options)),
 	/**
-	 *  The channel profile in effect now; `null` runs on the global settings. Follow
-	 *  `ActiveAudioProfileChanged` afterwards.
+	 * The channel profile in effect now; `null` runs on the global settings. Follow
+	 * `ActiveAudioProfileChanged` afterwards.
 	 */
 	activeAudioProfile: (options?: InvokeOptions) => typedError<ActiveAudioProfile | null, ApiError>(__TAURI_INVOKE("active_audio_profile", undefined, options)),
 	/**
-	 *  Records up to 5 s of processed own voice with level metering, then plays it back.
-	 *  Voice of a connected session pauses meanwhile. `devices` tests devices that are not saved
-	 *  yet, e.g. a microphone picked in the wizard rerun (#149).
+	 * Records up to 5 s of processed own voice with level metering, then plays it back.
+	 * Voice of a connected session pauses meanwhile. `devices` tests devices that are not saved
+	 * yet, e.g. a microphone picked in the wizard rerun (#149).
 	 */
 	micTestStart: (devices: MicTestDevices | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mic_test_start", { devices }, options)),
-	/**  Plays a short sound on the output device ("Test sound" in the output popover). */
+	/** Plays a short sound on the output device ("Test sound" in the output popover). */
 	audioTestSound: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("audio_test_sound", undefined, options)),
 	/**
-	 *  Plays the connect sound of `theme` ("Preview" next to the sound theme, #325), also before the
-	 *  theme is saved. Only audible while voice audio runs.
+	 * Plays the connect sound of `theme` ("Preview" next to the sound theme, #325), also before the
+	 * theme is saved. Only audible while voice audio runs.
 	 */
 	audioPreviewSoundTheme: (theme: SoundTheme, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("audio_preview_sound_theme", { theme }, options)),
-	/**  Ends the test wherever it is (recording or playback). */
+	/**
+	 * Plays the sound of one event in the saved theme (the ▶ preview of Settings → Notifications,
+	 * #1114, #1115). A new preview stops the previous one; only audible while voice audio runs.
+	 */
+	audioPreviewEventSound: (event: NotifyEvent, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("audio_preview_event_sound", { event }, options)),
+	/** The bundled packs, then the imported ones. */
+	soundPacksList: (options?: InvokeOptions) => typedError<PackInfo[], ApiError>(__TAURI_INVOKE("sound_packs_list", undefined, options)),
+	/**
+	 * "Import sound pack": asks for a pack file and reads it for the import dialog; `null` when
+	 * the user cancelled. `title` and `filter_name` are the translated picker texts.
+	 */
+	soundPackPick: (title: string, filterName: string, options?: InvokeOptions) => typedError<PackReport | null, ApiError>(__TAURI_INVOKE("sound_pack_pick", { title, filterName }, options)),
+	/** ▶ next to a sound in the import dialog. */
+	soundPackPreviewPending: (name: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("sound_pack_preview_pending", { name }, options)),
+	/** "Install" in the import dialog: installs the pack and chooses it. Returns its id. */
+	soundPackInstall: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("sound_pack_install", undefined, options)),
+	/** "Remove" in the manage dialog; only for imported packs. */
+	soundPackRemove: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("sound_pack_remove", { id }, options)),
+	/** ▶ on a pack card: the pack's join sound at the notification volume. */
+	soundPackPreview: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("sound_pack_preview", { id }, options)),
+	/**
+	 * "Replace sound" and "Choose another file": asks for an audio file and reads it for the
+	 * replace dialog; `null` when the user cancelled.
+	 */
+	customSoundPick: (title: string, filterName: string, options?: InvokeOptions) => typedError<CustomReport | null, ApiError>(__TAURI_INVOKE("custom_sound_pick", { title, filterName }, options)),
+	/** ▶ in the replace dialog, with the volume trim in dB. */
+	customSoundPreview: (trimDb: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("custom_sound_preview", { trimDb }, options)),
+	/** "Use this sound": the picked file becomes the own sound of `event`. */
+	customSoundSave: (event: NotifyEvent, trimDb: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("custom_sound_save", { event, trimDb }, options)),
+	/** "Reset" in a row's ⋯ menu (one event) or "Reset all" in the manage dialog. */
+	customSoundReset: (events: NotifyEvent[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("custom_sound_reset", { events }, options)),
+	/** Ends the test wherever it is (recording or playback). */
 	micTestStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mic_test_stop", undefined, options)),
-	/**  The saved whisper targets and whether their keys work here. */
+	/** The saved whisper targets and whether their keys work here. */
 	whisperSetup: (options?: InvokeOptions) => typedError<WhisperSetup, ApiError>(__TAURI_INVOKE("whisper_setup", undefined, options)),
 	/**
-	 *  Replaces the saved targets (in the given order) and re-registers their keys. A key equal to
-	 *  the push-to-talk key or another target's key is `invalidInput`.
+	 * Replaces the saved targets (in the given order) and re-registers their keys. A key equal to
+	 * the push-to-talk key or another target's key is `invalidInput`.
 	 */
 	whisperTargetsSave: (targets: WhisperTarget[], options?: InvokeOptions) => typedError<WhisperSetup, ApiError>(__TAURI_INVOKE("whisper_targets_save", { targets }, options)),
 	/**
-	 *  Checks a key captured for a whisper target and returns its canonical form; `invalidInput`
-	 *  if it is not a usable keyboard shortcut or is already the push-to-talk or another
-	 *  target's key.
+	 * Checks a key captured for a whisper target and returns its canonical form; `invalidInput`
+	 * if it is not a usable keyboard shortcut or is already the push-to-talk or another
+	 * target's key.
 	 */
 	whisperKeyCheck: (targetId: string, key: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("whisper_key_check", { targetId, key }, options)),
 	/**
-	 *  Starts whispering or shouting to a saved target from the UI; it lasts until
-	 *  [`whisper_stop`]. A refusal comes back as `denied` with the reason.
+	 * Starts whispering or shouting to a saved target from the UI; it lasts until
+	 * [`whisper_stop`]. A refusal comes back as `denied` with the reason.
 	 */
 	whisperStart: (targetId: string, options?: InvokeOptions) => typedError<WhisperState, ApiError>(__TAURI_INVOKE("whisper_start", { targetId }, options)),
-	/**  Ends the own whisper or shout; talking goes back to the own channel. */
+	/** Ends the own whisper or shout; talking goes back to the own channel. */
 	whisperStop: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("whisper_stop", undefined, options)),
 	/**
-	 *  Checks a captured key for `slot`: returns it in the stored form and what already uses it.
-	 *  `invalidInput` for keys that cannot be a global shortcut (modifiers only, mouse buttons).
+	 * Checks a captured key for `slot`: returns it in the stored form and what already uses it.
+	 * `invalidInput` for keys that cannot be a global shortcut (modifiers only, mouse buttons).
 	 */
 	hotkeyCheck: (key: string, slot: HotkeySlot, options?: InvokeOptions) => typedError<HotkeyCheck, ApiError>(__TAURI_INVOKE("hotkey_check", { key, slot }, options)),
-	/**  How hotkeys work in this session and which of them could not be registered. */
+	/** How hotkeys work in this session and which of them could not be registered. */
 	hotkeysStatus: (options?: InvokeOptions) => typedError<HotkeysStatus, ApiError>(__TAURI_INVOKE("hotkeys_status", undefined, options)),
 	pttAvailability: (options?: InvokeOptions) => typedError<PttAvailability, ApiError>(__TAURI_INVOKE("ptt_availability", undefined, options)),
 	/**
-	 *  Validates a key the UI captured (`KeyboardEvent.code` plus modifiers, e.g. "Ctrl+KeyA",
-	 *  or a mouse button: "MouseMiddle", "Mouse4", "Mouse5") and returns the string to store as
-	 *  `pttKey` (e.g. "Ctrl+A"). Mouse buttons never open a desktop dialog. On Wayland the
-	 *  desktop's shortcut dialog opens with `key` preselected and the user's choice is returned.
-	 *  Errors: `invalidInput` for unusable keys (incl. left/right click, or a mouse button on
-	 *  Wayland while the mouse setting is off) or a cancelled capture; `shortcutNotConfirmed`
-	 *  when the desktop did not confirm the shortcut (dialog dismissed, no key, portal failure).
+	 * Validates a key the UI captured (`KeyboardEvent.code` plus modifiers, e.g. "Ctrl+KeyA",
+	 * or a mouse button: "MouseMiddle", "Mouse4", "Mouse5") and returns the string to store as
+	 * `pttKey` (e.g. "Ctrl+A"). Mouse buttons never open a desktop dialog. On Wayland the
+	 * desktop's shortcut dialog opens with `key` preselected and the user's choice is returned.
+	 * Errors: `invalidInput` for unusable keys (incl. left/right click, or a mouse button on
+	 * Wayland while the mouse setting is off) or a cancelled capture; `shortcutNotConfirmed`
+	 * when the desktop did not confirm the shortcut (dialog dismissed, no key, portal failure).
 	 */
 	pttCaptureKey: (key: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("ptt_capture_key", { key }, options)),
-	/**  Aborts a pending `ptt_capture_key`, which then fails with `invalidInput`. */
+	/** Aborts a pending `ptt_capture_key`, which then fails with `invalidInput`. */
 	pttCaptureCancel: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("ptt_capture_cancel", undefined, options)),
-	/**  Whether mouse buttons can be used for push-to-talk, and why not (FR-1.21, AC-1.37). */
+	/** Whether mouse buttons can be used for push-to-talk, and why not (FR-1.21, AC-1.37). */
 	pttMouseStatus: (options?: InvokeOptions) => typedError<PttMouseStatus, ApiError>(__TAURI_INVOKE("ptt_mouse_status", undefined, options)),
 	/**
-	 *  Whether the compatibility mode switch applies and whether it is in effect right now; the
-	 *  stored setting only takes effect after `app_restart`.
+	 * Whether the compatibility mode switch applies and whether it is in effect right now; the
+	 * stored setting only takes effect after `app_restart`.
 	 */
 	pttSession: (options?: InvokeOptions) => typedError<PttSession, ApiError>(__TAURI_INVOKE("ptt_session", undefined, options)),
 	/**
-	 *  KDE only: opens System Settings → Legacy X11 App Support (`kcmshell6 kwinxwayland`, else
-	 *  `systemsettings kcm_kwinxwayland`). `invalidInput` outside KDE, `io` if neither started.
+	 * KDE only: opens System Settings → Legacy X11 App Support (`kcmshell6 kwinxwayland`, else
+	 * `systemsettings kcm_kwinxwayland`). `invalidInput` outside KDE, `io` if neither started.
 	 */
 	pttOpenKdeX11Settings: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("ptt_open_kde_x11_settings", undefined, options)),
 	/**
-	 *  KDE only: whether KWin lets X11 apps see mouse buttons. `invalidInput` outside KDE, `io`
-	 *  if the KDE settings cannot be read.
+	 * KDE only: whether KWin lets X11 apps see mouse buttons. `invalidInput` outside KDE, `io`
+	 * if the KDE settings cannot be read.
 	 */
 	pttKdeX11Access: (options?: InvokeOptions) => typedError<KdeX11Access, ApiError>(__TAURI_INVOKE("ptt_kde_x11_access", undefined, options)),
 	/**
-	 *  KDE only: allows mouse buttons for X11 apps in KDE's settings and asks KWin to reload.
-	 *  `io` if the settings cannot be written, `internal` if KWin cannot be reached (the setting
-	 *  is written; it applies at the next login). A Mumcord restart is needed afterwards.
+	 * KDE only: allows mouse buttons for X11 apps in KDE's settings and asks KWin to reload.
+	 * `io` if the settings cannot be written, `internal` if KWin cannot be reached (the setting
+	 * is written; it applies at the next login). A Mumcord restart is needed afterwards.
 	 */
 	pttKdeX11AllowMouse: (options?: InvokeOptions) => typedError<KdeX11Access, ApiError>(__TAURI_INVOKE("ptt_kde_x11_allow_mouse", undefined, options)),
 	/**
-	 *  KDE only: puts back the settings from before `ptt_kde_x11_allow_mouse`. `invalidInput` if
-	 *  there is nothing to undo; other errors as for allowing.
+	 * KDE only: puts back the settings from before `ptt_kde_x11_allow_mouse`. `invalidInput` if
+	 * there is nothing to undo; other errors as for allowing.
 	 */
 	pttKdeX11Undo: (options?: InvokeOptions) => typedError<KdeX11Access, ApiError>(__TAURI_INVOKE("ptt_kde_x11_undo", undefined, options)),
 	remoteControlState: (options?: InvokeOptions) => typedError<RemoteControlState, ApiError>(__TAURI_INVOKE("remote_control_state", undefined, options)),
-	/**  Answers `CloseRequested`; `remember` stores the choice as the close behaviour. */
+	/** Answers `CloseRequested`; `remember` stores the choice as the close behaviour. */
 	closeChoice: (choice: CloseChoice, remember: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("close_choice", { choice, remember }, options)),
-	/**  Disconnects cleanly and starts Mumcord again, e.g. to apply compatibility mode (FR-1.48). */
+	/** Disconnects cleanly and starts Mumcord again, e.g. to apply compatibility mode (FR-1.48). */
 	appRestart: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("app_restart", undefined, options)),
 	/**
-	 *  The main window's page holds its start screen; the window can be shown without an empty
-	 *  frame. Called by the inline script in `ui/index.html`, before the app bundle has loaded.
+	 * The main window's page holds its start screen; the window can be shown without an empty
+	 * frame. Called by the inline script in `ui/index.html`, before the app bundle has loaded.
 	 */
 	appStartPainted: (options?: InvokeOptions) => __TAURI_INVOKE<void>("app_start_painted", undefined, options),
-	/**  Whether Mumcord is the registered handler for `mumble://` links. */
+	/** Whether Mumcord is the registered handler for `mumble://` links. */
 	linkHandlerStatus: (options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("link_handler_status", undefined, options)),
-	/**  Makes Mumcord the handler for `mumble://` links (FR-1.6). */
+	/** Makes Mumcord the handler for `mumble://` links (FR-1.6). */
 	linkHandlerRegister: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("link_handler_register", undefined, options)),
 	/**
-	 *  Returns a `mumble://` link that arrived before the UI listened (e.g. the one that launched
-	 *  the app), once. Later links arrive only as `deepLinkOpened`.
+	 * Returns a `mumble://` link that arrived before the UI listened (e.g. the one that launched
+	 * the app), once. Later links arrive only as `deepLinkOpened`.
 	 */
 	deepLinkTakePending: (options?: InvokeOptions) => typedError<DeepLinkOpened | null, ApiError>(__TAURI_INVOKE("deep_link_take_pending", undefined, options)),
 	/**
-	 *  Returns the plugin id of a `mumcord://plugins/<id>` link that arrived before the UI listened
-	 *  (e.g. the one that launched the app), once. Later links arrive as `plugins://open-details`.
+	 * Returns the plugin id of a `mumcord://plugins/<id>` link that arrived before the UI listened
+	 * (e.g. the one that launched the app), once. Later links arrive as `plugins://open-details`.
 	 */
 	pluginsTakePendingLink: (options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("plugins_take_pending_link", undefined, options)),
-	/**  Every installed plugin, developer plugins included. */
+	/** Every installed plugin, developer plugins included. */
 	pluginsList: (options?: InvokeOptions) => typedError<PluginsOverview, ApiError>(__TAURI_INVOKE("plugins_list", undefined, options)),
 	/**
-	 *  Whether the server passes plugin data (FR-6.38); the answer so far, kept current by the
-	 *  `plugins://shared-state` event.
+	 * Whether the server passes plugin data (FR-6.38); the answer so far, kept current by the
+	 * `plugins://shared-state` event.
 	 */
 	pluginsSharedSupported: (serverId: number, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("plugins_shared_supported", { serverId }, options),
 	/**
-	 *  Loads the official plugin list (cached copy when offline, FR-6.55) followed by the plugins of
-	 *  every switched-on repository (FR-6.61, FR-6.74). A repository that cannot be loaded is left
-	 *  out; one whose key changed is paused and its plugins turned off (FR-6.75).
+	 * Loads the official plugin list (cached copy when offline, FR-6.55) followed by the plugins of
+	 * every switched-on repository (FR-6.61, FR-6.74). A repository that cannot be loaded is left
+	 * out; one whose key changed is paused and its plugins turned off (FR-6.75).
 	 */
 	pluginsIndex: (language: string, options?: InvokeOptions) => typedError<PluginIndex, ApiError>(__TAURI_INVOKE("plugins_index", { language }, options)),
 	/**
-	 *  Installs a plugin from the lists loaded by `plugins_index` (official or a repository) (latest version unless
-	 *  `version` is given), with the optional permissions the user left on. `confirmed` is the tick
-	 *  of the prompt's confirmation box (`check.gate.confirm` of the offer); without it a gated
-	 *  plugin is refused, and "Don't allow high-risk plugins" refuses a High one even with it.
+	 * Installs a plugin from the lists loaded by `plugins_index` (official or a repository) (latest version unless
+	 * `version` is given), with the optional permissions the user left on. `confirmed` is the tick
+	 * of the prompt's confirmation box (`check.gate.confirm` of the offer); without it a gated
+	 * plugin is refused, and "Don't allow high-risk plugins" refuses a High one even with it.
 	 */
 	pluginInstall: (id: string, version: string | null, optional: string[], visibility: PluginVisibilityChoice, confirmed: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_install", { id, version, optional, visibility, confirmed }, options)),
 	/**
-	 *  Downloads and verifies the latest version of a store plugin (official or from a repository)
-	 *  before the install prompt
-	 *  opens, so the prompt can show the manifest's required and optional permissions. Nothing is
-	 *  unpacked or run; `plugin_install` installs this package once the user agrees.
+	 * Downloads and verifies the latest version of a store plugin (official or from a repository)
+	 * before the install prompt
+	 * opens, so the prompt can show the manifest's required and optional permissions. Nothing is
+	 * unpacked or run; `plugin_install` installs this package once the user agrees.
 	 */
 	pluginInstallPrepare: (id: string, options?: InvokeOptions) => typedError<PluginInstallOffer, ApiError>(__TAURI_INVOKE("plugin_install_prepare", { id }, options)),
 	/**
-	 *  Loads a store image of a plugin in the loaded list as a data URL. It takes an index id, not
-	 *  a URL, so the UI cannot use it to fetch anything else; SVG and oversized files are refused.
+	 * Loads a store image of a plugin in the loaded list as a data URL. It takes an index id, not
+	 * a URL, so the UI cannot use it to fetch anything else; SVG and oversized files are refused.
 	 */
 	pluginIndexImage: (id: string, image: PluginIndexImage, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("plugin_index_image", { id, image }, options)),
 	pluginSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_set_enabled", { id, enabled }, options)),
-	/**  The granted optional permissions (required ones are always granted). */
+	/** The granted optional permissions (required ones are always granted). */
 	pluginSetPermissions: (id: string, granted: string[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_set_permissions", { id, granted }, options)),
 	pluginSetVisibility: (id: string, visibility: PluginVisibilityChoice, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_set_visibility", { id, visibility }, options)),
-	/**  The plugin's "notifications" switch. */
+	/** The plugin's "notifications" switch. */
 	pluginSetNotifications: (id: string, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_set_notifications", { id, on }, options)),
-	/**  "Pin version": a pinned plugin is not offered updates (FR-6.67). */
+	/** "Pin version": a pinned plugin is not offered updates (FR-6.67). */
 	pluginSetPinned: (id: string, pinned: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_set_pinned", { id, pinned }, options)),
-	/**  Removes a plugin; its data is kept for 30 days unless `deleteData`. */
+	/** Removes a plugin; its data is kept for 30 days unless `deleteData`. */
 	pluginRemove: (id: string, deleteData: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_remove", { id, deleteData }, options)),
-	/**  The updates waiting for the user. */
+	/** The updates waiting for the user. */
 	pluginUpdates: (options?: InvokeOptions) => typedError<PluginUpdate[], ApiError>(__TAURI_INVOKE("plugin_updates", undefined, options)),
 	/**
-	 *  The review of the waiting update of `id` to `version` with every website's purpose, new
-	 *  ones included. Their purposes are plugin text that only the new package holds, so this
-	 *  downloads and verifies it first (as `plugin_install_prepare` does) and reads nothing else
-	 *  from it. Nothing is unpacked or run.
+	 * The review of the waiting update of `id` to `version` with every website's purpose, new
+	 * ones included. Their purposes are plugin text that only the new package holds, so this
+	 * downloads and verifies it first (as `plugin_install_prepare` does) and reads nothing else
+	 * from it. Nothing is unpacked or run.
 	 */
 	pluginUpdateReviewPrepare: (id: string, version: string, options?: InvokeOptions) => typedError<PluginUpdateReview, ApiError>(__TAURI_INVOKE("plugin_update_review_prepare", { id, version }, options)),
-	/**  Installs the waiting update of `id`; `optional` are the optional permissions to keep on. */
+	/** Installs the waiting update of `id`; `optional` are the optional permissions to keep on. */
 	pluginApplyUpdate: (id: string, optional: string[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_apply_update", { id, optional }, options)),
 	/**
-	 *  The security score of a store plugin version (FR-9.72). `listing` scores the signed index
-	 *  entry, as Browse shows it; `package` scores the package the install prompt downloaded for
-	 *  this version (so `plugin_install_prepare` ran first), as the prompt shows it; `developer`
-	 *  scores a loaded developer plugin's folder (`version` is ignored). `version` defaults to the
-	 *  one the store offers. Never scored in the UI.
+	 * The security score of a store plugin version (FR-9.72). `listing` scores the signed index
+	 * entry, as Browse shows it; `package` scores the package the install prompt downloaded for
+	 * this version (so `plugin_install_prepare` ran first), as the prompt shows it; `developer`
+	 * scores a loaded developer plugin's folder (`version` is ignored). `version` defaults to the
+	 * one the store offers. Never scored in the UI.
 	 */
 	pluginScore: (id: string, version: string | null, from: PluginScoreSource, options?: InvokeOptions) => typedError<PluginScored, ApiError>(__TAURI_INVOKE("plugin_score", { id, version, from }, options)),
 	/**
-	 *  FR-9.83: the tick "I understand the risk went up and I still trust the author" for the
-	 *  waiting update of `id` to `version`. `plugin_apply_update` needs it for an update that makes
-	 *  the plugin High (`review.needsHighRiskConfirm`); the updates list shows it as
-	 *  `review.highRiskConfirmed` afterwards.
+	 * FR-9.83: the tick "I understand the risk went up and I still trust the author" for the
+	 * waiting update of `id` to `version`. `plugin_apply_update` needs it for an update that makes
+	 * the plugin High (`review.needsHighRiskConfirm`); the updates list shows it as
+	 * `review.highRiskConfirmed` afterwards.
 	 */
 	pluginConfirmUpdateHighRisk: (id: string, version: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_confirm_update_high_risk", { id, version }, options)),
 	/**
-	 *  FR-9.83 "Skip this version": the waiting update of `id` to `version` is no longer offered or
-	 *  installed automatically; a newer version is offered again.
+	 * FR-9.83 "Skip this version": the waiting update of `id` to `version` is no longer offered or
+	 * installed automatically; a newer version is offered again.
 	 */
 	pluginSkipUpdateVersion: (id: string, version: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_skip_update_version", { id, version }, options)),
 	/**
-	 *  The websites an installed plugin declares and what it did with them over the last 7 days
-	 *  (FR-9.30). Both are empty for a plugin without websites.
+	 * The websites an installed plugin declares and what it did with them over the last 7 days
+	 * (FR-9.30). Both are empty for a plugin without websites.
 	 */
 	pluginWebsites: (id: string, options?: InvokeOptions) => typedError<PluginWebsites, ApiError>(__TAURI_INVOKE("plugin_websites", { id }, options)),
 	pluginPlatformSettings: (options?: InvokeOptions) => typedError<PluginPlatformSettings, ApiError>(__TAURI_INVOKE("plugin_platform_settings", undefined, options)),
-	/**  Current output level (0.0 … 1.0) of plugin sounds, for the debug audio meter (AC-9.23). */
+	/** Current output level (0.0 … 1.0) of plugin sounds, for the debug audio meter (AC-9.23). */
 	pluginSoundMeter: (options?: InvokeOptions) => __TAURI_INVOKE<number | null>("plugin_sound_meter", undefined, options),
-	/**  Saves the plugin platform's settings; the volume is clamped to 0–100. */
+	/** Saves the plugin platform's settings; the volume is clamped to 0–100. */
 	pluginSetPlatformSettings: (settings: PluginPlatformSettings, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_set_platform_settings", { settings }, options)),
-	/**  The width in rem the user last gave `plugin`'s side panel (FR-9.39), if any. */
+	/** The width in rem the user last gave `plugin`'s side panel (FR-9.39), if any. */
 	pluginSidePanelWidth: (plugin: string, options?: InvokeOptions) => typedError<number | null, ApiError>(__TAURI_INVOKE("plugin_side_panel_width", { plugin }, options)),
-	/**  Remembers `plugin`'s side panel width; the store clamps it to 18–32 rem. */
+	/** Remembers `plugin`'s side panel width; the store clamps it to 18–32 rem. */
 	pluginSetSidePanelWidth: (plugin: string, width: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_set_side_panel_width", { plugin, width }, options)),
 	/**
-	 *  The relay's plugin-data availability on `server_id`; kept current by the
-	 *  `plugins://relay-availability` event.
+	 * The relay's plugin-data availability on `server_id`; kept current by the
+	 * `plugins://relay-availability` event.
 	 */
 	pluginRelayAvailability: (serverId: number, options?: InvokeOptions) => typedError<PluginRelayAvailability, ApiError>(__TAURI_INVOKE("plugin_relay_availability", { serverId }, options)),
-	/**  Relay data used this session, one entry per installed plugin (zero when unused). */
+	/** Relay data used this session, one entry per installed plugin (zero when unused). */
 	pluginRelayUsage: (options?: InvokeOptions) => typedError<PluginRelayUsage[], ApiError>(__TAURI_INVOKE("plugin_relay_usage", undefined, options)),
-	/**  "Check now": looks for plugin updates and revocations right away. */
+	/** "Check now": looks for plugin updates and revocations right away. */
 	pluginCheckNow: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_check_now", undefined, options)),
-	/**  The plugin's stored data as JSON (never secrets); the UI saves it with `save_text`. */
+	/** The plugin's stored data as JSON (never secrets); the UI saves it with `save_text`. */
 	pluginExportData: (id: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("plugin_export_data", { id }, options)),
 	pluginResetData: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_reset_data", { id }, options)),
-	/**  Developer mode: loads an unpacked plugin folder and returns its id. */
+	/** Developer mode: loads an unpacked plugin folder and returns its id. */
 	pluginDevLoad: (folder: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("plugin_dev_load", { folder }, options)),
 	pluginDevReload: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_dev_reload", { id }, options)),
-	/**  Unloads a developer plugin and deletes its data. */
+	/** Unloads a developer plugin and deletes its data. */
 	pluginDevUnload: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_dev_unload", { id }, options)),
-	/**  "Turn off all plugins" (FR-6.6); kept across restarts. */
+	/** "Turn off all plugins" (FR-6.6); kept across restarts. */
 	pluginsSetAllOff: (allOff: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugins_set_all_off", { allOff }, options)),
-	/**  Which plugin's member badge is shown (`None`: no badge). */
+	/** Which plugin's member badge is shown (`None`: no badge). */
 	pluginSetBadge: (id: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_set_badge", { id }, options)),
 	pluginDiagnostics: (id: string, options?: InvokeOptions) => typedError<PluginDiagnostics, ApiError>(__TAURI_INVOKE("plugin_diagnostics", { id }, options)),
 	/**
-	 *  The user turned a plugin's web content on again in Settings → Plugins (FR-9.42); it was off
-	 *  after the window froze while one of its frames was open.
+	 * The user turned a plugin's web content on again in Settings → Plugins (FR-9.42); it was off
+	 * after the window froze while one of its frames was open.
 	 */
 	pluginReenableWeb: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_reenable_web", { id }, options)),
 	/**
-	 *  Mutes or unmutes the sound of plugin frames: one plugin's (`plugin` set, the frame's mute
-	 *  button) or all of them (`plugin` empty, deafen). The frame hosts forward it to the page as
-	 *  `{mumcordWebview:"mute", muted}`.
+	 * Mutes or unmutes the sound of plugin frames: one plugin's (`plugin` set, the frame's mute
+	 * button) or all of them (`plugin` empty, deafen). The frame hosts forward it to the page as
+	 * `{mumcordWebview:"mute", muted}`.
 	 */
 	pluginFramesMute: (plugin: string | null, muted: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_frames_mute", { plugin, muted }, options)),
 	/**
-	 *  The current frame mute state. A window that opens later (a popped-out stage) reads it once and
-	 *  then follows `plugin://frame-mute`.
+	 * The current frame mute state. A window that opens later (a popped-out stage) reads it once and
+	 * then follows `plugin://frame-mute`.
 	 */
 	pluginFramesMuteState: (options?: InvokeOptions) => __TAURI_INVOKE<PluginFrameMuteState>("plugin_frames_mute_state", undefined, options),
 	/**
-	 *  Opens plugin `plugin`'s page `url` as frame `frame` at `bounds` in the main window. The UI
-	 *  listens for `plugin://frame` events of `frame` before calling this. macOS only.
+	 * Opens plugin `plugin`'s page `url` as frame `frame` at `bounds` in the main window. The UI
+	 * listens for `plugin://frame` events of `frame` before calling this. macOS only.
 	 */
 	pluginFrameOpen: (frame: string, plugin: string, url: string, bounds: PluginFrameBounds, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_frame_open", { frame, plugin, url, bounds }, options)),
 	/**
-	 *  Moves frame `frame` to `bounds`, or hides it (`None`: its place is off screen, covered or in
-	 *  a hidden tab).
+	 * Moves frame `frame` to `bounds`, or hides it (`None`: its place is off screen, covered or in
+	 * a hidden tab).
 	 */
 	pluginFrameBounds: (frame: string, bounds: PluginFrameBounds | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_frame_bounds", { frame, bounds }, options)),
-	/**  Hands one bridge message, the gesture key or the mute state to frame `frame`'s page. */
+	/** Hands one bridge message, the gesture key or the mute state to frame `frame`'s page. */
 	pluginFramePost: (frame: string, delivery: PluginFrameDelivery, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_frame_post", { frame, delivery }, options)),
 	/**
-	 *  Moves keyboard focus into frame `frame`, or back to the main window (`None`; Escape or F6
-	 *  inside the page, FR-9.41).
+	 * Moves keyboard focus into frame `frame`, or back to the main window (`None`; Escape or F6
+	 * inside the page, FR-9.41).
 	 */
 	pluginFrameFocus: (frame: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_frame_focus", { frame }, options)),
 	/**
-	 *  Closes frame `frame` (unmounted, stopped responding or navigated away). Closing needs nothing
-	 *  from the frame's own web process, so it also ends a frozen page.
+	 * Closes frame `frame` (unmounted, stopped responding or navigated away). Closing needs nothing
+	 * from the frame's own web process, so it also ends a frozen page.
 	 */
 	pluginFrameClose: (frame: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_frame_close", { frame }, options)),
 	/**
-	 *  The plugin activities in the user's channel on the focused server (activity lines, stage
-	 *  tabs and header). Re-fetch on `plugins://stage-changed`.
+	 * The plugin activities in the user's channel on the focused server (activity lines, stage
+	 * tabs and header). Re-fetch on `plugins://stage-changed`.
 	 */
 	stageActivities: (options?: InvokeOptions) => typedError<StageActivityView[], ApiError>(__TAURI_INVOKE("stage_activities", undefined, options)),
-	/**  The user clicked Join on an activity line or the stage (FR-9.45). */
+	/** The user clicked Join on an activity line or the stage (FR-9.45). */
 	stageJoin: (activity: string, options?: InvokeOptions) => typedError<null, StageJoinError>(__TAURI_INVOKE("stage_join", { activity }, options)),
-	/**  The user clicked Leave in the stage header. */
+	/** The user clicked Leave in the stage header. */
 	stageLeave: (activity: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("stage_leave", { activity }, options)),
-	/**  The plugin's stage tab became visible or hidden: the plugin gets `stage-visibility-changed`. */
+	/** The plugin's stage tab became visible or hidden: the plugin gets `stage-visibility-changed`. */
 	stageVisibility: (plugin: string, visible: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("stage_visibility", { plugin, visible }, options)),
 	/**
-	 *  The Apps-menu items of the running plugins, in menu order. Re-fetch on
-	 *  `plugins://app-menu-changed` and `plugins://changed`.
+	 * The Apps-menu items of the running plugins, in menu order. Re-fetch on
+	 * `plugins://app-menu-changed` and `plugins://changed`.
 	 */
 	appMenu: (options?: InvokeOptions) => typedError<AppMenuItem[], ApiError>(__TAURI_INVOKE("app_menu", undefined, options)),
 	/**
-	 *  The user picked an Apps-menu item: the plugin gets `app-menu-activated` and an 8 s chat
-	 *  gesture window.
+	 * The user picked an Apps-menu item: the plugin gets `app-menu-activated` and an 8 s chat
+	 * gesture window.
 	 */
 	appMenuActivate: (plugin: string, item: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("app_menu_activate", { plugin, item }, options)),
 	pluginAsset: (id: string, path: string, options?: InvokeOptions) => typedError<PluginAsset, ApiError>(__TAURI_INVOKE("plugin_asset", { id, path }, options)),
 	/**
-	 *  Every plugin UI currently on screen, as `plugin://ui` changes; for a window that mounts
-	 *  after the plugins started. Reload it after `plugins://changed` (stopped plugins lose
-	 *  their UI).
+	 * Every plugin UI currently on screen, as `plugin://ui` changes; for a window that mounts
+	 * after the plugins started. Reload it after `plugins://changed` (stopped plugins lose
+	 * their UI).
 	 */
 	pluginsUiTrees: (options?: InvokeOptions) => typedError<PluginUi[], ApiError>(__TAURI_INVOKE("plugins_ui_trees", undefined, options)),
-	/**  The resolved app language and theme for plugins (the UI knows the system values). */
+	/** The resolved app language and theme for plugins (the UI knows the system values). */
 	pluginsSetAppearance: (language: string, dark: boolean, reducedMotion: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugins_set_appearance", { language, dark, reducedMotion }, options)),
+	/** Pages that load from now on start with this theme; the UI hands it to open pages itself. */
+	pluginsSetPageTheme: (theme: PluginPageTheme, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugins_set_page_theme", { theme }, options)),
 	/**
-	 *  The user acted in a plugin's UI (`slot`) or typed one of its slash commands (`slot`
-	 *  `None`: `action` is the command, `value` the rest of the line as text). Actions must
-	 *  belong to an enabled component on screen. Server addresses become reachable for the
-	 *  plugin, password text goes into the secret, a picked file becomes a handle. `server_id`:
-	 *  the server whose chat the action came from (a chat card), where a reply goes.
+	 * The user acted in a plugin's UI (`slot`) or typed one of its slash commands (`slot`
+	 * `None`: `action` is the command, `value` the rest of the line as text). Actions must
+	 * belong to an enabled component on screen. Server addresses become reachable for the
+	 * plugin, password text goes into the secret, a picked file becomes a handle. `server_id`:
+	 * the server whose chat the action came from (a chat card), where a reply goes.
 	 */
 	pluginUiAction: (id: string, slot: PluginSlot | null, action: string, value: PluginActionValue, serverId: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_ui_action", { id, slot, action, value, serverId }, options)),
-	/**  Other user inputs for a plugin's UI. */
+	/** Other user inputs for a plugin's UI. */
 	pluginUiEvent: (id: string, input: PluginUiInput, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_ui_event", { id, input }, options)),
 	/**
-	 *  The UI found a mention of the user in a message from `session` (plugins get `mentioned`,
-	 *  never the text).
+	 * The UI found a mention of the user in a message from `session` (plugins get `mentioned`,
+	 * never the text).
 	 */
 	pluginsMentioned: (serverId: number, session: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugins_mentioned", { serverId, session }, options)),
 	/**
-	 *  The UI showed the history of a channel, or the plugins changed while it is open: plugins see
-	 *  its stored messages again, render only, so old messages get their cards too (FR-6.45). Only
-	 *  the user's current channel on the focused server is replayed; each message at most once per
-	 *  plugin, so calling this often is cheap.
+	 * The UI showed the history of a channel, or the plugins changed while it is open: plugins see
+	 * its stored messages again, render only, so old messages get their cards too (FR-6.45). Only
+	 * the user's current channel on the focused server is replayed; each message at most once per
+	 * plugin, so calling this often is cheap.
 	 */
 	pluginsReplayChat: (serverId: number, channelId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugins_replay_chat", { serverId, channelId }, options)),
-	/**  Every added repository, oldest first. */
+	/** Every added repository, oldest first. */
 	pluginReposList: (options?: InvokeOptions) => typedError<RepositoryView[], ApiError>(__TAURI_INVOKE("plugin_repos_list", undefined, options)),
 	/**
-	 *  Fetches a repository for the Add dialog without adding it. With an "Expected key" the
-	 *  repository must be signed with exactly that key.
+	 * Fetches a repository for the Add dialog without adding it. With an "Expected key" the
+	 * repository must be signed with exactly that key.
 	 */
 	pluginRepoPreview: (url: string, expectedKey: string | null, options?: InvokeOptions) => typedError<RepositoryPreview, ApiError>(__TAURI_INVOKE("plugin_repo_preview", { url, expectedKey }, options)),
 	/**
-	 *  Adds the repository and pins the key it is signed with (trust on first use). The repository
-	 *  is fetched again, so what is pinned is what was verified just now.
+	 * Adds the repository and pins the key it is signed with (trust on first use). The repository
+	 * is fetched again, so what is pinned is what was verified just now.
 	 */
 	pluginRepoAdd: (url: string, expectedKey: string | null, options?: InvokeOptions) => typedError<RepositoryView, ApiError>(__TAURI_INVOKE("plugin_repo_add", { url, expectedKey }, options)),
 	/**
-	 *  Switches a repository on or off. Off turns its plugins off too (FR-6.75). Switching on a
-	 *  repository that was paused for a key change goes through `plugin_repo_accept_key`.
+	 * Switches a repository on or off. Off turns its plugins off too (FR-6.75). Switching on a
+	 * repository that was paused for a key change goes through `plugin_repo_accept_key`.
 	 */
 	pluginRepoSetEnabled: (id: number, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_repo_set_enabled", { id, enabled }, options)),
 	/**
-	 *  Removes a repository. Its plugins are turned off and stay installed, so the user can still
-	 *  export or delete their data; they get no updates any more.
+	 * Removes a repository. Its plugins are turned off and stay installed, so the user can still
+	 * export or delete their data; they get no updates any more.
 	 */
 	pluginRepoRemove: (id: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_repo_remove", { id }, options)),
-	/**  Looks at the key a paused repository signs with now (key-change dialog, FR-6.75). */
+	/** Looks at the key a paused repository signs with now (key-change dialog, FR-6.75). */
 	pluginRepoReviewKey: (id: number, options?: InvokeOptions) => typedError<KeyChangeReview, ApiError>(__TAURI_INVOKE("plugin_repo_review_key", { id }, options)),
 	/**
-	 *  The user trusts the new key: pins it and switches the repository back on. The key is read
-	 *  again from the repository, not taken from the UI.
+	 * The user trusts the new key: pins it and switches the repository back on. The key is read
+	 * again from the repository, not taken from the UI.
 	 */
 	pluginRepoAcceptKey: (id: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_repo_accept_key", { id }, options)),
-	/**  The slash commands of all running plugins that hold `commands`, in install order. */
+	/** The slash commands of all running plugins that hold `commands`, in install order. */
 	pluginCommands: (options?: InvokeOptions) => typedError<PluginCommand[], ApiError>(__TAURI_INVOKE("plugin_commands", undefined, options)),
 	/**
-	 *  Hands a typed line starting with `/` to the plugin that owns the command, as a `ui-action`
-	 *  with source `command` (action = command name, value = the rest of the line). `server_id`: the
-	 *  server whose chat the line was typed in, where a reply goes.
+	 * Hands a typed line starting with `/` to the plugin that owns the command, as a `ui-action`
+	 * with source `command` (action = command name, value = the rest of the line). `server_id`: the
+	 * server whose chat the line was typed in, where a reply goes.
 	 */
 	pluginRunCommand: (line: string, serverId: number | null, options?: InvokeOptions) => typedError<PluginCommandOutcome, ApiError>(__TAURI_INVOKE("plugin_run_command", { line, serverId }, options)),
-	/**  "Not now": the suggestion stays hidden until the server's list changes or 30 days pass. */
+	/** "Not now": the suggestion stays hidden until the server's list changes or 30 days pass. */
 	pluginSuggestionNotNow: (serverId: number, plugin: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_suggestion_not_now", { serverId, plugin }, options)),
 	/**
-	 *  The user installed a plugin from a suggestion: remember it, so the suggestion does not come
-	 *  back if the plugin is removed before the server's next announcement (AC-6.26).
+	 * The user installed a plugin from a suggestion: remember it, so the suggestion does not come
+	 * back if the plugin is removed before the server's next announcement (AC-6.26).
 	 */
 	pluginSuggestionInstalled: (serverId: number, plugin: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_suggestion_installed", { serverId, plugin }, options)),
-	/**  "Don't ask again for this server". */
+	/** "Don't ask again for this server". */
 	pluginSuggestionsDismissServer: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_suggestions_dismiss_server", { serverId }, options)),
 	/**
-	 *  Asks where to save the diagnostic file (no chat contents, passwords, certificates or
-	 *  personal data) and writes it there. Returns false when the user cancelled the save dialog.
+	 * Asks where to save the diagnostic file (no chat contents, passwords, certificates or
+	 * personal data) and writes it there. Returns false when the user cancelled the save dialog.
 	 */
 	diagnosticsSave: (dialog: SaveDialog, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("diagnostics_save", { dialog }, options)),
-	/**  The saved crash reports, newest first. */
+	/** The saved crash reports, newest first. */
 	crashList: (options?: InvokeOptions) => typedError<CrashReport[], ApiError>(__TAURI_INVOKE("crash_list", undefined, options)),
-	/**  Reports from crashes the user has not been told about yet (the notice at start-up). */
+	/** The install and usage reports as they would be sent now, built by the code that sends them. */
+	telemetryPreview: (options?: InvokeOptions) => typedError<TelemetryPreview, ApiError>(__TAURI_INVOKE("telemetry_preview", undefined, options)),
+	/** Reports from crashes the user has not been told about yet (the notice at start-up). */
 	crashTakeUnseen: (options?: InvokeOptions) => typedError<CrashReport[], ApiError>(__TAURI_INVOKE("crash_take_unseen", undefined, options)),
-	/**  The full text of one report, for the details view and "Copy". */
+	/** The full text of one report, for the details view and "Copy". */
 	crashRead: (id: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("crash_read", { id }, options)),
 	crashDelete: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("crash_delete", { id }, options)),
 	crashDeleteAll: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("crash_delete_all", undefined, options)),
-	/**  Saves the given reports (all when `ids` is empty) as a zip file at `path`. */
+	/** Saves the given reports (all when `ids` is empty) as a zip file at `path`. */
 	crashExport: (ids: string[], path: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("crash_export", { ids, path }, options)),
 	/**
-	 *  Sends one report to crash.mumcord.app after the user confirmed it in the upload dialog
-	 *  (#573); `comment` is added as a last section when not empty. Never called by anything else.
+	 * Sends one report to crash.mumcord.app after the user confirmed it in the upload dialog
+	 * (#573); `comment` is added as a last section when not empty. Never called by anything else.
 	 */
 	crashUpload: (id: string, comment: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("crash_upload", { id, comment }, options)),
-	/**  The exact text the upload would send, for the preview in the confirmation. */
+	/** The exact text the upload would send, for the preview in the confirmation. */
 	crashUploadPreview: (id: string, comment: string, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("crash_upload_preview", { id, comment }, options)),
 	crashOpenFolder: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("crash_open_folder", undefined, options)),
 	logOpenFolder: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("log_open_folder", undefined, options)),
 	/**
-	 *  The current log for "Copy": the last lines, or all of today's file. Lines are redacted the
-	 *  same way as in the log file.
+	 * The current log for "Copy": the last lines, or all of today's file. Lines are redacted the
+	 * same way as in the log file.
 	 */
 	logText: (whole: boolean, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("log_text", { whole }, options)),
 	appInfo: (options?: InvokeOptions) => typedError<AppInfo, ApiError>(__TAURI_INVOKE("app_info", undefined, options)),
 	/**
-	 *  The developer tools were unlocked (`true`) or hidden again (`false`). Hiding them stops any
-	 *  capture and closes the inspector window; capture itself starts with the window.
+	 * The developer tools were unlocked (`true`) or hidden again (`false`). Hiding them stops any
+	 * capture and closes the inspector window; capture itself starts with the window.
 	 */
 	packetCaptureSet: (enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("packet_capture_set", { enabled }, options)),
 	/**
-	 *  Keeps capturing while the inspector window is closed (`true`), or stops doing so; turning
-	 *  it off with the window closed drops what was captured.
+	 * Keeps capturing while the inspector window is closed (`true`), or stops doing so; turning
+	 * it off with the window closed drops what was captured.
 	 */
 	packetCaptureBackground: (enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("packet_capture_background", { enabled }, options)),
 	/**
-	 *  Packets captured after the packet with id `after` (all kept packets with `null`), plus the
-	 *  counters.
+	 * Packets captured after the packet with id `after` (all kept packets with `null`), plus the
+	 * counters.
 	 */
 	packetCapturePoll: (after: number | null, options?: InvokeOptions) => typedError<PacketCapture, ApiError>(__TAURI_INVOKE("packet_capture_poll", { after }, options)),
-	/**  Drops the captured packets and resets the counters. */
+	/** Drops the captured packets and resets the counters. */
 	packetCaptureClear: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("packet_capture_clear", undefined, options)),
 	/**
-	 *  Asks where to save an export the UI built from the captured packets (JSON or Markdown) and
-	 *  writes it there. Returns false when the user cancelled the save dialog.
+	 * Asks where to save an export the UI built from the captured packets (JSON or Markdown) and
+	 * writes it there. Returns false when the user cancelled the save dialog.
 	 */
 	packetCaptureExport: (dialog: SaveDialog, contents: string, options?: InvokeOptions) => typedError<boolean, ApiError>(__TAURI_INVOKE("packet_capture_export", { dialog, contents }, options)),
-	/**  Opens the packet inspector window, or brings it to the front if it is already open. */
+	/** Opens the packet inspector window, or brings it to the front if it is already open. */
 	packetInspectorOpen: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("packet_inspector_open", undefined, options)),
-	/**  Closes the packet inspector window (Ctrl+W in that window). */
+	/** Closes the packet inspector window (Ctrl+W in that window). */
 	packetInspectorClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("packet_inspector_close", undefined, options)),
-	/**  Called by the main window whenever its theme, language or known names change. */
+	/** Called by the main window whenever its theme, language or known names change. */
 	packetInspectorShare: (view: InspectorView, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("packet_inspector_share", { view }, options)),
-	/**  The view the main window shared last; `null` before it shared one. */
+	/** The view the main window shared last; `null` before it shared one. */
 	packetInspectorView: (options?: InvokeOptions) => typedError<InspectorView | null, ApiError>(__TAURI_INVOKE("packet_inspector_view", undefined, options)),
-	/**  Opens the third-party licences window, or brings it to the front if it is already open. */
+	/** Opens the third-party licences window, or brings it to the front if it is already open. */
 	licencesOpen: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("licences_open", undefined, options)),
-	/**  Closes the licences window (Ctrl+W in that window). */
+	/** Closes the licences window (Ctrl+W in that window). */
 	licencesClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("licences_close", undefined, options)),
-	/**  Called by the main window whenever its theme or language change. */
+	/** Called by the main window whenever its theme or language change. */
 	windowLookShare: (look: WindowLook, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("window_look_share", { look }, options)),
-	/**  The look the main window shared last; `null` before it shared one. */
+	/** The look the main window shared last; `null` before it shared one. */
 	windowLook: (options?: InvokeOptions) => typedError<WindowLook | null, ApiError>(__TAURI_INVOKE("window_look", undefined, options)),
-	/**  Opens the "What's new" window, or brings it to the front if it is already open. */
+	/** Opens the "What's new" window, or brings it to the front if it is already open. */
 	changelogOpen: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("changelog_open", undefined, options)),
-	/**  Closes the "What's new" window (Ctrl+W or its Close button). */
+	/** Closes the "What's new" window (Ctrl+W or its Close button). */
 	changelogClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("changelog_close", undefined, options)),
-	/**  Remembers that this version's "What's new" was shown or skipped, so it opens only once. */
+	/** Remembers that this version's "What's new" was shown or skipped, so it opens only once. */
 	whatsNewMarkSeen: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("whats_new_mark_seen", undefined, options)),
-	/**  Decides by window focus and the notification setting; shows the system notification itself. */
+	/** Decides by window focus and the notification setting; shows the system notification itself. */
 	notifyMessage: (notice: MessageNotice, options?: InvokeOptions) => typedError<NotifyOutcome, ApiError>(__TAURI_INVOKE("notify_message", { notice }, options)),
 	/**
-	 *  Like `notify_message`, without a sound: Do Not Disturb, a muted server, the window focus and
-	 *  the notification setting decide between nothing, the in-app toast and a system notification.
-	 *  Which kinds notify at all is the UI's part (Settings → activity notifications).
+	 * Like `notify_message`: Do Not Disturb, a muted server, the window focus and the event's
+	 * choice decide between nothing, the in-app toast and a system notification. The server-wide
+	 * presence and plugin activity also play their sound here; every other event's sound comes
+	 * from the engine's sound hub, which saw the event itself.
 	 */
 	notifyActivity: (notice: ActivityNotice, options?: InvokeOptions) => typedError<NotifyOutcome, ApiError>(__TAURI_INVOKE("notify_activity", { notice }, options)),
 	dndState: (options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_state", undefined, options)),
-	/**  Turns the Mumcord switch on or off; it is saved and applies to all servers at once. */
+	/** Turns the Mumcord switch on or off; it is saved and applies to all servers at once. */
 	dndSet: (on: boolean, options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_set", { on }, options)),
-	/**  Queues one line; `false` when it is not read (off, silenced, unavailable, flood rules). */
+	/** Queues one line; `false` when it is not read (off, silenced, unavailable, flood rules). */
 	readAloudSay: (line: ReadAloudLine, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("read_aloud_say", { line }, options),
-	/**  "Test": speaks the sample sentence with the current settings (FR-22.29). */
+	/** "Test": speaks the sample sentence with the current settings (FR-22.29). */
 	readAloudTest: (line: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_test", { line }, options),
-	/**  "Skip": stops the line being spoken; the next one follows (FR-22.36). */
+	/** "Skip": stops the line being spoken; the next one follows (FR-22.36). */
 	readAloudSkip: (options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_skip", undefined, options),
-	/**  "Stop all" and the hotkey: stops speaking and empties the queue (FR-22.36). */
+	/** "Stop all" and the hotkey: stops speaking and empties the queue (FR-22.36). */
 	readAloudStopAll: (options?: InvokeOptions) => __TAURI_INVOKE<void>("read_aloud_stop_all", undefined, options),
-	/**  Checks whether the system can speak and lists its voices (FR-22.48). */
+	/** Checks whether the system can speak and lists its voices (FR-22.48). */
 	readAloudCheck: (options?: InvokeOptions) => typedError<ReadAloudCheck, ApiError>(__TAURI_INVOKE("read_aloud_check", undefined, options)),
 	readAloudStatus: (options?: InvokeOptions) => __TAURI_INVOKE<ReadAloudStatus>("read_aloud_status", undefined, options),
-	/**  "Follow system Do Not Disturb". */
+	/** "Follow system Do Not Disturb". */
 	dndSetFollowSystem: (on: boolean, options?: InvokeOptions) => typedError<DndState, ApiError>(__TAURI_INVOKE("dnd_set_follow_system", { on }, options)),
-	/**  The user opened this chat: its system notification is outdated. */
+	/** The user opened this chat: its system notification is outdated. */
 	notificationDismiss: (serverId: number, conversation: Conversation, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("notification_dismiss", { serverId, conversation }, options)),
-	/**  Replaces the tray's unread summary and recent chats. */
+	/** Replaces the tray's unread summary and recent chats. */
 	trayAttentionSet: (attention: TrayAttention, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("tray_attention_set", { attention }, options)),
 	/**
-	 *  Brings the main window to the front and tells it to open Settings → Plugins → Installed, for
-	 *  the "Details" button of the stage pop-out's no-relay banner.
+	 * Brings the main window to the front and tells it to open Settings → Plugins → Installed, for
+	 * the "Details" button of the stage pop-out's no-relay banner.
 	 */
 	pluginDetailsOpen: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("plugin_details_open", undefined, options)),
-	/**  Platform support and the own shared track (for the settings). */
+	/** Platform support and the own shared track (for the settings). */
 	nowPlayingStatus: (options?: InvokeOptions) => typedError<NowPlayingStatus, ApiError>(__TAURI_INVOKE("now_playing_status", undefined, options)),
 	/**
-	 *  Cover of a person's track on the server (or the own one) as a small `data:` URL, fetched and re-encoded
-	 *  by the engine; `null` when link previews are off (nothing is fetched then) or there is none.
+	 * Cover of a person's track on the server (or the own one) as a small `data:` URL, fetched and re-encoded
+	 * by the engine; `null` when link previews are off (nothing is fetched then) or there is none.
 	 */
 	nowPlayingCover: (serverId: number, session: number, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("now_playing_cover", { serverId, session }, options)),
-	/**  Platform support and the own shared game (for the settings). */
+	/** Platform support and the own shared game (for the settings). */
 	nowGamingStatus: (options?: InvokeOptions) => typedError<NowGamingStatus, ApiError>(__TAURI_INVOKE("now_gaming_status", undefined, options)),
 	/**
-	 *  Icon of a person's game on the server (or the own one) as a small `data:` URL, fetched from the Steam CDN
-	 *  and re-encoded by the engine; `null` when link previews are off (nothing is fetched then)
-	 *  or there is none.
+	 * Icon of a person's game on the server (or the own one) as a small `data:` URL, fetched from the Steam CDN
+	 * and re-encoded by the engine; `null` when link previews are off (nothing is fetched then)
+	 * or there is none.
 	 */
 	nowGamingIcon: (serverId: number, session: number, options?: InvokeOptions) => typedError<string | null, ApiError>(__TAURI_INVOKE("now_gaming_icon", { serverId, session }, options)),
 	/**
-	 *  Opens the person's game server in Steam (`steam://connect/<host:port>`). Only links the
-	 *  engine validated are opened; ask the user to confirm first. `NotFound` when the person
-	 *  shares no join target (any more).
+	 * Opens the person's game server in Steam (`steam://connect/<host:port>`). Only links the
+	 * engine validated are opened; ask the user to confirm first. `NotFound` when the person
+	 * shares no join target (any more).
 	 */
 	nowGamingJoin: (serverId: number, session: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("now_gaming_join", { serverId, session }, options)),
-	/**  The current positional audio status. */
+	/** The current positional audio status. */
 	positionalStatus: (options?: InvokeOptions) => typedError<PositionalStatus, ApiError>(__TAURI_INVOKE("positional_status", undefined, options)),
 	/**
-	 *  Opens the positional audio viewer: returns its snapshot, then `positionalViewerUpdated`
-	 *  follows until `positional_viewer_close`.
+	 * Opens the positional audio viewer: returns its snapshot, then `positionalViewerUpdated`
+	 * follows until `positional_viewer_close`.
 	 */
 	positionalViewerOpen: (options?: InvokeOptions) => typedError<PositionalViewer, ApiError>(__TAURI_INVOKE("positional_viewer_open", undefined, options)),
-	/**  Closes the positional audio viewer: no more updates are computed or sent. */
+	/** Closes the positional audio viewer: no more updates are computed or sent. */
 	positionalViewerClose: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("positional_viewer_close", undefined, options)),
 	/**
-	 *  The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. Files are
-	 *  only read, never loaded (FR-19.81).
+	 * The official Mumble game plugins found in Mumcord's and Mumble's plugin folders. Files are
+	 * only read, never loaded (FR-19.81).
 	 */
 	gamePluginsList: (options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugins_list", undefined, options)),
 	/**
-	 *  Turns one Game plugin on or off and stores the choice; returns the updated list. Turning
-	 *  on a plugin whose file is not approved fails with `invalidInput`: ask
-	 *  `game_plugin_consent` first.
+	 * Turns one Game plugin on or off and stores the choice; returns the updated list. Turning
+	 * on a plugin whose file is not approved fails with `invalidInput`: ask
+	 * `game_plugin_consent` first.
 	 */
 	gamePluginSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugin_set_enabled", { id, enabled }, options)),
-	/**  Reads the file of a Game plugin for the consent dialog (FR-19.88). Nothing of it runs. */
+	/** Reads the file of a Game plugin for the consent dialog (FR-19.88). Nothing of it runs. */
 	gamePluginConsent: (id: string, options?: InvokeOptions) => typedError<GamePluginConsent, ApiError>(__TAURI_INVOKE("game_plugin_consent", { id }, options)),
-	/**  The user closed the consent dialog without confirming. */
+	/** The user closed the consent dialog without confirming. */
 	gamePluginConsentCancel: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("game_plugin_consent_cancel", { token }, options)),
 	/**
-	 *  The user confirmed the file in the consent dialog: approves its fingerprint and turns the
-	 *  plugin on. Returns the updated list.
+	 * The user confirmed the file in the consent dialog: approves its fingerprint and turns the
+	 * plugin on. Returns the updated list.
 	 */
 	gamePluginApprove: (token: string, options?: InvokeOptions) => typedError<GamePlugins, ApiError>(__TAURI_INVOKE("game_plugin_approve", { token }, options)),
-	/**  Closes the one-time information line for good (FR-19.103). */
+	/** Closes the one-time information line for good (FR-19.103). */
 	gamePluginsNoticeDismiss: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("game_plugins_notice_dismiss", undefined, options)),
-	/**  The installed Mumble plugins with their states, and whether they may run at all. */
+	/** The installed Mumble plugins with their states, and whether they may run at all. */
 	mumblePluginsList: (options?: InvokeOptions) => typedError<MumblePluginsOverview, ApiError>(__TAURI_INVOKE("mumble_plugins_list", undefined, options)),
 	/**
-	 *  Opens the system file picker for "Install from file…" (FR-19.6) and inspects the chosen
-	 *  `.mumble_plugin` bundle or library without running it; `null` when the user cancelled.
-	 *  `title` and `filter_name` are the dialog's translated texts. Fails with `notAllowed` or
-	 *  `disabledForRun` before any dialog opens, else as `mumble_plugins_inspect`.
+	 * Opens the system file picker for "Install from file" (FR-19.6) and inspects the chosen
+	 * `.mumble_plugin` bundle or library without running it; `null` when the user cancelled.
+	 * `title` and `filter_name` are the dialog's translated texts. Fails with `notAllowed` or
+	 * `disabledForRun` before any dialog opens, else as `mumble_plugins_inspect`.
 	 */
 	mumblePluginsPick: (title: string, filterName: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate | null, ApiError>(__TAURI_INVOKE("mumble_plugins_pick", { title, filterName }, options)),
 	/**
-	 *  Inspects a file the user just dropped onto the window (once per drop) without running it,
-	 *  for the consent dialog. Fails with the reason code `notDropped` for any other path, and
-	 *  with the reason why the file is refused: `unsupportedFile`, `notAMumblePlugin`,
-	 *  `noVersionForThisComputer`, `invalidId`, `fileTooLarge` or one of the `bundle…` codes.
+	 * Inspects a file the user just dropped onto the window (once per drop) without running it,
+	 * for the consent dialog. Fails with the reason code `notDropped` for any other path, and
+	 * with the reason why the file is refused: `unsupportedFile`, `notAMumblePlugin`,
+	 * `noVersionForThisComputer`, `invalidId`, `fileTooLarge` or one of the `bundle…` codes.
 	 */
 	mumblePluginsInspect: (path: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate, ApiError>(__TAURI_INVOKE("mumble_plugins_inspect", { path }, options)),
 	/**
-	 *  Reads the installed file of a plugin in the state `changed` again (FR-19.52). The result
-	 *  goes through the same consent dialog as an install; `mumble_plugins_install` then approves
-	 *  the new fingerprint.
+	 * Reads the installed file of a plugin in the state `changed` again (FR-19.52). The result
+	 * goes through the same consent dialog as an install; `mumble_plugins_install` then approves
+	 * the new fingerprint.
 	 */
 	mumblePluginsApproveChanged: (id: string, options?: InvokeOptions) => typedError<MumblePluginInstallCandidate, ApiError>(__TAURI_INVOKE("mumble_plugins_approve_changed", { id }, options)),
 	/**
-	 *  Installs the inspected file the user approved in the consent dialog and returns the
-	 *  plugin's id. The plugin is off afterwards (FR-19.15), unless it replaces an installed one
-	 *  and the user chose `keep_settings` (FR-19.56): then its switch and permission switches stay,
-	 *  except those for abilities the replaced file did not have.
+	 * Installs the inspected file the user approved in the consent dialog and returns the
+	 * plugin's id. The plugin is off afterwards (FR-19.15), unless it replaces an installed one
+	 * and the user chose `keep_settings` (FR-19.56): then its switch and permission switches stay,
+	 * except those for abilities the replaced file did not have.
 	 */
 	mumblePluginsInstall: (token: string, keepSettings: boolean, options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("mumble_plugins_install", { token, keepSettings }, options)),
-	/**  Forgets an inspected file the user declined. */
+	/** Forgets an inspected file the user declined. */
 	mumblePluginsCancel: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_cancel", { token }, options)),
-	/**  Stops the plugin and deletes its file, approval and switches (FR-19.16). */
+	/** Stops the plugin and deletes its file, approval and switches (FR-19.16). */
 	mumblePluginsRemove: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_remove", { id }, options)),
 	/**
-	 *  The switch of one plugin. Turning it on returns once its start was tried; how that went
-	 *  shows in the plugin's `status` (`mumble-plugins://changed`).
+	 * The switch of one plugin. Turning it on returns once its start was tried; how that went
+	 * shows in the plugin's `status` (`mumble-plugins://changed`).
 	 */
 	mumblePluginsSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_enabled", { id, enabled }, options)),
-	/**  Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3). */
+	/** Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3). */
 	mumblePluginsSetPermission: (id: string, permission: MumblePluginPermissionKind, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_permission", { id, permission, on }, options)),
+	/** Switches the OS sandbox of a plugin on or off (#981). A running plugin starts again. */
+	mumblePluginsSetSandbox: (id: string, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_set_sandbox", { id, on }, options)),
 	/**
-	 *  A key of the main window was pressed or released outside its text fields (FR-19.104 …
-	 *  FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
-	 *  never waits for a plugin. The key is never logged (FR-19.110).
+	 * A key of the main window was pressed or released outside its text fields (FR-19.104 …
+	 * FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
+	 * never waits for a plugin. The key is never logged (FR-19.110).
 	 */
 	mumblePluginsKeyEvent: (key: string, pressed: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("mumble_plugins_key_event", { key, pressed }, options)),
 	/**
-	 *  Tells the Mumble plugins which server the window shows: it is their "active server
-	 *  connection" (FR-19.34). `null`, or a server that is not connected, lets the server
-	 *  connected for the longest time stand in.
+	 * Tells the Mumble plugins which server the window shows: it is their "active server
+	 * connection" (FR-19.34). `null`, or a server that is not connected, lets the server
+	 * connected for the longest time stand in.
 	 */
 	mumblePluginsSelectServer: (serverId: number | null, options?: InvokeOptions) => __TAURI_INVOKE<void>("mumble_plugins_select_server", { serverId }, options),
-	/**  Current in-game overlay settings, platform support and the games that can be configured. */
+	/** Current in-game overlay settings, platform support and the games that can be configured. */
 	ingameOverlayState: (options?: InvokeOptions) => typedError<InGameOverlayState, ApiError>(__TAURI_INVOKE("ingame_overlay_state", undefined, options)),
-	/**  Sets the global mode (off/on). */
+	/** Sets the global mode (off/on). */
 	ingameOverlaySetMode: (mode: InGameOverlayMode, options?: InvokeOptions) => typedError<InGameOverlayState, ApiError>(__TAURI_INVOKE("ingame_overlay_set_mode", { mode }, options)),
 	/**
-	 *  Adds or replaces a game's options. Enabling a blocklisted game needs `riskConfirmed`; without
-	 *  it the engine keeps the overlay off for that game (the command still stores the choice).
+	 * Adds or replaces a game's options. Enabling a blocklisted game needs `riskConfirmed`; without
+	 * it the engine keeps the overlay off for that game (the command still stores the choice).
 	 */
 	ingameOverlaySetGame: (entry: GameOverlayEntry, options?: InvokeOptions) => typedError<InGameOverlayState, ApiError>(__TAURI_INVOKE("ingame_overlay_set_game", { entry }, options)),
-	/**  Removes a game's options (it then follows the global mode again, or the blocklist default). */
+	/** Removes a game's options (it then follows the global mode again, or the blocklist default). */
 	ingameOverlayRemoveGame: (key: GameKey, options?: InvokeOptions) => typedError<InGameOverlayState, ApiError>(__TAURI_INVOKE("ingame_overlay_remove_game", { key }, options)),
 	/**
-	 *  Tells the engine which people of the server are visible right now; it requests their
-	 *  UserStats at a paced rate (at most one request every 2 s per server, people in the user's
-	 *  channel first, each person at most every 30 s) and emits `userStatsChanged`. An empty list
-	 *  stops the requests. Fails with `notConnected` if the server is not connected.
+	 * Tells the engine which people of the server are visible right now; it requests their
+	 * UserStats at a paced rate (at most one request every 2 s per server, people in the user's
+	 * channel first, each person at most every 30 s) and emits `userStatsChanged`. An empty list
+	 * stops the requests. Fails with `notConnected` if the server is not connected.
 	 */
 	userStatsWatch: (serverId: number, sessions: number[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("user_stats_watch", { serverId, sessions }, options)),
 	/**
-	 *  Sends a click on entry `key` of the server for `target`. Only the server's identifier for the
-	 *  entry and the one target are sent.
+	 * Sends a click on entry `key` of the server for `target`. Only the server's identifier for the
+	 * entry and the one target are sent.
 	 */
 	triggerContextAction: (serverId: number, key: number, target: ContextActionTarget, options?: InvokeOptions) => typedError<ContextActionResult, ApiError>(__TAURI_INVOKE("trigger_context_action", { serverId, key, target }, options)),
 	/**
-	 *  Stores the answer to `directConsentRequired` as `allowDirectConnections` and continues or
-	 *  drops the waiting direct connection.
+	 * Stores the answer to `directConsentRequired` as `allowDirectConnections` and continues or
+	 * drops the waiting direct connection.
 	 */
 	p2pConsentDecide: (allow: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("p2p_consent_decide", { allow }, options)),
-	/**  The relay of a server for the server info panel; "no relay" when not connected. */
+	/** The relay of a server for the server info panel; "no relay" when not connected. */
 	relayInfo: (serverId: number, options?: InvokeOptions) => typedError<RelayInfo, ApiError>(__TAURI_INVOKE("relay_info", { serverId }, options)),
-	/**  Why camera sharing is unavailable on a connected server; `null` when it is available. */
+	/** Why camera sharing is unavailable on a connected server; `null` when it is available. */
 	cameraUnavailable: (serverId: number, options?: InvokeOptions) => typedError<CameraUnavailable | null, ApiError>(__TAURI_INVOKE("camera_unavailable", { serverId }, options)),
 	/**
-	 *  Test command `lockScreen` (spec 08, section 10.3): simulates a screen lock, which turns the
-	 *  camera off when "Turn my camera off when my screen locks" is on. Inert (`notImplemented`)
-	 *  unless a debug build runs with `MUMCORD_TEST_SCREEN_LOCK=1`.
+	 * Test command `lockScreen` (spec 08, section 10.3): simulates a screen lock, which turns the
+	 * camera off when "Turn my camera off when my screen locks" is on. Inert (`notImplemented`)
+	 * unless a debug build runs with `MUMCORD_TEST_SCREEN_LOCK=1`.
 	 */
 	lockScreen: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("lock_screen", undefined, options)),
-	/**  The cameras of this computer, in OS order (FR-8.11 picker, Settings → Camera). */
+	/** The cameras of this computer, in OS order (FR-8.11 picker, Settings → Camera). */
 	cameraDevices: (options?: InvokeOptions) => typedError<CameraDevice[], ApiError>(__TAURI_INVOKE("camera_devices", undefined, options)),
-	/**  The own camera now; `null` while it is off. */
+	/** The own camera now; `null` while it is off. */
 	cameraView: (options?: InvokeOptions) => __TAURI_INVOKE<CameraView | null>("camera_view", undefined, options),
 	/**
-	 *  Opens the preview dialog's camera on a server (Off → Preview, FR-8.10) with the default
-	 *  background; nothing is sent. Takes over a running Settings preview (FR-8.29). Errors:
-	 *  `notConnected`, `camera` (reason in `message`).
+	 * Opens the preview dialog's camera on a server (Off → Preview, FR-8.10) with the default
+	 * background; nothing is sent. Takes over a running Settings preview (FR-8.29). Errors:
+	 * `notConnected`, `camera` (reason in `message`).
 	 */
 	cameraPreviewStart: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("camera_preview_start", { serverId }, options)),
 	/**
-	 *  **Turn on camera** (FR-8.13): resolves once the camera is on air. A failure leaves the
-	 *  camera in the preview; the reason is the error's `message` and `CameraView.error`.
+	 * **Turn on camera** (FR-8.13): resolves once the camera is on air. A failure leaves the
+	 * camera in the preview; the reason is the error's `message` and `CameraView.error`.
 	 */
 	cameraTurnOn: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("camera_turn_on", { serverId }, options)),
 	/**
-	 *  Turns the camera off from any state: Cancel / Esc in the preview, the camera button
-	 *  (FR-8.12). Releases the device.
+	 * Turns the camera off from any state: Cancel / Esc in the preview, the camera button
+	 * (FR-8.12). Releases the device.
 	 */
 	cameraTurnOff: (serverId: number, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_turn_off", { serverId }, options),
 	/**
-	 *  Starts the Settings → Camera preview (FR-8.30), without a server. Errors: `camera` with
-	 *  `busy` while the preview dialog or the camera runs, or the camera's reason.
+	 * Starts the Settings → Camera preview (FR-8.30), without a server. Errors: `camera` with
+	 * `busy` while the preview dialog or the camera runs, or the camera's reason.
 	 */
 	cameraLocalPreviewStart: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("camera_local_preview_start", undefined, options)),
-	/**  Stops the Settings preview when the page or the Settings window closes (FR-8.30). */
+	/** Stops the Settings preview when the page or the Settings window closes (FR-8.30). */
 	cameraLocalPreviewStop: (options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_local_preview_stop", undefined, options),
 	/**
-	 *  Switches the running preview to another camera (id from `camera_devices`). Does not save
-	 *  the choice; the UI stores it as `cameraDeviceId`. Errors: `camera` with `busy` while on
-	 *  air, or the new camera's reason (the old one keeps running).
+	 * Switches the running preview to another camera (id from `camera_devices`). Does not save
+	 * the choice; the UI stores it as `cameraDeviceId`. Errors: `camera` with `busy` while on
+	 * air, or the new camera's reason (the old one keeps running).
 	 */
 	cameraSetDevice: (deviceId: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("camera_set_device", { deviceId }, options)),
 	/**
-	 *  Changes the background of the running camera, also on air (FR-8.11, FR-8.40). Does not
-	 *  save it; "Use this background next time" saves the setting. Errors: `notFound` for an
-	 *  unknown image, `invalidInput` for an image that can't be decoded.
+	 * Changes the background of the running camera, also on air (FR-8.11, FR-8.40). Does not
+	 * save it; "Use this background next time" saves the setting. Errors: `notFound` for an
+	 * unknown image, `invalidInput` for an image that can't be decoded.
 	 */
 	cameraSetBackground: (background: CameraBackground, blurStrength: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("camera_set_background", { background, blurStrength }, options)),
-	/**  Changes the effect quality of the running camera (FR-8.35); Auto measures again. */
+	/** Changes the effect quality of the running camera (FR-8.35); Auto measures again. */
 	cameraSetEffectQuality: (quality: CameraEffectQuality, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_set_effect_quality", { quality }, options),
 	/**
-	 *  Whether effects can run on this PC, and the load line of the running camera (FR-8.33,
-	 *  FR-8.36, FR-8.37). The preview polls it about once a second.
+	 * Whether effects can run on this PC, and the load line of the running camera (FR-8.33,
+	 * FR-8.36, FR-8.37). The preview polls it about once a second.
 	 */
 	cameraEffects: (options?: InvokeOptions) => __TAURI_INVOKE<CameraEffects>("camera_effects", undefined, options),
 	/**
-	 *  Sends the own camera's picture (after the effect, at most 640×360) to `frames` from now on:
-	 *  binary messages with an RGBA picture in the screen-share layout (`ui/src/api/screenFrames.ts`).
-	 *  One window at a time: the preview dialog, Settings or the room's self-view; attaching
-	 *  replaces the earlier channel. Pictures come while the camera runs in any state.
+	 * Sends the own camera's picture (after the effect, at most 640×360) to `frames` from now on:
+	 * binary messages with an RGBA picture in the screen-share layout (`ui/src/api/screenFrames.ts`).
+	 * One window at a time: the preview dialog, Settings or the room's self-view; attaching
+	 * replaces the earlier channel. Pictures come while the camera runs in any state.
 	 */
 	cameraPreviewAttach: (frames: Channel<ArrayBuffer>, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_preview_attach", { frames }, options),
 	/**
-	 *  Stops sending the picture to the channel `channel_id` (`Channel.id` in JavaScript); does
-	 *  nothing when another window attached since.
+	 * Stops sending the picture to the channel `channel_id` (`Channel.id` in JavaScript); does
+	 * nothing when another window attached since.
 	 */
 	cameraPreviewDetach: (channelId: number, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_preview_detach", { channelId }, options),
-	/**  The camera room of a server now (empty while nobody's camera is on). */
+	/** The camera room of a server now (empty while nobody's camera is on). */
 	cameraRoom: (serverId: number, options?: InvokeOptions) => __TAURI_INVOKE<CameraRoomView>("camera_room", { serverId }, options),
-	/**  The UI opened or closed the camera room (FR-8.53); closing stops every download. */
+	/** The UI opened or closed the camera room (FR-8.53); closing stops every download. */
 	cameraRoomSetOpen: (serverId: number, open: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_room_set_open", { serverId, open }, options),
-	/**  The strip position Hidden (FR-8.71): no video is downloaded while it is in effect. */
+	/** The strip position Hidden (FR-8.71): no video is downloaded while it is in effect. */
 	cameraRoomSetVideosHidden: (serverId: number, hidden: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_room_set_videos_hidden", { serverId, hidden }, options),
-	/**  "Hide {name}'s video" / "Show video" on one tile (FR-8.57). */
+	/** "Hide {name}'s video" / "Show video" on one tile (FR-8.57). */
 	cameraTileSetHidden: (serverId: number, sharer: number, hidden: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_tile_set_hidden", { serverId, sharer, hidden }, options),
-	/**  "Quality for me" of one tile (FR-8.56). */
+	/** "Quality for me" of one tile (FR-8.56). */
 	cameraTileSetQuality: (serverId: number, sharer: number, quality: CameraTileQuality, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_tile_set_quality", { serverId, sharer, quality }, options),
-	/**  The tile's height on screen in device pixels, so Auto asks for a fitting resolution. */
+	/** The tile's height on screen in device pixels, so Auto asks for a fitting resolution. */
 	cameraTileSetHeight: (serverId: number, sharer: number, height: number, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_tile_set_height", { serverId, sharer, height }, options),
-	/**  Asks the camera owner for a keyframe, e.g. after the tile's decoder failed. */
+	/** Asks the camera owner for a keyframe, e.g. after the tile's decoder failed. */
 	cameraRequestKeyframe: (serverId: number, sharer: number, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_request_keyframe", { serverId, sharer }, options),
 	/**
-	 *  Sends the frames of `sharer`'s camera to `frames` from now on (layout in
-	 *  `ui/src/api/screenFrames.ts`), replacing an earlier channel of that tile: the main window and
-	 *  the pop-out each attach their tiles. Asks for a keyframe so the new decoder can start.
+	 * Sends the frames of `sharer`'s camera to `frames` from now on (layout in
+	 * `ui/src/api/screenFrames.ts`), replacing an earlier channel of that tile: the main window and
+	 * the pop-out each attach their tiles. Asks for a keyframe so the new decoder can start.
 	 */
 	cameraFramesAttach: (serverId: number, sharer: number, frames: Channel<ArrayBuffer>, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_frames_attach", { serverId, sharer, frames }, options),
 	/**
-	 *  Stops sending `sharer`'s frames to the channel `channel_id` (`Channel.id` in JavaScript);
-	 *  does nothing when another window attached that tile since.
+	 * Stops sending `sharer`'s frames to the channel `channel_id` (`Channel.id` in JavaScript);
+	 * does nothing when another window attached that tile since.
 	 */
 	cameraFramesDetach: (serverId: number, sharer: number, channelId: number, options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_frames_detach", { serverId, sharer, channelId }, options),
 	/**
-	 *  Decodes camera frames of `codecs` in Rust and sends RGBA pictures instead, for the codecs the
-	 *  webview's WebCodecs cannot decode (FR-8.54). Replaces the earlier list; for every camera.
+	 * Decodes camera frames of `codecs` in Rust and sends RGBA pictures instead, for the codecs the
+	 * webview's WebCodecs cannot decode (FR-8.54). Replaces the earlier list; for every camera.
 	 */
 	cameraSetDecodeCodecs: (codecs: VideoCodec[], options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_set_decode_codecs", { codecs }, options),
-	/**  The background library with thumbnails. */
+	/** The background library with thumbnails. */
 	cameraBackgrounds: (options?: InvokeOptions) => typedError<CameraBackgroundLibrary, ApiError>(__TAURI_INVOKE("camera_backgrounds", undefined, options)),
 	/**
-	 *  Adds an own image from the file the user picked (PNG, JPEG or WebP up to 10 MB). Only a
-	 *  scaled, re-encoded copy without metadata is kept; `path` is not stored (FR-8.14). Error
-	 *  `invalidInput` → "This image can't be used. Use a PNG, JPEG or WebP file up to 10 MB."
+	 * Adds an own image from the file the user picked (PNG, JPEG or WebP up to 10 MB). Only a
+	 * scaled, re-encoded copy without metadata is kept; `path` is not stored (FR-8.14). Error
+	 * `invalidInput` → "This image can't be used. Use a PNG, JPEG or WebP file up to 10 MB."
 	 */
 	cameraOwnBackgroundAdd: (path: string, options?: InvokeOptions) => typedError<CameraBackgroundImage, ApiError>(__TAURI_INVOKE("camera_own_background_add", { path }, options)),
 	/**
-	 *  Deletes an own image. When it was the default background, the stored default becomes Blur
-	 *  (FR-8.15); the UI reloads the settings afterwards. Error `notFound` for an unknown id.
+	 * Deletes an own image. When it was the default background, the stored default becomes Blur
+	 * (FR-8.15); the UI reloads the settings afterwards. Error `notFound` for an unknown id.
 	 */
 	cameraOwnBackgroundRemove: (id: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("camera_own_background_remove", { id }, options)),
 	/**
-	 *  Starts sending `cameraDevicesChanged` while the preview dialog or Settings → Camera is open.
-	 *  Every call needs a matching [`camera_devices_watch_stop`].
+	 * Starts sending `cameraDevicesChanged` while the preview dialog or Settings → Camera is open.
+	 * Every call needs a matching [`camera_devices_watch_stop`].
 	 */
 	cameraDevicesWatchStart: (options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_devices_watch_start", undefined, options),
-	/**  Ends one [`camera_devices_watch_start`]; the watch stops when no caller is left. */
+	/** Ends one [`camera_devices_watch_start`]; the watch stops when no caller is left. */
 	cameraDevicesWatchStop: (options?: InvokeOptions) => __TAURI_INVOKE<void>("camera_devices_watch_stop", undefined, options),
 	/**
-	 *  The open P2P connection to `session`, or `null` without one; changes arrive as
-	 *  `p2pLinkChanged`.
+	 * The open P2P connection to `session`, or `null` without one; changes arrive as
+	 * `p2pLinkChanged`.
 	 */
 	p2pLink: (serverId: number, session: number, options?: InvokeOptions) => typedError<P2pLink | null, ApiError>(__TAURI_INVOKE("p2p_link", { serverId, session }, options)),
-	/**  "Trust new relay": pins the changed relay of a connected server. */
+	/** "Trust new relay": pins the changed relay of a connected server. */
 	relayTrustNew: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("relay_trust_new", { serverId }, options)),
-	/**  "Keep blocked": the changed relay stays unused. */
+	/** "Keep blocked": the changed relay stays unused. */
 	relayKeepBlocked: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("relay_keep_blocked", { serverId }, options)),
-	/**  "Forget relay": removes the relay pin of a server. */
+	/** "Forget relay": removes the relay pin of a server. */
 	relayForget: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("relay_forget", { serverId }, options)),
-	/**  Starts a party for the YouTube video and invites the Mumcord users in the user's channel. */
+	/** Starts a party for the YouTube video and invites the Mumcord users in the user's channel. */
 	watchPartyStart: (serverId: number, videoId: string, options?: InvokeOptions) => typedError<WatchParty, ApiError>(__TAURI_INVOKE("watch_party_start", { serverId, videoId }, options)),
-	/**  Sends a playback command to everyone in the party. */
+	/** Sends a playback command to everyone in the party. */
 	watchPartyCommand: (serverId: number, command: WatchCommand, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("watch_party_command", { serverId, command }, options)),
-	/**  Where the user's player is, for the sync list (issue #163): remembered and told to the others. */
+	/** Where the user's player is, for the sync list (issue #163): remembered and told to the others. */
 	watchPartyReport: (serverId: number, positionMs: number, playing: boolean, buffering: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("watch_party_report", { serverId, positionMs, playing, buffering }, options)),
-	/**  Joins the party the user was invited to; its position is the current one. */
+	/** Joins the party the user was invited to; its position is the current one. */
 	watchPartyJoin: (serverId: number, options?: InvokeOptions) => typedError<WatchParty, ApiError>(__TAURI_INVOKE("watch_party_join", { serverId }, options)),
-	/**  The party in the user's channel, if any (for a view opened after the last event). */
+	/** The party in the user's channel, if any (for a view opened after the last event). */
 	watchPartyGet: (serverId: number, options?: InvokeOptions) => typedError<WatchParty | null, ApiError>(__TAURI_INVOKE("watch_party_get", { serverId }, options)),
-	/**  Leaves the party (also happens when leaving the channel). */
+	/** Leaves the party (also happens when leaving the channel). */
 	watchPartyLeave: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("watch_party_leave", { serverId }, options)),
-	/**  Adds a YouTube video to the end of the party's playlist; returns the entry id. */
+	/** Adds a YouTube video to the end of the party's playlist; returns the entry id. */
 	watchPartyAdd: (serverId: number, videoId: string, options?: InvokeOptions) => typedError<number, ApiError>(__TAURI_INVOKE("watch_party_add", { serverId, videoId }, options)),
-	/**  Removes an entry from the party's playlist. */
+	/** Removes an entry from the party's playlist. */
 	watchPartyRemove: (serverId: number, entry: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("watch_party_remove", { serverId, entry }, options)),
-	/**  Moves an entry of the party's playlist to `index` (0 plays next). */
+	/** Moves an entry of the party's playlist to `index` (0 plays next). */
 	watchPartyMove: (serverId: number, entry: number, index: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("watch_party_move", { serverId, entry, index }, options)),
-	/**  Goes back to the video that played before the current one for everyone (issue #163). */
+	/** Goes back to the video that played before the current one for everyone (issue #163). */
 	watchPartyPrevious: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("watch_party_previous", { serverId }, options)),
 	/**
-	 *  Goes on from entry `from` to the next playlist entry for everyone: at the end of a video,
-	 *  or at once with `skip`.
+	 * Goes on from entry `from` to the next playlist entry for everyone: at the end of a video,
+	 * or at once with `skip`.
 	 */
 	watchPartyNext: (serverId: number, from: number, skip: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("watch_party_next", { serverId, from, skip }, options)),
 	/**
-	 *  URL of the loopback page that hosts the party's YouTube player (FR-2.41a); starts its server
-	 *  on first use. It stops by itself once the user is in no party and no chat embed plays.
+	 * URL of the loopback page that hosts the party's YouTube player (FR-2.41a); starts its server
+	 * on first use. It stops by itself once the user is in no party and no chat embed plays.
 	 */
 	watchPartyPlayerUrl: (options?: InvokeOptions) => typedError<string, ApiError>(__TAURI_INVOKE("watch_party_player_url", undefined, options)),
 	/**
-	 *  Starts sharing in the user's voice channel, optionally with sound. Closing the system
-	 *  picker ends the call quietly without a share.
+	 * Starts sharing in the user's voice channel, optionally with sound. Closing the system
+	 * picker ends the call quietly without a share.
 	 */
 	screenShareStart: (serverId: number, withSound: boolean, choice: QualityChoice | null, codec: ScreenCodec | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_start", { serverId, withSound, choice, codec }, options)),
-	/**  Stops the own share. */
+	/** Stops the own share. */
 	screenShareStop: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_stop", { serverId }, options)),
-	/**  Pauses or resumes the own share. */
+	/** Pauses or resumes the own share. */
 	screenShareSetPaused: (serverId: number, paused: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_set_paused", { serverId, paused }, options)),
-	/**  Turns the own share's sound on or off. */
+	/** Turns the own share's sound on or off. */
 	screenShareSetSound: (serverId: number, enabled: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_set_sound", { serverId, enabled }, options)),
-	/**  Level of watched shares' sound, 0.0–1.0, while people talk (auto-ducking, FR-2.76). */
+	/** Level of watched shares' sound, 0.0–1.0, while people talk (auto-ducking, FR-2.76). */
 	screenShareSetSoundLevel: (level: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_set_sound_level", { level }, options)),
 	/**
-	 *  Why this system cannot share sound (FR-7.84), asked before a share starts so the start
-	 *  dialog and Settings can show the Sound switch off and disabled with the matching note;
-	 *  `null` where sound can be shared.
+	 * Why this system cannot share sound (FR-7.84), asked before a share starts so the start
+	 * dialog and Settings can show the Sound switch off and disabled with the matching note;
+	 * `null` where sound can be shared.
 	 */
 	screenShareSoundSupport: (options?: InvokeOptions) => __TAURI_INVOKE<SoundUnavailableReason | null>("screen_share_sound_support", undefined, options),
 	/**
-	 *  The apps playing sound now, for "Which app's sound?" while the own share waits for the
-	 *  pick (`soundChoice` is set). Call it again to refresh the open list; empty where the
-	 *  system has no per-app choice.
+	 * The apps playing sound now, for "Which app's sound?" while the own share waits for the
+	 * pick (`soundChoice` is set). Call it again to refresh the open list; empty where the
+	 * system has no per-app choice.
 	 */
 	screenShareSoundApps: (options?: InvokeOptions) => typedError<SoundApp[], ApiError>(__TAURI_INVOKE("screen_share_sound_apps", undefined, options)),
 	/**
-	 *  Answers "Which app's sound?": an app id shares that app's sound, `null` ("No sound" or
-	 *  Cancel) keeps the share silent. Errors: `notFound` when the app stopped playing (keep the
-	 *  dialog open and refresh the list), `invalidInput` when nothing is asked.
+	 * Answers "Which app's sound?": an app id shares that app's sound, `null` ("No sound" or
+	 * Cancel) keeps the share silent. Errors: `notFound` when the app stopped playing (keep the
+	 * dialog open and refresh the list), `invalidInput` when nothing is asked.
 	 */
 	screenShareChooseSound: (serverId: number, app: string | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_choose_sound", { serverId, app }, options)),
 	/**
-	 *  Starts watching a person's share; its frames arrive on `frames` as binary messages (layout
-	 *  in `screen_frames`). Errors: `shareFull` when 8 people already watch, `directUnavailable`
-	 *  (reason in `message`) when no direct connection can be made.
+	 * Starts watching a person's share; its frames arrive on `frames` as binary messages (layout
+	 * in `screen_frames`). Errors: `shareFull` when 8 people already watch, `directUnavailable`
+	 * (reason in `message`) when no direct connection can be made.
 	 */
 	screenShareWatch: (serverId: number, session: number, frames: Channel<ArrayBuffer>, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_watch", { serverId, session, frames }, options)),
-	/**  Stops watching a person's share. */
+	/** Stops watching a person's share. */
 	screenShareUnwatch: (serverId: number, session: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_unwatch", { serverId, session }, options)),
 	/**
-	 *  Decodes a watched share's frames of `codecs` in Rust and sends RGBA pictures instead, for the
-	 *  codecs the webview's WebCodecs cannot decode (FR-7.59). Replaces the earlier list.
+	 * Decodes a watched share's frames of `codecs` in Rust and sends RGBA pictures instead, for the
+	 * codecs the webview's WebCodecs cannot decode (FR-7.59). Replaces the earlier list.
 	 */
 	screenShareSetDecodeCodecs: (serverId: number, session: number, codecs: VideoCodec[], options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_set_decode_codecs", { serverId, session, codecs }, options)),
 	/**
-	 *  The viewer's frame-rate choice (FR-7.51): at most about `max_fps` frames per second of a
-	 *  watched share, by dropping temporal layers; `null` is Auto. Through the relay broadcast the
-	 *  relay drops the layers too (FR-7.45).
+	 * The viewer's frame-rate choice (FR-7.51): at most about `max_fps` frames per second of a
+	 * watched share, by dropping temporal layers; `null` is Auto. Through the relay broadcast the
+	 * relay drops the layers too (FR-7.45).
 	 */
 	screenShareSetViewerFps: (serverId: number, session: number, maxFps: number | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_set_viewer_fps", { serverId, session, maxFps }, options)),
 	screenShareRequestKeyframe: (serverId: number, session: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_request_keyframe", { serverId, session }, options)),
-	/**  The shares in the user's channel (for a view opened after the last event). */
+	/** The shares in the user's channel (for a view opened after the last event). */
 	screenShareList: (serverId: number, options?: InvokeOptions) => typedError<ScreenShare[], ApiError>(__TAURI_INVOKE("screen_share_list", { serverId }, options)),
 	/**
-	 *  Changes the own share's resolution and frame rate ceiling, "Optimize for" and upload limit
-	 *  while it runs (Quality menu, FR-7.39); applies within a frame or two.
+	 * Changes the own share's resolution and frame rate ceiling, "Optimize for" and upload limit
+	 * while it runs (Quality menu, FR-7.39); applies within a frame or two.
 	 */
 	screenShareSetQuality: (serverId: number, choice: QualityChoice, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_set_quality", { serverId, choice }, options)),
-	/**  "Undo" on "Switched to VP9 to reduce load" (FR-7.57). Errors when no Undo is offered. */
+	/** "Undo" on "Switched to VP9 to reduce load" (FR-7.57). Errors when no Undo is offered. */
 	screenShareUndoEncoderSwitch: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_undo_encoder_switch", { serverId }, options)),
-	/**  What Settings → Screen sharing shows about the encoders (FR-7.60). */
+	/** What Settings → Screen sharing shows about the encoders (FR-7.60). */
 	screenEncoderStatus: (options?: InvokeOptions) => __TAURI_INVOKE<EncoderStatus>("screen_encoder_status", undefined, options),
 	/**
-	 *  "Check again": probes and self-tests from scratch in the background; the result comes as
-	 *  `screenEncoderStatusChanged`.
+	 * "Check again": probes and self-tests from scratch in the background; the result comes as
+	 * `screenEncoderStatusChanged`.
 	 */
 	screenEncoderCheckAgain: (options?: InvokeOptions) => __TAURI_INVOKE<void>("screen_encoder_check_again", undefined, options),
 	/**
-	 *  Runs the software AV1 self-test for the picks of the start dialog in the background
-	 *  (FR-7.56); the result comes as `screenEncoderStatusChanged`.
+	 * Runs the software AV1 self-test for the picks of the start dialog in the background
+	 * (FR-7.56); the result comes as `screenEncoderStatusChanged`.
 	 */
 	screenEncoderPrepare: (choice: QualityChoice, options?: InvokeOptions) => __TAURI_INVOKE<void>("screen_encoder_prepare", { choice }, options),
 	/**
-	 *  What blocks starting a share on the server right now; `null` when sharing is possible. The
-	 *  settings and the relay change without an event, so the UI asks again before starting.
+	 * What blocks starting a share on the server right now; `null` when sharing is possible. The
+	 * settings and the relay change without an event, so the UI asks again before starting.
 	 */
 	screenShareBlock: (serverId: number, options?: InvokeOptions) => typedError<ShareStartBlock | null, ApiError>(__TAURI_INVOKE("screen_share_block", { serverId }, options)),
-	/**  How the own share is sent right now, for the sharer's bar and the viewers popover (issue #163). */
+	/** How the own share is sent right now, for the sharer's bar and the viewers popover (issue #163). */
 	screenShareQuality: (serverId: number, options?: InvokeOptions) => typedError<ShareQuality | null, ApiError>(__TAURI_INVOKE("screen_share_quality", { serverId }, options)),
-	/**  Releases a raw-frame credit after the webview has consumed the picture. */
+	/** Releases a raw-frame credit after the webview has consumed the picture. */
 	screenFrameAck: (token: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_frame_ack", { token }, options)),
-	/**  What a share started now with these picks would get (FR-7.36). Starts no self-test. */
+	/** What a share started now with these picks would get (FR-7.36). Starts no self-test. */
 	screenSharePreview: (serverId: number, choice: QualityChoice, codec: ScreenCodec, options?: InvokeOptions) => __TAURI_INVOKE<SharePreview>("screen_share_preview", { serverId, choice, codec }, options),
-	/**  The picture the sharer's bar shows: the last keyframe the encoder took (issue #163). */
+	/** The picture the sharer's bar shows: the last keyframe the encoder took (issue #163). */
 	screenShareThumbnail: (serverId: number, options?: InvokeOptions) => typedError<ShareThumbnail | null, ApiError>(__TAURI_INVOKE("screen_share_thumbnail", { serverId }, options)),
 	/**
-	 *  What the user's own watch of `session`'s share looks like (issue #163); the picture figures are
-	 *  counted in the UI from the frames. `None` while not watching.
+	 * What the user's own watch of `session`'s share looks like (issue #163); the picture figures are
+	 * counted in the UI from the frames. `None` while not watching.
 	 */
 	screenShareWatchStats: (serverId: number, session: number, options?: InvokeOptions) => typedError<WatchStats | null, ApiError>(__TAURI_INVOKE("screen_share_watch_stats", { serverId, session }, options)),
 	/**
-	 *  Sends the frames of a running watch to `frames` from now on, in place of the channel the watch
-	 *  started with: the screen share pop-out (issue #164) takes the frames over, and the main window
-	 *  takes them back when the pop-out closes, all without leaving the share (the viewers list does
-	 *  not change). Asks the sharer for a keyframe so the new decoder can start; while the watch is
-	 *  still connecting the first frame is a keyframe anyway. Only one window gets the frames at a
-	 *  time.
+	 * Sends the frames of a running watch to `frames` from now on, in place of the channel the watch
+	 * started with: the screen share pop-out (issue #164) takes the frames over, and the main window
+	 * takes them back when the pop-out closes, all without leaving the share (the viewers list does
+	 * not change). Asks the sharer for a keyframe so the new decoder can start; while the watch is
+	 * still connecting the first frame is a keyframe anyway. Only one window gets the frames at a
+	 * time.
 	 */
 	screenShareFramesAttach: (serverId: number, session: number, frames: Channel<ArrayBuffer>, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("screen_share_frames_attach", { serverId, session, frames }, options)),
 	/**
-	 *  Pops the view of `kind` out into its own window showing `target`, or brings the open one to
-	 *  the front (and switches it to `target`). `title` is the localised window title; `onTop`
-	 *  replaces the remembered always-on-top flag when given (picture-in-picture opens with `true`).
+	 * Pops the view of `kind` out into its own window showing `target`, or brings the open one to
+	 * the front (and switches it to `target`). `title` is the localised window title; `onTop`
+	 * replaces the remembered always-on-top flag when given (picture-in-picture opens with `true`).
 	 */
 	mediaPopoutOpen: (kind: MediaPopoutKind, target: MediaPopoutTarget, title: string, onTop: boolean | null, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("media_popout_open", { kind, target, title, onTop }, options)),
 	/**
-	 *  Closes the pop-out of `kind` ("Pop back in", Ctrl+W); the view docks once the window is gone
-	 *  and `mediaPopoutChanged` follows. Nothing happens when it is not open.
+	 * Closes the pop-out of `kind` ("Pop back in", Ctrl+W); the view docks once the window is gone
+	 * and `mediaPopoutChanged` follows. Nothing happens when it is not open.
 	 */
 	mediaPopoutClose: (kind: MediaPopoutKind, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("media_popout_close", { kind }, options)),
 	/**
-	 *  Turns always on top of the pop-out of `kind` on or off, applied at once when it is open and
-	 *  remembered for the next time.
+	 * Turns always on top of the pop-out of `kind` on or off, applied at once when it is open and
+	 * remembered for the next time.
 	 */
 	mediaPopoutSetOnTop: (kind: MediaPopoutKind, on: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("media_popout_set_on_top", { kind, on }, options)),
-	/**  Renames the open pop-out of `kind`, e.g. when the video or the channel changes. */
+	/** Renames the open pop-out of `kind`, e.g. when the video or the channel changes. */
 	mediaPopoutSetTitle: (kind: MediaPopoutKind, title: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("media_popout_set_title", { kind, title }, options)),
-	/**  Which views are popped out right now, for a window that opens later. */
+	/** Which views are popped out right now, for a window that opens later. */
 	mediaPopoutState: (options?: InvokeOptions) => typedError<MediaPopoutState, ApiError>(__TAURI_INVOKE("media_popout_state", undefined, options)),
-	/**  The updater's current state. */
+	/** The updater's current state. */
 	updateStatus: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateStatus>("update_status", undefined, options),
 	/**
-	 *  "Check now": asks GitHub right away, unless updates are off or this is a development build
-	 *  (then nothing is contacted). Failures show in the returned status.
+	 * "Check now": asks GitHub right away, unless updates are off or this is a development build
+	 * (then nothing is contacted). Failures show in the returned status.
 	 */
 	updateCheckNow: (options?: InvokeOptions) => typedError<UpdateStatus, ApiError>(__TAURI_INVOKE("update_check_now", undefined, options)),
 	/**
-	 *  "Download and install": downloads, verifies and installs the offered version in the
-	 *  background. Progress arrives as `UpdateStatusChanged`.
+	 * "Download and install": downloads, verifies and installs the offered version in the
+	 * background. Progress arrives as `UpdateStatusChanged`.
 	 */
 	updateDownload: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("update_download", undefined, options)),
-	/**  "Cancel": stops the download; nothing is kept. */
+	/** "Cancel": stops the download; nothing is kept. */
 	updateCancel: (options?: InvokeOptions) => __TAURI_INVOKE<void>("update_cancel", undefined, options),
 	/**
-	 *  "Restart to update": the user agreed to restart. Disconnects cleanly (the next start
-	 *  reconnects and rejoins), finishes the install where it waits for the restart, and restarts.
+	 * "Restart to update": the user agreed to restart. Disconnects cleanly (the next start
+	 * reconnects and rejoins), finishes the install where it waits for the restart, and restarts.
 	 */
 	updateRestart: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("update_restart", undefined, options)),
 	/**
-	 *  AppImage only: adds Mumcord to the app menu (desktop entry and icon). The UI calls this
-	 *  after the user said yes and then stores the choice in `appimageMenuEntry`.
+	 * AppImage only: adds Mumcord to the app menu (desktop entry and icon). The UI calls this
+	 * after the user said yes and then stores the choice in `appimageMenuEntry`.
 	 */
 	appimageMenuEntryAdd: (options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("appimage_menu_entry_add", undefined, options)),
 	/**
-	 *  The companion state of a server as last evaluated; changes arrive as
-	 *  `CompanionUpdatesChanged`. Reading it contacts nobody.
+	 * The companion state of a server as last evaluated; changes arrive as
+	 * `CompanionUpdatesChanged`. Reading it contacts nobody.
 	 */
 	companionUpdates: (serverId: number, options?: InvokeOptions) => __TAURI_INVOKE<CompanionUpdate[]>("companion_updates", { serverId }, options),
 	/**
-	 *  "Dismiss" on the notice: remembers the listed latest version of every outdated companion of
-	 *  this server, so the notice only returns for a newer release (FR-18.14).
+	 * "Dismiss" on the notice: remembers the listed latest version of every outdated companion of
+	 * this server, so the notice only returns for a newer release (FR-18.14).
 	 */
 	companionUpdatesDismiss: (serverId: number, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("companion_updates_dismiss", { serverId }, options)),
 };
@@ -1708,6 +1746,7 @@ export const events = {
 	defaultAvatarSkipped: makeEvent<DefaultAvatarSkipped, DefaultAvatarSkipped>("default-avatar-skipped"),
 	directConsentRequired: makeEvent<DirectConsentRequired, DirectConsentRequired>("direct-consent-required"),
 	dndChanged: makeEvent<DndChanged, DndChanged>("dnd-changed"),
+	eventNoticed: makeEvent<EventNoticed, EventNoticed>("event-noticed"),
 	fileCardChanged: makeEvent<FileCardChanged, FileCardChanged>("file-card-changed"),
 	fileChipChanged: makeEvent<FileChipChanged, FileChipChanged>("file-chip-changed"),
 	followedChannelsChanged: makeEvent<FollowedChannelsChanged, FollowedChannelsChanged>("followed-channels-changed"),
@@ -1783,6 +1822,42 @@ export const events = {
 	watchPartyChanged: makeEvent<WatchPartyChanged, WatchPartyChanged>("watch-party-changed"),
 	whisperStateChanged: makeEvent<WhisperStateChanged, WhisperStateChanged>("whisper-state-changed"),
 	windowLookChanged: makeEvent<WindowLookChanged, WindowLookChanged>("window-look-changed"),
+};
+
+/** Built-in Tauri events */
+export const tauriEvents = {
+	/** A window was resized. Payload: the new inner size, in physical pixels. */
+	windowResized: makeEvent<{ width: number; height: number }>("tauri://resize"),
+	/** A window moved. Payload: the new outer position, in physical pixels. */
+	windowMoved: makeEvent<{ x: number; y: number }>("tauri://move"),
+	/** The user requested that a window close. */
+	windowCloseRequested: makeEvent<null>("tauri://close-requested"),
+	/** A window was destroyed. */
+	windowDestroyed: makeEvent<null>("tauri://destroyed"),
+	/** A window gained focus. */
+	windowFocus: makeEvent<null>("tauri://focus"),
+	/** A window lost focus. */
+	windowBlur: makeEvent<null>("tauri://blur"),
+	/** The scale factor of the monitor a window is on changed. Payload: the new scale factor and inner size, in physical pixels. */
+	windowScaleFactorChanged: makeEvent<{ scaleFactor: number; size: { width: number; height: number } }>("tauri://scale-change"),
+	/** The system or window theme changed. */
+	windowThemeChanged: makeEvent<"light" | "dark">("tauri://theme-changed"),
+	/** A window was created. */
+	windowCreated: makeEvent<{ label: string }>("tauri://window-created"),
+	/** A window's event loop was suspended. Mobile only. */
+	windowSuspended: makeEvent<null>("tauri://suspended"),
+	/** A window's event loop was resumed. Mobile only. */
+	windowResumed: makeEvent<null>("tauri://resumed"),
+	/** A webview was created. */
+	webviewCreated: makeEvent<{ label: string }>("tauri://webview-created"),
+	/** The user dragged files onto a window. Payload: the dragged paths and the pointer position. */
+	dragEnter: makeEvent<{ paths: string[]; position: { x: number; y: number } }>("tauri://drag-enter"),
+	/** The user is moving dragged files over a window. Payload: the pointer position. */
+	dragOver: makeEvent<{ position: { x: number; y: number } }>("tauri://drag-over"),
+	/** The user dropped files onto a window. Payload: the dropped paths and the pointer position. */
+	dragDrop: makeEvent<{ paths: string[]; position: { x: number; y: number } }>("tauri://drag-drop"),
+	/** The drag operation left a window or was cancelled. */
+	dragLeave: makeEvent<null>("tauri://drag-leave"),
 };
 
 /* Types */
@@ -1883,10 +1958,12 @@ export type ActiveEncoder = {
 /**  One new activity-feed event as the UI would announce it (#597). Texts are translated and plain. */
 export type ActivityNotice = {
 	/**
-	 *  The activity kind whose setting decides; `null` for other notices (the relay warning),
-	 *  which follow the message setting.
+	 *  The event whose choice decides (#1115); `null` for other notices (the relay warning),
+	 *  which follow the message choice.
 	 */
-	kind: ActivityNotifyKind | null,
+	event: NotifyEvent | null,
+	/**  The server presence event is someone leaving (its sound differs from joining). */
+	left: boolean,
 	serverId: number,
 	/**
 	 *  The channel the event happened in; clicking the notification opens its chat, where the
@@ -1898,23 +1975,6 @@ export type ActivityNotice = {
 	/**  E.g. "Ben started a screen share in #Lobby". */
 	body: string,
 	actionLabel: string,
-};
-
-/**  Which setting decides how an activity event notifies (#660). */
-export type ActivityNotifyKind = "joins" | "screenShare" | "watchParty" | "pluginActivity" | "pluginEvent";
-
-/**
- *  How each kind of activity-feed event notifies (#597, #660), with the same choices as
- *  messages. Every kind starts as `inApp`.
- */
-export type ActivityNotifySettings = {
-	/**  Someone connected, left or moved channel. */
-	joins: NotificationMode,
-	screenShare: NotificationMode,
-	watchParty: NotificationMode,
-	pluginActivity: NotificationMode,
-	/**  Events a plugin pushes to the feed. */
-	pluginEvent: NotificationMode,
 };
 
 /**  Error returned by every failing command. */
@@ -2011,7 +2071,7 @@ export type AudioHealth = {
 	/**  Whether the voice threads run with real-time scheduling. */
 	realtime: boolean,
 	rating: AudioRating,
-	/**  `null` while the rating is good. */
+	/**  `null` while the rating is good or still measuring. */
 	issue: AudioIssue | null,
 	/**  Length of the recent window the `recent*` figures cover, in seconds. */
 	windowSecs: number,
@@ -2042,18 +2102,26 @@ export type AudioInfo = {
 export type AudioIssue = 
 /**  Voice from others was concealed: packets lost or late on the way. */
 "network" | 
-/**  The audio threads ran late or processing was slow: high CPU load. */
+/**
+ *  The audio threads ran late or processing was slow, usually through power saving, missing
+ *  real-time priority or heavy noise suppression rather than CPU load.
+ */
 "cpu" | 
 /**  The audio device reported dropouts. */
 "device";
 
+/**  The audio file types a pack or an own sound may use. */
+export type AudioKind = "oggOpus" | "wav" | "mp3" | "flac";
+
 /**  Overall audio rating over the recent window (issue #152). */
-export type AudioRating = "good" | "fair" | "poor";
+export type AudioRating = 
+/**  Not enough data yet: voice started less than a minute ago. */
+"measuring" | "good" | "fair" | "poor";
 
 /**  A rating with its cause, for compact places such as the packet inspector. */
 export type AudioRatingLabel = {
 	rating: AudioRating,
-	/**  `null` while the rating is good. */
+	/**  `null` while the rating is good or still measuring. */
 	issue: AudioIssue | null,
 };
 
@@ -2709,6 +2777,17 @@ export type CompanionUpdatesChanged = {
 	companions: CompanionUpdate[],
 };
 
+export type ConnectionReport = {
+	duration_s?: number | null,
+	reconnects?: number | null,
+	/**  Short codes such as `connection_timeout`, never message text. */
+	error_codes?: string[],
+	/**  Version of the server's Mumpeer relay. */
+	mumpeer_version?: string | null,
+	/**  Version of the server's Mumbot. */
+	mumbot_version?: string | null,
+};
+
 export type ConnectionState = 
 /**  `error` explains why the last connection ended, if it did not end on request. */
 { state: "disconnected"; error: ApiError | null } | { state: "connecting"; serverId: number } | { state: "connected"; serverId: number } | { state: "reconnecting"; serverId: number; attempt: number; maxAttempts: number; nextRetrySecs: number };
@@ -2816,6 +2895,27 @@ export type CrashReport = {
 	cause: string,
 	/**  Sent with the Upload button. */
 	uploaded: boolean,
+};
+
+/**  What the replace dialog shows about a picked file. */
+export type CustomReport = {
+	fileName: string,
+	kind: AudioKind | null,
+	bytes: number,
+	/**  Length, if the file could be decoded. */
+	ms: number | null,
+	/**  Peaks 0–100 across the sound. */
+	waveform: number[],
+	/**  Why the file cannot be used; `None` if it can. */
+	problem: SoundProblem | null,
+};
+
+/**  An own sound file replacing the sounds of one event (#1113). */
+export type CustomSoundView = {
+	event: NotifyEvent,
+	/**  The name of the file the user picked. */
+	fileName: string,
+	trimDb: number,
 };
 
 /**  A `mumble://` link was opened from outside (startup argument or second launch). */
@@ -2996,6 +3096,63 @@ export type ErrorCode =
 "mumblePlugin" | 
 /**  Unexpected internal failure. */
 "internal";
+
+/**
+ *  An event only the engine sees happened on the server with voice and its choice includes a
+ *  notification (#1115). The UI writes the text and asks `notify_activity` how to show it.
+ */
+export type EventNoticed = {
+	serverId: number,
+	kind: NoticeKind,
+	/**  The person it is about, if someone else. */
+	session: number | null,
+};
+
+/**  The choice for one event. */
+export type EventNotify = {
+	with: NotifyWith,
+	/**
+	 *  "System notification": also shown by the operating system while Mumcord is in the
+	 *  background. Only used while `with` includes a notification.
+	 */
+	system: boolean,
+};
+
+/**  The choice for every event (default: Both; the own mute, deafen and quit: Sound). */
+export type EventSettings = {
+	/**  New message in your channel, a followed channel or a private chat. */
+	message: EventNotify,
+	/**  Someone mentions you. */
+	mention: EventNotify,
+	/**  Someone joins or leaves your channel. */
+	channelJoins: EventNotify,
+	/**  Someone connects to or leaves the server, or moves channel. */
+	serverPresence: EventNotify,
+	voiceJoin: EventNotify,
+	channelSwitch: EventNotify,
+	/**  Off or Sound only. */
+	selfMute: EventNotify,
+	/**  Off or Sound only. */
+	selfDeafen: EventNotify,
+	hangUp: EventNotify,
+	/**  Off or Sound only. */
+	quit: EventNotify,
+	partyStarted: EventNotify,
+	partyJoined: EventNotify,
+	partyLeft: EventNotify,
+	shareStarted: EventNotify,
+	shareStopped: EventNotify,
+	viewerStarted: EventNotify,
+	viewerStopped: EventNotify,
+	cameraStarted: EventNotify,
+	cameraStopped: EventNotify,
+	ownCameraStarted: EventNotify,
+	ownCameraStopped: EventNotify,
+	pluginActivity: EventNotify,
+	pluginEvent: EventNotify,
+	kicked: EventNotify,
+	banned: EventNotify,
+};
 
 /**  Why a download failed (FR-7.20, FR-7.34). */
 export type FailReason = { kind: "noAnswer" } | { kind: "busy" } | 
@@ -3605,6 +3762,19 @@ export type InstallKind =
 /**  A FreeBSD package: `pkg upgrade mumcord` updates it (see updater_freebsd.rs). */
 "pkg";
 
+/**  `POST /install`: once per install or update. */
+export type InstallReport = {
+	v: number,
+	app_version: string,
+	os: string,
+	arch: string,
+	kind: InstallReportKind,
+	/**  Only for an update. */
+	from_version?: string | null,
+};
+
+export type InstallReportKind = "install" | "update";
+
 /**  One installed plugin. */
 export type InstalledPlugin = {
 	id: string,
@@ -3827,6 +3997,18 @@ export type LogLevel = "error" | "warn" | "info" | "debug";
 /**  Why the share runs below the sharer's pick. */
 export type LoweredReason = "uploadTooSlow" | "encoderTooSlow" | "manyViewers";
 
+/**  What `manifest.json` says about a pack. */
+export type Manifest = {
+	format: number,
+	name: string,
+	author: string,
+	version: string,
+	description: string | null,
+};
+
+/**  Which manifest field is wrong. */
+export type ManifestField = "format" | "name" | "author" | "version" | "description";
+
 /**  What a mass move produced (FR-10.17, FR-10.18). */
 export type MassMoveResult = 
 /**  All moves were sent; `moved` of `total` people arrived in the target channel. */
@@ -3965,6 +4147,19 @@ export type MessageRequest = {
 	messages: ChatMessage[],
 	/**  RFC 3339. */
 	receivedAt: string,
+};
+
+/**  `POST /metrics`: one per ended connection. Values the app does not have are left out. */
+export type MetricsReport = {
+	v: number,
+	system: SystemReport,
+	voice?: VoiceReport | null,
+	connection?: ConnectionReport | null,
+	/**
+	 *  The user's own screen shares and camera sends during the connection, at most
+	 *  [`MAX_SHARES`].
+	 */
+	shares?: ShareReport[],
 };
 
 /**  Processed input level, about 20 times per second while the mic test runs or while connected. */
@@ -4125,6 +4320,13 @@ export type MumblePlugin = {
 	 *  most 500 characters. Untrusted plain text; Mumcord never opens or fetches it.
 	 */
 	updateUrl: string | null,
+	/**  The user's sandbox switch (#981); off after install. */
+	sandbox: boolean,
+	/**
+	 *  What the sandbox blocks on this computer: reported by the running plugin's helper,
+	 *  else what it will block with the current switches.
+	 */
+	sandboxLimits: MumblePluginSandboxInfo,
 };
 
 /**  What the approved library of a plugin can ask for (FR-19.11). */
@@ -4171,6 +4373,15 @@ export type MumblePluginFailure =
 /**  Reading or writing a plugin file failed. */
 "io" | "internal";
 
+/**  How far the sandbox limits the user's files. */
+export type MumblePluginFileAccess = 
+/**  Neither read nor changed. */
+"blocked" | 
+/**  Readable, but not changed. */
+"changesBlocked" | 
+/**  Not limited. */
+"open";
+
 /**
  *  An inspected plugin file for the consent dialog (FR-19.21). Nothing of it has run. Untrusted
  *  plain text, like [`MumblePlugin`].
@@ -4216,6 +4427,25 @@ export type MumblePluginReplaced = {
 	/**  The fingerprint approved so far. */
 	sha256: string,
 };
+
+/**  What the sandbox blocks. */
+export type MumblePluginSandboxInfo = {
+	files: MumblePluginFileAccess,
+	/**  Network connections are blocked. */
+	network: boolean,
+	/**  Starting other programs is blocked. */
+	programs: boolean,
+	reason: MumblePluginSandboxReason | null,
+};
+
+/**  Why the sandbox blocks less than it could. */
+export type MumblePluginSandboxReason = 
+/**  The Linux kernel has no Landlock. */
+"noLandlock" | 
+/**  "Positional data" needs the sandbox to leave more open. */
+"gameMemory" | 
+/**  This system has no sandbox for plugins. */
+"unsupported";
 
 /**  The state of an installed Mumble plugin (spec 19, section 5). */
 export type MumblePluginStatus = "off" | "starting" | "running" | 
@@ -4309,6 +4539,12 @@ export type NoiseBackend =
 export type NoiseSuppressionFallback = null;
 
 /**
+ *  What an [`EventNoticed`] is about; finer than [`NotifyEvent`] where one event has two
+ *  texts (someone joins or leaves your channel).
+ */
+export type NoticeKind = "userJoined" | "userLeft" | "voiceJoin" | "channelSwitch" | "hangUp" | "partyJoined" | "partyLeft" | "shareStopped" | "viewerStarted" | "viewerStopped" | "cameraStarted" | "cameraStopped" | "ownCameraStarted" | "ownCameraStopped" | "kicked" | "banned";
+
+/**
  *  The user clicked a system notification; the window is already in front. Show the server
  *  and open this chat at this message. A chat or message that is gone by now opens the closest
  *  place that is still there (the UI's part).
@@ -4321,14 +4557,22 @@ export type NotificationActivated = {
 	messageId: string | null,
 };
 
-/**  Which message notifications are shown (FR-1.48c, QA.16). */
-export type NotificationMode = 
-/**  In-app toasts only, while the window has focus. */
-"inApp" | 
-/**  System notifications only, also while the window has focus. */
-"desktop" | 
-/**  Toasts while the window has focus, system notifications otherwise. */
-"both" | "off";
+/**  One event of the list, in the order of the settings page. */
+export type NotifyEvent = 
+/**  New message in your channel, a followed channel or a private chat. */
+"message" | 
+/**  Someone mentions you. */
+"mention" | 
+/**  Someone joins or leaves your channel. */
+"channelJoins" | 
+/**  Someone connects to or leaves the server, or moves channel. */
+"serverPresence" | "voiceJoin" | "channelSwitch" | 
+/**  Off or Sound only. */
+"selfMute" | 
+/**  Off or Sound only. */
+"selfDeafen" | "hangUp" | 
+/**  Off or Sound only. */
+"quit" | "partyStarted" | "partyJoined" | "partyLeft" | "shareStarted" | "shareStopped" | "viewerStarted" | "viewerStopped" | "cameraStarted" | "cameraStopped" | "ownCameraStarted" | "ownCameraStopped" | "pluginActivity" | "pluginEvent" | "kicked" | "banned";
 
 /**  What became of a new message. */
 export type NotifyOutcome = 
@@ -4338,6 +4582,11 @@ export type NotifyOutcome =
 "toast" | 
 /**  A system notification was shown. */
 "desktop";
+
+/**  What one event does. */
+export type NotifyWith = "off" | 
+/**  An in-app notification. */
+"notification" | "sound" | "both";
 
 /**
  *  A game someone plays. `name` is plain text, never HTML. `playedMs` is the play time when the
@@ -4458,6 +4707,63 @@ export type P2pMode =
  *  "Via relay (TCP 443)".
  */
 export type P2pPath = "direct" | "relayUdp" | "relayTcp";
+
+/**  An installed or built-in pack, as the settings list it. */
+export type PackInfo = {
+	id: string,
+	manifest: Manifest,
+	/**  Shipped with Mumcord; cannot be removed. */
+	builtIn: boolean,
+	/**  The sound names it brings, in the order of [`SOUND_NAMES`]. */
+	sounds: string[],
+	/**  Size on disk (or of the bundled file). */
+	bytes: number,
+};
+
+/**  What the import dialog shows about a readable pack. */
+export type PackPreview = {
+	id: string,
+	manifest: Manifest,
+	sounds: PreviewSound[],
+	/**  Left out: too long or too big. */
+	rejected: RejectedSound[],
+	/**  Files with an unknown sound name. */
+	skipped: string[],
+	/**  Sounds the pack does not have; they come from the fallback theme. */
+	missing: string[],
+	/**  The version of the installed pack this one replaces. */
+	replaces: string | null,
+};
+
+/**  Why a whole pack is refused; nothing of it is installed. */
+export type PackProblem = 
+/**  Not a zip file (or a damaged one). */
+{ kind: "notZip" } | 
+/**  Larger than 40 MiB. */
+{ kind: "tooLarge" } | 
+/**  More than 100 entries. */
+{ kind: "tooManyEntries" } | 
+/**  An entry is encrypted, a link, in a folder or has a path that leaves the pack. */
+{ kind: "badEntry"; file: string } | 
+/**  `manifest.json` is missing. */
+{ kind: "manifestMissing" } | 
+/**  `manifest.json` is not valid JSON of the expected shape. */
+{ kind: "manifestInvalid" } | 
+/**  A manifest field is missing, empty, too long or has control characters. */
+{ kind: "manifestField"; field: ManifestField } | 
+/**  The pack is made for a newer Mumcord. */
+{ kind: "newerFormat"; format: number } | 
+/**  A sound file has a type Mumcord does not play. */
+{ kind: "unsupported"; file: string } | 
+/**  A sound file cannot be decoded. */
+{ kind: "unreadable"; file: string } | 
+/**  Two files are for the same sound. */
+{ kind: "duplicate"; sound: string } | 
+/**  No usable sound is left. */
+{ kind: "noSounds" };
+
+/**  The result of reading a pack file for the import dialog. */
+export type PackReport = { status: "ok"; file_name: string; preview: PackPreview } | { status: "invalid"; file_name: string; problems: PackProblem[] };
 
 /**
  *  One captured control-channel packet. Everything except `id`, `atMs`, `direction`, `size`
@@ -4792,7 +5098,9 @@ export type PluginFrameDelivery =
 /**  The bootstrap's gesture key (`{mumcordWebview:"key", key}`). */
 { type: "key"; key: string } | 
 /**  Mute or unmute the page (`{mumcordWebview:"mute", muted}`). */
-{ type: "mute"; muted: boolean };
+{ type: "mute"; muted: boolean } | 
+/**  The app's theme changed (`{mumcordWebview:"theme", mode, tokens}`, #691). */
+{ type: "theme"; mode: string; tokens: { [key in string]: string } };
 
 /**  `plugin://frame`: something from a frame's web view, for the main window only. */
 export type PluginFrameEvent = {
@@ -4978,6 +5286,15 @@ export type PluginOptionalPermission = {
 	id: string,
 	/**  Preselected in the install prompt. */
 	suggested: boolean,
+};
+
+/**
+ *  The app's theme as plugin web pages see it (#691): `--mumcord-*` CSS variables read from the
+ *  app window and the mode (`dark`, `light` or `high-contrast`).
+ */
+export type PluginPageTheme = {
+	mode: string,
+	tokens: { [key in string]: string },
 };
 
 /**  How the user saw the plugin's panel. */
@@ -5531,6 +5848,13 @@ export type PreviewPath =
 /**  "one copy per viewer, up to {maxViewers}". */
 { kind: "copies"; maxViewers: number };
 
+/**  One sound of a pack in the import dialog. */
+export type PreviewSound = {
+	name: string,
+	ms: number,
+	madeQuieter: boolean,
+};
+
 /**
  *  A stored private conversation: its newest message (with the conversation) and the name the
  *  other person last wrote under, `null` when only own messages are stored.
@@ -5837,6 +6161,12 @@ export type RegisteredUserEntry = {
 	/**  Whether one of their accounts is connected right now. */
 	online: boolean,
 	certHash: string | null,
+};
+
+/**  A sound file of a pack that is left out, with the reason. */
+export type RejectedSound = {
+	name: string,
+	problem: SoundProblem,
 };
 
 /**  The relay of a server changed (FR-4.20). */
@@ -6423,15 +6753,27 @@ export type Settings = {
 	otherAppsDuckingSelf: boolean,
 	/**  "Never lower these apps": shown or program names. */
 	otherAppsDuckingExclusions: string[],
-	/**  "Sound theme: Classic / Rich" (default classic, #339). */
+	/**
+	 *  "Sound theme: Classic / Rich" (#339); new profiles start with Rich as the fallback of
+	 *  the Lo-fi pack (#1113).
+	 */
 	soundTheme: SoundTheme,
-	sounds: SoundSettings,
+	/**  "Notification volume" in percent, 0–100 (default 100, #1115). */
+	notificationVolume: number,
+	/**
+	 *  The chosen sound pack's id (#1113); `null` plays the sound theme alone, which is then
+	 *  also the fallback of a pack.
+	 */
+	soundPack: string | null,
+	/**  The own sounds (#1113). Read-only here: the `custom_sound_*` commands change them. */
+	customSounds: CustomSoundView[],
 	/**  Read aloud (spec 22). */
 	readAloud: ReadAloudSettings,
-	/**  "Notifications: In-app / Desktop / Both / Off" (default both, FR-1.48c). */
-	notifications: NotificationMode,
-	/**  Activity events that notify (#597). */
-	activityNotify: ActivityNotifySettings,
+	/**
+	 *  How each event notifies: Off, Notification, Sound or Both, and whether as a system
+	 *  notification too (Settings → Notifications, #1115).
+	 */
+	events: EventSettings,
 	/**  "Keep activity history after a restart" (#661); off by default. */
 	keepActivityHistory: boolean,
 	closeBehaviour: CloseBehaviour,
@@ -6568,6 +6910,15 @@ export type Settings = {
 	 *  that knew about it.
 	 */
 	whatsNewSeen: string | null,
+	/**  "Help improve Mumcord" → "Install and update reports" (issue #908; default off). */
+	telemetryInstall: boolean,
+	/**  "Help improve Mumcord" → "Usage measurements" (issue #908; default off). */
+	telemetryMetrics: boolean,
+	/**
+	 *  The setup step or the one-time prompt answered "Help improve Mumcord"; the prompt shows
+	 *  only while the wizard is done and this is false.
+	 */
+	telemetryAsked: boolean,
 	/**
 	 *  The setup style chosen in the wizard (issue #159); `null` until the wizard stored one.
 	 *  Settings compares it with the current values ("Balanced, customised").
@@ -6702,6 +7053,27 @@ export type ShareQuality = {
 	fanout: ShareFanout | null,
 };
 
+/**
+ *  One own screen share or camera send that ended during the connection. Values the app does
+ *  not have are left out; nothing names a window, a screen or a peer.
+ */
+export type ShareReport = {
+	kind: ShareReportKind,
+	/**  Short codec name such as `av1`, `vp9` or `h264`. */
+	codec: string,
+	width?: number | null,
+	height?: number | null,
+	fps?: number | null,
+	encoder: ShareReportEncoder,
+	/**  Share of frames dropped before sending, one decimal place. */
+	dropped_frames_pct?: number | null,
+	duration_s?: number | null,
+};
+
+export type ShareReportEncoder = "hardware" | "software";
+
+export type ShareReportKind = "screen" | "camera";
+
 /**  What the own share's sound carries (FR-7.76). */
 export type ShareSoundMode = "desktop" | "app" | "none";
 
@@ -6751,36 +7123,16 @@ export type SoundApp = {
 	icon: string | null,
 };
 
-/**  Notification sound toggles per event (FR-1.27). */
-export type SoundSettings = {
-	joinLeave: boolean,
-	selfMute: boolean,
-	selfDeaf: boolean,
-	messages: boolean,
-	/**  The "ping" when a message mentions you, in place of the message sound (QA.41). */
-	mention: boolean,
-	/**  A mention is announced as such in notifications (QA.41). */
-	mentionNotify: boolean,
-	/**  You join a channel for voice yourself (QA.23). */
-	voiceJoin: boolean,
-	/**  You disconnect from a server yourself (QA.19). */
-	hangUp: boolean,
-	/**  You quit Mumcord while in a voice channel (#325). */
-	quit: boolean,
-	/**  You switch to another channel while in voice (#325). */
-	channelSwitch: boolean,
-	partyStarted: boolean,
-	partyJoined: boolean,
-	partyLeft: boolean,
-	shareStarted: boolean,
-	shareStopped: boolean,
-	viewerStarted: boolean,
-	viewerStopped: boolean,
-	/**  The server kicks you (#205). */
-	kicked: boolean,
-	/**  The server bans you (#205). */
-	banned: boolean,
-};
+/**  Why a single sound is not used. */
+export type SoundProblem = 
+/**  Longer than 3 seconds; `ms` is its length, at most 10 000 (decoding stops there). */
+{ kind: "tooLong"; ms: number } | 
+/**  The file is larger than 1 MiB. */
+{ kind: "tooLarge"; bytes: number } | 
+/**  The file type is not one of the supported ones. */
+{ kind: "unsupported" } | 
+/**  The file cannot be decoded as its type. */
+{ kind: "unreadable" };
 
 /**  Which set of notification sounds plays (#325). */
 export type SoundTheme = 
@@ -6915,6 +7267,24 @@ export type SystemEchoReferenceStatus = {
 	reason: SystemEchoReferenceReason | null,
 };
 
+export type SystemReport = {
+	app_version: string,
+	os: string,
+	os_version?: string | null,
+	/**  The Linux distribution or the Windows edition. */
+	os_distro?: string | null,
+	arch: string,
+	/**  Processor family, e.g. "AMD Ryzen 7". */
+	cpu?: string | null,
+	/**  Processor model, e.g. "AMD Ryzen 7 5800X3D". */
+	cpu_model?: string | null,
+	ram_gb?: number | null,
+	/**  Graphics family, e.g. "NVIDIA GeForce RTX 40". */
+	gpu?: string | null,
+	/**  Graphics model, e.g. "NVIDIA GeForce RTX 4070 Ti". */
+	gpu_model?: string | null,
+};
+
 export type TalkMode = "voiceActivation" | "pushToTalk" | "continuous";
 
 /**  Someone (including the own user) started or stopped talking. */
@@ -6923,6 +7293,29 @@ export type TalkStateChanged = {
 	session: number,
 	talking: boolean,
 };
+
+/**  What "Show what is sent" shows: the reports as they would be sent now. */
+export type TelemetryPreview = {
+	/**
+	 *  `None` on a system the reports do not cover (only Windows, macOS and Linux on x86_64
+	 *  and aarch64 are).
+	 */
+	install: InstallReport | null,
+	installSource: TelemetryPreviewSource,
+	metrics: MetricsReport | null,
+	metricsSource: TelemetryPreviewSource,
+};
+
+/**  Where a previewed report comes from. */
+export type TelemetryPreviewSource = 
+/**  The install or update that is sent next. */
+"pending" | 
+/**  No such report is due: an example with this machine's values. */
+"example" | 
+/**  The report of the last ended connection. */
+"last" | 
+/**  The values of the current connection so far. */
+"current";
 
 /**  Result of a test connection. */
 export type TestConnection = {
@@ -7250,6 +7643,28 @@ export type VoiceCounter = {
 	received: number,
 	/**  Audio rating on the server with the voice pipeline (issue #152); `null` elsewhere. */
 	rating: AudioRatingLabel | null,
+};
+
+/**
+ *  The voice figures at the end of the connection. Network jitter is not measured by the app
+ *  and therefore never sent.
+ */
+export type VoiceReport = {
+	transport?: string | null,
+	latency_ms?: number | null,
+	total_latency_ms?: number | null,
+	packet_loss_pct?: number | null,
+	jitter_buffer_ms?: number | null,
+	send_bitrate_kbps?: number | null,
+	server_limit_kbps?: number | null,
+	audio_health?: string | null,
+	audio_issue?: string | null,
+	dropouts?: number | null,
+	late_frames?: number | null,
+	concealed_frames?: number | null,
+	processing_avg_ms?: number | null,
+	processing_max_ms?: number | null,
+	realtime_audio?: boolean | null,
 };
 
 /**  The voice server changed (FR-2.2); `null` when no server has voice. */

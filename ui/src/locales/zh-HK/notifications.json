@@ -75,5 +75,24 @@
   "suppressionFallback": {
     "title": "降噪速度太慢",
     "text": "此電腦目前速度太慢。在跟得上之前會使用「{{standard}}」。"
+  },
+  "event": {
+    "someone": "有人",
+    "userJoined": "{{name}} 加入了你的頻道",
+    "userLeft": "{{name}} 離開了你的頻道",
+    "voiceJoin": "你加入了 {{channel}}",
+    "channelSwitch": "你轉換到了 {{channel}}",
+    "hangUp": "你已中斷連接",
+    "partyJoined": "{{name}} 加入了你的同步觀看",
+    "partyLeft": "{{name}} 離開了你的同步觀看",
+    "shareStopped": "{{name}} 停止了螢幕分享",
+    "viewerStarted": "{{name}} 開始觀看你的螢幕分享",
+    "viewerStopped": "{{name}} 停止觀看你的螢幕分享",
+    "cameraStarted": "{{name}} 開啟了鏡頭",
+    "cameraStopped": "{{name}} 關閉了鏡頭",
+    "ownCameraStarted": "你開始分享鏡頭",
+    "ownCameraStopped": "你停止了分享鏡頭",
+    "kicked": "你被踢出了伺服器",
+    "banned": "你被伺服器封禁了"
   }
 }

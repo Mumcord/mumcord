@@ -212,7 +212,7 @@
     "addressHint": "Pavyzdžiui, mumble.example.org arba mumble.example.org:64738.",
     "connect": "Pridėti ir prisijungti",
     "pasteLink": "Įklijuoti mumble:// nuorodą",
-    "moreOptions": "Daugiau parinkčių…",
+    "moreOptions": "Daugiau parinkčių",
     "noLinkInClipboard": "Iškarpinėje nėra mumble:// nuorodos. Įklijuok arba įvesk adresą aukščiau.",
     "pasteManually": "Mumcord nepavyko nuskaityti iškarpinės. Spustelėk lauką aukščiau ir spausk Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Naudoti numatytąją ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Pakeitus tapatybę, šis serveris prisijungs iš naujo. Registruotas vardas ir leidimai čia priklauso pasirinktai tapatybei.",
-    "manage": "Tvarkyti tapatybes…",
+    "manage": "Tvarkyti tapatybes",
     "title": "Serverio {{server}} tapatybė",
     "intro": "Pasirink, kurią tapatybę Mumcord naudoja jungdamasis čia. „Naudoti numatytąją“ visada naudoja numatytąją tapatybę.",
     "save": "Išsaugoti",

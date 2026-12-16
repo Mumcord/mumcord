@@ -18,6 +18,7 @@ export const GUIDE_TARGETS: Record<WizardStepId, string | null> = {
   features: ".wizard-grid",
   appearance: ".wizard-segmented",
   startup: ".wizard-rows",
+  helpImprove: ".help-improve__card",
   summary: ".wizard-summary-card",
 };
 

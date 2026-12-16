@@ -172,7 +172,6 @@ pub struct ReadAloudChanged {
 
 /// Queues one line; `false` when it is not read (off, silenced, unavailable, flood rules).
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_say(engine: State<'_, Engine>, line: ReadAloudLine) -> bool {
     engine
         .read_aloud_say(reader::ReadAloudItem {
@@ -188,28 +187,24 @@ pub fn read_aloud_say(engine: State<'_, Engine>, line: ReadAloudLine) -> bool {
 
 /// "Skip": stops the line being spoken; the next one follows (FR-22.36).
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_skip(engine: State<'_, Engine>) {
     engine.read_aloud_skip();
 }
 
 /// "Stop all" and the hotkey: stops speaking and empties the queue (FR-22.36).
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_stop_all(engine: State<'_, Engine>) {
     engine.read_aloud_stop_all();
 }
 
 /// "Test": speaks the sample sentence with the current settings (FR-22.29).
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_test(engine: State<'_, Engine>, line: String) {
     engine.read_aloud_test(&line);
 }
 
 /// Checks whether the system can speak and lists its voices (FR-22.48).
 #[tauri::command]
-#[specta::specta]
 pub async fn read_aloud_check(engine: State<'_, Engine>) -> ApiResult<ReadAloudCheck> {
     let (status, voices) = engine.read_aloud_check().await;
     let screen_reader = engine.read_aloud_screen_reader().await;
@@ -228,7 +223,6 @@ pub async fn read_aloud_check(engine: State<'_, Engine>) -> ApiResult<ReadAloudC
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn read_aloud_status(engine: State<'_, Engine>) -> ReadAloudStatus {
     engine.read_aloud_status().into()
 }
@@ -249,5 +243,70 @@ mod tests {
         };
         let back = wild.to_store();
         assert_eq!((back.speed_percent, back.volume_percent), (200, 100));
+    }
+
+    #[test]
+    fn every_availability_and_silence_reaches_the_ui() {
+        use reader::{ReadAloudAvailability as A, ReadAloudSilenced as S};
+        for (engine, ui) in [
+            (A::Unknown, ReadAloudAvailability::Unknown),
+            (A::Available, ReadAloudAvailability::Available),
+            (A::NotInstalled, ReadAloudAvailability::NotInstalled),
+            (A::NoVoice, ReadAloudAvailability::NoVoice),
+            (A::NotResponding, ReadAloudAvailability::NotResponding),
+        ] {
+            let status = ReadAloudStatus::from(reader::ReadAloudStatus {
+                availability: engine,
+                ..Default::default()
+            });
+            assert_eq!(status.availability, ui);
+        }
+        for (engine, ui) in [
+            (S::DoNotDisturb, ReadAloudSilenced::DoNotDisturb),
+            (S::Deafened, ReadAloudSilenced::Deafened),
+        ] {
+            let status = ReadAloudStatus::from(reader::ReadAloudStatus {
+                silenced: Some(engine),
+                speaking: Some("m1".into()),
+                waiting: vec![Some("m2".into()), None],
+                ..Default::default()
+            });
+            assert_eq!(status.silenced, Some(ui));
+            assert_eq!(status.speaking.as_deref(), Some("m1"));
+            assert_eq!(status.waiting, [Some("m2".into()), None]);
+        }
+    }
+
+    #[test]
+    fn nothing_is_read_while_read_aloud_is_off() {
+        let t = crate::test_support::TestApp::new();
+        assert!(!t.engine().settings().expect("settings").read_aloud.enabled);
+        let said = read_aloud_say(
+            t.engine(),
+            ReadAloudLine {
+                server_id: Some(1),
+                sender: Some("Anna".into()),
+                names: vec!["Me".into()],
+                line: "Hello".into(),
+                id: Some("m1".into()),
+                burst: None,
+            },
+        );
+        assert!(!said);
+        read_aloud_skip(t.engine());
+        read_aloud_stop_all(t.engine());
+        let status = read_aloud_status(t.engine());
+        assert_eq!((status.speaking, status.waiting), (None, Vec::new()));
+    }
+
+    #[test]
+    fn a_check_settles_the_status_the_ui_shows() {
+        let t = crate::test_support::TestApp::new();
+        let check = t.block_on(read_aloud_check(t.engine())).expect("check");
+        assert_ne!(check.status.availability, ReadAloudAvailability::Unknown);
+        assert_eq!(
+            read_aloud_status(t.engine()).availability,
+            check.status.availability
+        );
     }
 }

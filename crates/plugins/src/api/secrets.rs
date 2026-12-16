@@ -454,6 +454,44 @@ mod tests {
     }
 
     #[test]
+    fn keychain_failures_map_to_what_a_plugin_may_learn() {
+        assert_eq!(
+            keychain_error(keyring::Error::NoStorageAccess("locked".into())),
+            SecretsError::Unavailable
+        );
+        assert_eq!(
+            keychain_error(keyring::Error::PlatformFailure("boom".into())),
+            SecretsError::Unavailable
+        );
+        assert!(matches!(
+            keychain_error(keyring::Error::TooLong("name".into(), 1)),
+            SecretsError::Keychain(_)
+        ));
+        assert_eq!(plugin_error("p", SecretsError::InvalidName), Error::Invalid);
+        for hidden in [
+            SecretsError::Unavailable,
+            SecretsError::Keychain("x".into()),
+            SecretsError::TimedOut,
+        ] {
+            assert_eq!(plugin_error("p", hidden), Error::NotPermitted);
+        }
+    }
+
+    #[test]
+    fn a_damaged_index_lists_nothing_and_is_replaced_on_the_next_set() {
+        let (state, s) = secrets();
+        state
+            .items
+            .lock()
+            .expect("lock")
+            .insert("p".into(), b"not json".to_vec());
+        assert_eq!(s.exists("p", "token"), Ok(false));
+        s.set("p", "token", "x").expect("set");
+        assert_eq!(s.exists("p", "token"), Ok(true));
+        assert!(format!("{s:?}").contains("PluginSecrets"));
+    }
+
+    #[test]
     fn secrets_live_under_plugin_and_name_and_are_indexed() {
         let (state, s) = secrets();
         s.set("mumbot-music", "bot/1/abc", "key-1").expect("set");

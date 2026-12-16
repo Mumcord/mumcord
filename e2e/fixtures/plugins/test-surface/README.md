@@ -8,6 +8,8 @@ update gate (AC-9.36); its folders link to this one.
 - Panel buttons (user gestures): open each web view place, run all probes, busy loop, memory hog,
   frame tone without a click, play the bundled or an undeclared sound, `net.http` to the declared
   and the undeclared origin and through the redirect, disable or enable the `side` item.
+- `web/kit.html` (panel button "Open UI kit page", side panel) is plain HTML styled only by the
+  UI kit `/.mumcord/ui-kit-1.css` (#691).
 - Pages `web/{stage,side,dialog,panel}.html` share `web/probe.js`: one button per probe
   (`#probe-<name>`), results in `#result-<name>[data-status]` and on the panel as
   `<place>/<probe>: <status>`.

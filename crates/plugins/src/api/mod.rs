@@ -11,6 +11,7 @@ pub mod http;
 pub mod io;
 pub mod log;
 pub mod notify;
+pub mod page_theme;
 pub mod peers;
 pub mod random;
 pub mod relay;

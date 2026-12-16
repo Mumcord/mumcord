@@ -34,21 +34,23 @@
   "rating": {
     "good": "Gott",
     "fair": "Sæmilegt",
-    "poor": "Slæmt"
+    "poor": "Slæmt",
+    "measuring": "Mælir…"
   },
   "reason": {
     "good_one": "Engin vandamál síðustu {{count}} mínútu",
     "good_other": "Engin vandamál síðustu {{count}} mínútur",
     "network": "Hluti af rödd annarra var falinn: nettap",
-    "cpu": "Hljóðvinnslan þín er sein: mikið álag á örgjörva",
-    "device": "Hljóðtækið þitt hafði hljóðrof"
+    "cpu": "Hljóðvinnslan þín er stundum sein",
+    "device": "Hljóðtækið þitt hafði hljóðrof",
+    "measuring": "Ekki nægileg gögn enn. Einkunnin birtist eftir fyrstu mínútuna."
   },
   "details": "Nánar",
   "sinceConnected": "Talið frá tengingu. Gröf: síðustu {{minutes}} mín.",
   "about": "Um {{label}}",
   "help": {
     "dropouts": "Eyður þegar hljóðtækið þitt hélt ekki í við (yfirflæði, undirflæði eða endurræsingar). Eðlilegt: 0.",
-    "late": "Hljóðrammar sem tölvan þín afgreiddi of seint, yfirleitt undir miklu álagi á örgjörva. Eðlilegt: 0 eða nálægt því.",
+    "late": "Hljóðrammar sem tölvan þín afgreiddi of seint eða tók meira en 10 ms að vinna. Algengar orsakir: orkusparnaður örgjörvans, hljóðþræðir án rauntímaforgangs eða suðdeyfingin „Ítarlegt (gervigreind)“. Eðlilegt: 0 eða nálægt því.",
     "concealed": "Raddrammar frá öðrum sem bárust aldrei í tæka tíð, svo biðlarinn fyllti í eyðuna. Orsök: nettap. Eðlilegt: nálægt 0.",
     "jitter": "Töf sem bætt er við til að jafna raddpakka frá öðrum sem berast ójafnt. Eðlilegt: 20–60 ms.",
     "processing": "Tími sem þarf til að vinna einn 10 ms ramma af hljóði hljóðnemans. Eðlilegt: vel undir 10 ms.",
@@ -62,10 +64,10 @@
   "quick": {
     "open": "Raddgæði",
     "title": "Raddgæði",
-    "status": "Ping {{latency}}, tap {{loss}}",
+    "status": "Ping {{latency}} · Tap {{loss}}",
     "lowLatency": "Lítil töf",
     "lowLatencyHint": "Til að spila tónlist saman í rauntíma. Push-to-talk virkar best.",
-    "voiceSettings": "Raddstillingar…",
+    "voiceSettings": "Raddstillingar",
     "applies": "Gildir strax, vistað eins og Stillingar → Hljóð",
     "keys": "Esc lokar · ↑↓ færir · ← → stillir",
     "bandwidthLabel": "Áætluð bandvídd",
@@ -76,7 +78,6 @@
     "bandwidthHintWithin": "Með lítilli töf: ≈ {{value}} kbit/s (10 ms pakkar), enn innan takmarka.",
     "bandwidthHintOver": "Með lítilli töf: ≈ {{value}} kbit/s (10 ms pakkar), yfir takmörkum.",
     "bandwidthHintNoLimit": "Með lítilli töf: ≈ {{value}} kbit/s (10 ms pakkar).",
-    "beta": "Beta",
     "moreInfo": "Nánari upplýsingar: {{topic}}",
     "effectiveShort": "Sendir núna",
     "effectiveTip": "Bitahraðinn sem er sendur núna, eftir aðlögun að pakkatapi.",

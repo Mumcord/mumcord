@@ -110,7 +110,7 @@
   "settings": {
     "title": "Iompórtáil ó Mumble",
     "hint": "Cóipeáil ceanáin freastalaithe, pasfhocail shábháilte, do theastas agus socruithe fuaime ón gcliant oifigiúil Mumble.",
-    "button": "Iompórtáil ó Mumble…",
+    "button": "Iompórtáil ó Mumble",
     "searching": "Ag lorg Mumble…",
     "notFound": "Níor aimsíodh an cliant oifigiúil Mumble ar an ríomhaire seo.",
     "breadcrumb": "Socruithe · Freastalaithe · Iompórtáil ó Mumble"

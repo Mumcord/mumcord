@@ -143,7 +143,6 @@
   },
   "settings": {
     "title": "Zdieľanie súborov",
-    "new": "Nové",
     "receive": "Prijímať súbory od iných používateľov Mumcordu",
     "receiveHint": "Súbory prichádzajú od odosielateľa, kým je online. Zablokovaní ľudia ti súbory posielať nemôžu.",
     "maxSize": "Maximálna veľkosť súboru",
@@ -153,7 +152,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Ukladať súbory do",
-    "change": "Zmeniť…",
+    "change": "Zmeniť",
     "relayNote": "Súbory vždy putujú cez relay servera, takže nikto nevidí tvoju IP adresu. Servery bez relayu súbory zdieľať nemôžu. Nič sa nestiahne bez tvojho kliknutia a potvrdenia.",
     "encryptionNote": "Súbory sú šifrované end-to-end a po stiahnutí sa kontrolujú."
   }

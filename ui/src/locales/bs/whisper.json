@@ -36,7 +36,7 @@
   "panel": {
     "open": "Šapni ili vikni",
     "menu": "Ciljevi šapata i vikanja",
-    "manage": "Upravljaj ciljevima…",
+    "manage": "Upravljaj ciljevima",
     "none": "Još nema ciljeva",
     "indicatorWhisper": "Šapućeš: {{target}}",
     "indicatorShout": "Vičeš: {{target}}",

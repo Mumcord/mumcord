@@ -34,21 +34,23 @@
   "rating": {
     "good": "Gut",
     "fair": "Mittel",
-    "poor": "Schlecht"
+    "poor": "Schlecht",
+    "measuring": "Wird gemessen…"
   },
   "reason": {
     "good_one": "Keine Probleme in der letzten Minute",
     "good_other": "Keine Probleme in den letzten {{count}} Minuten",
     "network": "Teile der Sprache anderer wurden überbrückt: Netzwerkverlust",
-    "cpu": "Deine Audioverarbeitung hinkt hinterher: hohe CPU-Last",
-    "device": "Dein Audiogerät hatte Aussetzer"
+    "cpu": "Deine Audioverarbeitung ist manchmal zu spät dran",
+    "device": "Dein Audiogerät hatte Aussetzer",
+    "measuring": "Noch nicht genug Daten. Die Bewertung erscheint nach der ersten Minute."
   },
   "details": "Details",
   "sinceConnected": "Zähler seit Verbindungsaufbau. Verläufe: letzte {{minutes}} min.",
   "about": "Über {{label}}",
   "help": {
     "dropouts": "Lücken, weil dein Audiogerät nicht mithalten konnte (Überläufe, Unterläufe oder Neustarts). Normal: 0.",
-    "late": "Audio-Frames, die dein Computer zu spät verarbeitet hat, meist bei hoher CPU-Last. Normal: 0 oder fast 0.",
+    "late": "Audio-Frames, die dein Computer zu spät verarbeitet hat oder für die er länger als 10 ms brauchte. Häufige Ursachen: Energiesparen des Prozessors, Audio-Threads ohne Echtzeit-Priorität oder die Rauschunterdrückung „Erweitert (KI)“. Normal: 0 oder fast 0.",
     "concealed": "Sprach-Frames von anderen, die nicht rechtzeitig ankamen, sodass der Client die Lücke gefüllt hat. Ursache: Netzwerkverlust. Normal: fast 0.",
     "jitter": "Verzögerung, die ungleichmäßig ankommende Sprachpakete anderer ausgleicht. Normal: 20–60 ms.",
     "processing": "Zeit für die Verarbeitung eines 10-ms-Frames deines Mikrofons. Normal: deutlich unter 10 ms.",
@@ -62,10 +64,10 @@
   "quick": {
     "open": "Sprachqualität",
     "title": "Sprachqualität",
-    "status": "Ping {{latency}}, Verlust {{loss}}",
+    "status": "Ping {{latency}} · Verlust {{loss}}",
     "lowLatency": "Modus für niedrige Latenz",
     "lowLatencyHint": "Zum gemeinsamen Musizieren in Echtzeit. Funktioniert am besten mit Push-to-Talk.",
-    "voiceSettings": "Spracheinstellungen…",
+    "voiceSettings": "Spracheinstellungen",
     "applies": "Gilt sofort, gespeichert wie unter Einstellungen → Audio",
     "keys": "Esc schließt · ↑↓ bewegt · ← → ändert",
     "bandwidthLabel": "Geschätzte Bandbreite",
@@ -76,7 +78,6 @@
     "bandwidthHintWithin": "Mit Modus für niedrige Latenz: ≈ {{value}} kbit/s (10-ms-Pakete), noch innerhalb des Limits.",
     "bandwidthHintOver": "Mit Modus für niedrige Latenz: ≈ {{value}} kbit/s (10-ms-Pakete), über dem Limit.",
     "bandwidthHintNoLimit": "Mit Modus für niedrige Latenz: ≈ {{value}} kbit/s (10-ms-Pakete).",
-    "beta": "Beta",
     "moreInfo": "Mehr Informationen: {{topic}}",
     "effectiveShort": "Wird gerade gesendet",
     "effectiveTip": "Die aktuell gesendete Bitrate nach Anpassung an Paketverlust.",

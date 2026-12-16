@@ -86,7 +86,6 @@ impl From<AudioDeviceList> for AudioDevices {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_devices(engine: State<'_, Engine>) -> ApiResult<AudioDevices> {
     Ok(engine.audio_devices().await?.into())
 }
@@ -94,7 +93,6 @@ pub async fn audio_devices(engine: State<'_, Engine>) -> ApiResult<AudioDevices>
 /// Highest bitrate in kbit/s the bitrate slider can reach (FR-2.64); `null` without a voice
 /// server. Follow `BitrateMaxChanged` afterwards.
 #[tauri::command]
-#[specta::specta]
 pub fn bitrate_max(engine: State<'_, Engine>) -> ApiResult<Option<u32>> {
     Ok(engine.bitrate_max().map(|b| b / 1000))
 }
@@ -174,7 +172,6 @@ pub struct SystemEchoReferenceChanged {
 /// afterwards, and ask again after changing echo cancellation, low-latency mode or the option
 /// itself.
 #[tauri::command]
-#[specta::specta]
 pub async fn system_echo_reference_status(
     engine: State<'_, Engine>,
 ) -> ApiResult<SystemEchoReferenceStatus> {
@@ -186,7 +183,6 @@ pub async fn system_echo_reference_status(
 /// confirmed Mumcord's explanation, and never later on connect (FR-20.16). Does nothing on other
 /// systems.
 #[tauri::command]
-#[specta::specta]
 pub fn system_echo_reference_request_permission() -> ApiResult<()> {
     mumcord_engine::echo_reference::request_permission();
     Ok(())
@@ -195,7 +191,6 @@ pub fn system_echo_reference_request_permission() -> ApiResult<()> {
 /// Opens the macOS System Settings page where the permission for "Also remove other apps'
 /// sound" is granted ("macOS has not allowed this yet."). Does nothing on other systems.
 #[tauri::command]
-#[specta::specta]
 pub fn system_echo_reference_open_permission_settings() -> ApiResult<()> {
     #[cfg(target_os = "macos")]
     crate::browser::open_url(mumcord_engine::echo_reference::PERMISSION_SETTINGS_URL).map_err(
@@ -226,7 +221,6 @@ impl From<MicTestDevices> for EngineMicTestDevices {
 /// Voice of a connected session pauses meanwhile. `devices` tests devices that are not saved
 /// yet, e.g. a microphone picked in the wizard rerun (#149).
 #[tauri::command]
-#[specta::specta]
 pub async fn mic_test_start(
     engine: State<'_, Engine>,
     devices: Option<MicTestDevices>,
@@ -236,7 +230,6 @@ pub async fn mic_test_start(
 
 /// Plays a short sound on the output device ("Test sound" in the output popover).
 #[tauri::command]
-#[specta::specta]
 pub fn audio_test_sound(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.audio_test_sound();
     Ok(())
@@ -245,7 +238,6 @@ pub fn audio_test_sound(engine: State<'_, Engine>) -> ApiResult<()> {
 /// Plays the connect sound of `theme` ("Preview" next to the sound theme, #325), also before the
 /// theme is saved. Only audible while voice audio runs.
 #[tauri::command]
-#[specta::specta]
 pub fn audio_preview_sound_theme(
     engine: State<'_, Engine>,
     theme: super::settings::SoundTheme,
@@ -254,9 +246,19 @@ pub fn audio_preview_sound_theme(
     Ok(())
 }
 
+/// Plays the sound of one event in the saved theme (the ▶ preview of Settings → Notifications,
+/// #1114, #1115). A new preview stops the previous one; only audible while voice audio runs.
+#[tauri::command]
+pub fn audio_preview_event_sound(
+    engine: State<'_, Engine>,
+    event: super::events::NotifyEvent,
+) -> ApiResult<()> {
+    engine.preview_event_sound(event.into());
+    Ok(())
+}
+
 /// Ends the test wherever it is (recording or playback).
 #[tauri::command]
-#[specta::specta]
 pub fn mic_test_stop(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.mic_test_stop();
     Ok(())
@@ -289,4 +291,112 @@ impl From<EnginePhase> for MicTestPhase {
 #[serde(rename_all = "camelCase")]
 pub struct MicTestPhaseChanged {
     pub phase: MicTestPhase,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    fn device(id: &str, is_default: bool) -> AudioDeviceView {
+        AudioDeviceView {
+            id: id.into(),
+            name: format!("{id} name"),
+            is_default,
+        }
+    }
+
+    #[test]
+    fn device_lists_keep_inputs_and_outputs_apart() {
+        let devices = AudioDevices::from(AudioDeviceList {
+            inputs: vec![device("mic", true)],
+            outputs: vec![device("speakers", false), device("headset", true)],
+        });
+        assert_eq!(
+            devices.inputs,
+            [AudioDevice {
+                id: "mic".into(),
+                name: "mic name".into(),
+                is_default: true,
+            }]
+        );
+        let outputs: Vec<(&str, bool)> = devices
+            .outputs
+            .iter()
+            .map(|d| (d.id.as_str(), d.is_default))
+            .collect();
+        assert_eq!(outputs, [("speakers", false), ("headset", true)]);
+    }
+
+    #[test]
+    fn echo_reference_states_carry_their_reason() {
+        use SystemEchoReferenceReason as R;
+        use SystemEchoReferenceState as S;
+        for (engine, state) in [
+            (EngineEchoStatus::Off, S::Off),
+            (EngineEchoStatus::Active, S::Active),
+            (EngineEchoStatus::Fallback, S::Fallback),
+            (EngineEchoStatus::PermissionNeeded, S::PermissionNeeded),
+        ] {
+            assert_eq!(
+                SystemEchoReferenceStatus::from(engine),
+                SystemEchoReferenceStatus {
+                    state,
+                    reason: None
+                }
+            );
+        }
+        for (engine, reason) in [
+            (EngineEchoUnavailable::NoPipewire, R::NoPipewire),
+            (EngineEchoUnavailable::OsTooOld, R::OsTooOld),
+            (
+                EngineEchoUnavailable::UnsupportedPlatform,
+                R::UnsupportedPlatform,
+            ),
+            (EngineEchoUnavailable::LowLatency, R::LowLatency),
+            (
+                EngineEchoUnavailable::EchoCancellationOff,
+                R::EchoCancellationOff,
+            ),
+        ] {
+            assert_eq!(
+                SystemEchoReferenceStatus::from(EngineEchoStatus::Unavailable(engine)),
+                SystemEchoReferenceStatus {
+                    state: S::Unavailable,
+                    reason: Some(reason)
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn mic_test_choices_and_phases_map_one_to_one() {
+        let devices = EngineMicTestDevices::from(MicTestDevices {
+            input_device: Some("mic".into()),
+            output_device: None,
+        });
+        assert_eq!(devices.input.as_deref(), Some("mic"));
+        assert_eq!(devices.output, None);
+        for (engine, phase) in [
+            (EnginePhase::Recording, MicTestPhase::Recording),
+            (EnginePhase::Playing, MicTestPhase::Playing),
+            (EnginePhase::Done, MicTestPhase::Done),
+            (EnginePhase::Failed, MicTestPhase::Failed),
+        ] {
+            assert_eq!(MicTestPhase::from(engine), phase);
+        }
+    }
+
+    #[test]
+    fn without_a_connection_there_is_no_bitrate_limit_and_no_echo_reference() {
+        let t = TestApp::new();
+        assert_eq!(bitrate_max(t.engine()), Ok(None));
+        let status = t
+            .block_on(system_echo_reference_status(t.engine()))
+            .expect("status");
+        assert_ne!(status.state, SystemEchoReferenceState::Active);
+        // Stopping a test that never ran is harmless.
+        assert_eq!(mic_test_stop(t.engine()), Ok(()));
+        assert_eq!(system_echo_reference_open_permission_settings(), Ok(()));
+    }
 }

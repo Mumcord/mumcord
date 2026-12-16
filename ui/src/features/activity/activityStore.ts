@@ -78,6 +78,11 @@ interface PersonBase {
   self: boolean;
   session?: number | null;
   /**
+   * Set on joins, leaves and moves that touch the user's own channel on the voice server: those
+   * are notified by the engine's sound hub (#1115), not as server-wide presence.
+   */
+  ownChannel?: true;
+  /**
    * Set when the own identity had blocked this person at event time. A blocked person stays in
    * the history (the spec has no rule to hide them), but their events never notify.
    */
@@ -426,6 +431,17 @@ function blockedMark(
   return isBlocked(serverId, user.certHash, user.name) ? { blocked: true } : {};
 }
 
+/** Marks an event in one of `channels` when that is the own channel on the voice server. */
+function ownChannelMark(
+  serverId: number,
+  state: ServerState,
+  channels: readonly number[],
+): { ownChannel?: true } {
+  if (serverId !== getVoiceServerId()) return {};
+  const own = ownChannelId(state);
+  return own !== null && channels.includes(own) ? { ownChannel: true } : {};
+}
+
 function onServerChange(serverId: number, change: ServerChange, state: ServerState): void {
   switch (change.kind) {
     case "synced": {
@@ -461,6 +477,7 @@ function onServerChange(serverId: number, change: ServerChange, state: ServerSta
           session: change.user.session,
           name: change.user.name,
           self: false,
+          ...ownChannelMark(serverId, state, [change.user.channelId]),
           ...blockedMark(serverId, change.user),
         });
       } else if (change.previous.channelId !== change.user.channelId) {
@@ -472,6 +489,7 @@ function onServerChange(serverId: number, change: ServerChange, state: ServerSta
           name: change.user.name,
           self: isSelf(state, change.user.session),
           channelName: channelNameOf(state, change.user.channelId),
+          ...ownChannelMark(serverId, state, [change.previous.channelId, change.user.channelId]),
           ...blockedMark(serverId, change.user),
         });
       }
@@ -487,6 +505,7 @@ function onServerChange(serverId: number, change: ServerChange, state: ServerSta
         name: change.user.name,
         self: isSelf(state, change.user.session),
         ...(change.removedBy === null ? {} : { removedBy: change.removedBy }),
+        ...ownChannelMark(serverId, state, [change.user.channelId]),
         ...blockedMark(serverId, change.user),
       });
       break;

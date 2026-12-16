@@ -131,5 +131,14 @@
       "restart": "Restart",
       "later": "Later"
     }
+  },
+  "helpImprove": {
+    "title": "Help improve Mumcord?",
+    "description": "New in this version: you can share a few plain numbers with the Mumcord team. They show us which versions and systems to support and help us find audio and connection problems. Both stay off unless you turn them on.",
+    "askOnce": "We only ask this once. You can change it any time in Settings → Privacy & Connections.",
+    "turnBothOn": "Turn both on",
+    "keepOff": "Keep them off",
+    "save": "Save choice",
+    "failed": "That did not work. Please try again."
   }
 }

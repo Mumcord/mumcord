@@ -75,5 +75,24 @@
   "suppressionFallback": {
     "title": "降噪太慢",
     "text": "此电脑当前太慢。在它能跟上之前使用“{{standard}}”。"
+  },
+  "event": {
+    "someone": "有人",
+    "userJoined": "{{name}} 加入了你的频道",
+    "userLeft": "{{name}} 离开了你的频道",
+    "voiceJoin": "你加入了 {{channel}}",
+    "channelSwitch": "你切换到了 {{channel}}",
+    "hangUp": "你已断开连接",
+    "partyJoined": "{{name}} 加入了你的一起看",
+    "partyLeft": "{{name}} 离开了你的一起看",
+    "shareStopped": "{{name}} 停止了屏幕共享",
+    "viewerStarted": "{{name}} 开始观看你的屏幕共享",
+    "viewerStopped": "{{name}} 停止观看你的屏幕共享",
+    "cameraStarted": "{{name}} 打开了摄像头",
+    "cameraStopped": "{{name}} 关闭了摄像头",
+    "ownCameraStarted": "你开始共享摄像头",
+    "ownCameraStopped": "你停止了共享摄像头",
+    "kicked": "你被踢出了服务器",
+    "banned": "你被服务器封禁了"
   }
 }

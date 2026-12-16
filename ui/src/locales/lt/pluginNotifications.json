@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Šis serveris naudoja {{name}}",
     "noReason": "Serverio pasiūlyta",
-    "install": "Įdiegti…",
+    "install": "Įdiegti",
     "installLabel": "Įdiegti {{name}}",
     "addRepositoryLabel": "Pridėti saugyklą: {{name}}",
     "details": "Peržiūrėti informaciją",

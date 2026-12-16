@@ -17,8 +17,9 @@ import {
   newGestureKey,
   rateLimiter,
 } from "./bridge";
-import { resetFrameMute, usePluginFramesDeafen } from "./frameMute";
+import { resetFrameMute, setPluginFramesMuted, usePluginFramesDeafen } from "./frameMute";
 import { HEARTBEAT_TIMEOUT_MS } from "./heartbeat";
+import { followAppTheme, readPageTheme, resetPageTheme } from "./pageTheme";
 import { PluginFrame } from "./PluginFrame";
 
 const api = vi.hoisted(() => ({
@@ -29,12 +30,14 @@ const api = vi.hoisted(() => ({
   muteState: { all: false, plugins: [] as string[] },
   listeners: new Map<string, (payload: unknown) => void>(),
   plugins: [] as { id: string; name: string; source: { kind: string } }[],
+  setPageTheme: vi.fn<(theme: unknown) => Promise<null>>(() => Promise.resolve(null)),
 }));
 vi.mock("../../../api", async (orig) => {
   // One object, so the stores bind to it once.
   const mocked = {
     pluginUiEvent: api.sendEvent,
     pluginFramesMute: api.framesMute,
+    pluginsSetPageTheme: api.setPageTheme,
     pluginFramesMuteState: () => Promise.resolve({ ...api.muteState }),
     pluginsList: () => Promise.resolve({ noPlugins: false, allOff: false, plugins: api.plugins }),
     on: (name: string, handler: (payload: unknown) => void) => {
@@ -577,7 +580,94 @@ describe("PluginFrame sound", () => {
     deaf.server = false;
   });
 
+  it("logs only the code when muting fails, and the mute button's caller still sees the error", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    api.framesMute.mockRejectedValue({ code: "notFound", message: "private text" });
+    await expect(setPluginFramesMuted("snacks", true)).rejects.toBeDefined();
+    expect(error).toHaveBeenCalledWith("Muting a plugin's frames failed", "notFound");
+    renderHook(() => {
+      usePluginFramesDeafen();
+    });
+    await act(() => Promise.resolve());
+    expect(error).toHaveBeenCalledWith("Muting the plugin frames failed", "notFound");
+    expect(JSON.stringify(error.mock.calls)).not.toContain("private text");
+    api.framesMute.mockImplementation(() => Promise.resolve(null));
+    error.mockRestore();
+  });
+
   function view(): PluginWebview {
     return viewIn("sidePanel");
   }
+});
+
+describe("PluginFrame theme (#691)", () => {
+  const root = document.documentElement;
+  const themeMessages = (post: { mock: { calls: unknown[][] } }) =>
+    post.mock.calls
+      .map(([message]) => message as { mumcordWebview?: string; mode?: string; tokens?: object })
+      .filter((message) => message.mumcordWebview === "theme");
+  const flush = () => act(() => Promise.resolve());
+
+  beforeEach(() => {
+    resetPageTheme();
+    api.setPageTheme.mockClear();
+    root.dataset.theme = "dark";
+    root.style.setProperty("--color-accent", "#a78bff");
+    root.style.setProperty("--color-bg-chat", "#1a1342");
+  });
+
+  afterEach(() => {
+    root.style.removeProperty("--color-accent");
+    root.style.removeProperty("--color-bg-chat");
+    delete root.dataset.theme;
+  });
+
+  it("reads the app's tokens under the FR-6.23 names with the mode and colour scheme", () => {
+    const theme = readPageTheme();
+    expect(theme.mode).toBe("dark");
+    expect(theme.tokens["--mumcord-accent"]).toBe("#a78bff");
+    expect(theme.tokens["--mumcord-surface"]).toBe("#1a1342");
+    expect(theme.tokens["--mumcord-color-scheme"]).toBe("dark");
+    expect(Object.keys(theme.tokens).every((name) => /^--mumcord-[a-z0-9-]+$/.test(name))).toBe(
+      true,
+    );
+  });
+
+  it("hands the page the theme once loaded and every change after, without a reload", async () => {
+    const stop = followAppTheme();
+    expect(api.setPageTheme).toHaveBeenCalledTimes(1);
+    const { container } = render(<PluginFrame plugin="snacks" webview={viewIn("sidePanel")} />);
+    const page = pageOf(container);
+    const post = vi.spyOn(page, "postMessage");
+    fireEvent.load(frameOf(container));
+    expect(themeMessages(post)).toEqual([
+      expect.objectContaining({
+        mode: "dark",
+        tokens: expect.objectContaining({ "--mumcord-accent": "#a78bff" }) as object,
+      }),
+    ]);
+
+    root.dataset.theme = "light";
+    root.style.setProperty("--color-accent", "#6a40e0");
+    await flush();
+    expect(themeMessages(post).at(-1)).toEqual(
+      expect.objectContaining({
+        mode: "light",
+        tokens: expect.objectContaining({
+          "--mumcord-accent": "#6a40e0",
+          "--mumcord-color-scheme": "light",
+        }) as object,
+      }),
+    );
+    // The backend gets it too, for pages that load later.
+    expect(api.setPageTheme).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "light" }));
+    expect(frameOf(container)).toBeInTheDocument();
+
+    // An unchanged theme is not sent again.
+    const sent = themeMessages(post).length;
+    root.style.setProperty("--color-accent", "#6a40e0");
+    await flush();
+    expect(themeMessages(post)).toHaveLength(sent);
+    stop();
+  });
 });

@@ -38,7 +38,8 @@
     "features": "Ominaisuudet",
     "appearance": "Ulkoasu",
     "startup": "Käynnistys ja päivitykset",
-    "summary": "Valmista"
+    "summary": "Valmista",
+    "helpImprove": "Auta parantamaan"
   },
   "welcome": {
     "title": "Äänichat, joka tuntuu",
@@ -66,7 +67,7 @@
     "import": "Tuo olemassa oleva identiteetti",
     "name": "Oletusnäyttönimi",
     "nameHint": "Käytetään palvelimilla, jotka eivät vielä tunne sinua. Voit muuttaa sitä palvelinkohtaisesti.",
-    "chooseFile": "Valitse tiedosto…",
+    "chooseFile": "Valitse tiedosto",
     "noFile": "Tiedostoa ei ole valittu",
     "chosenFile": "Valittu tiedosto: {{file}}",
     "password": "Tiedoston salasana",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Mikrofoni aukeaa, kun puhut. Ei mitään pidettävää tai painettavaa.",
     "pushToTalkDesc": "Paras meluisiin tiloihin. Valitset näppäimen itse.",
     "sensitivity": "Herkkyys",
-    "changeLater": "Voit muuttaa kaiken tämän myöhemmin kohdassa Asetukset → Puhe ja ääni."
+    "changeLater": "Voit muuttaa kaiken tämän myöhemmin kohdassa Asetukset → Mikrofoni."
   },
   "style": {
     "title": "Kuinka paljon haluat jakaa?",
@@ -247,7 +248,8 @@
       "features": "Valitse lisäominaisuudet",
       "appearance": "Valitse ulkoasusi",
       "startup": "Mumcordin käynnistys",
-      "summary": "Tarkista valintasi"
+      "summary": "Tarkista valintasi",
+      "helpImprove": "Auta parantamaan"
     },
     "hints": {
       "welcome": "Hei, olen Aaron! Opastan sinut käyttöönoton läpi. Se vie vain minuutin.",
@@ -261,7 +263,46 @@
       "features": "Ota käyttöön vain ne lisäominaisuudet, joista pidät. Jokaisessa kortissa lukee, kuka sen näkee.",
       "appearance": "Vaalea, tumma tai järjestelmän mukainen: valitse ulkoasusi tässä.",
       "startup": "Valitse, miten Mumcord käynnistyy, kun kirjaudut tietokoneellesi.",
-      "summary": "Valmista! Tarkista valintasi tässä; Muokkaa vie sinut takaisin mihin tahansa vaiheeseen."
+      "summary": "Valmista! Tarkista valintasi tässä; Muokkaa vie sinut takaisin mihin tahansa vaiheeseen.",
+      "helpImprove": "Sinä päätät: jaa muutama yksinkertainen luku tiimin kanssa tai pidä molemmat pois päältä."
     }
+  },
+  "helpImprove": {
+    "title": "Auta parantamaan Mumcordia",
+    "subtitle": "Mumcordin tekee pieni tiimi. Muutama yksinkertainen luku sovelluksestasi kertoo meille, mitä järjestelmiä meidän kannattaa tukea jatkossakin ja missä ääni tai yhteydet pettävät. Päätös on sinun: molemmat ovat pois päältä, kunnes otat ne käyttöön.",
+    "canShare": "Mitä voit jakaa",
+    "installWhen": "Lähetetään kerran, kun asennat tai päivität Mumcordin.",
+    "installItems": {
+      "version": "Mumcordin versio",
+      "system": "Käyttöjärjestelmä ja suoritintyyppi",
+      "kind": "Uusi asennus tai päivitys mistä versiosta"
+    },
+    "installKept": "Säilytetään 1 vuosi",
+    "noId": "Ei asennuskohtaista ID:tä",
+    "installWhy": "Kertoo meille, mitä versioita ja järjestelmiä meidän pitää tukea.",
+    "metricsWhen": "Lähetetään silloin tällöin Mumcordin ollessa käynnissä.",
+    "metricsItems": {
+      "system": "Järjestelmä: versio, käyttöjärjestelmän versio tai jakelu, suoritin, RAM, näytönohjain",
+      "voice": "Äänen viive, pakettihäviö ja värinäpuskuri lukuina",
+      "connections": "Yhteydet: kesto, uudelleenyhdistämiset, virhekoodit, palvelimen mumpeerin ja mumbotin versiot",
+      "shares": "Näytön jakaminen ja kamerat: koodekki, tarkkuus, kuvataajuus, enkooderi, pudonneet kuvat"
+    },
+    "metricsKept": "Säilytetään 3 kuukautta",
+    "hardware": "Suorittimen ja näytönohjaimen malli, pyöristetty RAM",
+    "metricsWhy": "Auttaa meitä löytämään ja korjaamaan ääni- ja yhteysongelmia.",
+    "neverSent": "Ei koskaan lähetetä",
+    "never": {
+      "names": "Sinun tai kenenkään muun nimi",
+      "servers": "Palvelinosoitteita",
+      "chat": "Chat-viestejä",
+      "media": "Ääntä, kuvia tai videota",
+      "certificates": "Varmenteiden tiivisteitä (identiteettisi)",
+      "plugins": "Mitään lisäosista"
+    },
+    "goodToKnow": "Hyvä tietää",
+    "noSlowdown": "Lähettäminen ei koskaan hidasta Mumcordia. Jos palveluumme ei saada yhteyttä, tiedot vain hylätään.",
+    "changeLater": "Voit muuttaa tätä milloin tahansa kohdassa Asetukset → Yksityisyys ja yhteydet.",
+    "turnOn": "Ota käyttöön ja jatka",
+    "continueWithout": "Jatka ilman"
   }
 }

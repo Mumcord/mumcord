@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Tosaigh ag taifeadadh",
-    "startWithKey": "Tosaigh ag taifeadadh ({{key}})"
-  },
   "menu": {
-    "start": "Tosaigh ag taifeadadh…",
+    "start": "Tosaigh ag taifeadadh",
     "startHint": "Comhad measctha nó comhad amháin in aghaidh an duine",
     "stop": "Stop an taifeadadh"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Fillteán",
-    "browse": "Brabhsáil…",
+    "browse": "Brabhsáil",
     "choose": "Roghnaigh fillteán na dtaifead",
     "useDefault": "Úsáid an fillteán réamhshocraithe"
   },

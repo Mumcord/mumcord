@@ -9,6 +9,9 @@
 //! - Incoming packets are pushed by the session task, the single producer for UDP and TCP.
 //! - Talk indicators and the level meter are polled by small async tasks.
 
+#[cfg(test)]
+mod engine_tests;
+
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::thread::JoinHandle;
@@ -63,6 +66,9 @@ const METER_INTERVAL: Duration = Duration::from_millis(50);
 /// Shortest time between two notices that noise suppression fell back. Under lasting load it
 /// falls back again every half minute, and the user needs to hear that once, not every time.
 const FALLBACK_NOTICE_PAUSE: Duration = Duration::from_secs(600);
+/// How often a running call writes its audio processing times to the log; the smoke test's
+/// performance budget reads them from there (scripts/smoke/budgets.env).
+const PROCESSING_LOG_INTERVAL: Duration = Duration::from_secs(60);
 /// Poll interval of talk indicators; well inside the 200 ms of AC-1.7.
 const TALK_POLL: Duration = Duration::from_millis(20);
 /// Longest mic-test recording (B8: record, then play back).
@@ -71,8 +77,9 @@ pub const MIC_TEST_MAX: Duration = Duration::from_secs(5);
 const TAIL_MARGIN: Duration = Duration::from_millis(250);
 /// Initial encoder bitrate until the bitrate controller reports a target.
 const START_BITRATE_BPS: u32 = 72_000;
-/// Captured audio queued beyond this when a frame is read means the capture thread fell behind.
-const CAPTURE_LATE_SAMPLES: usize = 2 * FRAME_SAMPLES;
+/// Slack on top of one device delivery before a capture frame counts as late: a frame read with
+/// more than one delivery plus this still queued means the capture thread fell behind.
+const CAPTURE_LATE_SLACK: usize = FRAME_SAMPLES;
 /// Longest stretch the capture thread works through a backlog without sleeping. At real-time
 /// priority Linux counts such a stretch toward `RLIMIT_RTTIME` and demotes the thread past it
 /// (issue #139); a 1 ms nap resets the count and still lets it catch up.
@@ -349,8 +356,8 @@ pub(crate) struct VoiceShared {
     pub packets_received: AtomicU64,
     /// Time the capture thread needs per 10 ms frame (DSP chain and Opus encoder).
     pub capture_time: FrameTime,
-    /// Frames the capture thread read with more than [`CAPTURE_LATE_SAMPLES`] still queued while
-    /// sending (a backlog while the gate is closed delays nothing anyone hears).
+    /// Frames the capture thread read with more than one device delivery plus
+    /// [`CAPTURE_LATE_SLACK`] still queued while sending (a backlog while the gate is closed delays nothing anyone hears).
     pub capture_late_frames: AtomicU64,
     /// Voice threads (capture, playback) running with real-time scheduling.
     pub realtime_threads: AtomicU32,
@@ -463,6 +470,8 @@ pub(crate) struct VoicePipeline {
     /// Device counters when the pipeline started; the connection info shows what happened since.
     io_base: IoStats,
     health: HealthHistory,
+    /// When the processing times were last written to the log ([`Self::processing_log_due`]).
+    processing_logged: Instant,
     /// Low-latency mode of the playback side, as last sent to the mixer thread.
     low_latency: bool,
     queue_target_ms: u32,
@@ -618,6 +627,7 @@ impl VoicePipeline {
                 shared: pipeline_shared,
                 io_base,
                 health: HealthHistory::new(Instant::now()),
+                processing_logged: Instant::now(),
                 low_latency,
                 queue_target_ms: PlaybackConfig::default().target_queue_ms,
                 mic_record,
@@ -642,6 +652,16 @@ impl VoicePipeline {
 
     pub fn health_mut(&mut self) -> &mut HealthHistory {
         &mut self.health
+    }
+
+    /// Whether the processing times are due for the log again: once every
+    /// [`PROCESSING_LOG_INTERVAL`], so a long call leaves a trail without flooding the log.
+    pub fn processing_log_due(&mut self, now: Instant) -> bool {
+        if now.duration_since(self.processing_logged) < PROCESSING_LOG_INTERVAL {
+            return false;
+        }
+        self.processing_logged = now;
+        true
     }
 
     /// Device counters at the start of this pipeline.
@@ -785,6 +805,7 @@ fn capture_loop(
             continue;
         }
         let queued = source.queued_samples();
+        let period = source.device_period_samples();
         let started = Instant::now();
         let target = shared.bitrate_bps.load(Ordering::Relaxed);
         let target_loss = shared.loss_percent.load(Ordering::Relaxed);
@@ -836,7 +857,7 @@ fn capture_loop(
         {
             tap.push(MIC_RECORD_SESSION, Instant::now(), &output);
         }
-        if capture_frame_late(queued, open || sending) {
+        if capture_frame_late(queued, period, open || sending) {
             shared.capture_late_frames.fetch_add(1, Ordering::Relaxed);
         }
         let frames = encoders.frames_per_packet();
@@ -962,10 +983,14 @@ impl SendEncoders {
     }
 }
 
-/// Whether a capture frame read with `queued` samples behind it counts as late. A backlog only
-/// delays audio while it is sent; while the gate is closed nobody hears it.
-fn capture_frame_late(queued: usize, transmitting: bool) -> bool {
-    transmitting && queued > CAPTURE_LATE_SAMPLES
+/// Whether a capture frame read with `queued` samples behind it counts as late, for a device that
+/// delivers `period` samples per callback (0 while unknown). Right after a delivery a whole period
+/// is queued even when the thread is on time; a sound server quantum of 1024 or 2048 samples is
+/// more than two 10 ms frames (issue #1070). So the thread is late only when more than one
+/// delivery (at least a frame) plus [`CAPTURE_LATE_SLACK`] waits. A backlog only delays audio
+/// while it is sent; while the gate is closed nobody hears it.
+fn capture_frame_late(queued: usize, period: usize, transmitting: bool) -> bool {
+    transmitting && queued > period.max(FRAME_SAMPLES) + CAPTURE_LATE_SLACK
 }
 
 /// Real-time scheduling for a voice thread, so a loaded CPU does not delay its frames (issue
@@ -1088,12 +1113,134 @@ mod tests {
 
     #[test]
     fn capture_backlog_counts_only_while_sending() {
-        let backlog = CAPTURE_LATE_SAMPLES + 1;
-        assert!(capture_frame_late(backlog, true));
+        let limit = 2 * FRAME_SAMPLES;
+        assert!(capture_frame_late(limit + 1, 0, true));
         assert!(
-            !capture_frame_late(backlog, false),
+            !capture_frame_late(limit + 1, 0, false),
             "idle silence is not heard"
         );
-        assert!(!capture_frame_late(CAPTURE_LATE_SAMPLES, true));
+        assert!(!capture_frame_late(limit, 0, true));
+        assert!(!capture_frame_late(limit, FRAME_SAMPLES / 2, true));
+    }
+
+    /// Late frames counted while a device delivers `period` samples per callback and the reader
+    /// takes every frame as soon as it is complete, or skips `missed` deliveries once.
+    fn late_frames_with_deliveries(period: usize, missed: usize) -> usize {
+        let mut queued = 0;
+        let mut late = 0;
+        for delivery in 0..1_000 {
+            queued += period;
+            // The thread oversleeps once: the next deliveries pile up before it reads again.
+            if delivery == 500 && missed > 0 {
+                queued += missed * period;
+            }
+            while queued >= FRAME_SAMPLES {
+                queued -= FRAME_SAMPLES;
+                late += usize::from(capture_frame_late(queued, period, true));
+            }
+        }
+        late
+    }
+
+    #[test]
+    fn a_sound_server_quantum_is_not_a_late_frame() {
+        for period in [FRAME_SAMPLES, 1024, 2048] {
+            assert_eq!(
+                late_frames_with_deliveries(period, 0),
+                0,
+                "{period}-sample deliveries read on time"
+            );
+        }
+        for period in [1024, 2048] {
+            assert!(
+                late_frames_with_deliveries(period, 1) > 0,
+                "a missed {period}-sample delivery is late"
+            );
+        }
+    }
+
+    fn device() -> DeviceInfo {
+        DeviceInfo {
+            id: "default".into(),
+            name: "Default".into(),
+            is_default: true,
+        }
+    }
+
+    fn active(direction: Direction, fallback: bool) -> DeviceEvent {
+        DeviceEvent::Active {
+            direction,
+            device: device(),
+            fallback,
+        }
+    }
+
+    /// The fallback notices emitted so far, in order (`true`: input).
+    async fn fallback_notices(
+        engine: &crate::Engine,
+        events: &mut crate::EventReceiver,
+    ) -> Vec<bool> {
+        // A marker after the notices, so the wait ends.
+        engine.events().emit(EngineEvent::NoiseSuppressionFallback);
+        let mut notices = Vec::new();
+        crate::test_server::wait_event(events, |e| match e {
+            EngineEvent::AudioDeviceFallback { input } => {
+                notices.push(input);
+                None
+            }
+            EngineEvent::NoiseSuppressionFallback => Some(()),
+            _ => None,
+        })
+        .await;
+        notices
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_fallback_device_is_announced_once_per_direction() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (engine, mut events) = crate::Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        let route = OutputRoute::new(Some("Headset".into()));
+        let (tx, rx) = std::sync::mpsc::channel();
+        for event in [
+            active(Direction::Input, true),
+            active(Direction::Input, true),
+            active(Direction::Output, true),
+            DeviceEvent::Unavailable {
+                direction: Direction::Input,
+                reason: "unplugged".into(),
+            },
+            active(Direction::Input, false),
+            active(Direction::Input, true),
+        ] {
+            tx.send(event).expect("send");
+        }
+        drop(tx);
+        forward_device_events(&rx, &Weak::new(), engine.events(), &route);
+        let notices = fallback_notices(&engine, &mut events).await;
+        // Again for the input after it had its own device back in between.
+        assert_eq!(notices, [true, false, true]);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn device_changes_end_the_forwarding_once_the_audio_is_gone() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (engine, mut events) = crate::Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        let (tx, rx) = std::sync::mpsc::channel();
+        tx.send(DeviceEvent::DevicesChanged).expect("send");
+        tx.send(active(Direction::Output, true)).expect("send");
+        let route = OutputRoute::new(Some("Headset".into()));
+        forward_device_events(&rx, &Weak::new(), engine.events(), &route);
+        // The event after the device change is never handled.
+        assert!(fallback_notices(&engine, &mut events).await.is_empty());
     }
 }

@@ -38,7 +38,8 @@
     "features": "Funkciók",
     "appearance": "Megjelenés",
     "startup": "Indítás és frissítések",
-    "summary": "Minden kész"
+    "summary": "Minden kész",
+    "helpImprove": "Segíts"
   },
   "welcome": {
     "title": "Hangcsevegés, ami olyan, mint",
@@ -66,7 +67,7 @@
     "import": "Meglévő identitás importálása",
     "name": "Alapértelmezett megjelenített név",
     "nameHint": "Azokon a szervereken használatos, amelyek még nem ismernek. Szerverenként módosíthatod.",
-    "chooseFile": "Fájl kiválasztása…",
+    "chooseFile": "Fájl kiválasztása",
     "noFile": "Nincs kiválasztott fájl",
     "chosenFile": "Kiválasztott fájl: {{file}}",
     "password": "Fájljelszó",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "A mikrofon akkor nyílik meg, amikor beszélsz. Nem kell semmit nyomva tartani.",
     "pushToTalkDesc": "Zajos helyekre a legjobb. Te választod a billentyűt.",
     "sensitivity": "Érzékenység",
-    "changeLater": "Mindezt később módosíthatod a Beállítások → Beszéd és hang menüben."
+    "changeLater": "Mindezt később módosíthatod a Beállítások → Mikrofon menüben."
   },
   "style": {
     "title": "Mennyit szeretnél megosztani?",
@@ -247,7 +248,8 @@
       "features": "Válaszd ki az extrákat",
       "appearance": "Válaszd ki a megjelenést",
       "startup": "A Mumcord indítása",
-      "summary": "Ellenőrizd a választásaidat"
+      "summary": "Ellenőrizd a választásaidat",
+      "helpImprove": "Segíts"
     },
     "hints": {
       "welcome": "Szia, Aaron vagyok! Végigvezetlek a beállításon. Csak egy percig tart.",
@@ -261,7 +263,46 @@
       "features": "Csak azokat az extrákat kapcsold be, amelyek tetszenek. Minden kártya megmondja, ki láthatja.",
       "appearance": "Világos, sötét vagy a rendszeredhez igazodó: itt választhatod ki a megjelenést.",
       "startup": "Válaszd ki, hogyan induljon a Mumcord, amikor bejelentkezel a számítógépedre.",
-      "summary": "Minden kész! Itt ellenőrizheted a választásaidat; a Szerkesztés bármelyik lépéshez visszavisz."
+      "summary": "Minden kész! Itt ellenőrizheted a választásaidat; a Szerkesztés bármelyik lépéshez visszavisz.",
+      "helpImprove": "A te döntésed: oszd meg néhány egyszerű számot a csapattal, vagy hagyd mindkettőt kikapcsolva."
     }
+  },
+  "helpImprove": {
+    "title": "Segíts jobbá tenni a Mumcordot",
+    "subtitle": "A Mumcordot egy kis csapat készíti. Az appodból érkező néhány egyszerű szám megmutatja, mely rendszereket támogassuk tovább, és hol hibásodik meg a hang vagy a kapcsolat. A döntés a tiéd: mindkettő ki van kapcsolva, amíg be nem kapcsolod.",
+    "canShare": "Amit megoszthatsz",
+    "installWhen": "Egyszer kerül elküldésre, amikor telepíted vagy frissíted a Mumcordot.",
+    "installItems": {
+      "version": "Mumcord-verzió",
+      "system": "Operációs rendszer és processzortípus",
+      "kind": "Új telepítés, vagy frissítés melyik verzióról"
+    },
+    "installKept": "1 évig őrizzük",
+    "noId": "Nincs telepítésenkénti azonosító",
+    "installWhy": "Megmutatja, mely verziókat és rendszereket kell támogatnunk.",
+    "metricsWhen": "Időnként kerül elküldésre, amíg a Mumcord fut.",
+    "metricsItems": {
+      "system": "Rendszer: verzió, az operációs rendszer kiadása vagy disztribúciója, processzor, RAM, videokártya",
+      "voice": "Hangkésleltetés, csomagvesztés és jitterpuffer, számokként",
+      "connections": "Kapcsolatok: hossz, újracsatlakozások, hibakódok, a szerver mumpeer- és mumbot-verziói",
+      "shares": "Képernyőmegosztás és kamerák: kodek, felbontás, képkockasebesség, kódoló, eldobott keretek"
+    },
+    "metricsKept": "3 hónapig őrizzük",
+    "hardware": "A processzor és a videokártya modellje, kerekített RAM",
+    "metricsWhy": "Segít megtalálni és kijavítani a hang- és kapcsolódási hibákat.",
+    "neverSent": "Soha nem küldjük",
+    "never": {
+      "names": "A te neved vagy bárki másé",
+      "servers": "Szervercímek",
+      "chat": "Csevegőüzenetek",
+      "media": "Hang, képek vagy videó",
+      "certificates": "Tanúsítványok ujjlenyomata (az identitásod)",
+      "plugins": "Bármi a bővítményekről"
+    },
+    "goodToKnow": "Jó tudni",
+    "noSlowdown": "A küldés soha nem lassítja a Mumcordot. Ha a szolgáltatásunk nem érhető el, az adatok egyszerűen elvesznek.",
+    "changeLater": "Ezt bármikor megváltoztathatod a Beállítások → Adatvédelem és kapcsolatok menüpontban.",
+    "turnOn": "Bekapcsolás és tovább",
+    "continueWithout": "Tovább nélkülük"
   }
 }

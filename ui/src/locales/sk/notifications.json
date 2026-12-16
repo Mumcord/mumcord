@@ -87,5 +87,24 @@
   "suppressionFallback": {
     "title": "Potlačenie šumu je príliš pomalé",
     "text": "Na tomto počítači je teraz príliš pomalé. Kým to nezvládne, beží „{{standard}}“."
+  },
+  "event": {
+    "someone": "Niekto",
+    "userJoined": "{{name}} sa pripojil(a) do tvojho kanála",
+    "userLeft": "{{name}} opustil(a) tvoj kanál",
+    "voiceJoin": "Pripojil(a) si sa do kanála {{channel}}",
+    "channelSwitch": "Prepol(a) si do kanála {{channel}}",
+    "hangUp": "Odpojil(a) si sa",
+    "partyJoined": "{{name}} sa pripojil(a) k tvojmu spoločnému sledovaniu",
+    "partyLeft": "{{name}} opustil(a) tvoje spoločné sledovanie",
+    "shareStopped": "{{name}} prestal(a) zdieľať obrazovku",
+    "viewerStarted": "{{name}} začal(a) sledovať tvoje zdieľanie obrazovky",
+    "viewerStopped": "{{name}} prestal(a) sledovať tvoje zdieľanie obrazovky",
+    "cameraStarted": "{{name}} zapol(a) kameru",
+    "cameraStopped": "{{name}} vypol(a) kameru",
+    "ownCameraStarted": "Začal(a) si zdieľať kameru",
+    "ownCameraStopped": "Prestal(a) si zdieľať kameru",
+    "kicked": "Bol(a) si vyhodený(á) zo servera",
+    "banned": "Dostal(a) si zákaz prístupu na server"
   }
 }

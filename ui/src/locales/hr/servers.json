@@ -212,7 +212,7 @@
     "addressHint": "Na primjer mumble.example.org ili mumble.example.org:64738.",
     "connect": "Dodaj i poveži se",
     "pasteLink": "Zalijepi mumble:// poveznicu",
-    "moreOptions": "Više mogućnosti…",
+    "moreOptions": "Više mogućnosti",
     "noLinkInClipboard": "Međuspremnik ne sadrži mumble:// poveznicu. Zalijepi ili upiši adresu gore.",
     "pasteManually": "Mumcord nije mogao pročitati međuspremnik. Klikni polje gore i pritisni Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Koristi zadani ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Promjena identiteta ponovno povezuje ovaj poslužitelj. Registrirano ime i dopuštenja ovdje pripadaju odabranom identitetu.",
-    "manage": "Upravljaj identitetima…",
+    "manage": "Upravljaj identitetima",
     "title": "Identitet za {{server}}",
     "intro": "Odaberi koji identitet Mumcord koristi za povezivanje ovdje. „Koristi zadani“ slijedi zadani identitet.",
     "save": "Spremi",

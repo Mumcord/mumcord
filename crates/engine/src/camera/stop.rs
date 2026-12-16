@@ -7,8 +7,9 @@
 //! notice in [`CameraView::error`](super::CameraView). It never turns back on by itself, and a
 //! minimised window changes nothing (FR-8.22).
 //!
-//! A lost connection is handled where the session ends (`session::on_connection_reset`): the
-//! channel and the broadcast are gone with it, so nothing is left to announce.
+//! A kick, a ban or a lost connection is handled where the connection ends
+//! (`session::on_connection_reset`, right away rather than on the next sync): the channel and
+//! the broadcast are gone with it, so nothing is left to announce.
 
 use std::sync::{Mutex, Once};
 
@@ -266,6 +267,10 @@ mod tests {
             code(StopReason::DeviceLost(SendEnded::EncoderFailed)),
             Some("camera-failed")
         );
+        assert_eq!(
+            code(StopReason::DeviceLost(SendEnded::CameraFailed)),
+            Some("camera-failed")
+        );
         assert_eq!(code(StopReason::RelayLost), Some("relay-down"));
         assert_eq!(code(StopReason::RelayEnded), Some("relay-ended"));
     }
@@ -285,3 +290,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "stop_connection_tests.rs"]
+mod connection_tests;

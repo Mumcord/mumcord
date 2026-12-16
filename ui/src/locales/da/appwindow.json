@@ -131,5 +131,14 @@
       "restart": "Genstart",
       "later": "Senere"
     }
+  },
+  "helpImprove": {
+    "title": "Vil du hjælpe med at gøre Mumcord bedre?",
+    "description": "Nyt i denne version: Du kan dele nogle få enkle tal med Mumcord-teamet. De viser os, hvilke versioner og systemer vi skal understøtte, og hjælper os med at finde lyd- og forbindelsesproblemer. Begge er slået fra, indtil du slår dem til.",
+    "askOnce": "Vi spørger kun én gang. Du kan til enhver tid ændre det under Indstillinger → Privatliv og forbindelser.",
+    "turnBothOn": "Slå begge til",
+    "keepOff": "Lad dem være slået fra",
+    "save": "Gem valg",
+    "failed": "Det virkede ikke. Prøv igen."
   }
 }

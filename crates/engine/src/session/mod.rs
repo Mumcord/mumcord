@@ -13,25 +13,55 @@
 pub(crate) mod batch;
 mod channel_audio;
 mod channel_password;
+#[cfg(test)]
+mod channel_password_tests;
 mod connect;
+#[cfg(test)]
+mod connect_tests;
 mod connection;
+#[cfg(test)]
+mod connection_tests;
 pub mod convert;
 mod description;
 mod diagnostics;
+#[cfg(test)]
+mod diagnostics_tests;
 mod dispatch;
+#[cfg(test)]
+mod dispatch_tests;
+#[cfg(test)]
+mod engine_tests;
 pub mod extension;
 mod handles;
+#[cfg(all(test, feature = "mumble-plugins"))]
+mod handles_tests;
 mod local;
 mod machine;
 #[cfg(feature = "mumble-import")]
 mod mumble_import;
 mod person;
+#[cfg(test)]
+mod person_tests;
 mod recording;
+#[cfg(test)]
+mod recording_tests;
 mod snapshot;
+mod sound_packs;
 mod supervisor;
+#[cfg(test)]
+mod supervisor_tests;
+mod telemetry;
+#[cfg(test)]
+mod telemetry_tests;
+#[cfg(test)]
+pub(crate) mod test_support;
 mod types;
 mod voice;
+#[cfg(test)]
+mod voice_tests;
 mod web;
+#[cfg(test)]
+mod web_tests;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -153,8 +183,9 @@ impl Events {
     pub fn emit(&self, event: EngineEvent) {
         let server = self.server;
         // The sound hub follows the server with the voice pipeline: sounds are about voice.
+        let mut notices = Vec::new();
         if server.is_none() || server == load_server(&self.routing.audio) {
-            self.sounds.observe(&event);
+            notices = self.sounds.observe(&event);
             // Deafened means quiet, for read aloud as for the sounds (FR-22.40).
             self.read_aloud.set_deafened(self.sounds.deafened());
         }
@@ -169,6 +200,9 @@ impl Events {
         self.mumble.observe(server, &event);
         // A closed receiver means the app is shutting down; nobody is left to inform.
         let _ = self.tx.send((server, event));
+        for notice in notices {
+            let _ = self.tx.send((server, EngineEvent::EventNotice(notice)));
+        }
         if let Some(friends) = friends {
             let _ = self.tx.send((None, EngineEvent::FriendsChanged(friends)));
         }
@@ -273,6 +307,8 @@ struct Inner {
     direct: crate::p2p::Direct,
     /// Relays announced on the servers (spec 04).
     relays: crate::peer::Relays,
+    /// "Help improve Mumcord" (issue #908).
+    telemetry: crate::telemetry::TelemetryState,
     /// Shared "now playing" status (FR-1.58).
     now_playing: Mutex<crate::now_playing::NowPlaying>,
     /// Shared "now gaming" status (FR-1.59).
@@ -374,6 +410,8 @@ struct Slot {
     pending_trust: Option<PendingTrust>,
     self_voice: SelfVoice,
     people: People,
+    /// What the usage report of this connection gathers (issue #908).
+    telemetry: crate::telemetry::ConnectionTrack,
 }
 
 impl Core {
@@ -471,7 +509,19 @@ impl Engine {
         secrets: SecretStore,
         rt: Runtime,
     ) -> EngineResult<(Self, EventReceiver)> {
-        Self::open(data_dir, secrets, rt, None)
+        Self::open(data_dir, secrets, rt, None, true)
+    }
+
+    /// Like [`new`](Self::new), but without the background probe of the screen share encoders:
+    /// for tests in other crates that build many engines and must not exit the process while a
+    /// native encoder library runs on the probe thread.
+    #[cfg(feature = "test-util")]
+    pub fn without_encoder_probe(
+        data_dir: &Path,
+        secrets: SecretStore,
+        rt: Runtime,
+    ) -> EngineResult<(Self, EventReceiver)> {
+        Self::open(data_dir, secrets, rt, None, false)
     }
 
     /// Like [`new`](Self::new), but the embedding app captures and plays the audio itself and
@@ -485,7 +535,7 @@ impl Engine {
         rt: Runtime,
         audio: ExternalAudio,
     ) -> EngineResult<(Self, EventReceiver)> {
-        Self::open(data_dir, secrets, rt, Some(audio))
+        Self::open(data_dir, secrets, rt, Some(audio), true)
     }
 
     fn open(
@@ -493,6 +543,7 @@ impl Engine {
         secrets: SecretStore,
         rt: Runtime,
         external_audio: Option<ExternalAudio>,
+        probe_encoders: bool,
     ) -> EngineResult<(Self, EventReceiver)> {
         std::fs::create_dir_all(data_dir).map_err(|e| {
             EngineError::new(
@@ -532,7 +583,10 @@ impl Engine {
         };
         let events = Events {
             tx,
-            sounds: SoundHub::from_store(store.clone()),
+            sounds: SoundHub::from_store(
+                store.clone(),
+                crate::sound_packs::SoundLibrary::new(data_dir),
+            ),
             read_aloud,
             friends: FriendHub::new(store.clone(), rt.clone()),
             plugins: Arc::default(),
@@ -541,6 +595,16 @@ impl Engine {
             routing: Arc::default(),
             server: None,
         };
+        {
+            // Notices of the hub's own events (#1115) belong to the server with the voice
+            // pipeline, like its sounds.
+            let tx = events.tx.clone();
+            let routing = events.routing.clone();
+            events.sounds.set_notices(Box::new(move |notice| {
+                let server = load_server(&routing.audio);
+                let _ = tx.send((server, EngineEvent::EventNotice(notice)));
+            }));
+        }
         let controls = Arc::new(DspControls::default());
         // `mumcord-codec` cannot carry the rnnoise-rs git dependency, so the engine supplies the
         // implementation for that backend.
@@ -587,6 +651,7 @@ impl Engine {
             files: crate::files::FileSharing::default(),
             direct: crate::p2p::Direct::default(),
             relays: crate::peer::Relays::default(),
+            telemetry: crate::telemetry::TelemetryState::default(),
             core: Mutex::new(Core::default()),
             now_playing: Mutex::new(crate::now_playing::NowPlaying::new(settings.now_playing)),
             other_apps: crate::other_apps::OtherApps::start(data_dir, &settings),
@@ -643,7 +708,7 @@ impl Engine {
         engine.start_ref_key_fill();
         engine.start_search_index_fill();
         // Unit tests build many engines; none of them needs the encoder probe.
-        if !cfg!(test) {
+        if probe_encoders && !cfg!(test) {
             engine
                 .inner
                 .screen_encoders
@@ -661,16 +726,41 @@ impl Engine {
     /// while voice audio runs (the popover is only reachable then).
     pub fn audio_test_sound(&self) {
         let sounds = self.inner.events.sounds();
-        sounds.play_test(crate::sounds::Sound::Message, sounds.theme());
+        sounds.play_test(crate::sounds::Sound::Message, &sounds.sound_settings());
     }
 
     /// Plays the connect sound of `theme` for the sound theme preview (#325), whether or not
     /// that theme is saved yet. Like the test sound, only audible while voice audio runs.
     pub fn preview_sound_theme(&self, theme: mumcord_store::SoundTheme) {
-        self.inner
-            .events
-            .sounds()
-            .play_test(crate::sounds::Sound::VoiceJoin, theme);
+        let sounds = self.inner.events.sounds();
+        let theme_only = mumcord_store::SoundSettings {
+            theme,
+            pack: None,
+            custom: Vec::new(),
+            ..sounds.sound_settings()
+        };
+        sounds.preview(mumcord_store::NotifyEvent::VoiceJoin, &theme_only);
+    }
+
+    /// The ▶ preview of one event's sound in the saved theme (#1114, #1115). A new preview stops
+    /// the previous one; only audible while voice audio runs.
+    pub fn preview_event_sound(&self, event: mumcord_store::NotifyEvent) {
+        let sounds = self.inner.events.sounds();
+        sounds.preview(event, &sounds.sound_settings());
+    }
+
+    /// Plays the sound of an event the UI notifies about (#1115: the server-wide presence and
+    /// plugin activity), subject to its choice, deafness and Do Not Disturb like every sound.
+    pub fn play_event_sound(&self, sound: crate::sounds::Sound) {
+        self.inner.events.sounds().play(sound);
+    }
+}
+
+impl Drop for Inner {
+    fn drop(&mut self) {
+        // No encoder probe may outlive the engine: a native encoder library still running at
+        // process exit crashes the exit.
+        self.screen_encoders.shut_down();
     }
 }
 

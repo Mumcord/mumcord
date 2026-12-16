@@ -15,7 +15,7 @@ const SIZES: readonly { value: FilesMaxSize; key: string }[] = [
   { value: "2G", key: "size2gb" },
 ];
 
-/** Settings → Privacy & Connections → File sharing (spec 07, §7.1 files_*). */
+/** Settings → Sharing → File sharing (spec 07, §7.1 files_*). */
 export function FileSharingSettings({ settings, update }: SettingsSectionProps) {
   const { t } = useTranslation("files");
   const [defaultFolder, setDefaultFolder] = useState<string | null>(null);
@@ -50,11 +50,7 @@ export function FileSharingSettings({ settings, update }: SettingsSectionProps) 
   };
 
   return (
-    <Group
-      title={t("settings.title")}
-      icon="file"
-      badge={<span className="beta-badge">{t("settings.new")}</span>}
-    >
+    <Group title={t("settings.title")} icon="file">
       <Switch
         label={t("settings.receive")}
         status={t("settings.receiveHint")}

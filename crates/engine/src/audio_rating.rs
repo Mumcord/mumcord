@@ -4,7 +4,13 @@
 //! "poor" forever. [`HealthHistory`] keeps a snapshot of the totals every
 //! [`BUCKET_SECS`] seconds; the rating looks at what changed over the last [`WINDOW_SECS`]
 //! seconds, as rates per minute (or as a share of received voice), and names the most likely
-//! cause so the user knows where to look: the network, the CPU or the audio device.
+//! cause so the user knows where to look: the network, the local audio processing or the audio
+//! device.
+//!
+//! Opening the devices and filling the first buffers often glitches once, and a minute of data is
+//! needed before a rate means anything. So the first [`STREAM_START`] never counts, and for the
+//! first [`MEASURING_SPAN`] the rating is [`AudioRating::Measuring`] unless the device clearly
+//! drops out (issue #1070).
 
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
@@ -20,6 +26,11 @@ pub const BUCKETS: usize = (WINDOW_SECS / BUCKET_SECS) as usize;
 // rating at least Fair, at or above the "poor" one Poor. Tuned so that a healthy session reads
 // Good: healthy systems show no dropouts, an occasional late frame and well under 1 % concealment.
 
+/// How long after voice starts the rating stays [`AudioRating::Measuring`].
+pub const MEASURING_SPAN: Duration = Duration::from_secs(60);
+/// The start of a stream (device open, first buffers) that never counts towards the rating.
+pub const STREAM_START: Duration = Duration::from_secs(BUCKET_SECS);
+
 /// Rates are taken over at least a minute, so a single glitch right after connecting reads as
 /// one per minute rather than as a burst.
 const MIN_RATE_SPAN: Duration = Duration::from_secs(60);
@@ -27,14 +38,14 @@ const MIN_RATE_SPAN: Duration = Duration::from_secs(60);
 /// audible click or gap, so a single one a minute is already noticeable.
 const DROPOUTS_FAIR_PER_MIN: f64 = 1.0;
 const DROPOUTS_POOR_PER_MIN: f64 = 6.0;
-/// CPU: frames handled late per minute (the capture or playback thread was not scheduled in
-/// time). A few a minute go unnoticed; many mean the system is overloaded.
+/// Processing: frames handled late per minute (the capture or playback thread was not scheduled
+/// in time). A few a minute go unnoticed; many mean the audio threads keep missing their turn.
 const LATE_FAIR_PER_MIN: f64 = 5.0;
 const LATE_POOR_PER_MIN: f64 = 30.0;
-/// CPU: worst processing time of one 10 ms frame. Above one frame (10 ms) the thread falls
-/// behind and lives on the device buffer; above one 20 ms packet audio is cut.
-const PROCESSING_FAIR_US: u64 = 10_000;
-const PROCESSING_POOR_US: u64 = 20_000;
+/// Processing: frames per minute that took longer to process than the 10 ms they last. Rated like
+/// late frames, so a single slow frame (a page fault, a wake-up from deep sleep) does not count.
+const SLOW_FAIR_PER_MIN: f64 = 5.0;
+const SLOW_POOR_PER_MIN: f64 = 30.0;
 /// Network: share of received voice frames that had to be rebuilt by concealment, in percent.
 /// Opus hides about 1 % well; at 5 % voices sound choppy.
 const CONCEALED_FAIR_PERCENT: f64 = 1.0;
@@ -55,6 +66,8 @@ const MIN_RECEIVED_FRAMES: u64 = 300;
     serde::Deserialize,
 )]
 pub enum AudioRating {
+    /// Not enough data yet: voice started less than [`MEASURING_SPAN`] ago.
+    Measuring,
     #[default]
     Good,
     Fair,
@@ -66,7 +79,8 @@ pub enum AudioRating {
 pub enum AudioIssue {
     /// Voice from others was concealed: packets lost or too late on the way.
     Network,
-    /// The local audio threads ran late or processing took too long: high CPU load.
+    /// The local audio threads ran late or processing frames took too long. Usually scheduling
+    /// (power saving, no real-time priority) or heavy noise suppression rather than CPU load.
     Cpu,
     /// The audio device reported dropouts.
     Device,
@@ -77,6 +91,8 @@ pub enum AudioIssue {
 pub struct HealthTotals {
     pub dropouts: u64,
     pub late_frames: u64,
+    /// Frames whose processing took longer than the 10 ms they last.
+    pub slow_frames: u64,
     pub concealed_frames: u64,
     pub received_frames: u64,
 }
@@ -86,12 +102,13 @@ pub struct HealthTotals {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct AudioRatingView {
     pub rating: AudioRating,
-    /// `None` while the rating is Good.
+    /// `None` while the rating is Good or Measuring.
     pub issue: Option<AudioIssue>,
     /// Length of the window the counts below cover, in seconds (shorter right after connecting).
     pub window_secs: u32,
     pub dropouts: u64,
     pub late_frames: u64,
+    pub slow_frames: u64,
     pub concealed_frames: u64,
     pub received_frames: u64,
     /// Worst processing time of one 10 ms frame in the window (capture or mixing), in µs.
@@ -112,6 +129,8 @@ struct Snapshot {
 
 /// Snapshots of the totals over the last window.
 pub struct HealthHistory {
+    /// When voice started.
+    started: Instant,
     snapshots: VecDeque<Snapshot>,
     /// Worst frame time since the last snapshot.
     pending_max_us: u64,
@@ -127,6 +146,7 @@ impl HealthHistory {
             processing_max_us: 0,
         });
         Self {
+            started: now,
             snapshots,
             pending_max_us: 0,
         }
@@ -148,6 +168,14 @@ impl HealthHistory {
             totals,
             processing_max_us: std::mem::take(&mut self.pending_max_us),
         });
+        // Once a snapshot marks the end of the stream start, what came before it leaves the window.
+        // Snapshots come at least a bucket apart, so only the one taken when voice started can
+        // lie inside the stream start.
+        if self.snapshots.len() > 1
+            && self.snapshots[0].at.saturating_duration_since(self.started) < STREAM_START
+        {
+            self.snapshots.pop_front();
+        }
     }
 
     /// The rating over the window ending `now` at the current `totals`.
@@ -167,6 +195,7 @@ impl HealthHistory {
             window_secs: u32::try_from(span.as_secs()).unwrap_or(u32::MAX),
             dropouts: delta(|t| t.dropouts),
             late_frames: delta(|t| t.late_frames),
+            slow_frames: delta(|t| t.slow_frames),
             concealed_frames: delta(|t| t.concealed_frames),
             received_frames: delta(|t| t.received_frames),
             processing_max_us,
@@ -185,6 +214,11 @@ impl HealthHistory {
             view.processing_max_history_us[slot] = count(newer.processing_max_us);
         }
         (view.rating, view.issue) = judge(&view, span);
+        // Only a clear device problem is worth showing before there is enough data.
+        let clear = view.rating == AudioRating::Poor && view.issue == Some(AudioIssue::Device);
+        if now.saturating_duration_since(self.started) < MEASURING_SPAN && !clear {
+            (view.rating, view.issue) = (AudioRating::Measuring, None);
+        }
         view
     }
 }
@@ -213,9 +247,9 @@ fn judge(view: &AudioRatingView, span: Duration) -> (AudioRating, Option<AudioIs
         LATE_POOR_PER_MIN,
     )
     .max(band(
-        view.processing_max_us as f64,
-        PROCESSING_FAIR_US as f64,
-        PROCESSING_POOR_US as f64,
+        view.slow_frames as f64 / minutes,
+        SLOW_FAIR_PER_MIN,
+        SLOW_POOR_PER_MIN,
     ));
     let network = if view.received_frames >= MIN_RECEIVED_FRAMES {
         let total = view.received_frames + view.concealed_frames;
@@ -250,14 +284,23 @@ mod tests {
             late_frames: late,
             concealed_frames: concealed,
             received_frames: received,
+            ..HealthTotals::default()
         }
     }
 
-    /// Rates `totals` reached after `secs` of voice with no snapshots in between.
+    fn slow(slow_frames: u64) -> HealthTotals {
+        HealthTotals {
+            slow_frames,
+            ..HealthTotals::default()
+        }
+    }
+
+    /// Rates `totals` reached `secs` after the stream start, with no snapshots in between.
     fn rate_after(secs: u64, t: HealthTotals, processing_max_us: u64) -> AudioRatingView {
         let start = Instant::now();
         let mut history = HealthHistory::new(start);
-        let now = start + Duration::from_secs(secs);
+        history.sample(start + STREAM_START, HealthTotals::default(), 0);
+        let now = start + STREAM_START + Duration::from_secs(secs);
         history.sample(now, t, processing_max_us);
         history.rate(now, t)
     }
@@ -296,7 +339,7 @@ mod tests {
     }
 
     #[test]
-    fn late_frames_and_slow_processing_point_to_the_cpu() {
+    fn late_frames_point_to_the_processing() {
         assert_eq!(
             rate_after(120, totals(0, 9, 0, 0), 0).rating,
             AudioRating::Good
@@ -309,12 +352,34 @@ mod tests {
             verdict(&rate_after(120, totals(0, 60, 0, 0), 0)),
             (AudioRating::Poor, Some(AudioIssue::Cpu))
         );
+    }
+
+    #[test]
+    fn a_single_slow_frame_keeps_the_rating_good() {
+        // One 10.3 ms frame in an otherwise idle session, as measured in issue #1070.
+        let view = rate_after(120, slow(1), 10_300);
+        assert_eq!(verdict(&view), (AudioRating::Good, None));
         assert_eq!(
-            verdict(&rate_after(120, HealthTotals::default(), 12_000)),
+            view.processing_max_us, 10_300,
+            "still shown as the worst frame"
+        );
+        // Even a very slow one: a single frame is not a pattern.
+        assert_eq!(
+            verdict(&rate_after(120, slow(1), 25_000)),
+            (AudioRating::Good, None)
+        );
+    }
+
+    #[test]
+    fn many_slow_frames_point_to_the_processing() {
+        // 2 minutes: 10 = 5/min (Fair), 60 = 30/min (Poor).
+        assert_eq!(rate_after(120, slow(9), 12_000).rating, AudioRating::Good);
+        assert_eq!(
+            verdict(&rate_after(120, slow(10), 12_000)),
             (AudioRating::Fair, Some(AudioIssue::Cpu))
         );
         assert_eq!(
-            verdict(&rate_after(120, HealthTotals::default(), 25_000)),
+            verdict(&rate_after(120, slow(60), 25_000)),
             (AudioRating::Poor, Some(AudioIssue::Cpu))
         );
     }
@@ -356,29 +421,91 @@ mod tests {
         assert_eq!(
             verdict(&rate_after(120, totals(0, 10, 20, 980), 0)),
             (AudioRating::Fair, Some(AudioIssue::Cpu)),
-            "then the CPU"
+            "then the processing"
         );
     }
 
     #[test]
-    fn one_glitch_right_after_connecting_is_not_a_burst() {
-        // 1 dropout in 5 s would be 12/min; it counts over at least a minute.
+    fn the_first_minute_is_measuring() {
+        let start = Instant::now();
+        let mut history = HealthHistory::new(start);
+        let mut now = start;
+        let busy = totals(0, 20, 30, 970);
+        for _ in 0..59 {
+            now += Duration::from_secs(1);
+            history.sample(now, busy, 12_000);
+            assert_eq!(
+                verdict(&history.rate(now, busy)),
+                (AudioRating::Measuring, None),
+                "no verdict and no reason after {:?}",
+                now - start
+            );
+        }
+        // After a minute there is a verdict; the late frames all came in the stream start.
+        now += Duration::from_secs(1);
+        history.sample(now, busy, 0);
+        let view = history.rate(now, busy);
+        assert_eq!(verdict(&view), (AudioRating::Good, None));
+        assert_eq!(view.late_frames, 0);
+    }
+
+    #[test]
+    fn clear_dropouts_show_while_measuring() {
+        let start = Instant::now();
+        let history = HealthHistory::new(start);
+        let now = start + Duration::from_secs(5);
         assert_eq!(
-            rate_after(5, totals(1, 0, 0, 0), 0).issue,
-            Some(AudioIssue::Device)
+            verdict(&history.rate(now, totals(12, 0, 0, 0))),
+            (AudioRating::Poor, Some(AudioIssue::Device))
         );
+        // A single dropout right after connecting is no clear problem.
         assert_eq!(
-            rate_after(5, totals(1, 0, 0, 0), 0).rating,
-            AudioRating::Fair
+            verdict(&history.rate(now, totals(1, 0, 0, 0))),
+            (AudioRating::Measuring, None)
         );
+    }
+
+    #[test]
+    fn the_stream_start_does_not_count_afterwards() {
+        // A burst of 20 late frames and a slow frame while the devices open, then a clean session.
+        let start = Instant::now();
+        let mut history = HealthHistory::new(start);
+        let burst = totals(0, 20, 0, 0);
+        let mut now = start;
+        for _ in 0..90 {
+            now += Duration::from_secs(1);
+            history.sample(
+                now,
+                burst,
+                if now - start < STREAM_START {
+                    25_000
+                } else {
+                    300
+                },
+            );
+        }
+        let view = history.rate(now, burst);
+        assert_eq!(verdict(&view), (AudioRating::Good, None));
+        assert_eq!(view.late_frames, 0);
+        assert_eq!(view.processing_max_us, 300);
+        // The same burst later on still counts.
+        let later = totals(0, 40, 0, 0);
+        let view = history.rate(now, later);
+        assert_eq!(view.late_frames, 20);
+        assert_eq!(view.rating, AudioRating::Fair);
     }
 
     #[test]
     fn old_problems_leave_the_window() {
         let start = Instant::now();
         let mut history = HealthHistory::new(start);
+        let clean = HealthTotals::default();
         let bad = totals(20, 0, 0, 0);
         let mut now = start;
+        for _ in 0..70 {
+            now += Duration::from_secs(1);
+            history.sample(now, clean, 1_000);
+        }
         for _ in 0..10 {
             now += Duration::from_secs(1);
             history.sample(now, bad, 25_000);
@@ -400,7 +527,8 @@ mod tests {
     fn history_fills_from_the_right() {
         let start = Instant::now();
         let mut history = HealthHistory::new(start);
-        let now = start + Duration::from_secs(BUCKET_SECS);
+        history.sample(start + STREAM_START, HealthTotals::default(), 0);
+        let now = start + STREAM_START + Duration::from_secs(BUCKET_SECS);
         history.sample(now, totals(3, 1, 7, 100), 4_000);
         let view = history.rate(now, totals(3, 1, 7, 100));
         assert_eq!(view.dropouts_history[BUCKETS - 1], 3);

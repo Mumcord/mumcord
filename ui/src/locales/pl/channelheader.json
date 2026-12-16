@@ -64,8 +64,8 @@
       "jam": "⚡ Jam (niskie opóźnienie)",
       "custom": "Własny"
     },
-    "audioEdit": "Edytuj…",
-    "audioSet": "Skonfiguruj…",
+    "audioEdit": "Edytuj",
+    "audioSet": "Skonfiguruj",
     "cleared": "Historia ostatnio wyczyszczona",
     "never": "Nigdy",
     "copyLink": "Kopiuj link",
@@ -92,7 +92,6 @@
     "musicIncluded": "Uwzględnione, gdy tryb niskich opóźnień jest włączony.",
     "lowLatency": "Tryb niskich opóźnień",
     "lowLatencyHint": "Najmniejsze pakiety. Większe zużycie pasma, mniejsza odporność.",
-    "beta": "Beta",
     "on": "wł.",
     "off": "wył.",
     "followsDefault": "Domyślnie ({{value}})",

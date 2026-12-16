@@ -100,7 +100,7 @@ describe("ProfilePreview", () => {
     ).not.toBeNull();
 
     await hover(/^Anna/);
-    let block = within(screen.getByRole("tooltip")).getByRole("region", { name: "Now playing" });
+    let block = within(screen.getByRole("tooltip")).getByRole("region", { name: "Now listening" });
     expect(block).toHaveTextContent("Song");
     expect(block).toHaveTextContent("Band");
     expect(within(block).getByRole("progressbar")).toHaveAttribute("max", "200000");
@@ -110,7 +110,7 @@ describe("ProfilePreview", () => {
     fireEvent.pointerLeave(trigger(/^Anna/), { pointerType: "mouse" });
     await wait(PREVIEW_CLOSE_GRACE_MS);
     await hover(new RegExp(`^${own.name}`));
-    block = within(screen.getByRole("tooltip")).getByRole("region", { name: "Now playing" });
+    block = within(screen.getByRole("tooltip")).getByRole("region", { name: "Now listening" });
     expect(block).toHaveTextContent("Own song");
   });
 
@@ -231,6 +231,61 @@ describe("ProfilePreview", () => {
     fireEvent.pointerEnter(trigger(/^Anna/), { pointerType: "touch" });
     await wait(PREVIEW_OPEN_DELAY_MS);
     expect(preview()).toBeNull();
+  });
+});
+
+describe("hover card inside the window (#1112)", () => {
+  /** jsdom has no layout: the card is `height` tall and the person sits at `anchor`. */
+  function layout(anchor: DOMRect, height: number) {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(288);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(height);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("profile-preview-trigger") || this.role === "treeitem"
+        ? anchor
+        : new DOMRect();
+    });
+  }
+
+  let resized: (() => void)[] = [];
+  beforeEach(() => {
+    resized = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("moves up when the card grows after it opened at the bottom edge (a picture in the comment)", async () => {
+    await renderWithPreview();
+    layout(new DOMRect(100, 730, 200, 30), 120);
+    await hover(/^Anna/);
+    const card = screen.getByRole("tooltip");
+    expect(card.style.top).toBe("640px");
+    // The comment's picture loads: the card grows without a render.
+    layout(new DOMRect(100, 730, 200, 30), 300);
+    act(() => {
+      for (const callback of resized) callback();
+    });
+    expect(Number.parseFloat(card.style.top) + 300).toBeLessThanOrEqual(window.innerHeight - 8);
+  });
+
+  it("opens to the left of a person at the right edge of the window", async () => {
+    await renderWithPreview();
+    layout(new DOMRect(900, 100, 110, 30), 200);
+    await hover(/^Anna/);
+    expect(screen.getByRole("tooltip").style.left).toBe(`${String(900 - 8 - 288)}px`);
   });
 });
 

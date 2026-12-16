@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Mürasummutus on liiga aeglane",
     "text": "Selles arvutis praegu liiga aeglane. Kuni see järele jõuab, on kasutusel „{{standard}}“."
+  },
+  "event": {
+    "someone": "Keegi",
+    "userJoined": "{{name}} liitus sinu kanaliga",
+    "userLeft": "{{name}} lahkus sinu kanalist",
+    "voiceJoin": "Sa liitusid kanaliga {{channel}}",
+    "channelSwitch": "Sa vahetasid kanalile {{channel}}",
+    "hangUp": "Sa katkestasid ühenduse",
+    "partyJoined": "{{name}} liitus sinu ühisvaatamisega",
+    "partyLeft": "{{name}} lahkus sinu ühisvaatamisest",
+    "shareStopped": "{{name}} lõpetas ekraani jagamise",
+    "viewerStarted": "{{name}} hakkas sinu ekraanijagamist vaatama",
+    "viewerStopped": "{{name}} lõpetas sinu ekraanijagamise vaatamise",
+    "cameraStarted": "{{name}} lülitas kaamera sisse",
+    "cameraStopped": "{{name}} lülitas kaamera välja",
+    "ownCameraStarted": "Sa hakkasid oma kaamerat jagama",
+    "ownCameraStopped": "Sa lõpetasid oma kaamera jagamise",
+    "kicked": "Sind visati serverist välja",
+    "banned": "Sind keelustati serveris"
   }
 }

@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi, type PluginFrameBounds } from "../../../api";
 import { createBridge, MAX_MESSAGE_BYTES } from "./bridge";
 import {
   childFramesUsed,
+  measurePlacement,
   listenFrame,
   newFrameId,
   pagePost,
@@ -153,7 +154,20 @@ describe("message routing", () => {
       type: "mute",
       muted: true,
     });
-    for (const other of [42, null, { mumcordWebview: "key" }, { mumcordWebview: "escape" }]) {
+    const tokens = { "--mumcord-accent": "#a78bff" };
+    expect(toDelivery({ mumcordWebview: "theme", mode: "dark", tokens })).toEqual({
+      type: "theme",
+      mode: "dark",
+      tokens,
+    });
+    for (const other of [
+      42,
+      null,
+      { mumcordWebview: "key" },
+      { mumcordWebview: "escape" },
+      { mumcordWebview: "theme", mode: "dark" },
+      { mumcordWebview: "theme", mode: "dark", tokens: { "--mumcord-accent": 1 } },
+    ]) {
       expect(toDelivery(other)).toBeNull();
     }
   });
@@ -208,5 +222,59 @@ describe("message routing", () => {
     expect(toPlugin).toEqual(["move 3"]);
     expect(escapes).toBe(1);
     expect(gestures).toBe(1);
+  });
+});
+
+describe("measurePlacement", () => {
+  const rect = (left: number, top: number, right: number, bottom: number) =>
+    ({ left, top, right, bottom, width: right - left, height: bottom - top }) as DOMRect;
+  let element: HTMLElement;
+
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="clip"><div id="place"></div></div>';
+    element = document.getElementById("place") as HTMLElement;
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue(rect(10, 20, 410, 320));
+    vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+    // jsdom has no layout: a 1000 x 800 window
+    vi.stubGlobal("innerWidth", 1000);
+    vi.stubGlobal("innerHeight", 800);
+    element.checkVisibility = () => true;
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    document.body.innerHTML = "";
+  });
+
+  it("gives the placeholder's box in device pixels", () => {
+    expect(measurePlacement(element)).toEqual({ x: 20, y: 40, width: 800, height: 600 });
+  });
+
+  it("cuts the box to a scrolling container around it", () => {
+    const clip = document.getElementById("clip") as HTMLElement;
+    clip.style.overflowY = "auto";
+    vi.spyOn(clip, "getBoundingClientRect").mockReturnValue(rect(0, 0, 200, 100));
+    expect(measurePlacement(element)).toEqual({ x: 20, y: 40, width: 380, height: 160 });
+  });
+
+  it("hides the web view while the placeholder is not shown", () => {
+    element.checkVisibility = () => false;
+    expect(measurePlacement(element)).toBeNull();
+    element.checkVisibility = () => true;
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    expect(measurePlacement(element)).toBeNull();
+    vi.restoreAllMocks();
+    element.remove();
+    expect(measurePlacement(element)).toBeNull();
+  });
+
+  it("hides the web view under a modal dialog of the app", () => {
+    const modal = document.createElement("div");
+    modal.setAttribute("aria-modal", "true");
+    document.body.append(modal);
+    expect(measurePlacement(element)).toBeNull();
+    modal.append(element);
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue(rect(0, 0, 50, 50));
+    expect(measurePlacement(element)).not.toBeNull();
   });
 });

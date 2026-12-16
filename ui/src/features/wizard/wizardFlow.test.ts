@@ -62,9 +62,16 @@ describe("first start", () => {
   it("jumps from the setup style to the summary for each preset", () => {
     for (const style of ["everythingOn", "balanced", "maximumPrivacy"] as const) {
       const state = selectStyle(first, style);
-      expect(walk(state)).toEqual(["welcome", "identity", "voice", "setupStyle", "summary"]);
+      expect(walk(state)).toEqual([
+        "welcome",
+        "identity",
+        "voice",
+        "setupStyle",
+        "helpImprove",
+        "summary",
+      ]);
       expect(primaryButton(at(state, "setupStyle"))).toBe("finishSetup");
-      expect(stepTotal(state)).toBe(5);
+      expect(stepTotal(state)).toBe(6);
     }
   });
 
@@ -76,10 +83,11 @@ describe("first start", () => {
       "voice",
       "setupStyle",
       ...CUSTOM,
+      "helpImprove",
       "summary",
     ]);
     expect(primaryButton(at(state, "setupStyle"))).toBe("next");
-    expect(stepTotal(state)).toBe(11);
+    expect(stepTotal(state)).toBe(12);
   });
 
   it("puts the Mumble import before the identity when a profile was found", () => {
@@ -90,6 +98,7 @@ describe("first start", () => {
       "identity",
       "voice",
       "setupStyle",
+      "helpImprove",
       "summary",
     ]);
     expect(stepNumber(at(state, "identity"))).toBe(3);
@@ -110,12 +119,13 @@ describe("first start", () => {
 describe("rerun", () => {
   it("skips import and identity", () => {
     const state = createWizardFlow({ mode: "rerun", mumbleFound: true });
-    expect(walk(state)).toEqual(["welcome", "voice", "setupStyle", "summary"]);
+    expect(walk(state)).toEqual(["welcome", "voice", "setupStyle", "helpImprove", "summary"]);
     expect(walk(selectStyle(state, "custom"))).toEqual([
       "welcome",
       "voice",
       "setupStyle",
       ...CUSTOM,
+      "helpImprove",
       "summary",
     ]);
   });
@@ -123,7 +133,7 @@ describe("rerun", () => {
   it("can leave out the welcome step or skip it", () => {
     const without = createWizardFlow({ mode: "rerun", includeWelcome: false });
     expect(without.step).toBe("voice");
-    expect(stepTotal(without)).toBe(3);
+    expect(stepTotal(without)).toBe(4);
     const withWelcome = createWizardFlow({ mode: "rerun" });
     expect(canSkip(withWelcome)).toBe(true);
     const skipped = skip(withWelcome);
@@ -143,8 +153,10 @@ describe("back and skip", () => {
     const custom = selectStyle(createWizardFlow({ mode: "firstStart" }), "custom");
     const features = at(custom, "features");
     expect(back(features).step).toBe("connections");
-    expect(back(at(custom, "summary")).step).toBe("startup");
-    expect(back(at(createWizardFlow({ mode: "firstStart" }), "summary")).step).toBe("setupStyle");
+    expect(back(at(custom, "summary")).step).toBe("helpImprove");
+    expect(back(at(custom, "helpImprove")).step).toBe("startup");
+    const preset = createWizardFlow({ mode: "firstStart" });
+    expect(back(at(preset, "helpImprove")).step).toBe("setupStyle");
     const welcome = createWizardFlow({ mode: "firstStart" });
     expect(back(welcome)).toBe(welcome);
   });
@@ -186,14 +198,14 @@ describe("edit from the summary", () => {
   it("walks the Custom steps when the setup style changes to Custom", () => {
     const summary = at(createWizardFlow({ mode: "firstStart" }), "summary");
     const editing = selectStyle(editFromSummary(summary, "setupStyle"), "custom");
-    expect(walk(editing)).toEqual(["setupStyle", ...CUSTOM, "summary"]);
+    expect(walk(editing)).toEqual(["setupStyle", ...CUSTOM, "helpImprove", "summary"]);
   });
 
-  it("returns to the summary when a preset is picked again", () => {
+  it("goes on to Help improve when a preset is picked again", () => {
     const summary = at(selectStyle(createWizardFlow({ mode: "firstStart" }), "custom"), "summary");
     const editing = selectStyle(editFromSummary(summary, "setupStyle"), "maximumPrivacy");
     expect(primaryButton(editing)).toBe("finishSetup");
-    expect(next(editing).step).toBe("summary");
+    expect(next(editing).step).toBe("helpImprove");
   });
 
   it("ignores steps outside the path and edits from other steps", () => {
@@ -210,21 +222,22 @@ describe("rail", () => {
   it("numbers the path, shows Custom steps unnumbered for presets and marks progress", () => {
     const style = at(createWizardFlow({ mode: "firstStart" }), "setupStyle");
     expect(stepNumber(style)).toBe(4);
-    expect(progress(style)).toBe(3 / 4);
+    expect(progress(style)).toBe(3 / 5);
     expect(railEntries(style)).toEqual([
       { id: "welcome", number: 1, custom: false, state: "done" },
       { id: "identity", number: 2, custom: false, state: "done" },
       { id: "voice", number: 3, custom: false, state: "done" },
       { id: "setupStyle", number: 4, custom: false, state: "current" },
       ...CUSTOM.map((id) => ({ id, number: null, custom: true, state: "upcoming" })),
-      { id: "summary", number: 5, custom: false, state: "upcoming" },
+      { id: "helpImprove", number: 5, custom: false, state: "upcoming" },
+      { id: "summary", number: 6, custom: false, state: "upcoming" },
     ]);
   });
 
   it("numbers the Custom steps once Custom is selected", () => {
     const style = selectStyle(at(createWizardFlow({ mode: "firstStart" }), "setupStyle"), "custom");
     expect(railEntries(style).map((entry) => entry.number)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
     ]);
     expect(progress(createWizardFlow({ mode: "firstStart" }))).toBe(0);
     expect(progress(at(style, "summary"))).toBe(1);

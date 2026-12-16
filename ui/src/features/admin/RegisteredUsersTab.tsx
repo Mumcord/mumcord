@@ -4,8 +4,8 @@
  *
  * Search and the three filters on top, a sortable table with the name, the user id, when the
  * account was last seen and where, and a detail panel beside the selected row: the name field,
- * last seen, the groups that name this account, "Ban certificate…" when the server showed one, and
- * "Unregister…" as the one dangerous action.
+ * last seen, the groups that name this account, "Ban certificate" when the server showed one, and
+ * "Unregister" as the one dangerous action.
  *
  * Only the rows on screen are drawn, so a server with thousands of accounts scrolls smoothly
  * (FR-10.53, §9). Arrow keys walk the rows, Enter opens the panel's name field, and every action
@@ -92,7 +92,7 @@ export function RegisteredUsersTab({
   const [filter, setFilter] = useState<RegisteredFilter>("all");
   const [sort, setSort] = useState<RegisteredSort>({ column: "name", ascending: true });
   const [confirmClose, setConfirmClose] = useState(false);
-  /** The account whose "Unregister…" is being confirmed (FR-10.55, FR-10.52). */
+  /** The account whose "Unregister" is being confirmed (FR-10.55, FR-10.52). */
   const [confirming, setConfirming] = useState<RegisteredUserEntry | null>(null);
   const [focusRequest, setFocusRequest] = useState({ userId: -1, nonce: 0, field: false });
   const rowRefs = useRef(new Map<number, HTMLDivElement>());

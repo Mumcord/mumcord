@@ -131,5 +131,14 @@
       "restart": "Opnieuw opstarten",
       "later": "Later"
     }
+  },
+  "helpImprove": {
+    "title": "Help je Mumcord verbeteren?",
+    "description": "Nieuw in deze versie: je kunt een paar eenvoudige cijfers delen met het Mumcord-team. Ze laten ons zien welke versies en systemen we moeten ondersteunen en helpen ons audio- en verbindingsproblemen te vinden. Beide staan uit totdat je ze aanzet.",
+    "askOnce": "We vragen dit maar één keer. Je kunt het op elk moment wijzigen via Instellingen → Privacy en verbindingen.",
+    "turnBothOn": "Beide aanzetten",
+    "keepOff": "Uit laten",
+    "save": "Keuze opslaan",
+    "failed": "Dat is niet gelukt. Probeer het opnieuw."
   }
 }

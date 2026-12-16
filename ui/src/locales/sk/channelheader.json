@@ -64,8 +64,8 @@
       "jam": "⚡ Jam (nízka latencia)",
       "custom": "Vlastný"
     },
-    "audioEdit": "Upraviť…",
-    "audioSet": "Nastaviť…",
+    "audioEdit": "Upraviť",
+    "audioSet": "Nastaviť",
     "cleared": "História naposledy vymazaná",
     "never": "Nikdy",
     "copyLink": "Kopírovať odkaz",
@@ -92,7 +92,6 @@
     "musicIncluded": "Zahrnuté, kým je zapnutý režim nízkej latencie.",
     "lowLatency": "Režim nízkej latencie",
     "lowLatencyHint": "Najmenšie pakety. Viac dátového toku, menšia odolnosť.",
-    "beta": "Beta",
     "on": "zap.",
     "off": "vyp.",
     "followsDefault": "Predvolené ({{value}})",

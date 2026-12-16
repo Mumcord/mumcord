@@ -61,7 +61,6 @@ pub struct ListenRestoreFailed {
 /// once the server confirmed.
 /// Fails with `serverTooOld`, `permissionDenied` or `listenerLimitReached`.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_listen(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -74,7 +73,6 @@ pub async fn channel_listen(
 
 /// Stops playing the channel's voices; following it, if switched on, goes on.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_unlisten(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -88,7 +86,6 @@ pub fn channel_unlisten(
 /// pass `false` while a slider is dragged and `true` when the drag ends.
 /// Fails with `invalidInput` above 150.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_set_listen_volume(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -108,7 +105,6 @@ pub fn channel_set_listen_volume(
 /// `listenDuckingPercent` setting whenever someone in the own channel talks. Remembered per
 /// server and channel like the volume.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_set_listen_lowering(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -122,8 +118,59 @@ pub fn channel_set_listen_lowering(
 /// the lowered level while someone in the own channel talks, 1 otherwise. Sent by the same
 /// ducking logic as `screen_share_set_sound_level`; the mixer does the fades.
 #[tauri::command]
-#[specta::specta]
 pub fn listen_set_lowered_level(engine: State<'_, Engine>, level: f32) -> ApiResult<()> {
     engine.listen_set_lowered_level(level);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn listening_needs_a_connection_to_the_server() {
+        let t = TestApp::new();
+        let listen = t
+            .block_on(channel_listen(t.engine(), 1, 3))
+            .expect_err("listen");
+        assert_eq!(listen.code, ErrorCode::NotConnected);
+        assert_eq!(
+            channel_unlisten(t.engine(), 1, 3)
+                .expect_err("unlisten")
+                .code,
+            ErrorCode::NotConnected
+        );
+        assert_eq!(
+            channel_set_listen_volume(t.engine(), 1, 3, 50, true)
+                .expect_err("volume")
+                .code,
+            ErrorCode::NotConnected
+        );
+        assert_eq!(
+            channel_set_listen_lowering(t.engine(), 1, 3, true)
+                .expect_err("lowering")
+                .code,
+            ErrorCode::NotConnected
+        );
+        listen_set_lowered_level(t.engine(), 0.5).expect("lowered level");
+    }
+
+    #[test]
+    fn a_listened_channel_keeps_volume_and_lowering() {
+        let channel = ListenedChannel::from(mumcord_engine::ListenedChannelView {
+            channel_id: 4,
+            volume_percent: 80,
+            lower_while_talking: true,
+        });
+        assert_eq!(
+            channel,
+            ListenedChannel {
+                channel_id: 4,
+                volume_percent: 80,
+                lower_while_talking: true,
+            }
+        );
+    }
 }

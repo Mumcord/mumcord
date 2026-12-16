@@ -464,15 +464,15 @@
     "output": "Reproducira se na izlaznom uređaju, a ne u mikrofon"
   },
   "embedHint": {
-    "image": "Slika je skrivena jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>.",
-    "gif": "GIF je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>.",
-    "video": "Videoreproduktor je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>.",
-    "audio": "Audioreproduktor je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>.",
-    "music": "Glazbeni reproduktor je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>.",
-    "link": "Pregled poveznice je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>.",
-    "several_one": "{{count}} pregled je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>.",
-    "several_few": "{{count}} pregleda su skrivena jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>.",
-    "several_other": "{{count}} pregleda je skriveno jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Privatnost</settings>."
+    "image": "Slika je skrivena jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "gif": "GIF je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "video": "Videoreproduktor je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "audio": "Audioreproduktor je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "music": "Glazbeni reproduktor je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "link": "Pregled poveznice je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "several_one": "{{count}} pregled je skriven jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "several_few": "{{count}} pregleda su skrivena jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>.",
+    "several_other": "{{count}} pregleda je skriveno jer su pregledi i ugradnje poveznica isključeni u <settings>Postavke > Dijeljenje</settings>."
   },
   "historyImage": {
     "loading": "Učitavanje slike…",

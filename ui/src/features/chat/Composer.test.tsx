@@ -149,6 +149,11 @@ describe("Composer mentions", () => {
     expect(input).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
     expect(input).toHaveAttribute("aria-activedescendant", screen.getAllByRole("option")[0]?.id);
     expect(screen.getByRole("status")).toHaveTextContent("Suggestions: 5");
+    // The keys are read with the list but not shown (issue #1106).
+    expect(screen.getByRole("listbox")).toHaveAccessibleDescription(
+      "↑↓ choose · Enter insert · Esc close",
+    );
+    expect(screen.getByText("↑↓ choose · Enter insert · Esc close")).toHaveClass("visually-hidden");
     expect(await axeViolations(document.body)).toEqual([]);
     expect(names()).toEqual(["@channel", "@all", "Anna", "Ben", "Carla"]);
     type(input, "@c", 2);
@@ -296,6 +301,45 @@ describe("Composer replies", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Cancel reply" }));
     expect(onCancel).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps the reply bar outside the bar that carries the formatting pill (#1102)", async () => {
+    await connectedMock();
+    const onCancel = vi.fn();
+    const { container } = render(
+      <Composer
+        target={{ kind: "channel", channelId: 1 }}
+        conversation={{ kind: "channel", channelId: 1 }}
+        limits={LIMITS}
+        label="Message #Lobby"
+        blockedReason={null}
+        reply={{ name: "Crash reports", snippet: "New issue: Emoji picker crashes" }}
+        onCancelReply={onCancel}
+      />,
+    );
+    const input = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Message #Lobby" });
+    await waitFor(() => {
+      expect(input).toHaveFocus();
+    });
+    const toolbar = screen.getByRole("toolbar", { name: "Formatting" });
+    const replyBar = screen.getByText(/Replying to/).closest(".chat-composer__reply");
+    expect(replyBar).not.toBeNull();
+    // The pill hangs over the top edge of the bar; the reply bar sits above the bar, never in it,
+    // and leaves the pill's overhang free (chat.css: --format-pill-overhang).
+    const bar = toolbar.closest(".chat-composer__bar");
+    expect(bar?.contains(replyBar)).toBe(false);
+    expect(replyBar?.compareDocumentPosition(bar as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(replyBar).toHaveTextContent(
+      "Replying to Crash reports: New issue: Emoji picker crashes",
+    );
+
+    const cancel = within(replyBar as HTMLElement).getByRole("button", { name: "Cancel reply" });
+    cancel.focus();
+    fireEvent.keyDown(cancel, { key: "Enter" });
+    fireEvent.click(cancel);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(input).toHaveFocus();
+    expect(await axeViolations(container)).toEqual([]);
   });
 });
 

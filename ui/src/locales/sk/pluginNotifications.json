@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Tento server používa {{name}}",
     "noReason": "Odporúčané serverom",
-    "install": "Nainštalovať…",
+    "install": "Nainštalovať",
     "installLabel": "Nainštalovať {{name}}",
     "addRepositoryLabel": "Pridať repozitár pre {{name}}",
     "details": "Zobraziť podrobnosti",

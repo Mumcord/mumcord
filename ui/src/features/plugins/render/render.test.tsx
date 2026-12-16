@@ -384,6 +384,50 @@ describe("icon button", () => {
   });
 });
 
+describe("image", () => {
+  const image = (asset: string, alt: string) =>
+    leaf({ type: "image", asset, alt, width: 40, height: 20 });
+
+  beforeEach(() => {
+    vi.stubGlobal("URL", { ...URL, createObjectURL: () => "blob:pic", revokeObjectURL: vi.fn() });
+  });
+
+  it("shows the picture with its description", async () => {
+    vi.spyOn(api, "pluginAsset").mockResolvedValue({ mimeType: "image/png", base64: "AA==" });
+    show([image("assets/a.png", "A cat")]);
+    const img = await screen.findByRole("img", { name: "A cat" });
+    expect(img).toHaveAttribute("src", "blob:pic");
+    expect(img).toHaveAttribute("width", "40");
+  });
+
+  it("hides a decorative picture from screen readers", async () => {
+    vi.spyOn(api, "pluginAsset").mockResolvedValue({ mimeType: "image/png", base64: "AA==" });
+    const { container } = show([image("assets/b.png", "")]);
+    await waitFor(() => {
+      expect(container.querySelector("img")).toHaveAttribute("aria-hidden", "true");
+    });
+  });
+
+  it("shows the description in its place when the picture cannot be loaded", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(api, "pluginAsset").mockRejectedValue({ code: "notFound", message: "gone" });
+    show([image("assets/missing.png", "A cat")]);
+    expect(await screen.findByText("A cat")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(error).toHaveBeenCalled();
+  });
+
+  it("shows nothing for a picture that cannot be loaded and has no description", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(api, "pluginAsset").mockRejectedValue({ code: "notFound", message: "gone" });
+    const { container } = show([image("assets/missing2.png", "")]);
+    await waitFor(() => {
+      expect(api.pluginAsset).toHaveBeenCalled();
+    });
+    expect(container.querySelector(".pr-alt, img")).toBeNull();
+  });
+});
+
 describe("sprite", () => {
   const sprite = leaf({
     type: "sprite",
@@ -455,6 +499,48 @@ describe("list", () => {
     await waitFor(() => {
       expect(screen.getByRole("list", { name: "Queue" }).children).toHaveLength(3);
     });
+  });
+
+  it("reorders by dragging a handle to another row", () => {
+    const action = vi.spyOn(api, "pluginUiAction").mockResolvedValue(null);
+    show(rows("move"));
+    const items = screen.getByRole("list", { name: "Queue" }).querySelectorAll("li");
+    items.forEach((item, i) => {
+      vi.spyOn(item, "getBoundingClientRect").mockReturnValue({
+        top: i * 40,
+        height: 40,
+      } as DOMRect);
+    });
+    const handle = screen.getByRole("button", { name: /Move row 1 of 3/ });
+    handle.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(handle, { pointerId: 1 });
+    expect(items[0]).toHaveAttribute("data-dragging");
+    fireEvent.pointerMove(handle, { pointerId: 1, clientY: 100 });
+    expect(items[2]).toHaveAttribute("data-drop-target");
+    fireEvent.pointerUp(handle, { pointerId: 1 });
+    expect(action).toHaveBeenCalledWith(
+      "poll",
+      PANEL,
+      "move",
+      { type: "reorder", from: 0, to: 2 },
+      null,
+    );
+    expect(items[0]).not.toHaveAttribute("data-dragging");
+    expect(screen.getByRole("status")).toHaveTextContent("Moved row 1 to position 3 of 3");
+  });
+
+  it("drops nothing when the drag is cancelled or ends where it began", () => {
+    const action = vi.spyOn(api, "pluginUiAction").mockResolvedValue(null);
+    show(rows("move"));
+    const handle = screen.getByRole("button", { name: /Move row 2 of 3/ });
+    handle.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(handle, { pointerId: 1 });
+    fireEvent.pointerCancel(handle, { pointerId: 1 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientY: 500 });
+    fireEvent.pointerUp(handle, { pointerId: 1 });
+    fireEvent.pointerDown(handle, { pointerId: 1 });
+    fireEvent.pointerUp(handle, { pointerId: 1 });
+    expect(action).not.toHaveBeenCalled();
   });
 
   it("has no handles without a reorder action", () => {
@@ -547,7 +633,7 @@ describe("inputs", () => {
         disabled: false,
       }),
     ]);
-    fireEvent.click(screen.getByRole("button", { name: "Song: Choose file…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Song: Choose file" }));
     expect(await screen.findByText("song.mp3")).toBeInTheDocument();
     expect(action).toHaveBeenCalledWith(
       "poll",
@@ -713,6 +799,24 @@ describe("countdown", () => {
   it("shows when the time is up", () => {
     show([leaf({ type: "countdown", label: "Poll ends", until: 0 })]);
     expect(screen.getByRole("timer")).toHaveTextContent("Time's up");
+  });
+
+  it("ticks down by itself and announces only the end", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    show([leaf({ type: "countdown", label: "Poll ends", until: 1_000 + 3 })]);
+    const timer = screen.getByRole("timer");
+    expect(timer).toHaveTextContent("0:03");
+    expect(timer).toHaveAttribute("aria-live", "off");
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(timer).toHaveTextContent("0:02");
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(timer).toHaveTextContent("Time's up");
+    expect(timer).toHaveAttribute("aria-live", "polite");
   });
 });
 

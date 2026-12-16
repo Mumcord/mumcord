@@ -56,7 +56,7 @@ async function checkbox(label: string) {
 
 async function openDialog(): Promise<void> {
   await openSettingsSection("account");
-  await settingsAction("Send to your phone…").click();
+  await settingsAction("Send to your phone").click();
   await settingsTitle(TITLE).waitForDisplayed();
 }
 

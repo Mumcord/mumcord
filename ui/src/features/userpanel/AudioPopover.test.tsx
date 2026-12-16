@@ -13,8 +13,8 @@ import { SLIDER_THROTTLE_MS } from "./AudioPopover";
 import { UserPanel } from "./UserPanel";
 import { NOTICE_MS } from "./useAudioPopover";
 
-const openAudioSettings = vi.fn();
-const view = { screen: "main", overlay: null, openAudioSettings } as unknown as View;
+const openSettings = vi.fn();
+const view = { screen: "main", overlay: null, openSettings } as unknown as View;
 
 let api: MockApi;
 let announcements: string[];
@@ -44,7 +44,7 @@ async function setup() {
 beforeEach(() => {
   announcements = [];
   stopAnnouncements = subscribeAnnouncements((a) => announcements.push(a.message));
-  openAudioSettings.mockReset();
+  openSettings.mockReset();
 });
 
 afterEach(() => {
@@ -211,9 +211,16 @@ describe("audio popovers", () => {
     const dialog = await openOutput();
     fireEvent.click(within(dialog).getByRole("button", { name: "Test sound" }));
     expect(test).toHaveBeenCalledTimes(1);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings…" }));
-    expect(openAudioSettings).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings" }));
+    expect(openSettings).toHaveBeenCalledExactlyOnceWith("audio");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens the Microphone settings page from the input popover (#1117)", async () => {
+    await setup();
+    const dialog = await openInput();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Voice settings" }));
+    expect(openSettings).toHaveBeenCalledExactlyOnceWith("microphone");
   });
 
   it("hides the level meter from screen readers and has no output-only controls on the input", async () => {
@@ -247,5 +254,49 @@ describe("audio popovers", () => {
       relatedTarget: document.body,
     });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("jumps to the first and last device with Home and End and up with ArrowUp", async () => {
+    await setup();
+    const dialog = await openInput();
+    const options = within(dialog).getAllByRole("option");
+    const last = options[options.length - 1] as HTMLElement;
+    await waitFor(() => {
+      expect(last).toHaveFocus();
+    });
+    fireEvent.keyDown(last, { key: "Home" });
+    expect(options[0]).toHaveFocus();
+    fireEvent.keyDown(options[0] as HTMLElement, { key: "End" });
+    expect(last).toHaveFocus();
+    fireEvent.keyDown(last, { key: "ArrowUp" });
+    expect(options[options.length - 2]).toHaveFocus();
+  });
+
+  it("closes on a click outside, but not on a click inside", async () => {
+    await setup();
+    const dialog = await openInput();
+    fireEvent.pointerDown(dialog);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("reports a failing test sound without breaking the popover", async () => {
+    await setup();
+    vi.spyOn(api, "audioTestSound").mockRejectedValue(new Error("no output"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const dialog = await openOutput();
+    fireEvent.click(within(dialog).getByRole("button", { name: /test/i }));
+    await waitFor(() => {
+      expect(error).toHaveBeenCalledWith("Playing the test sound failed", expect.any(Error));
+    });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("shows a hint when no audio device exists", async () => {
+    await setup();
+    vi.spyOn(api, "audioDevices").mockResolvedValue({ inputs: [], outputs: [] });
+    await openInput();
+    expect(await screen.findByText(/no .*device/i)).toBeInTheDocument();
   });
 });

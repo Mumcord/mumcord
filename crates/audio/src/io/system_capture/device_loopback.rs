@@ -163,7 +163,7 @@ fn run(
 ) -> Result<(), CaptureError> {
     let backend = CpalBackend::new();
     let (updates, endpoints) = mpsc::channel();
-    let mut source = FrameSource::new(endpoints);
+    let mut source = FrameSource::new(endpoints, Arc::new(Counters::default()));
     let mut stream = Some(open_stream(&backend, target, &updates)?);
     // The receiver is gone when the start timed out; the owner then closes this capture.
     let _ = ready.send(Ok(()));

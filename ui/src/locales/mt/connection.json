@@ -34,7 +34,8 @@
   "rating": {
     "good": "Tajjeb",
     "fair": "Medju",
-    "poor": "Ħażin"
+    "poor": "Ħażin",
+    "measuring": "Qed jitkejjel…"
   },
   "reason": {
     "good_one": "L-ebda problema fl-aħħar minuta",
@@ -43,15 +44,16 @@
     "good_many": "L-ebda problema fl-aħħar {{count}} minuta",
     "good_other": "L-ebda problema fl-aħħar {{count}} minuta",
     "network": "Parti mill-vuċi tal-oħrajn kienet moħbija: telf fin-netwerk",
-    "cpu": "L-ipproċessar tal-awdjo tiegħek qed jaqa' lura: tagħbija għolja fuq is-CPU",
-    "device": "Id-diżpożittiv tal-awdjo tiegħek kellu waqfiet"
+    "cpu": "L-ipproċessar tal-awdjo tiegħek kultant jaqa' lura",
+    "device": "Id-diżpożittiv tal-awdjo tiegħek kellu waqfiet",
+    "measuring": "Għad m'hemmx biżżejjed data. Il-valutazzjoni tidher wara l-ewwel minuta."
   },
   "details": "Dettalji",
   "sinceConnected": "Għadd mill-konnessjoni. Grafiċi: l-aħħar {{minutes}} min.",
   "about": "Dwar {{label}}",
   "help": {
     "dropouts": "Vojt meta d-diżpożittiv tal-awdjo ma laħaqx (overrun, underrun jew bidu mill-ġdid). Normali: 0.",
-    "late": "Frejms tal-awdjo li l-kompjuter ipproċessa tard wisq, ġeneralment b'tagħbija għolja fuq is-CPU. Normali: 0 jew qrib.",
+    "late": "Frejms tal-awdjo li l-kompjuter ipproċessa tard wisq jew li ħadu aktar minn 10 ms. Kawżi komuni: iffrankar tal-enerġija tal-proċessur, threads tal-awdjo mingħajr prijorità f'ħin reali, jew it-trażżin tal-istorbju “Avvanzat (AI)”. Normali: 0 jew qrib.",
     "concealed": "Frejms tal-vuċi tal-oħrajn li ma waslux fil-ħin, għalhekk il-klijent mela l-vojt. Kawża: telf fin-netwerk. Normali: qrib 0.",
     "jitter": "Dewmien li jwitti l-pakketti tal-vuċi tal-oħrajn li jaslu b'mod irregolari. Normali: 20–60 ms.",
     "processing": "Il-ħin biex jiġi pproċessat frejm wieħed ta' 10 ms mill-mikrofonu tiegħek. Normali: ferm inqas minn 10 ms.",
@@ -65,10 +67,10 @@
   "quick": {
     "open": "Kwalità tal-vuċi",
     "title": "Kwalità tal-vuċi",
-    "status": "Ping {{latency}}, telf {{loss}}",
+    "status": "Ping {{latency}} · Telf {{loss}}",
     "lowLatency": "Modalità b'latenza baxxa",
     "lowLatencyHint": "Biex iddoqq mużika flimkien f'ħin reali. Jaħdem l-aħjar bil-push-to-talk.",
-    "voiceSettings": "Issettjar tal-vuċi…",
+    "voiceSettings": "Issettjar tal-vuċi",
     "applies": "Japplika minnufih, jiġi ssejvjat bħal fl-Issettjar → Awdjo",
     "keys": "Esc jagħlaq · ↑↓ jiċċaqlaq · ← → jaġġusta",
     "bandwidthLabel": "Bandwidth stmat",
@@ -79,7 +81,6 @@
     "bandwidthHintWithin": "Bil-modalità b'latenza baxxa: ≈ {{value}} kbit/s (pakketti ta' 10 ms), għadu fil-limitu.",
     "bandwidthHintOver": "Bil-modalità b'latenza baxxa: ≈ {{value}} kbit/s (pakketti ta' 10 ms), 'il fuq mil-limitu.",
     "bandwidthHintNoLimit": "Bil-modalità b'latenza baxxa: ≈ {{value}} kbit/s (pakketti ta' 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Aktar informazzjoni: {{topic}}",
     "effectiveShort": "Qed jintbagħat issa",
     "effectiveTip": "Il-bitrate li qed jintbagħat issa, wara l-adattament għat-telf tal-pakketti.",

@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "녹음 시작",
-    "startWithKey": "녹음 시작({{key}})"
-  },
   "menu": {
-    "start": "녹음 시작…",
+    "start": "녹음 시작",
     "startHint": "혼합 파일 또는 사람별 파일",
     "stop": "녹음 중지"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "폴더",
-    "browse": "찾아보기…",
+    "browse": "찾아보기",
     "choose": "녹음 폴더 선택",
     "useDefault": "기본 폴더 사용"
   },

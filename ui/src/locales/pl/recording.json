@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Rozpocznij nagrywanie",
-    "startWithKey": "Rozpocznij nagrywanie ({{key}})"
-  },
   "menu": {
-    "start": "Rozpocznij nagrywanie…",
+    "start": "Rozpocznij nagrywanie",
     "startHint": "Plik zmiksowany lub jeden plik na osobę",
     "stop": "Zatrzymaj nagrywanie"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Folder",
-    "browse": "Przeglądaj…",
+    "browse": "Przeglądaj",
     "choose": "Wybierz folder nagrań",
     "useDefault": "Użyj folderu domyślnego"
   },

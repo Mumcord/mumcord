@@ -44,7 +44,6 @@ pub struct PluginDetailsRequested {}
 /// Brings the main window to the front and tells it to open Settings → Plugins → Installed, for
 /// the "Details" button of the stage pop-out's no-relay banner.
 #[tauri::command]
-#[specta::specta]
 pub fn plugin_details_open(app: AppHandle) -> ApiResult<()> {
     crate::window::show(&app);
     if let Err(e) = (PluginDetailsRequested {}).emit(&app) {
@@ -55,7 +54,6 @@ pub fn plugin_details_open(app: AppHandle) -> ApiResult<()> {
 
 /// Replaces the tray's unread summary and recent chats.
 #[tauri::command]
-#[specta::specta]
 pub fn tray_attention_set(app: AppHandle, attention: TrayAttention) -> ApiResult<()> {
     crate::tray::attention_changed(&app, attention);
     Ok(())

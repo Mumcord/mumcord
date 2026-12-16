@@ -43,7 +43,7 @@ export function AccessibilityCard({ settings, update }: SettingsSectionProps) {
           className="settings-button"
           onClick={() => {
             navigation?.jumpTo({
-              section: "chatNotifications",
+              section: "chat",
               group: "readAloud.title",
               control: "readAloud.switch",
             });

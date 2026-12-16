@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Start recording",
-    "startWithKey": "Start recording ({{key}})"
-  },
   "menu": {
-    "start": "Start recording…",
+    "start": "Start recording",
     "startHint": "Mixed file or one file per person",
     "stop": "Stop recording"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Folder",
-    "browse": "Browse…",
+    "browse": "Browse",
     "choose": "Choose the recordings folder",
     "useDefault": "Use the default folder"
   },

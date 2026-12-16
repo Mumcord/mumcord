@@ -36,7 +36,7 @@
   "panel": {
     "open": "Szepnij lub krzyknij",
     "menu": "Cele szeptu i krzyku",
-    "manage": "Zarządzaj celami…",
+    "manage": "Zarządzaj celami",
     "none": "Brak celów",
     "indicatorWhisper": "Szepczesz do: {{target}}",
     "indicatorShout": "Krzyczysz do: {{target}}",

@@ -131,5 +131,14 @@
       "restart": "Yeniden başlat",
       "later": "Daha sonra"
     }
+  },
+  "helpImprove": {
+    "title": "Mumcord'u geliştirmeye yardım eder misin?",
+    "description": "Bu sürümde yeni: Mumcord ekibiyle birkaç sade sayı paylaşabilirsin. Bunlar hangi sürümleri ve sistemleri desteklememiz gerektiğini gösterir, ses ve bağlantı sorunlarını bulmamıza yardımcı olur. İkisi de sen açmadıkça kapalı kalır.",
+    "askOnce": "Bunu yalnızca bir kez soruyoruz. İstediğin zaman Ayarlar → Gizlilik ve bağlantılar bölümünden değiştirebilirsin.",
+    "turnBothOn": "İkisini de aç",
+    "keepOff": "Kapalı kalsın",
+    "save": "Seçimi kaydet",
+    "failed": "Olmadı. Lütfen tekrar dene."
   }
 }

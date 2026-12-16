@@ -136,8 +136,14 @@ describe("ConnectionInfo", () => {
   it.each([
     ["good", null, "Audio: Good", "No problems in the last 2 minutes"],
     ["fair", "network", "Audio: Fair", "Some voice from others was concealed: network loss"],
-    ["poor", "cpu", "Audio: Poor", "Your audio processing is running late: high CPU load"],
+    ["poor", "cpu", "Audio: Poor", "Your audio processing sometimes runs late"],
     ["poor", "device", "Audio: Poor", "Your audio device had dropouts"],
+    [
+      "measuring",
+      null,
+      "Audio: Measuring…",
+      "Not enough data yet. The rating appears after the first minute.",
+    ],
   ] as const)(
     "rates the audio %s (%s) with an icon and the reason",
     async (rating, issue, title, reason) => {

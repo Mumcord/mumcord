@@ -118,7 +118,6 @@ pub struct ReactionsChanged {
 /// `invalidInput` for a deleted message, anything that is not one emoji, and a reaction over
 /// the limits (20 different emoji per message, 10 per person).
 #[tauri::command]
-#[specta::specta]
 pub async fn message_react(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -278,7 +277,6 @@ impl From<mumcord_engine::MessageChange> for MessageChange {
 /// else's history reported it deleted (`reported.kind` is `deletion`). Fails with
 /// `invalidInput` for a message that is not hidden and `notFound` for an unknown one.
 #[tauri::command]
-#[specta::specta]
 pub async fn message_show_reported(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -299,7 +297,6 @@ pub async fn message_show_reported(
 /// than 24 hours ago, `messageTooLarge` above the limits of a new message and `notFound` for
 /// an unknown message or one that was not stored (`tmp-` id).
 #[tauri::command]
-#[specta::specta]
 pub async fn edit_message(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -322,7 +319,6 @@ pub async fn edit_message(
 /// message carries, or `null`. Works on stored messages also while the server is not
 /// connected. Fails like `edit_message`; a second deletion gives `invalidInput`.
 #[tauri::command]
-#[specta::specta]
 pub async fn delete_message(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -342,7 +338,6 @@ pub async fn delete_message(
 /// while the server is not connected (the change keeps waiting), `notFound` without a pending
 /// change and `invalidInput` for an edit that was not sent in time.
 #[tauri::command]
-#[specta::specta]
 pub async fn message_change_retry(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -358,7 +353,6 @@ pub async fn message_change_retry(
 /// with `notFound` without a pending change and `invalidInput` for a pending deletion, which
 /// cannot be taken back.
 #[tauri::command]
-#[specta::specta]
 pub async fn message_change_discard(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -374,7 +368,6 @@ pub async fn message_change_discard(
 /// quotes, also once its text was edited or deleted. Fails with `notConnected` for a channel
 /// while the server is not connected.
 #[tauri::command]
-#[specta::specta]
 pub async fn quote_keys(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -399,7 +392,6 @@ pub async fn quote_keys(
 /// Waits briefly for the server's refusal (FR-2.47). Fails with `messageTooLarge` above the
 /// server limit or `permissionDenied` (the message is then not stored).
 #[tauri::command]
-#[specta::specta]
 pub async fn send_channel_message(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -413,7 +405,6 @@ pub async fn send_channel_message(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn send_private_message(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -479,17 +470,22 @@ pub(crate) fn rfc3339(millis: i64) -> String {
 /// FR-1.56). The data is already in the UI, so nothing is fetched again. Returns false when the
 /// user cancelled the save dialog.
 #[tauri::command]
-#[specta::specta]
 pub async fn save_image(
     window: WebviewWindow,
     dialog: SaveDialog,
     data_url: String,
 ) -> ApiResult<bool> {
     let bytes = limited_image_bytes(&data_url)?;
-    let Some(path) = pick_save_path(&window, dialog).await? else {
+    write_picked(pick_save_path(&window, dialog).await?, &bytes)
+}
+
+/// Writes `contents` where the save dialog pointed; `None` (the dialog was cancelled) writes
+/// nothing and gives false.
+fn write_picked(path: Option<std::path::PathBuf>, contents: &[u8]) -> ApiResult<bool> {
+    let Some(path) = path else {
         return Ok(false);
     };
-    std::fs::write(&path, bytes).map_err(|err| ApiError::new(ErrorCode::Io, err.to_string()))?;
+    std::fs::write(&path, contents).map_err(|err| ApiError::new(ErrorCode::Io, err.to_string()))?;
     Ok(true)
 }
 
@@ -549,7 +545,6 @@ fn clipboard_pixels(data_url: &str) -> Result<tauri::image::Image<'static>, ApiE
 /// #115). Fails with `messageTooLarge` above the size limits, `invalidInput` when the data is not
 /// a readable image and `io` when the clipboard does not take it.
 #[tauri::command]
-#[specta::specta]
 pub async fn copy_image(app: tauri::AppHandle, data_url: String) -> ApiResult<()> {
     use tauri_plugin_clipboard_manager::ClipboardExt as _;
     let pixels = clipboard_pixels(&data_url).inspect_err(|e| {
@@ -579,18 +574,13 @@ fn check_text_size(contents: &str) -> ApiResult<()> {
 /// "Download", issue #111, or a plugin's data export). Returns false when the user cancelled the
 /// save dialog.
 #[tauri::command]
-#[specta::specta]
 pub async fn save_text(
     window: WebviewWindow,
     dialog: SaveDialog,
     contents: String,
 ) -> ApiResult<bool> {
     check_text_size(&contents)?;
-    let Some(path) = pick_save_path(&window, dialog).await? else {
-        return Ok(false);
-    };
-    std::fs::write(&path, contents).map_err(|err| ApiError::new(ErrorCode::Io, err.to_string()))?;
-    Ok(true)
+    write_picked(pick_save_path(&window, dialog).await?, contents.as_bytes())
 }
 
 /// Largest text `copy_text` puts on the clipboard: far more than a long chat selection.
@@ -612,7 +602,6 @@ fn copyable_text(text: &str) -> Result<(), ApiError> {
 /// goes through the Tauri clipboard plugin instead. Fails with `messageTooLarge` above 10 MB and
 /// `io` when the clipboard does not take the text.
 #[tauri::command]
-#[specta::specta]
 pub async fn copy_text(app: tauri::AppHandle, text: String) -> ApiResult<()> {
     use tauri_plugin_clipboard_manager::ClipboardExt as _;
     copyable_text(&text)?;
@@ -636,12 +625,126 @@ pub(crate) fn decode_image_data_url(data_url: &str) -> Result<Vec<u8>, ApiError>
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use super::{
         MAX_COPY_TEXT_BYTES, MAX_IMAGE_BYTES, MAX_TEXT_BYTES, check_text_size, clipboard_pixels,
         copyable_text, decode_image_data_url, limited_image_bytes, rfc3339,
     };
-    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
     use base64::Engine as _;
+    use mumcord_engine::store::{Reported, ReportedKind};
+
+    #[test]
+    fn own_stored_messages_are_changed_while_offline_and_wait_for_the_server() {
+        use super::super::servers::{PasswordUpdate, ServerInput, server_add};
+        use mumcord_engine::store::{Conversation as StoredConversation, NewChatMessage};
+        let t = TestApp::new();
+        t.block_on(t.engine().identity_create("Anna".into(), None))
+            .expect("identity");
+        let server = t
+            .block_on(server_add(
+                t.engine(),
+                ServerInput {
+                    label: "Local".into(),
+                    address: "127.0.0.1".into(),
+                    port: 64738,
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                },
+            ))
+            .expect("server")
+            .id;
+        let sent_at = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("clock")
+            .as_millis() as i64;
+        let message_id = {
+            let handle = t.engine().store_handle();
+            let store = handle.lock().expect("store");
+            let own = store
+                .default_identity()
+                .expect("identity read")
+                .expect("identity")
+                .cert_hash;
+            store
+                .insert_message(
+                    to_engine_server_id(server),
+                    &NewChatMessage {
+                        conversation: StoredConversation::Channel("Root".into()),
+                        sender_name: "Anna".into(),
+                        sender_cert_hash: Some(own),
+                        sent_at,
+                        body: "<p>Hello</p>".into(),
+                    },
+                )
+                .expect("insert")
+                .expect("history is saved")
+                .to_string()
+        };
+        let waiting = |kind| {
+            Some(PendingChange {
+                kind,
+                state: PendingChangeState::Waiting,
+                error: None,
+            })
+        };
+
+        let edited = t
+            .block_on(edit_message(
+                t.engine(),
+                server,
+                message_id.clone(),
+                "<p>Hello all</p>".into(),
+                None,
+            ))
+            .expect("edit");
+        assert_eq!(edited.message_id, message_id);
+        assert!(edited.body.contains("Hello all"));
+        assert_eq!(edited.pending, waiting(PendingChangeKind::Edit));
+        assert_eq!(
+            t.block_on(message_change_retry(t.engine(), server, message_id.clone()))
+                .expect_err("offline")
+                .code,
+            ErrorCode::NotConnected
+        );
+
+        let discarded = t
+            .block_on(message_change_discard(
+                t.engine(),
+                server,
+                message_id.clone(),
+            ))
+            .expect("discard");
+        assert_eq!(discarded.pending, None);
+        assert!(discarded.body.contains("Hello") && !discarded.body.contains("all"));
+
+        let deleted = t
+            .block_on(delete_message(t.engine(), server, message_id.clone(), None))
+            .expect("delete");
+        assert_eq!(deleted.pending, waiting(PendingChangeKind::Delete));
+        assert_eq!(
+            t.block_on(message_show_reported(t.engine(), server, message_id))
+                .expect_err("not hidden")
+                .code,
+            ErrorCode::InvalidInput
+        );
+    }
+
+    #[test]
+    fn a_picked_path_gets_the_contents_and_a_cancelled_dialog_nothing() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("code.txt");
+        assert!(!write_picked(None, b"x").expect("cancelled"));
+        assert!(write_picked(Some(path.clone()), b"fn main() {}").expect("saved"));
+        assert_eq!(std::fs::read(&path).expect("read"), b"fn main() {}");
+        let missing = dir.path().join("gone").join("code.txt");
+        assert_eq!(
+            write_picked(Some(missing), b"x")
+                .expect_err("no folder")
+                .code,
+            ErrorCode::Io
+        );
+    }
 
     #[test]
     fn formats_rfc3339() {
@@ -738,5 +841,204 @@ mod tests {
         assert!(copyable_text("hello\nworld").is_ok());
         assert!(copyable_text(&"x".repeat(MAX_COPY_TEXT_BYTES)).is_ok());
         assert!(copyable_text(&"x".repeat(MAX_COPY_TEXT_BYTES + 1)).is_err());
+    }
+
+    fn reaction() -> mumcord_engine::react::ReactionView {
+        mumcord_engine::react::ReactionView {
+            emoji: "👍".into(),
+            count: 2,
+            own: true,
+            reactors: vec![mumcord_engine::react::ReactorView {
+                name: "Anna".into(),
+                own: true,
+            }],
+            reporters: vec!["Bo".into()],
+        }
+    }
+
+    fn pending(
+        kind: mumcord_engine::PendingChangeKind,
+        state: mumcord_engine::PendingChangeState,
+    ) -> mumcord_engine::PendingChangeView {
+        mumcord_engine::PendingChangeView {
+            kind,
+            state,
+            error: Some(mumcord_engine::ErrorKind::NotConnected),
+        }
+    }
+
+    #[test]
+    fn reactions_keep_who_reacted() {
+        assert_eq!(
+            Reaction::from(reaction()),
+            Reaction {
+                emoji: "👍".into(),
+                count: 2,
+                own: true,
+                reactors: vec![Reactor {
+                    name: "Anna".into(),
+                    own: true,
+                }],
+                reporters: vec!["Bo".into()],
+            }
+        );
+    }
+
+    #[test]
+    fn pending_changes_carry_their_state_and_error_code() {
+        use mumcord_engine::{PendingChangeKind as K, PendingChangeState as S};
+        for (kind, state, ui_kind, ui_state) in [
+            (
+                K::Edit,
+                S::Waiting,
+                PendingChangeKind::Edit,
+                PendingChangeState::Waiting,
+            ),
+            (
+                K::Delete,
+                S::Refused,
+                PendingChangeKind::Delete,
+                PendingChangeState::Refused,
+            ),
+            (
+                K::Edit,
+                S::Expired,
+                PendingChangeKind::Edit,
+                PendingChangeState::Expired,
+            ),
+        ] {
+            assert_eq!(
+                PendingChange::from(pending(kind, state)),
+                PendingChange {
+                    kind: ui_kind,
+                    state: ui_state,
+                    error: Some(ErrorCode::NotConnected),
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn a_message_change_shows_times_and_who_passed_it_on() {
+        let change = MessageChange::from(mumcord_engine::MessageChange {
+            message_id: "m1".into(),
+            body: "fixed".into(),
+            edited_at: Some(0),
+            deleted_at: None,
+            quote_keys: vec!["q".into()],
+            pending: None,
+            reported: Some(Reported {
+                kind: ReportedKind::Edit,
+                by: "Bo".into(),
+            }),
+        });
+        assert_eq!(
+            change,
+            MessageChange {
+                message_id: "m1".into(),
+                body: "fixed".into(),
+                edited_at: Some(rfc3339(0)),
+                deleted_at: None,
+                quote_keys: vec!["q".into()],
+                pending: None,
+                reported: Some(ReportedChange {
+                    kind: ReportedChangeKind::Edit,
+                    by: "Bo".into(),
+                }),
+            }
+        );
+        let deleted = ReportedChange::from(Reported {
+            kind: ReportedKind::Deletion,
+            by: "Bo".into(),
+        });
+        assert_eq!(deleted.kind, ReportedChangeKind::Deletion);
+    }
+
+    #[test]
+    fn a_chat_message_reaches_the_ui_whole() {
+        let message = ChatMessage::from(ChatMessageView {
+            id: "m1".into(),
+            conversation: mumcord_engine::ConversationRef::Channel { channel_id: 3 },
+            sender_name: "Anna".into(),
+            sender_cert_hash: Some("aa".into()),
+            sender_session: Some(4),
+            own: false,
+            sent_at: 0,
+            body: "<p>hi</p>".into(),
+            dismissed_previews: vec!["https://example.org".into()],
+            synced_from: Some("Bo".into()),
+            passed_on: true,
+            file: None,
+            edited_at: None,
+            deleted_at: Some(0),
+            quote_keys: Vec::new(),
+            pending: Some(pending(
+                mumcord_engine::PendingChangeKind::Delete,
+                mumcord_engine::PendingChangeState::Waiting,
+            )),
+            reported: None,
+            reactions: vec![reaction()],
+        });
+        assert_eq!(
+            message.conversation,
+            Conversation::Channel { channel_id: 3 }
+        );
+        assert_eq!(message.sent_at, rfc3339(0));
+        assert_eq!(message.deleted_at, Some(rfc3339(0)));
+        assert_eq!(message.edited_at, None);
+        assert_eq!(message.sender_session, Some(4));
+        assert_eq!(message.synced_from.as_deref(), Some("Bo"));
+        assert!(message.passed_on);
+        assert_eq!(
+            message.pending.map(|p| p.kind),
+            Some(PendingChangeKind::Delete)
+        );
+        assert_eq!(message.reactions.len(), 1);
+    }
+
+    #[test]
+    fn message_commands_need_a_known_message_and_a_connection() {
+        let t = TestApp::new();
+        let not_connected = Some(ErrorCode::NotConnected);
+        let code = |e: ApiError| e.code;
+        assert_eq!(
+            t.block_on(message_react(t.engine(), 9, "m1".into(), "👍".into(), true))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(send_channel_message(t.engine(), 9, 1, "hi".into()))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(send_private_message(t.engine(), 9, 2, "hi".into()))
+                .err()
+                .map(code),
+            not_connected
+        );
+        // Changes to a message the profile does not hold are refused before the server is asked.
+        for refused in [
+            t.block_on(edit_message(t.engine(), 9, "m1".into(), "x".into(), None)),
+            t.block_on(delete_message(t.engine(), 9, "m1".into(), None)),
+            t.block_on(message_change_retry(t.engine(), 9, "m1".into())),
+            t.block_on(message_change_discard(t.engine(), 9, "m1".into())),
+            t.block_on(message_show_reported(t.engine(), 9, "m1".into())),
+        ] {
+            assert!(refused.is_err());
+        }
+        let quotes = vec![QuoteRef {
+            name: "Anna".into(),
+            snippet: "hi".into(),
+        }];
+        let keys = t.block_on(quote_keys(
+            t.engine(),
+            9,
+            Conversation::Channel { channel_id: 1 },
+            quotes,
+        ));
+        assert!(keys.is_err());
     }
 }

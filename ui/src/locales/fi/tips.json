@@ -23,7 +23,7 @@
     },
     "talk": {
       "title": "Näin puhut",
-      "body": "Push-to-talk vai puheaktivointi? Valitse kohdassa Asetukset → Puhe ja ääni tai avaa Ääniasetukset… mikrofonin vieressä olevalla pienellä nuolella. Push-to-talk toimii myös hiiren painikkeilla."
+      "body": "Push-to-talk vai puheaktivointi? Valitse kohdassa Asetukset → Mikrofoni tai avaa Ääniasetukset… mikrofonin vieressä olevalla pienellä nuolella. Push-to-talk toimii myös hiiren painikkeilla."
     },
     "panel": {
       "title": "Käyttäjäpaneelisi",

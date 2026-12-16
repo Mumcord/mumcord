@@ -29,7 +29,6 @@ pub struct CloseRequested {
 
 /// Answers `CloseRequested`; `remember` stores the choice as the close behaviour.
 #[tauri::command]
-#[specta::specta]
 pub async fn close_choice(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -37,12 +36,7 @@ pub async fn close_choice(
     remember: bool,
 ) -> ApiResult<()> {
     if remember {
-        let mut settings = engine.settings()?;
-        settings.close_behaviour = match choice {
-            CloseChoice::MinimizeToTray => store::CloseBehaviour::MinimizeToTray,
-            CloseChoice::Quit => store::CloseBehaviour::Quit,
-        };
-        engine.update_settings(settings).await?;
+        remember_close_choice(&engine, choice).await?;
     }
     match choice {
         CloseChoice::MinimizeToTray => window::minimize_to_tray(&app),
@@ -51,17 +45,26 @@ pub async fn close_choice(
     Ok(())
 }
 
+/// Stores the choice so the window closes that way from now on without asking.
+async fn remember_close_choice(engine: &Engine, choice: CloseChoice) -> ApiResult<()> {
+    let mut settings = engine.settings()?;
+    settings.close_behaviour = match choice {
+        CloseChoice::MinimizeToTray => store::CloseBehaviour::MinimizeToTray,
+        CloseChoice::Quit => store::CloseBehaviour::Quit,
+    };
+    engine.update_settings(settings).await?;
+    Ok(())
+}
+
 /// The main window's page holds its start screen; the window can be shown without an empty
 /// frame. Called by the inline script in `ui/index.html`, before the app bundle has loaded.
 #[tauri::command]
-#[specta::specta]
 pub fn app_start_painted(app: AppHandle) {
     window::on_start_painted(&app);
 }
 
 /// Disconnects cleanly and starts Mumcord again, e.g. to apply compatibility mode (FR-1.48).
 #[tauri::command]
-#[specta::specta]
 pub fn app_restart(app: AppHandle) -> ApiResult<()> {
     window::restart(&app);
     Ok(())
@@ -69,14 +72,12 @@ pub fn app_restart(app: AppHandle) -> ApiResult<()> {
 
 /// Whether Mumcord is the registered handler for `mumble://` links.
 #[tauri::command]
-#[specta::specta]
 pub fn link_handler_status(app: AppHandle) -> ApiResult<bool> {
     handler_status(&app)
 }
 
 /// Makes Mumcord the handler for `mumble://` links (FR-1.6).
 #[tauri::command]
-#[specta::specta]
 pub fn link_handler_register(app: AppHandle) -> ApiResult<()> {
     handler_register(&app)
 }
@@ -84,7 +85,6 @@ pub fn link_handler_register(app: AppHandle) -> ApiResult<()> {
 /// Returns a `mumble://` link that arrived before the UI listened (e.g. the one that launched
 /// the app), once. Later links arrive only as `deepLinkOpened`.
 #[tauri::command]
-#[specta::specta]
 pub fn deep_link_take_pending(app: AppHandle) -> ApiResult<Option<DeepLinkOpened>> {
     Ok(deeplink::take_pending(&app))
 }
@@ -92,7 +92,6 @@ pub fn deep_link_take_pending(app: AppHandle) -> ApiResult<Option<DeepLinkOpened
 /// Returns the plugin id of a `mumcord://plugins/<id>` link that arrived before the UI listened
 /// (e.g. the one that launched the app), once. Later links arrive as `plugins://open-details`.
 #[tauri::command]
-#[specta::specta]
 pub fn plugins_take_pending_link(app: AppHandle) -> ApiResult<Option<String>> {
     Ok(deeplink::take_pending_plugin_link(&app))
 }
@@ -150,4 +149,30 @@ fn handler_status(app: &AppHandle) -> ApiResult<bool> {
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 fn handler_register(app: &AppHandle) -> ApiResult<()> {
     crate::desktop_entry::register_handler(app).map_err(|e| link_error(&e))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn a_remembered_close_choice_is_stored() {
+        let t = TestApp::new();
+        t.block_on(remember_close_choice(&t.engine(), CloseChoice::Quit))
+            .expect("quit");
+        assert_eq!(
+            t.engine().settings().expect("settings").close_behaviour,
+            store::CloseBehaviour::Quit
+        );
+        t.block_on(remember_close_choice(
+            &t.engine(),
+            CloseChoice::MinimizeToTray,
+        ))
+        .expect("tray");
+        assert_eq!(
+            t.engine().settings().expect("settings").close_behaviour,
+            store::CloseBehaviour::MinimizeToTray
+        );
+    }
 }

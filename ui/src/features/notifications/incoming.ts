@@ -26,6 +26,7 @@ import {
 import { hasImage, plainPreview } from "./preview";
 import { readMessageAloud } from "../readAloud/readMessage";
 import { senderLabel } from "../chat/serverSender";
+import { hasNotification } from "./events";
 
 export interface IncomingContext {
   t: TFunction<"notifications">;
@@ -83,7 +84,8 @@ function isOnScreen(serverId: number, conversation: Conversation, overlayOpen: b
 
 async function mentionNotifications(): Promise<boolean> {
   try {
-    return (await getApi().settingsGet()).sounds.mentionNotify;
+    // A mention whose choice has no notification notifies like any message (#1115).
+    return hasNotification((await getApi().settingsGet()).events.mention.with);
   } catch (error) {
     console.error("Reading the mention notification setting failed", error);
     return true;
@@ -130,9 +132,9 @@ async function decide(
   // Deleted while the settings or the engine were asked: its text is not shown any more
   // (FR-21.38).
   const gone = () => deletedMeanwhile.get(decidingKey(serverId, message.id)) === true;
-  // A mention notifies like a private message: the setting decides how, the chat does not matter.
-  // The ping (engine, in `notifyMessage`) follows the mention itself; only the highlighting of
-  // the notification follows the "Notify when mentioned" switch.
+  // A mention notifies like a private message, the chat does not matter. The ping (engine, in
+  // `notifyMessage`) follows the sound part of the mention's choice; the highlighted mention
+  // notification its notification part, else the message's choice decides (#1115).
   const mention = isMention(message, serverId);
   const mentioned = mention && (await mentionNotifications());
   if (mentioned && !onScreen && !gone()) markMention(key, message.id);

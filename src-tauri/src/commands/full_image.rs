@@ -26,7 +26,6 @@ pub struct FullImageProgress {
 /// thumbnail's `data-mumcord-full` attribute. Errors: `invalidInput` for anything that is not
 /// a usable PNG, JPEG, GIF or WebP image.
 #[tauri::command]
-#[specta::specta]
 pub async fn full_image_keep(engine: State<'_, Engine>, data_url: String) -> ApiResult<String> {
     let bytes = decode_image_data_url(&data_url)?;
     Ok(engine.full_image_keep(bytes).await?)
@@ -36,7 +35,6 @@ pub async fn full_image_keep(engine: State<'_, Engine>, data_url: String) -> Api
 /// message's sender while they are online (progress as `fullImageProgress`). `null` when it
 /// cannot be had; keep showing the thumbnail then.
 #[tauri::command]
-#[specta::specta]
 pub async fn full_image_fetch(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -57,7 +55,6 @@ pub async fn full_image_fetch(
 /// Cancels a running `full_image_fetch` of the reference, e.g. when the image viewer closes
 /// (FR-2.38); the fetch then resolves with `null`. Does nothing when none runs.
 #[tauri::command]
-#[specta::specta]
 pub fn full_image_cancel(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -65,4 +62,52 @@ pub fn full_image_cancel(
 ) -> ApiResult<()> {
     engine.full_image_cancel(to_engine_server_id(server_id), &reference);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
+
+    /// A 1×1 PNG.
+    const PNG: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+    #[test]
+    fn a_kept_image_is_served_from_the_own_cache() {
+        let t = TestApp::new();
+        let reference = t
+            .block_on(full_image_keep(t.engine(), PNG.into()))
+            .expect("keep");
+        let fetched = t
+            .block_on(full_image_fetch(
+                t.engine(),
+                1,
+                reference.clone(),
+                None,
+                None,
+            ))
+            .expect("fetch");
+        assert!(fetched.is_some_and(|url| url.starts_with("data:image/png;base64,")));
+        full_image_cancel(t.engine(), 1, reference).expect("cancel");
+    }
+
+    #[test]
+    fn an_unknown_image_is_not_found_without_a_connection() {
+        let t = TestApp::new();
+        let fetched = t
+            .block_on(full_image_fetch(
+                t.engine(),
+                1,
+                "nonsense".into(),
+                Some(2),
+                None,
+            ))
+            .expect("fetch");
+        assert_eq!(fetched, None);
+        let refused = t
+            .block_on(full_image_keep(t.engine(), "not a data url".into()))
+            .expect_err("keep");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+    }
 }

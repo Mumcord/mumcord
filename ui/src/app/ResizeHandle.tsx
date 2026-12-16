@@ -1,4 +1,11 @@
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { COLUMN_MIN_REM, widthForDrag, widthForKey, type ResizableColumn } from "./columnWidths";
 import "./resizeHandle.css";
 
@@ -26,6 +33,8 @@ export interface ResizeHandleProps {
   onKey: (key: string) => boolean;
   /** Double-click: back to the default. */
   onReset: () => void;
+  /** Keys for keyboard and screen-reader users, read as the handle's description; not shown. */
+  description?: string;
   /** Extra content inside the handle, e.g. a read-out (hidden from assistive technology). */
   children?: ReactNode;
 }
@@ -52,8 +61,10 @@ export function ResizeHandle({
   onDrag,
   onKey,
   onReset,
+  description,
   children,
 }: ResizeHandleProps) {
+  const descriptionId = useId();
   const drag = useRef<{ from: number; start: number; at: number; alt: boolean } | null>(null);
   const frame = useRef(0);
   const vertical = orientation === "vertical";
@@ -133,6 +144,7 @@ export function ResizeHandle({
       aria-valuemin={aria.min}
       aria-valuemax={aria.max}
       aria-valuetext={aria.text}
+      aria-describedby={description === undefined ? undefined : descriptionId}
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -141,6 +153,11 @@ export function ResizeHandle({
       onKeyDown={onKeyDown}
       onDoubleClick={onReset}
     >
+      {description === undefined ? null : (
+        <span id={descriptionId} className="visually-hidden">
+          {description}
+        </span>
+      )}
       {children}
     </div>
   );

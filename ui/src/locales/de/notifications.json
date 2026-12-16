@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Rauschunterdrückung zu langsam",
     "text": "Auf diesem Computer gerade zu langsam. Bis es wieder geht, läuft „{{standard}}“."
+  },
+  "event": {
+    "someone": "Jemand",
+    "userJoined": "{{name}} hat deinen Kanal betreten",
+    "userLeft": "{{name}} hat deinen Kanal verlassen",
+    "voiceJoin": "Du bist {{channel}} beigetreten",
+    "channelSwitch": "Du bist zu {{channel}} gewechselt",
+    "hangUp": "Du hast die Verbindung getrennt",
+    "partyJoined": "{{name}} ist deiner Watch-Party beigetreten",
+    "partyLeft": "{{name}} hat deine Watch-Party verlassen",
+    "shareStopped": "{{name}} hat die Bildschirmfreigabe beendet",
+    "viewerStarted": "{{name}} schaut jetzt deine Bildschirmfreigabe an",
+    "viewerStopped": "{{name}} schaut deine Bildschirmfreigabe nicht mehr an",
+    "cameraStarted": "{{name}} hat die Kamera eingeschaltet",
+    "cameraStopped": "{{name}} hat die Kamera ausgeschaltet",
+    "ownCameraStarted": "Du hast die Freigabe deiner Kamera gestartet",
+    "ownCameraStopped": "Du hast die Freigabe deiner Kamera beendet",
+    "kicked": "Du wurdest vom Server gekickt",
+    "banned": "Du wurdest vom Server gesperrt"
   }
 }

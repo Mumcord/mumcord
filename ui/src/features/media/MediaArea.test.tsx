@@ -101,6 +101,10 @@ describe("media area handle", () => {
     // 70 % would leave the chat under 13 rem: 900 − 208 − 72 px above the chat = 620 px.
     expect(separator).toHaveAttribute("aria-valuemax", "69");
     expect(separator).toHaveAttribute("aria-valuetext", "50% of the window height");
+    // The keys are read with the handle but not shown (issue #1106).
+    const keys = "↑ ↓ resize · PageUp/PageDown snap · Home/End · Enter resets";
+    expect(separator).toHaveAccessibleDescription(keys);
+    expect(screen.getByText(keys)).toHaveClass("visually-hidden");
     // Auto leaves the frame exactly as before.
     expect(document.querySelector(".media-area")).not.toHaveAttribute("data-sized");
     const order = [...container.querySelectorAll("button, [role=separator]")];
@@ -189,6 +193,108 @@ describe("media area handle", () => {
   it("has no handle when the chat column is too short", () => {
     vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(400);
     show();
+    expect(screen.queryByRole("separator")).toBeNull();
+  });
+});
+
+describe("media area with motion", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("no-preference") }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("animates the way back to Auto and then shows Auto", () => {
+    vi.useFakeTimers();
+    show();
+    fireEvent.keyDown(handle(), { key: "Home" });
+    fireEvent.keyDown(handle(), { key: "Enter" });
+    const area = document.querySelector(".media-area");
+    expect(area).toHaveAttribute("data-animate");
+    expect(area).toHaveAttribute("data-auto-width");
+    act(() => {
+      vi.advanceTimersByTime(120);
+    });
+    expect(area).not.toHaveAttribute("data-sized");
+    expect(handle()).toHaveAttribute("aria-valuenow", "50");
+  });
+
+  it("collapses with an animation before the mini bar takes over", () => {
+    show();
+    fireEvent.keyDown(handle(), { key: "PageDown" });
+    vi.useFakeTimers();
+    fireEvent.pointerDown(handle(), { button: 0, clientY: 672, pointerId: 1 });
+    fireEvent.pointerMove(handle(), { clientY: 672 - 560, pointerId: 1 });
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    fireEvent.pointerUp(handle(), { clientY: 672 - 560, pointerId: 1 });
+    expect(mediaView().mini.share).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(120);
+    });
+    expect(mediaView()).toMatchObject({ cinema: null, mini: { share: true } });
+  });
+});
+
+describe("media area measuring", () => {
+  it("measures again when the window changes size", () => {
+    show();
+    expect(handle()).toHaveAttribute("aria-valuenow", "50");
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (this: Element) {
+      return this.classList.contains("chat") ? 400 : 0;
+    });
+    vi.useFakeTimers();
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+      vi.advanceTimersToNextFrame();
+    });
+    vi.useRealTimers();
+    expect(screen.queryByRole("separator")).toBeNull();
+  });
+
+  it("has no handle in full screen and gets it back when that ends", () => {
+    show();
+    vi.useFakeTimers();
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      value: document.body,
+    });
+    act(() => {
+      document.dispatchEvent(new Event("fullscreenchange"));
+      vi.advanceTimersToNextFrame();
+    });
+    expect(screen.queryByRole("separator")).toBeNull();
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
+    act(() => {
+      document.dispatchEvent(new Event("fullscreenchange"));
+      vi.advanceTimersToNextFrame();
+    });
+    vi.useRealTimers();
+    expect(handle()).toBeInTheDocument();
+  });
+
+  it("measures again when the observed boxes change size", () => {
+    const callbacks: (() => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          callbacks.push(callback);
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    show();
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(400);
+    act(() => {
+      for (const callback of callbacks) callback();
+    });
+    vi.unstubAllGlobals();
     expect(screen.queryByRole("separator")).toBeNull();
   });
 });

@@ -1408,6 +1408,11 @@ impl Engine {
 }
 
 #[cfg(test)]
+mod engine_tests;
+#[cfg(test)]
+pub(crate) mod test_bot;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

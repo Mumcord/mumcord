@@ -62,8 +62,8 @@
       "jam": "⚡ Jam (zema aizkave)",
       "custom": "Pielāgots"
     },
-    "audioEdit": "Rediģēt…",
-    "audioSet": "Iestatīt…",
+    "audioEdit": "Rediģēt",
+    "audioSet": "Iestatīt",
     "cleared": "Vēsture pēdējoreiz notīrīta",
     "never": "Nekad",
     "copyLink": "Kopēt saiti",
@@ -90,7 +90,6 @@
     "musicIncluded": "Iekļauts, kamēr ir ieslēgts zemas aizkaves režīms.",
     "lowLatency": "Zemas aizkaves režīms",
     "lowLatencyHint": "Vismazākās paketes. Vairāk joslas platuma, mazāk noturīgs.",
-    "beta": "Beta",
     "on": "ieslēgts",
     "off": "izslēgts",
     "followsDefault": "Noklusējums ({{value}})",

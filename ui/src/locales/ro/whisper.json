@@ -36,7 +36,7 @@
   "panel": {
     "open": "Șoptește sau strigă",
     "menu": "Ținte pentru șoapte și strigăte",
-    "manage": "Gestionează țintele…",
+    "manage": "Gestionează țintele",
     "none": "Încă nu există ținte",
     "indicatorWhisper": "Șoptești către {{target}}",
     "indicatorShout": "Strigi către {{target}}",

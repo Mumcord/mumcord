@@ -212,7 +212,7 @@
     "addressHint": "Na primer mumble.example.org ali mumble.example.org:64738.",
     "connect": "Dodaj in poveži",
     "pasteLink": "Prilepi povezavo mumble://",
-    "moreOptions": "Več možnosti …",
+    "moreOptions": "Več možnosti",
     "noLinkInClipboard": "V odložišču ni povezave mumble://. Prilepi ali vpiši naslov zgoraj.",
     "pasteManually": "Mumcord ni mogel prebrati odložišča. Klikni polje zgoraj in pritisni Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Uporabi privzeto ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Sprememba identitete znova poveže ta strežnik. Registrirano ime in dovoljenja tukaj pripadajo izbrani identiteti.",
-    "manage": "Upravljaj identitete…",
+    "manage": "Upravljaj identitete",
     "title": "Identiteta za {{server}}",
     "intro": "Izberi, katero identiteto Mumcord uporablja za povezavo sem. »Uporabi privzeto« sledi privzeti identiteti.",
     "save": "Shrani",

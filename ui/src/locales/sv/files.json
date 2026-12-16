@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Fildelning",
-    "new": "Ny",
     "receive": "Ta emot filer från andra Mumcord-användare",
     "receiveHint": "Filer kommer från avsändaren medan hen är online. Blockerade personer kan inte skicka filer till dig.",
     "maxSize": "Maximal filstorlek",
@@ -149,7 +148,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Spara filer i",
-    "change": "Ändra…",
+    "change": "Ändra",
     "relayNote": "Filer går alltid via serverns relä, så ingen ser din IP-adress. Servrar utan relä kan inte dela filer. Inget laddas ner utan ditt klick och din bekräftelse.",
     "encryptionNote": "Filer är end-to-end-krypterade och kontrolleras efter nedladdning."
   }

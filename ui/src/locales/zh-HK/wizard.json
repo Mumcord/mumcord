@@ -38,7 +38,8 @@
     "features": "功能",
     "appearance": "外觀",
     "startup": "啟動和更新",
-    "summary": "一切就緒"
+    "summary": "一切就緒",
+    "helpImprove": "協助改進"
   },
   "welcome": {
     "title": "語音聊天，",
@@ -66,7 +67,7 @@
     "import": "匯入現有身份",
     "name": "預設顯示名稱",
     "nameHint": "用於暫時未認識你的伺服器。你可以為每個伺服器分別更改。",
-    "chooseFile": "選擇檔案…",
+    "chooseFile": "選擇檔案",
     "noFile": "未選擇檔案",
     "chosenFile": "已選擇的檔案：{{file}}",
     "password": "檔案密碼",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "你說話時麥克風便會開啟。無需按住或按下任何按鍵。",
     "pushToTalkDesc": "最適合嘈雜的環境。按鍵由你選擇。",
     "sensitivity": "靈敏度",
-    "changeLater": "你可以稍後在「設定 → 語音與音訊」中更改所有設定。"
+    "changeLater": "你可以稍後在「設定 → 麥克風」中更改所有設定。"
   },
   "style": {
     "title": "你想分享多少？",
@@ -247,7 +248,8 @@
       "features": "選擇額外功能",
       "appearance": "選擇你的外觀",
       "startup": "啟動 Mumcord",
-      "summary": "檢查你的選擇"
+      "summary": "檢查你的選擇",
+      "helpImprove": "協助改進"
     },
     "hints": {
       "welcome": "你好，我是 Aaron！我會帶你完成設定，只需一分鐘。",
@@ -261,7 +263,46 @@
       "features": "只開啟你喜歡的額外功能。每張卡片都會說明誰可以看到。",
       "appearance": "淺色、深色或跟隨系統：在這裏選擇你的外觀。",
       "startup": "選擇你登入電腦時 Mumcord 如何啟動。",
-      "summary": "一切就緒！在這裏檢查你的選擇；按「編輯」可返回任何步驟。"
+      "summary": "一切就緒！在這裏檢查你的選擇；按「編輯」可返回任何步驟。",
+      "helpImprove": "由你決定：向團隊分享幾個簡單的數字，或讓兩者保持關閉。"
     }
+  },
+  "helpImprove": {
+    "title": "協助改進 Mumcord",
+    "subtitle": "Mumcord 是由一個小團隊開發的。你的應用程式傳來的幾個簡單數字，能讓我們知道該繼續支援哪些系統，以及語音或連線哪裡出了問題。選擇權在你：兩者預設都是關閉的，開啟後才會傳送。",
+    "canShare": "你可以分享什麼",
+    "installWhen": "安裝或更新 Mumcord 時傳送一次。",
+    "installItems": {
+      "version": "Mumcord 版本",
+      "system": "作業系統與處理器類型",
+      "kind": "全新安裝，或是從哪個版本更新"
+    },
+    "installKept": "保存 1 年",
+    "noId": "沒有每次安裝專屬的 ID",
+    "installWhy": "讓我們知道該支援哪些版本與系統。",
+    "metricsWhen": "Mumcord 運行期間不定時傳送。",
+    "metricsItems": {
+      "system": "系統：版本、作業系統版本或發行版、處理器、記憶體、顯示卡",
+      "voice": "語音延遲、封包遺失與抖動緩衝區，皆為數字",
+      "connections": "連線：時間長度、重新連線次數、錯誤代碼、伺服器的 mumpeer 與 mumbot 版本",
+      "shares": "螢幕分享與鏡頭：編解碼器、解像度、幀率、編碼器、捨棄的幀"
+    },
+    "metricsKept": "保存 3 個月",
+    "hardware": "處理器與顯示卡型號、四捨五入後的記憶體",
+    "metricsWhy": "協助我們找出並修正音訊和連線問題。",
+    "neverSent": "絕不傳送",
+    "never": {
+      "names": "你或其他任何人的名字",
+      "servers": "伺服器地址",
+      "chat": "聊天訊息",
+      "media": "音訊、圖片或影片",
+      "certificates": "憑證雜湊值（你的身份）",
+      "plugins": "任何與插件有關的內容"
+    },
+    "goodToKnow": "注意事項",
+    "noSlowdown": "傳送數據絕不會拖慢 Mumcord。如果無法連上我們的服務，數據會直接捨棄。",
+    "changeLater": "你可以隨時在「設定 → 私隱與連線」中變更。",
+    "turnOn": "開啟並繼續",
+    "continueWithout": "不開啟，繼續"
   }
 }

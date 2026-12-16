@@ -72,6 +72,13 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
       .catch(failed("Switching a Mumble plugin permission failed"));
   };
 
+  const setSandbox = (id: string, on: boolean) => {
+    setError(null);
+    getApi()
+      .mumblePluginsSetSandbox(id, on)
+      .catch(failed("Switching a Mumble plugin sandbox failed"));
+  };
+
   /** Like `setPermission`, but "Audio access" asks first the first time (FR-19.51e). */
   const askPermission = (
     plugin: MumblePlugin,
@@ -161,6 +168,9 @@ export function MumblePluginsGroup({ allowed, onAllowedChange }: MumblePluginsGr
                 }}
                 onSetPermission={(permission, on) => {
                   askPermission(plugin, permission, on);
+                }}
+                onSetSandbox={(on) => {
+                  setSandbox(plugin.id, on);
                 }}
                 onReview={() => {
                   offer(getApi().mumblePluginsApproveChanged(plugin.id));

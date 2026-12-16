@@ -214,3 +214,427 @@ pub trait PluginIo: Send + Sync + Debug {
         Err(RelaySendError::Unavailable)
     }
 }
+
+/// A [`PluginIo`] for tests: answers every call with success and records its name.
+#[cfg(test)]
+pub(crate) mod recording {
+    use std::sync::{Mutex, PoisonError};
+
+    use super::*;
+    use crate::api::host_calls::reply_channel;
+
+    #[derive(Debug, Default)]
+    pub(crate) struct RecordingIo {
+        calls: Mutex<Vec<String>>,
+    }
+
+    impl RecordingIo {
+        fn note(&self, call: impl Into<String>) {
+            self.calls
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(call.into());
+        }
+
+        /// The calls so far, oldest first; empties the record.
+        pub(crate) fn take(&self) -> Vec<String> {
+            std::mem::take(&mut *self.calls.lock().unwrap_or_else(PoisonError::into_inner))
+        }
+    }
+
+    impl PluginIo for RecordingIo {
+        fn set_tree(
+            &self,
+            _plugin: &str,
+            _slot: Slot,
+            nodes: Vec<Node>,
+            _server: Option<ServerId>,
+        ) -> Result<(), Error> {
+            self.note(format!("set_tree {}", nodes.len()));
+            Ok(())
+        }
+        fn clear(&self, _plugin: &str, _slot: Slot) {
+            self.note("clear");
+        }
+        fn open_dialog(
+            &self,
+            _plugin: &str,
+            title: String,
+            subtitle: Option<String>,
+        ) -> Result<(), Error> {
+            self.note(format!("open_dialog {title} {subtitle:?}"));
+            Ok(())
+        }
+        fn close_dialog(&self, _plugin: &str) {
+            self.note("close_dialog");
+        }
+        fn set_user_menu_entry(&self, _plugin: &str, label: Option<String>) -> Result<(), Error> {
+            self.note(format!("set_user_menu_entry {label:?}"));
+            Ok(())
+        }
+        fn set_user_menu_entry_for(
+            &self,
+            _plugin: &str,
+            label: String,
+            _filter: UserMenuFilter,
+        ) -> Result<(), Error> {
+            self.note(format!("set_user_menu_entry_for {label}"));
+            Ok(())
+        }
+        fn open_panel_popover(&self, _plugin: &str) -> Result<(), Error> {
+            self.note("open_panel_popover");
+            Ok(())
+        }
+        fn close_panel_popover(&self, _plugin: &str) {
+            self.note("close_panel_popover");
+        }
+        fn open_permissions(&self, _plugin: &str) -> Result<(), Error> {
+            self.note("open_permissions");
+            Ok(())
+        }
+        fn app_menu_set_state(
+            &self,
+            _plugin: &str,
+            item: &str,
+            enabled: bool,
+            reason: Option<String>,
+        ) -> Result<(), Error> {
+            self.note(format!("app_menu_set_state {item} {enabled} {reason:?}"));
+            Ok(())
+        }
+        fn peer_send(
+            &self,
+            _plugin: &str,
+            _to: Target,
+            kind: u8,
+            payload: Vec<u8>,
+        ) -> Result<(), Error> {
+            self.note(format!("peer_send {kind} {}", payload.len()));
+            Ok(())
+        }
+        fn start_game_burst(&self, _plugin: &str) -> Result<(), Error> {
+            self.note("start_game_burst");
+            Ok(())
+        }
+        fn presence(&self, _plugin: &str) -> Result<Vec<Peer>, Error> {
+            self.note("presence");
+            Ok(vec![Peer {
+                session: 1,
+                name: "Ada".into(),
+                key: None,
+            }])
+        }
+        fn bot(&self, _plugin: &str, session: u32) -> Result<Option<BotInfo>, Error> {
+            self.note(format!("bot {session}"));
+            Ok(None)
+        }
+        fn chat_send(
+            &self,
+            _plugin: &str,
+            text: String,
+            _server: Option<ServerId>,
+        ) -> Result<(), Error> {
+            self.note(format!("chat_send {text}"));
+            Ok(())
+        }
+        fn line_hash(&self, _plugin: &str, text: &str) -> u32 {
+            u32::try_from(text.len()).unwrap_or(u32::MAX)
+        }
+        fn supersede(
+            &self,
+            _plugin: &str,
+            card_id: String,
+            sender: u32,
+            hash: u32,
+            _server: Option<ServerId>,
+        ) -> Result<(), Error> {
+            self.note(format!("supersede {card_id} {sender} {hash}"));
+            Ok(())
+        }
+        fn replace_message(
+            &self,
+            _plugin: &str,
+            token: u64,
+            card: Option<String>,
+        ) -> Result<(), Error> {
+            self.note(format!("replace_message {token} {card:?}"));
+            Ok(())
+        }
+        fn webview_show(
+            &self,
+            _plugin: &str,
+            place: WebviewPlace,
+            entry: String,
+        ) -> Result<(), Error> {
+            self.note(format!("webview_show {place:?} {entry}"));
+            Ok(())
+        }
+        fn webview_hide(&self, _plugin: &str) {
+            self.note("webview_hide");
+        }
+        fn webview_post(&self, _plugin: &str, message: String) -> Result<(), Error> {
+            self.note(format!("webview_post {message}"));
+            Ok(())
+        }
+        fn webview_set_size_hint(
+            &self,
+            _plugin: &str,
+            min_width: u32,
+            min_height: u32,
+        ) -> Result<(), Error> {
+            self.note(format!("webview_set_size_hint {min_width} {min_height}"));
+            Ok(())
+        }
+        fn webview_set_status(&self, _plugin: &str, text: String) -> Result<(), Error> {
+            self.note(format!("webview_set_status {text}"));
+            Ok(())
+        }
+        fn stage_start(
+            &self,
+            _plugin: &str,
+            title: String,
+            _content: StageContent,
+        ) -> Result<String, Error> {
+            self.note(format!("stage_start {title}"));
+            Ok("act-1".into())
+        }
+        fn stage_join(&self, _plugin: &str, activity: &str) -> Result<(), Error> {
+            self.note(format!("stage_join {activity}"));
+            Ok(())
+        }
+        fn stage_leave(&self, _plugin: &str) {
+            self.note("stage_leave");
+        }
+        fn stage_end(&self, _plugin: &str) {
+            self.note("stage_end");
+        }
+        fn stage_set_tree(&self, _plugin: &str, nodes: Vec<Node>) -> Result<(), Error> {
+            self.note(format!("stage_set_tree {}", nodes.len()));
+            Ok(())
+        }
+        fn files_save(
+            &self,
+            _plugin: &str,
+            name: String,
+            data: Vec<u8>,
+        ) -> Result<Waiter<bool>, Error> {
+            self.note(format!("files_save {name} {}", data.len()));
+            let (reply, waiter) = reply_channel();
+            reply.send(true);
+            Ok(waiter)
+        }
+        fn files_import_picture(
+            &self,
+            _plugin: &str,
+        ) -> Result<Waiter<Result<Option<Picture>, Error>>, Error> {
+            self.note("files_import_picture");
+            let (reply, waiter) = reply_channel();
+            reply.send(Ok(Some(Picture {
+                name: "a.png".into(),
+                data: vec![1, 2, 3],
+            })));
+            Ok(waiter)
+        }
+        fn chat_post_image(
+            &self,
+            _plugin: &str,
+            png: Vec<u8>,
+            _alt: String,
+            _server: Option<ServerId>,
+        ) -> Result<Waiter<Result<PostOutcome, Error>>, Error> {
+            self.note(format!("chat_post_image {}", png.len()));
+            let (reply, waiter) = reply_channel();
+            reply.send(Ok(PostOutcome::FileOffer));
+            Ok(waiter)
+        }
+        fn relay_status(&self, _plugin: &str) -> RelayStatus {
+            RelayStatus::Available
+        }
+        fn relay_send(
+            &self,
+            _plugin: &str,
+            target: crate::messaging::Target,
+            data: Vec<u8>,
+            fallback: bool,
+            permitted: bool,
+        ) -> Result<(), RelaySendError> {
+            self.note(format!(
+                "relay_send {target:?} {} {fallback} {permitted}",
+                data.len()
+            ));
+            Ok(())
+        }
+    }
+
+    /// A plugin `id` holding `granted`, wired to a [`RecordingIo`]; the receiver gets what it
+    /// asks the app to do.
+    pub(crate) fn fixture(
+        id: &str,
+        granted: &[&str],
+    ) -> (
+        crate::runtime::PluginState,
+        std::sync::Arc<RecordingIo>,
+        tokio::sync::mpsc::UnboundedReceiver<crate::host::HostEvent>,
+    ) {
+        let io = std::sync::Arc::new(RecordingIo::default());
+        let ctx = crate::runtime::HostContext {
+            io: Some(io.clone()),
+            ..Default::default()
+        };
+        ctx.grants.set(id, granted.iter().copied());
+        let (state, events) = crate::runtime::PluginState::for_test(id, std::sync::Arc::new(ctx));
+        (state, io, events)
+    }
+
+    /// An io that only knows the required calls: every optional one keeps its default.
+    #[derive(Debug, Default)]
+    pub(crate) struct BareIo;
+
+    impl PluginIo for BareIo {
+        fn set_tree(
+            &self,
+            _: &str,
+            _: Slot,
+            _: Vec<Node>,
+            _: Option<ServerId>,
+        ) -> Result<(), Error> {
+            Ok(())
+        }
+        fn clear(&self, _: &str, _: Slot) {}
+        fn open_dialog(&self, _: &str, _: String, _: Option<String>) -> Result<(), Error> {
+            Ok(())
+        }
+        fn close_dialog(&self, _: &str) {}
+        fn set_user_menu_entry(&self, _: &str, _: Option<String>) -> Result<(), Error> {
+            Ok(())
+        }
+        fn set_user_menu_entry_for(
+            &self,
+            _: &str,
+            _: String,
+            _: UserMenuFilter,
+        ) -> Result<(), Error> {
+            Ok(())
+        }
+        fn open_panel_popover(&self, _: &str) -> Result<(), Error> {
+            Ok(())
+        }
+        fn close_panel_popover(&self, _: &str) {}
+        fn open_permissions(&self, _: &str) -> Result<(), Error> {
+            Ok(())
+        }
+        fn app_menu_set_state(
+            &self,
+            _: &str,
+            _: &str,
+            _: bool,
+            _: Option<String>,
+        ) -> Result<(), Error> {
+            Ok(())
+        }
+        fn peer_send(&self, _: &str, _: Target, _: u8, _: Vec<u8>) -> Result<(), Error> {
+            Ok(())
+        }
+        fn start_game_burst(&self, _: &str) -> Result<(), Error> {
+            Ok(())
+        }
+        fn presence(&self, _: &str) -> Result<Vec<Peer>, Error> {
+            Ok(vec![])
+        }
+        fn bot(&self, _: &str, _: u32) -> Result<Option<BotInfo>, Error> {
+            Ok(None)
+        }
+        fn chat_send(&self, _: &str, _: String, _: Option<ServerId>) -> Result<(), Error> {
+            Ok(())
+        }
+        fn line_hash(&self, _: &str, _: &str) -> u32 {
+            0
+        }
+        fn supersede(
+            &self,
+            _: &str,
+            _: String,
+            _: u32,
+            _: u32,
+            _: Option<ServerId>,
+        ) -> Result<(), Error> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_host_without_the_optional_calls_refuses_or_ignores_them() {
+        let io = BareIo;
+        let node = Node {
+            component: crate::runtime::wit::ui::Component::Divider,
+            animation: None,
+            children: vec![],
+        };
+        let filter = UserMenuFilter {
+            bot_name: None,
+            bot_module: None,
+            sessions: vec![],
+        };
+        assert_eq!(io.set_tree("p", Slot::Panel, vec![node], None), Ok(()));
+        io.clear("p", Slot::Panel);
+        assert_eq!(io.open_dialog("p", "T".into(), None), Ok(()));
+        io.close_dialog("p");
+        assert_eq!(io.set_user_menu_entry("p", None), Ok(()));
+        assert_eq!(io.set_user_menu_entry_for("p", "L".into(), filter), Ok(()));
+        assert_eq!(io.open_panel_popover("p"), Ok(()));
+        io.close_panel_popover("p");
+        assert_eq!(io.open_permissions("p"), Ok(()));
+        assert_eq!(io.app_menu_set_state("p", "i", true, None), Ok(()));
+        assert_eq!(io.peer_send("p", Target::Channel, 1, vec![]), Ok(()));
+        assert_eq!(io.start_game_burst("p"), Ok(()));
+        assert!(io.presence("p").expect("presence").is_empty());
+        assert!(io.bot("p", 1).expect("bot").is_none());
+        assert_eq!(io.chat_send("p", "t".into(), None), Ok(()));
+        assert_eq!(io.line_hash("p", "t"), 0);
+        assert_eq!(io.supersede("p", "c".into(), 1, 2, None), Ok(()));
+        assert_eq!(io.replace_message("p", 1, None), Err(Error::NotPermitted));
+        assert_eq!(
+            io.webview_show("p", WebviewPlace::Dialog, "a.html".into()),
+            Err(Error::NotPermitted)
+        );
+        io.webview_hide("p");
+        assert_eq!(io.webview_post("p", "m".into()), Err(Error::NotPermitted));
+        assert_eq!(
+            io.webview_set_size_hint("p", 1, 2),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(
+            io.webview_set_status("p", "s".into()),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(
+            io.stage_web_show("p", "a.html".into()),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(
+            io.stage_start("p", "t".into(), StageContent::Web("a.html".into())),
+            Err(Error::NotPermitted)
+        );
+        assert_eq!(io.stage_join("p", "a"), Err(Error::NotPermitted));
+        io.stage_leave("p");
+        io.stage_end("p");
+        assert_eq!(io.stage_set_tree("p", vec![]), Err(Error::NotPermitted));
+        assert!(matches!(
+            io.files_save("p", "a".into(), vec![]),
+            Err(Error::NotPermitted)
+        ));
+        assert!(matches!(
+            io.files_import_picture("p"),
+            Err(Error::NotPermitted)
+        ));
+        assert!(matches!(
+            io.chat_post_image("p", vec![], String::new(), None),
+            Err(Error::NotPermitted)
+        ));
+        assert_eq!(io.relay_status("p"), RelayStatus::NoRelay);
+        assert_eq!(
+            io.relay_send("p", crate::messaging::Target::Channel, vec![], false, true),
+            Err(RelaySendError::Unavailable)
+        );
+    }
+}

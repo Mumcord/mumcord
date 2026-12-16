@@ -131,5 +131,14 @@
       "restart": "Újraindítás",
       "later": "Később"
     }
+  },
+  "helpImprove": {
+    "title": "Segítesz jobbá tenni a Mumcordot?",
+    "description": "Újdonság ebben a verzióban: megoszthatsz néhány egyszerű számot a Mumcord csapatával. Ezek megmutatják, mely verziókat és rendszereket kell támogatnunk, és segítenek megtalálni a hang- és kapcsolódási hibákat. Mindkettő ki van kapcsolva, amíg be nem kapcsolod.",
+    "askOnce": "Ezt csak egyszer kérdezzük. Bármikor megváltoztathatod a Beállítások → Adatvédelem és kapcsolatok menüpontban.",
+    "turnBothOn": "Mindkettő bekapcsolása",
+    "keepOff": "Maradjanak kikapcsolva",
+    "save": "Választás mentése",
+    "failed": "Ez nem sikerült. Próbáld újra."
   }
 }

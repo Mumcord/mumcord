@@ -4,6 +4,7 @@ import { useServerState } from "../channels";
 import { profileKind, useChannelAudioProfile } from "../channelaudio";
 import { FollowToggle } from "../follow";
 import { ListenToggle } from "../listen";
+import { useHeaderNarrow } from "../chat/useHeaderNarrow";
 import { ServerMenu } from "../servers/ServerMenu";
 import { useChannelActions } from "./channelActions";
 import { channelPath, shortDescription } from "./channelModel";
@@ -12,6 +13,12 @@ import "./channel-header.css";
 
 /** How long "Link copied" stays in the header. */
 const STATUS_MS = 3000;
+
+/**
+ * Below this chat header width "Listen in" shows only its ear (issue #1098): the channel name
+ * truncates first and keeps about 9rem next to the longest label (German "Mithörend").
+ */
+const COMPACT_LISTEN_REM = 32;
 
 /**
  * Left part of a channel's chat header (issue #170): the follow eye, the channel name as a menu
@@ -48,6 +55,8 @@ export function ChannelHeader({ channelId }: { channelId: number }) {
     onStatus: setStatus,
   });
 
+  const { ref: headerRef, narrow: compact } = useHeaderNarrow(COMPACT_LISTEN_REM);
+
   const channel = server.channels.get(channelId);
   const name = channel?.name ?? "";
   const path = channelPath(server.channels, channelId);
@@ -71,7 +80,7 @@ export function ChannelHeader({ channelId }: { channelId: number }) {
   };
 
   return (
-    <div className="channel-header">
+    <div ref={headerRef} className="channel-header">
       <FollowToggle control={actions.follow} />
       <h2 className="chat-header__title channel-header__title">
         <button
@@ -94,7 +103,7 @@ export function ChannelHeader({ channelId }: { channelId: number }) {
           <ChevronIcon />
         </button>
       </h2>
-      <ListenToggle control={actions.listen} />
+      <ListenToggle control={actions.listen} compact={compact} />
       {(path.length > 1 || description !== "") && (
         <p className="channel-header__subtitle">
           {path.length > 1 && <span>{path.join(" › ")}</span>}

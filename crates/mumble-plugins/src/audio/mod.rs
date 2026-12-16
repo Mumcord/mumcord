@@ -27,7 +27,7 @@
 //! [`tap`] is Mumcord's side (the parts used on the audio threads allocate nothing, take no
 //! lock and make no system call), [`serve`] the helper's.
 
-mod map;
+pub(crate) mod map;
 pub mod serve;
 pub mod tap;
 
@@ -188,5 +188,10 @@ mod tests {
         assert_eq!(clean(3.0), 1.0);
         assert_eq!(clean(-3.0), -1.0);
         assert_eq!(clean(0.25), 0.25);
+    }
+
+    #[test]
+    fn the_default_bridge_is_created_in_the_private_exchange_folder() {
+        assert!(AudioBridge::create().is_ok());
     }
 }

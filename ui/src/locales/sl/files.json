@@ -143,7 +143,6 @@
   },
   "settings": {
     "title": "Deljenje datotek",
-    "new": "Novo",
     "receive": "Prejemaj datoteke od drugih uporabnikov Mumcorda",
     "receiveHint": "Datoteke prihajajo od pošiljatelja, dokler je ta povezan. Blokirane osebe ti ne morejo pošiljati datotek.",
     "maxSize": "Največja velikost datoteke",
@@ -153,7 +152,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Shrani datoteke v",
-    "change": "Spremeni…",
+    "change": "Spremeni",
     "relayNote": "Datoteke vedno potujejo prek releja strežnika, zato nihče ne vidi tvojega naslova IP. Strežniki brez releja ne morejo deliti datotek. Nič se ne prenese brez tvojega klika in potrditve.",
     "encryptionNote": "Datoteke so šifrirane od konca do konca in se po prenosu preverijo."
   }

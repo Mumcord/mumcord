@@ -28,7 +28,7 @@ describe("AccessibilityCard", () => {
     ).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Open Read aloud settings" }));
     expect(jumpTo).toHaveBeenCalledWith({
-      section: "chatNotifications",
+      section: "chat",
       group: "readAloud.title",
       control: "readAloud.switch",
     });

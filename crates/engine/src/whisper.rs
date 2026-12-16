@@ -612,4 +612,105 @@ mod tests {
         assert!(marks.expire(t0 + MARK_TIMEOUT / 2).is_empty());
         assert_eq!(marks.expire(t0 + MARK_TIMEOUT), vec![4]);
     }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_whisper_follows_its_people_until_the_last_one_leaves() {
+        use mumble_client_protocol::framing::MessageType;
+
+        use crate::chat::test_support::connect;
+        use crate::test_server::Welcome;
+
+        let mut c = connect(
+            Welcome::default()
+                .channel(1, 0, "Lobby")
+                .user(2, "Alex", 1, Some("aa11"))
+                .user(3, "Bea", 1, None),
+            "Me",
+        )
+        .await;
+        let sid = c.server_id;
+        c.engine.join_channel(sid, 1).expect("join");
+        c.event(|e| matches!(e, EngineEvent::VoiceServerChanged(Some(_))).then_some(()))
+            .await;
+        assert_eq!(c.engine.voice_server(), Some(sid));
+        let people = WhisperReceivers::People {
+            names: vec!["alex".into(), "BEA".into()],
+        };
+        c.engine.whisper_start(&people).expect("whisper");
+        let target: proto::VoiceTarget = c.server.expect(MessageType::VoiceTarget);
+        let id = target.id;
+        let mut sessions = target.targets[0].session.clone();
+        sessions.sort_unstable();
+        assert_eq!(sessions, vec![2, 3]);
+
+        // Someone leaves: the target is defined anew without them.
+        let leave = |session| proto::UserRemove {
+            session,
+            ..Default::default()
+        };
+        c.server.send(MessageType::UserRemove, &leave(2));
+        let rest: proto::VoiceTarget = c.server.expect(MessageType::VoiceTarget);
+        assert_eq!((rest.id, rest.targets[0].session.clone()), (id, vec![3]));
+        // The last one leaves: the whisper ends.
+        c.server.send(MessageType::UserRemove, &leave(3));
+        c.event(|e| matches!(e, EngineEvent::WhisperEnded).then_some(()))
+            .await;
+        let empty: proto::VoiceTarget = c.server.expect(MessageType::VoiceTarget);
+        assert!(empty.targets[0].session.is_empty());
+
+        // Only the voice server takes a whisper.
+        let lobby = WhisperTo::Channel {
+            channel_id: 1,
+            children: true,
+            links: false,
+            group: None,
+        };
+        assert_eq!(
+            c.engine.whisper_start_to(sid + 1000, &lobby),
+            Err(WhisperDenied::NoVoiceServer)
+        );
+        let path = WhisperReceivers::Channel {
+            path: vec!["Nowhere".into()],
+            children: false,
+            links: false,
+            group: None,
+        };
+        assert_eq!(
+            c.engine.whisper_start(&path),
+            Err(WhisperDenied::ChannelNotFound)
+        );
+        c.engine.whisper_start_to(sid, &lobby).expect("shout");
+        let shout: proto::VoiceTarget = c.server.expect(MessageType::VoiceTarget);
+        assert_eq!(shout.targets[0].channel_id, Some(1));
+        c.engine.whisper_stop();
+
+        // A shout going on when the connection ends ends with it.
+        c.engine.whisper_start_to(sid, &lobby).expect("shout");
+        c.engine.disconnect(sid);
+        c.event(|e| matches!(e, EngineEvent::WhisperEnded).then_some(()))
+            .await;
+        assert_eq!(
+            c.engine.whisper_start(&people),
+            Err(WhisperDenied::NoVoiceServer)
+        );
+    }
+
+    #[test]
+    fn every_refusal_reads_as_a_reason() {
+        let all = [
+            WhisperDenied::NoVoiceServer,
+            WhisperDenied::Muted,
+            WhisperDenied::ServerMuted,
+            WhisperDenied::NobodyHere,
+            WhisperDenied::AmbiguousName,
+            WhisperDenied::ChannelNotFound,
+            WhisperDenied::NoPermission {
+                channel: "Lobby".into(),
+            },
+        ];
+        let texts: std::collections::HashSet<String> =
+            all.iter().map(ToString::to_string).collect();
+        assert_eq!(texts.len(), all.len(), "each reason reads differently");
+        assert_eq!(WhisperDenied::Muted.to_string(), "muted");
+    }
 }

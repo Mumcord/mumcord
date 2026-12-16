@@ -200,7 +200,6 @@ impl From<ChannelView> for ChannelInfo {
 
 /// Enters the channel's voice; fails with `permissionDenied` if not permitted.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_join(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -212,7 +211,6 @@ pub fn channel_join(
 /// Stops voice on the voice server but keeps every connection: the server turns read-only
 /// (self-deafened) and no server has voice until the next explicit join.
 #[tauri::command]
-#[specta::specta]
 pub fn voice_leave(engine: State<'_, Engine>) -> ApiResult<()> {
     engine.leave_voice();
     Ok(())
@@ -221,7 +219,6 @@ pub fn voice_leave(engine: State<'_, Engine>) -> ApiResult<()> {
 /// Retries a refused join with a channel password, which is stored for the server; the
 /// outcome arrives as `channelPasswordPrompt` (FR-2.78).
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_join_with_password(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -236,7 +233,6 @@ pub async fn channel_join_with_password(
 /// The stored channel passwords of a server, in order, with the channels they were entered
 /// for; the passwords themselves are never handed out.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_passwords(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -251,7 +247,6 @@ pub async fn channel_passwords(
 
 /// Names a stored channel password by its position; an empty label goes back to the default.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_password_rename(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -265,7 +260,6 @@ pub async fn channel_password_rename(
 
 /// Removes stored channel passwords by their position in the list.
 #[tauri::command]
-#[specta::specta]
 pub async fn channel_passwords_remove(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -279,7 +273,6 @@ pub async fn channel_passwords_remove(
 /// Whether an access token is already stored for the server (issue #870); the stored tokens
 /// themselves are never handed out.
 #[tauri::command]
-#[specta::specta]
 pub async fn access_token_known(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -293,7 +286,6 @@ pub async fn access_token_known(
 /// Adds an access token to the server, with an optional local-only label; a connected server
 /// gets it at once (issue #870).
 #[tauri::command]
-#[specta::specta]
 pub async fn access_token_add(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -308,11 +300,202 @@ pub async fn access_token_add(
 /// Fetches a description the server announced only by its hash (FR-1.48b). The text arrives
 /// as `ChannelUpserted`; repeated calls for the same description send nothing.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_description_request(
     engine: State<'_, Engine>,
     server_id: ServerId,
     channel_id: ChannelId,
 ) -> ApiResult<()> {
     Ok(engine.channel_description_request(to_engine_server_id(server_id), channel_id)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::servers::{PasswordUpdate, ServerInput, server_add};
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::{TestApp, random_password};
+
+    #[test]
+    fn access_tokens_are_kept_per_saved_server() {
+        let t = TestApp::new();
+        let server = t
+            .block_on(server_add(
+                t.engine(),
+                ServerInput {
+                    label: "Home".into(),
+                    address: "voice.example.org".into(),
+                    port: 64738,
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                },
+            ))
+            .expect("add server");
+        let id = server.id;
+        assert!(
+            !t.block_on(access_token_known(t.engine(), id, "raid".into()))
+                .expect("known")
+        );
+        t.block_on(access_token_add(t.engine(), id, "raid\n".into(), None))
+            .expect("add");
+        t.block_on(access_token_add(
+            t.engine(),
+            id,
+            "guild".into(),
+            Some("Guild".into()),
+        ))
+        .expect("add");
+        assert!(
+            t.block_on(access_token_known(t.engine(), id, "raid".into()))
+                .expect("known")
+        );
+        let empty = t.block_on(access_token_add(t.engine(), id, "  ".into(), None));
+        assert_eq!(empty.err().map(|e| e.code), Some(ErrorCode::InvalidInput));
+
+        let saved = t.block_on(channel_passwords(t.engine(), id)).expect("list");
+        let labels: Vec<Option<String>> = saved.iter().map(|p| p.label.clone()).collect();
+        assert_eq!(labels, [None, Some("Guild".into())]);
+        assert!(saved.iter().all(|p| p.channels.is_empty()));
+
+        t.block_on(channel_password_rename(t.engine(), id, 0, "Raid".into()))
+            .expect("rename");
+        t.block_on(channel_passwords_remove(t.engine(), id, vec![1]))
+            .expect("remove");
+        let saved = t.block_on(channel_passwords(t.engine(), id)).expect("list");
+        assert_eq!(saved.len(), 1);
+        assert_eq!(saved[0].label.as_deref(), Some("Raid"));
+    }
+
+    #[test]
+    fn joining_needs_a_connection() {
+        let t = TestApp::new();
+        let not_connected = Some(ErrorCode::NotConnected);
+        assert_eq!(
+            channel_join(t.engine(), 9, 1).err().map(|e| e.code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(channel_join_with_password(
+                t.engine(),
+                9,
+                1,
+                random_password()
+            ))
+            .err()
+            .map(|e| e.code),
+            not_connected
+        );
+        assert_eq!(
+            channel_description_request(t.engine(), 9, 1)
+                .err()
+                .map(|e| e.code),
+            not_connected
+        );
+        // Leaving voice without being in a channel is harmless.
+        assert_eq!(voice_leave(t.engine()), Ok(()));
+    }
+
+    #[test]
+    fn password_views_and_steps_reach_the_ui() {
+        assert_eq!(
+            ChannelPasswordStep::from(ChannelPasswordState::Required),
+            ChannelPasswordStep::Required
+        );
+        assert_eq!(
+            ChannelPasswordStep::from(ChannelPasswordState::Wrong),
+            ChannelPasswordStep::Wrong
+        );
+        assert_eq!(
+            ChannelPasswordStep::from(ChannelPasswordState::Ended),
+            ChannelPasswordStep::Ended
+        );
+        let saved = SavedChannelPassword::from(ChannelPasswordView {
+            label: Some("Raid".into()),
+            channels: vec![mumcord_engine::ChannelPasswordChannel {
+                channel_id: 4,
+                path: vec!["Games".into(), "Raid".into()],
+                found: Some(true),
+            }],
+            last_used_at: Some(0),
+        });
+        assert_eq!(
+            saved,
+            SavedChannelPassword {
+                label: Some("Raid".into()),
+                channels: vec![SavedPasswordChannel {
+                    channel_id: 4,
+                    path: vec!["Games".into(), "Raid".into()],
+                    found: Some(true),
+                }],
+                last_used_at: Some(rfc3339(0)),
+            }
+        );
+    }
+
+    #[test]
+    fn a_channel_view_keeps_every_right() {
+        let permissions = mumcord_engine::ChannelPermissions {
+            enter: true,
+            text_message: false,
+            listen: true,
+            register_self: false,
+            speak: true,
+            whisper: false,
+            write: true,
+            move_users: false,
+            ban: true,
+            kick: false,
+            mute_deafen: true,
+            make_channel: false,
+            make_temp_channel: true,
+            link_channel: false,
+            register: true,
+            reset_user_content: false,
+        };
+        let info = ChannelInfo::from(ChannelView {
+            id: 3,
+            parent_id: Some(0),
+            name: "Raid".into(),
+            position: -1,
+            permissions,
+            description: None,
+            has_description: true,
+            max_users: Some(5),
+            temporary: true,
+            links: vec![1, 2],
+            enter_restricted: true,
+        });
+        assert_eq!(
+            info,
+            ChannelInfo {
+                id: 3,
+                parent_id: Some(0),
+                name: "Raid".into(),
+                position: -1,
+                permissions: ChannelPermissions {
+                    enter: true,
+                    text_message: false,
+                    listen: true,
+                    register_self: false,
+                    speak: true,
+                    whisper: false,
+                    write: true,
+                    move_users: false,
+                    ban: true,
+                    kick: false,
+                    mute_deafen: true,
+                    make_channel: false,
+                    make_temp_channel: true,
+                    link_channel: false,
+                    register: true,
+                    reset_user_content: false,
+                },
+                description: None,
+                has_description: true,
+                max_users: Some(5),
+                temporary: true,
+                links: vec![1, 2],
+                enter_restricted: true,
+            }
+        );
+    }
 }

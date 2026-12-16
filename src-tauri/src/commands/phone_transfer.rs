@@ -221,7 +221,6 @@ fn qr_codes(parts: &[String]) -> ApiResult<Vec<PhoneTransferQr>> {
 /// the dialog gets new codes after a change of the selection or after the expiry. Saved server
 /// passwords and channel access tokens are never part of it (FR-5.66).
 #[tauri::command]
-#[specta::specta]
 pub async fn phone_transfer_start(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -229,6 +228,18 @@ pub async fn phone_transfer_start(
     identity_ids: Vec<u32>,
     include_servers: bool,
 ) -> ApiResult<PhoneTransfer> {
+    let (view, ticket) = start(&engine, &state, identity_ids, include_servers).await?;
+    tauri::async_runtime::spawn(drop_when_expired(app, ticket));
+    Ok(view)
+}
+
+/// Builds the transfer and puts it on show; returns it with its ticket.
+async fn start(
+    engine: &Engine,
+    state: &PhoneTransferState,
+    identity_ids: Vec<u32>,
+    include_servers: bool,
+) -> ApiResult<(PhoneTransfer, u64)> {
     let ticket = state.begin();
     let ids = identity_ids
         .into_iter()
@@ -237,8 +248,7 @@ pub async fn phone_transfer_start(
     let payload = engine.transfer_export_payload(ids, include_servers).await?;
     let transfer = build(payload).await?;
     let view = state.show(ticket, transfer, validity(), unix_now())?;
-    tauri::async_runtime::spawn(drop_when_expired(app, ticket));
-    Ok(view)
+    Ok((view, ticket))
 }
 
 /// Takes the transfer out of memory when its time is up, also if the dialog is gone by then
@@ -261,7 +271,6 @@ async fn build(payload: TransferPayload) -> ApiResult<Transfer> {
 
 /// Drops the transfer; the dialog calls it when it closes.
 #[tauri::command]
-#[specta::specta]
 pub fn phone_transfer_cancel(state: State<'_, PhoneTransferState>) {
     state.clear();
 }
@@ -431,5 +440,48 @@ mod tests {
     #[test]
     fn text_outside_the_qr_alphabet_is_refused() {
         assert!(qr_codes(&["lower case".to_owned()]).is_err());
+    }
+
+    #[test]
+    fn a_transfer_of_the_saved_servers_is_built_and_cancelled() {
+        let t = crate::test_support::TestApp::new();
+        t.block_on(super::super::servers::server_add(
+            t.engine(),
+            super::super::servers::ServerInput {
+                label: "Home".into(),
+                address: "voice.example.org".into(),
+                port: 64738,
+                username: "Anna".into(),
+                password: super::super::servers::PasswordUpdate::Keep,
+            },
+        ))
+        .expect("server");
+        t.app.manage(PhoneTransferState::default());
+        let state = t.app.state::<PhoneTransferState>();
+        let (view, ticket) = t
+            .block_on(start(&t.engine(), &state, Vec::new(), true))
+            .expect("transfer");
+        assert_eq!(view.code.len(), 8);
+        assert!(!view.codes.is_empty());
+        assert!(view.seconds_left > 0 && u64::from(view.seconds_left) <= validity());
+        assert!(state.seconds_left(ticket, unix_now()).is_some());
+        phone_transfer_cancel(t.app.state::<PhoneTransferState>());
+        assert_eq!(state.seconds_left(ticket, unix_now()), None);
+    }
+
+    #[test]
+    fn only_a_selection_that_cannot_be_sent_is_the_users_mistake() {
+        assert_eq!(
+            transfer_error(TransferError::PayloadTooLarge).code,
+            ErrorCode::InvalidInput
+        );
+        assert_eq!(
+            transfer_error(TransferError::InvalidPayload("empty")).code,
+            ErrorCode::InvalidInput
+        );
+        assert_eq!(
+            transfer_error(TransferError::Random).code,
+            ErrorCode::Internal
+        );
     }
 }

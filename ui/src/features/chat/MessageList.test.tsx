@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatDisplay, ChatMessage } from "../../api";
@@ -50,7 +51,7 @@ const MESSAGES = [
   message("3", "Jonas", 28, "third"),
 ];
 
-function renderList(display: ChatDisplay, messages = MESSAGES) {
+function renderList(display: ChatDisplay, messages = MESSAGES, stripOpen = false) {
   return render(
     <main>
       <MessageList
@@ -68,6 +69,7 @@ function renderList(display: ChatDisplay, messages = MESSAGES) {
         onLoadOlder={() => undefined}
         display={display}
         avatarFor={(m) => (m.senderName === "Maya" ? AVATAR : null)}
+        stripOpen={stripOpen}
       />
     </main>,
   );
@@ -473,6 +475,37 @@ describe("MessageList replies", () => {
       expect(writeText).toHaveBeenCalledWith("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
     });
 
+    // Issue #1103: the confirmation sat at the bottom of the window, hidden behind the composer.
+    it("shows the card's copy confirmation over the message list, as a live region", async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      renderLinks('<a href="https://youtu.be/dQw4w9WgXcQ">video</a>', true);
+      const card = await screen.findByRole("article");
+      fireEvent.click(within(card).getByRole("button", { name: "Copy link" }));
+      const note = await screen.findByText("Link copied");
+      expect(note.getAttribute("role")).toBe("status");
+      const float = note.closest(".chat-list-float");
+      expect(float?.parentElement?.classList.contains("chat-list-frame")).toBe(true);
+    });
+
+    // Issue #1103: jsdom has no layout, so the rules that keep both notes inside the list are checked.
+    it("keeps the copy note and the jump button inside the list's width", () => {
+      const css = readFileSync("ui/src/features/chat/chat.css", "utf8");
+      const rule = (selector: string) =>
+        new RegExp(`\\n${selector.replace(".", "\\.")} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
+      expect(rule(".chat-list-frame")).toContain("min-width: 0;");
+      expect(rule(".chat-list-float")).toMatch(/position: absolute;[^}]*left: var\(--space-4\);/);
+      expect(rule(".chat-link-copied")).not.toContain("position: fixed");
+      expect(rule(".chat-link-copied")).toContain("max-width: 100%;");
+      expect(rule(".chat-jump")).toContain("max-width: 100%;");
+      expect(rule(".chat-jump")).toContain("min-width: 0;");
+      expect(rule(".chat-jump")).not.toMatch(/\n {2}width:/);
+      expect(rule(".chat-jump__label")).toContain("text-overflow: ellipsis;");
+      // One row with the jump button: the note never stacks over a message's buttons above it.
+      expect(rule(".chat-list-float")).not.toContain("flex-direction: column");
+      expect(rule(".chat-link-copied")).toContain("pointer-events: none;");
+    });
+
     it("opens the link through the safe path", () => {
       const openLink = vi.spyOn(getApi(), "openLink").mockResolvedValue(null);
       renderLinks();
@@ -746,6 +779,48 @@ describe("MessageList follows the bottom when content grows (F40)", () => {
     return list;
   }
 
+  const STRIP_ROOM = 40;
+  const LOG = {
+    messages: MESSAGES,
+    loaded: true,
+    loading: false,
+    hasMore: false,
+    loadFailed: false,
+    syncing: false,
+    syncResult: null,
+    syncFailed: false,
+  };
+
+  function withStrip(stripOpen: boolean) {
+    return (
+      <main>
+        <MessageList
+          log={LOG}
+          label="Messages in #Lobby"
+          onLoadOlder={() => undefined}
+          display="cozy"
+          stripOpen={stripOpen}
+        />
+      </main>
+    );
+  }
+
+  /** A scroller whose content grows by the strip's bottom padding while it is open, as in a browser. */
+  function stripScroller(): { element: HTMLElement; content: () => number } {
+    const element = fakeScroller();
+    const content = () =>
+      contentHeight + (element.classList.contains("chat-list--strip-open") ? STRIP_ROOM : 0);
+    Object.defineProperty(element, "scrollHeight", { configurable: true, get: content });
+    Object.defineProperty(element, "scrollTop", {
+      configurable: true,
+      get: () => scrollTop,
+      set: (value: number) => {
+        scrollTop = Math.max(0, Math.min(value, content() - VIEW));
+      },
+    });
+    return { element, content };
+  }
+
   beforeEach(() => {
     contentHeight = 300;
     scrollTop = 0;
@@ -765,6 +840,64 @@ describe("MessageList follows the bottom when content grows (F40)", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("keeps the messages in place when the reply or edit strip opens and closes (#1111)", () => {
+    const { rerender } = render(withStrip(false));
+    const { element, content } = stripScroller();
+    element.scrollTop = content();
+    fireEvent.scroll(element);
+    expect(element.scrollTop).toBe(200);
+
+    rerender(withStrip(true));
+    expect(element).toHaveClass("chat-list--strip-open");
+    expect(element.scrollTop).toBe(200);
+    // The list resizes (the message field grows): the reader stays where they were.
+    act(() => {
+      resized();
+    });
+    expect(element.scrollTop).toBe(200);
+    // New content at the bottom is followed, keeping the room under the strip.
+    contentHeight = 350;
+    act(() => {
+      resized();
+    });
+    expect(element.scrollTop).toBe(250);
+    // A reader who scrolls into the room is followed from the list's end.
+    element.scrollTop = content();
+    fireEvent.scroll(element);
+    expect(element.scrollTop).toBe(290);
+    contentHeight = 400;
+    act(() => {
+      resized();
+    });
+    expect(element.scrollTop).toBe(340);
+
+    rerender(withStrip(false));
+    expect(element).not.toHaveClass("chat-list--strip-open");
+    contentHeight = 450;
+    act(() => {
+      resized();
+    });
+    expect(element.scrollTop).toBe(350);
+  });
+
+  it("follows the list's end after jumping to the newest message under the open strip (#1111)", () => {
+    const { rerender } = render(withStrip(false));
+    const { element, content } = stripScroller();
+    element.scrollTop = content();
+    fireEvent.scroll(element);
+    rerender(withStrip(true));
+    expect(element.scrollTop).toBe(200);
+    element.scrollTop = 20;
+    fireEvent.scroll(element);
+    fireEvent.click(screen.getByRole("button", { name: "Jump to newest" }));
+    expect(element.scrollTop).toBe(240);
+    contentHeight = 350;
+    act(() => {
+      resized();
+    });
+    expect(element.scrollTop).toBe(290);
   });
 
   it("stays at the newest message when a plugin card grows after rendering", () => {

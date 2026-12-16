@@ -34,7 +34,8 @@
   "rating": {
     "good": "Dobrý",
     "fair": "Priemerný",
-    "poor": "Zlý"
+    "poor": "Zlý",
+    "measuring": "Meranie…"
   },
   "reason": {
     "good_one": "Žiadne problémy za poslednú minútu",
@@ -42,15 +43,16 @@
     "good_many": "Žiadne problémy za posledných {{count}} minúty",
     "good_other": "Žiadne problémy za posledných {{count}} minút",
     "network": "Časť hlasu ostatných bola maskovaná: strata v sieti",
-    "cpu": "Spracovanie tvojho zvuku mešká: vysoké zaťaženie procesora",
-    "device": "Tvoje zvukové zariadenie malo výpadky"
+    "cpu": "Spracovanie tvojho zvuku občas mešká",
+    "device": "Tvoje zvukové zariadenie malo výpadky",
+    "measuring": "Zatiaľ nie je dosť údajov. Hodnotenie sa zobrazí po prvej minúte."
   },
   "details": "Podrobnosti",
   "sinceConnected": "Počty od pripojenia. Grafy: posledných {{minutes}} min.",
   "about": "O položke {{label}}",
   "help": {
     "dropouts": "Výpadky, keď zvukové zariadenie nestíhalo (pretečenie, podtečenie alebo reštart). Normálne: 0.",
-    "late": "Zvukové rámce, ktoré počítač spracoval neskoro, zvyčajne pri vysokom zaťažení procesora. Normálne: 0 alebo takmer 0.",
+    "late": "Zvukové rámce, ktoré počítač spracoval neskoro alebo ktorých spracovanie trvalo dlhšie ako 10 ms. Časté príčiny: úspora energie procesora, zvukové vlákna bez priority v reálnom čase alebo potlačenie šumu „Pokročilé (AI)“. Normálne: 0 alebo takmer 0.",
     "concealed": "Hlasové rámce od ostatných, ktoré neprišli včas, takže klient medzeru vyplnil. Príčina: strata v sieti. Normálne: takmer 0.",
     "jitter": "Oneskorenie, ktoré vyrovnáva nepravidelne prichádzajúce hlasové pakety ostatných. Normálne: 20–60 ms.",
     "processing": "Čas na spracovanie jedného 10 ms rámca z tvojho mikrofónu. Normálne: výrazne pod 10 ms.",
@@ -64,10 +66,10 @@
   "quick": {
     "open": "Kvalita hlasu",
     "title": "Kvalita hlasu",
-    "status": "Ping {{latency}}, strata {{loss}}",
+    "status": "Ping {{latency}} · Strata {{loss}}",
     "lowLatency": "Režim nízkej latencie",
     "lowLatencyHint": "Na spoločné hranie hudby v reálnom čase. Najlepšie funguje push-to-talk.",
-    "voiceSettings": "Nastavenia hlasu…",
+    "voiceSettings": "Nastavenia hlasu",
     "applies": "Platí okamžite, ukladá sa ako v Nastaveniach → Zvuk",
     "keys": "Esc zavrie · ↑↓ presúva · ← → upravuje",
     "bandwidthLabel": "Odhadovaná šírka pásma",
@@ -78,7 +80,6 @@
     "bandwidthHintWithin": "S režimom nízkej latencie: ≈ {{value}} kbit/s (pakety po 10 ms), stále v limite.",
     "bandwidthHintOver": "S režimom nízkej latencie: ≈ {{value}} kbit/s (pakety po 10 ms), nad limitom.",
     "bandwidthHintNoLimit": "S režimom nízkej latencie: ≈ {{value}} kbit/s (pakety po 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Ďalšie informácie: {{topic}}",
     "effectiveShort": "Práve sa odosiela",
     "effectiveTip": "Bitová rýchlosť, ktorá sa práve odosiela, po prispôsobení strate paketov.",

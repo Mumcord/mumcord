@@ -12,7 +12,7 @@ use mumcord_plugins::service::cached_revocations;
 use mumcord_plugins::suggestions::{self, Environment, Suggestion, SuggestionSource};
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Runtime, State};
 use tauri_specta::Event;
 
 use super::{Plugins, identity_of};
@@ -89,8 +89,8 @@ pub(crate) async fn ensure_index(plugins: &Arc<Plugins>, engine: &Engine) {
 }
 
 /// Handles one `mumcord.srvplugins` message from the pinned, registered sender.
-pub async fn handle(
-    app: &AppHandle,
+pub async fn handle<R: Runtime>(
+    app: &AppHandle<R>,
     plugins: &Arc<Plugins>,
     engine: &Engine,
     server: ServerId,
@@ -199,8 +199,8 @@ fn notice(server: ServerId, suggestion: Suggestion, name: String) -> PluginSugge
     }
 }
 
-async fn identity_for(
-    app: &AppHandle,
+async fn identity_for<R: Runtime>(
+    app: &AppHandle<R>,
     server_id: ApiServerId,
 ) -> ApiResult<(ServerId, mumcord_engine::IdentityId)> {
     let server = to_engine_server_id(server_id);
@@ -212,31 +212,46 @@ async fn identity_for(
 
 /// "Not now": the suggestion stays hidden until the server's list changes or 30 days pass.
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_suggestion_not_now(
     app: AppHandle,
     engine: State<'_, Engine>,
     server_id: ApiServerId,
     plugin: String,
 ) -> ApiResult<()> {
-    let (server, identity) = identity_for(&app, server_id).await?;
+    not_now(&app, &engine, server_id, &plugin).await
+}
+
+async fn not_now<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    server_id: ApiServerId,
+    plugin: &str,
+) -> ApiResult<()> {
+    let (server, identity) = identity_for(app, server_id).await?;
     let store = engine.store_handle();
     let store = store
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    suggestions::not_now(&store, server, identity, &plugin, now_millis())
+    suggestions::not_now(&store, server, identity, plugin, now_millis())
         .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))
 }
 
 /// "Don't ask again for this server".
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_suggestions_dismiss_server(
     app: AppHandle,
     engine: State<'_, Engine>,
     server_id: ApiServerId,
 ) -> ApiResult<()> {
-    let (server, identity) = identity_for(&app, server_id).await?;
+    dismiss_server(&app, &engine, server_id).await
+}
+
+async fn dismiss_server<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    server_id: ApiServerId,
+) -> ApiResult<()> {
+    let (server, identity) = identity_for(app, server_id).await?;
     let store = engine.store_handle();
     let store = store
         .lock()
@@ -248,19 +263,27 @@ pub async fn plugin_suggestions_dismiss_server(
 /// The user installed a plugin from a suggestion: remember it, so the suggestion does not come
 /// back if the plugin is removed before the server's next announcement (AC-6.26).
 #[tauri::command]
-#[specta::specta]
 pub async fn plugin_suggestion_installed(
     app: AppHandle,
     engine: State<'_, Engine>,
     server_id: ApiServerId,
     plugin: String,
 ) -> ApiResult<()> {
-    let (server, identity) = identity_for(&app, server_id).await?;
+    installed_from_suggestion(&app, &engine, server_id, &plugin).await
+}
+
+async fn installed_from_suggestion<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    server_id: ApiServerId,
+    plugin: &str,
+) -> ApiResult<()> {
+    let (server, identity) = identity_for(app, server_id).await?;
     let store = engine.store_handle();
     let store = store
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    record_installed(&store, server, identity, &plugin)
+    record_installed(&store, server, identity, plugin)
 }
 
 fn record_installed(
@@ -325,6 +348,148 @@ mod tests {
                 url: "https://example.org/r".into(),
                 key: Some("abc".into())
             }
+        );
+    }
+
+    fn official_index() -> mumcord_plugins::registry::Index {
+        use mumcord_plugins::registry::{Index, IndexKind};
+        let version = serde_json::json!({"version": "1.2.0", "api": 1,
+            "url": "https://example.org/dice.mcplugin", "size": 12,
+            "sha256": "cd".repeat(32), "permissions": []});
+        let bytes = serde_json::to_vec(&serde_json::json!({"format": 1, "sequence": 1,
+            "plugins": [{"id": "dice", "name": {"en": "Dice"}, "summary": {"en": "S"},
+                "author_keys": ["RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3"],
+                "reviewed": true, "updated": "2026-10-01", "versions": [version]}]}))
+        .expect("json");
+        Index::parse(&bytes, &IndexKind::Official).expect("index")
+    }
+
+    fn announcement(seq: i64) -> Vec<u8> {
+        serde_json::to_vec(&serde_json::json!({"v": 1, "seq": seq, "plugins": [
+            {"id": "dice", "min": "1.0.0", "src": "official", "for": "Game night"},
+            {"id": "ghost", "min": "1.0.0", "src": "official", "for": "Not listed"}]}))
+        .expect("json")
+    }
+
+    #[test]
+    fn a_bots_suggestions_reach_the_notification_centre_until_the_user_says_no() {
+        use super::super::testing::{TestPlugins, capture, taken};
+        let t = crate::test_support::TestApp::new();
+        let engine = t.engine();
+        let fx = TestPlugins::new(&t.app, &engine);
+        // The store already knows the official list: nothing is downloaded.
+        *fx.plugins.index() = Some(official_index());
+        let server = engine
+            .store_handle()
+            .lock()
+            .expect("store")
+            .add_server(&mumcord_engine::store::NewServer::new(
+                "A",
+                "localhost",
+                "Tester",
+            ))
+            .expect("server")
+            .id;
+        let seen = capture::<PluginSuggestion>(&t.app);
+        let bot = |hash: Option<&str>| PluginPeer {
+            session: 9,
+            name: "Bot".into(),
+            cert_hash: hash.map(str::to_owned),
+        };
+        let announce = |sender, data| {
+            t.block_on(handle(
+                t.app.handle(),
+                &fx.plugins,
+                &engine,
+                server,
+                sender,
+                data,
+            ));
+        };
+        announce(bot(Some("pin")), announcement(1));
+        assert!(
+            taken(&seen).is_empty(),
+            "no identity to remember answers by"
+        );
+
+        t.block_on(engine.identity_create("Me".into(), None))
+            .expect("identity");
+        announce(bot(None), announcement(1));
+        announce(bot(Some("pin")), b"not json".to_vec());
+        assert!(taken(&seen).is_empty(), "unpinned or malformed");
+        announce(bot(Some("pin")), announcement(1));
+        assert_eq!(
+            taken(&seen),
+            vec![PluginSuggestion {
+                server_id: to_api_server_id(server),
+                plugin: "dice".into(),
+                name: "Dice".into(),
+                reason: "Game night".into(),
+                seq: "1".into(),
+                source: PluginSuggestionSource::Official {
+                    version: "1.2.0".into()
+                },
+            }]
+        );
+
+        let api_server = to_api_server_id(server);
+        t.block_on(not_now(t.app.handle(), &engine, api_server, "dice"))
+            .expect("not now");
+        announce(bot(Some("pin")), announcement(1));
+        assert!(taken(&seen).is_empty(), "hidden until the list changes");
+        t.block_on(installed_from_suggestion(
+            t.app.handle(),
+            &engine,
+            api_server,
+            "dice",
+        ))
+        .expect("installed");
+        t.block_on(dismiss_server(t.app.handle(), &engine, api_server))
+            .expect("dismissed");
+        announce(bot(Some("pin")), announcement(2));
+        assert!(taken(&seen).is_empty(), "the server is dismissed");
+        assert_eq!(
+            t.block_on(not_now(
+                tauri::test::mock_app().handle(),
+                &engine,
+                api_server,
+                "dice"
+            ))
+            .map_err(|e| e.code),
+            Err(ErrorCode::NotFound),
+            "no identity without the engine"
+        );
+    }
+
+    #[test]
+    fn without_an_official_list_suggestions_go_on_and_a_known_list_is_kept() {
+        use crate::plugins::testing::{TestPlugins, TestRegistry};
+        let t = crate::test_support::TestApp::new();
+        let fx = TestPlugins::new(&t.app, &t.engine());
+        let registry = TestRegistry::start();
+        registry.trust(&t.engine());
+        let set_mirror = |mirror: &str| {
+            let store = t.engine().store_handle();
+            let store = store.lock().expect("store");
+            let mut settings = store.settings().expect("settings");
+            settings.plugins_mirror_url = Some(mirror.to_owned());
+            store.save_settings(&settings).expect("saved");
+        };
+
+        // The mirror has no list and nothing is cached: the start goes on without one.
+        set_mirror(&registry.url("v1/"));
+        t.block_on(ensure_index(&fx.plugins, &t.engine()));
+        assert!(fx.plugins.index().is_none());
+        set_mirror("not a url");
+        t.block_on(ensure_index(&fx.plugins, &t.engine()));
+        assert!(fx.plugins.index().is_none());
+
+        *fx.plugins.index() = Some(official_index());
+        t.block_on(ensure_index(&fx.plugins, &t.engine()));
+        assert_eq!(
+            fx.plugins.index().as_ref().map(|i| i.plugins.len()),
+            Some(official_index().plugins.len()),
+            "a loaded list is not fetched again"
         );
     }
 }

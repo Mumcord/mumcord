@@ -370,7 +370,68 @@ fn download_size(download: &Download) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use super::DownloadThrottle;
+    use super::{Client, DownloadThrottle, InstallStage, ServiceEvent, fetch};
+
+    fn dev_client() -> Client {
+        Client::new(crate::registry::UrlPolicy::new(true)).expect("client")
+    }
+
+    fn stages(
+        events: &mut tokio::sync::mpsc::UnboundedReceiver<ServiceEvent>,
+    ) -> Vec<InstallStage> {
+        let mut stages = Vec::new();
+        while let Ok(event) = events.try_recv() {
+            if let ServiceEvent::InstallProgress { id, stage } = event {
+                assert_eq!(id, "dice");
+                stages.push(stage);
+            }
+        }
+        stages
+    }
+
+    #[tokio::test]
+    async fn a_download_reports_its_start_and_end_and_returns_package_and_signature() {
+        let server = crate::registry::test_server::TestServer::start();
+        let body = vec![7u8; 4096];
+        server.files.put("/dice.mcplugin", body.clone());
+        server.files.put("/dice.mcplugin.minisig", "signature");
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        let url = format!("{}dice.mcplugin", server.base);
+
+        let download = fetch(&dev_client(), &tx, "dice", &url, 4096)
+            .await
+            .expect("download");
+        assert_eq!(download.bytes, body);
+        assert_eq!(download.signature, "signature");
+        let stages = stages(&mut rx);
+        assert_eq!(
+            stages.first(),
+            Some(&InstallStage::Downloading {
+                received: 0,
+                total: 4096
+            })
+        );
+        assert!(stages.len() >= 2, "the end of the download is reported");
+        assert!(
+            stages
+                .iter()
+                .all(|stage| matches!(stage, InstallStage::Downloading { .. }))
+        );
+    }
+
+    #[tokio::test]
+    async fn a_failed_download_is_reported_as_a_failed_install() {
+        let server = crate::registry::test_server::TestServer::start();
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        let url = format!("{}missing.mcplugin", server.base);
+
+        let result = fetch(&dev_client(), &tx, "dice", &url, 100).await;
+        assert!(result.is_err());
+        let stages = stages(&mut rx);
+        assert!(
+            matches!(stages.last(), Some(InstallStage::Failed { reason }) if !reason.is_empty())
+        );
+    }
 
     #[test]
     fn download_progress_is_reported_once_per_percent() {

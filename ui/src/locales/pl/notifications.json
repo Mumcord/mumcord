@@ -87,5 +87,24 @@
   "suppressionFallback": {
     "title": "Tłumienie szumów jest zbyt wolne",
     "text": "Na tym komputerze jest teraz zbyt wolne. Dopóki nie nadąży, działa „{{standard}}”."
+  },
+  "event": {
+    "someone": "Ktoś",
+    "userJoined": "{{name}} dołączył(a) do twojego kanału",
+    "userLeft": "{{name}} opuścił(a) twój kanał",
+    "voiceJoin": "Dołączyłeś(-aś) do kanału {{channel}}",
+    "channelSwitch": "Przeszedłeś(-łaś) na kanał {{channel}}",
+    "hangUp": "Rozłączyłeś(-łaś) się",
+    "partyJoined": "{{name}} dołączył(a) do twojego wspólnego oglądania",
+    "partyLeft": "{{name}} opuścił(a) twoje wspólne oglądanie",
+    "shareStopped": "{{name}} przestał(a) udostępniać ekran",
+    "viewerStarted": "{{name}} zaczął(-ęła) oglądać twoje udostępnianie ekranu",
+    "viewerStopped": "{{name}} przestał(a) oglądać twoje udostępnianie ekranu",
+    "cameraStarted": "{{name}} włączył(a) kamerę",
+    "cameraStopped": "{{name}} wyłączył(a) kamerę",
+    "ownCameraStarted": "Zacząłeś(-ęłaś) udostępniać kamerę",
+    "ownCameraStopped": "Przestałeś(-łaś) udostępniać kamerę",
+    "kicked": "Zostałeś(-łaś) wyrzucony(-a) z serwera",
+    "banned": "Zostałeś(-łaś) zbanowany(-a) na serwerze"
   }
 }

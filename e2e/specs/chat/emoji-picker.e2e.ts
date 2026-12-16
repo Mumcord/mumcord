@@ -500,6 +500,178 @@ describe("chat: emoji picker, : suggestions and bundled emoji (spec 27 phase A)"
     await selectChannel("Lobby");
   });
 
+  it("#1110 opens both pickers at the bottom of the chat without moving the messages", async () => {
+    // Enough text that the list scrolls, in few messages: the server limits how fast one person
+    // may send (reply-strip.e2e.ts).
+    const stamp = String(Date.now());
+    const filler = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. ".repeat(8);
+    for (let i = 0; i < 6; i++) {
+      await sendText(`fill ${String(i)} ${stamp} ${filler}`);
+      await sleep(1_100);
+    }
+    const newest = `newest ${stamp}`;
+    await sendText(newest);
+    await waitMessage(newest);
+    // Only messages the server confirmed offer reactions.
+    await browser.waitUntil(
+      async () => browser.execute(() => !document.querySelector(".chat-message--pending")),
+      { timeout: 15_000, timeoutMsg: "messages still waiting for the server" },
+    );
+    await field().click();
+    await sleep(600);
+    /** Where the newest message is and how the list is scrolled. */
+    const position = () =>
+      browser.execute(() => {
+        const list = document.querySelector(".chat-list");
+        const row = Array.from(document.querySelectorAll(".chat-list li.chat-message")).at(-1);
+        return {
+          top: row ? Math.round(row.getBoundingClientRect().top) : Number.NaN,
+          scrollTop: list ? Math.round(list.scrollTop) : Number.NaN,
+          scrollHeight: list ? Math.round(list.scrollHeight) : Number.NaN,
+        };
+      });
+    /** The picker lies fully inside the window. */
+    const inside = (selector: string) =>
+      browser.execute((sel) => {
+        const box = document.querySelector(sel)?.getBoundingClientRect();
+        return (
+          box !== undefined &&
+          box.top >= 0 &&
+          box.left >= 0 &&
+          box.bottom <= window.innerHeight &&
+          box.right <= window.innerWidth
+        );
+      }, selector);
+    const before = await position();
+
+    await openPicker();
+    await sleep(600);
+    expect(await position()).toEqual(before);
+    expect(await inside(".emoji-button__popover")).toBe(true);
+    await browser.keys(["Escape"]);
+    await picker().waitForExist({ reverse: true });
+    expect(await position()).toEqual(before);
+
+    // The reaction picker from "More" in the quick row of the newest message.
+    const row = Array.from(await $$(".chat-list li.chat-message")).at(-1);
+    if (!row) throw new Error("no message in the list");
+    await browser.execute((el: HTMLElement) => {
+      const box = el.getBoundingClientRect();
+      el.dispatchEvent(
+        new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          button: 2,
+          clientX: box.left + 24,
+          clientY: box.top + 12,
+        }),
+      );
+    }, row);
+    await $('[role="menuitem"]=Add reaction').click();
+    await $(".reaction-quick").waitForDisplayed();
+    await $("button[aria-label='More reactions']").click();
+    await $(".reaction-picker .emoji-picker__search").waitForDisplayed();
+    await sleep(600);
+    expect(await position()).toEqual(before);
+    expect(await inside(".reaction-picker")).toBe(true);
+    await browser.keys(["Escape"]);
+    await $(".reaction-picker").waitForExist({ reverse: true });
+    expect(await position()).toEqual(before);
+  });
+
+  it("#1100 keeps the pickers fully visible over the side panel in the narrowest window", async () => {
+    const size = await browser.getWindowSize();
+    // The narrowest window the app allows (minWidth in tauri.conf.json), Activity column open.
+    await browser.setWindowSize(800, 700);
+    try {
+      await $(".activity-tabs").waitForDisplayed({ timeout: 15_000 });
+      /**
+       * The picker lies inside the window, and at its corners and centre the topmost element is
+       * the picker itself: nothing (the side panel above all) covers any part of it.
+       */
+      const visible = (selector: string) =>
+        browser.execute((sel) => {
+          const picker = document.querySelector(sel);
+          const panel = document.querySelector(".activity-tabs")?.getBoundingClientRect();
+          if (!picker || !panel) return { inside: false, covered: ["missing"], overPanel: false };
+          const box = picker.getBoundingClientRect();
+          const inside =
+            box.top >= 0 &&
+            box.left >= 0 &&
+            box.bottom <= window.innerHeight &&
+            box.right <= window.innerWidth;
+          const points: [number, number][] = [
+            [box.left + 2, box.top + 2],
+            [box.right - 2, box.top + 2],
+            [box.left + 2, box.bottom - 2],
+            [box.right - 2, box.bottom - 2],
+            [(box.left + box.right) / 2, (box.top + box.bottom) / 2],
+          ];
+          const covered = points
+            .filter(([x, y]) => {
+              const top = document.elementFromPoint(x, y);
+              return !top || !picker.contains(top);
+            })
+            .map(([x, y]) => `${String(Math.round(x))},${String(Math.round(y))}`);
+          return { inside, covered, overPanel: box.right > panel.left };
+        }, selector);
+      const fine = { inside: true, covered: [] as string[] };
+
+      // The reaction picker from "More" in the quick row: it opens at the right end of the
+      // message, right next to the side panel.
+      const row = Array.from(await $$(".chat-list li.chat-message")).at(-1);
+      if (!row) throw new Error("no message in the list");
+      await browser.execute((el: HTMLElement) => {
+        const box = el.getBoundingClientRect();
+        el.dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            button: 2,
+            clientX: box.left + 24,
+            clientY: box.top + 12,
+          }),
+        );
+      }, row);
+      await $('[role="menuitem"]=Add reaction').click();
+      await $(".reaction-quick").waitForDisplayed();
+      await $("button[aria-label='More reactions']").click();
+      await $(".reaction-picker .emoji-picker__search").waitForDisplayed();
+      await sleep(600);
+      expect(await visible(".reaction-picker")).toMatchObject(fine);
+
+      // Reacting adds the "+" chip under the message, which opens the same picker.
+      await $$(".reaction-picker .emoji-picker__cell")[0].click();
+      await $(".reaction-picker").waitForExist({ reverse: true });
+      // The chip is transparent until the message is hovered, so it never counts as displayed.
+      await browser.waitUntil(
+        () =>
+          browser.execute(() => {
+            const row = Array.from(document.querySelectorAll(".chat-list li.chat-message")).at(-1);
+            const add = row?.querySelector<HTMLButtonElement>(".reaction-chip--add");
+            add?.click();
+            return add !== undefined && add !== null;
+          }),
+        { timeout: 15_000, timeoutMsg: "the + chip never appeared under the message" },
+      );
+      await $(".reaction-picker .emoji-picker__search").waitForDisplayed();
+      await sleep(600);
+      expect(await visible(".reaction-picker")).toMatchObject(fine);
+      await browser.keys(["Escape"]);
+      await $(".reaction-picker").waitForExist({ reverse: true });
+
+      // The picker of the message field.
+      await field().click();
+      await openPicker();
+      await sleep(600);
+      expect(await visible(".emoji-button__popover")).toMatchObject(fine);
+      await browser.keys(["Escape"]);
+      await picker().waitForExist({ reverse: true });
+    } finally {
+      await browser.setWindowSize(size.width, size.height);
+    }
+  });
+
   for (const theme of ["light", "dark"] as const) {
     it(`takes the ${theme} screenshots of the picker, the suggestions and a message`, async () => {
       if (theme === "dark") {

@@ -300,4 +300,47 @@ mod tests {
         assert!(!to_nv12(fine, W, H, &whole(W, H), &mut wrong_out));
         assert!(!to_nv12(fine, W, H, &whole(W + 2, H), &mut out));
     }
+
+    #[test]
+    fn pictures_shorter_than_their_size_says_are_refused() {
+        let g = Geometry::new(W, H, 1280, 720).unwrap();
+        let mut out = vec![0; nv12_len(g.width, g.height)];
+        let y = vec![0u8; W as usize * H as usize];
+        let uv = vec![0u8; W as usize * H as usize / 2];
+        assert!(!to_nv12(
+            Picture::Nv12 {
+                y: &y[..W as usize * 3],
+                y_stride: W as usize,
+                uv: &uv,
+                uv_stride: W as usize,
+            },
+            W,
+            H,
+            &g,
+            &mut out
+        ));
+        assert!(!to_nv12(
+            Picture::Nv12 {
+                y: &y,
+                y_stride: W as usize,
+                uv: &uv[..4],
+                uv_stride: W as usize,
+            },
+            W,
+            H,
+            &g,
+            &mut out
+        ));
+        let ycbcr = vec![0u8; W as usize * 3 * H as usize];
+        assert!(!to_nv12(
+            Picture::Ycbcr {
+                data: &ycbcr[..ycbcr.len() - 1],
+                stride: W as usize * 3,
+            },
+            W,
+            H,
+            &g,
+            &mut out
+        ));
+    }
 }

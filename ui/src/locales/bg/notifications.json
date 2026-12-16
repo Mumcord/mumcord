@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Шумопотискането е твърде бавно",
     "text": "В момента е твърде бавно на този компютър. Използва се „{{standard}}“, докато смогне."
+  },
+  "event": {
+    "someone": "Някой",
+    "userJoined": "{{name}} влезе в канала ти",
+    "userLeft": "{{name}} напусна канала ти",
+    "voiceJoin": "Влезе в {{channel}}",
+    "channelSwitch": "Премина в {{channel}}",
+    "hangUp": "Прекъсна връзката",
+    "partyJoined": "{{name}} се присъедини към общото ти гледане",
+    "partyLeft": "{{name}} напусна общото ти гледане",
+    "shareStopped": "{{name}} спря да споделя екрана си",
+    "viewerStarted": "{{name}} започна да гледа твоето споделяне на екрана",
+    "viewerStopped": "{{name}} спря да гледа твоето споделяне на екрана",
+    "cameraStarted": "{{name}} включи камерата си",
+    "cameraStopped": "{{name}} изключи камерата си",
+    "ownCameraStarted": "Започна да споделяш камерата си",
+    "ownCameraStopped": "Спря да споделяш камерата си",
+    "kicked": "Изгониха те от сървъра",
+    "banned": "Забраниха ти достъпа до сървъра"
   }
 }

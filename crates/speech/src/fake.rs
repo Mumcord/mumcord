@@ -43,15 +43,26 @@ impl Fake {
         if !cfg!(debug_assertions) {
             return None;
         }
-        let record = std::env::var_os("MUMCORD_TEST_SPEECH").filter(|v| !v.is_empty())?;
-        let speak_time = std::env::var("MUMCORD_TEST_SPEECH_MS")
-            .ok()
+        let fake = Self::from_settings(
+            std::env::var_os("MUMCORD_TEST_SPEECH"),
+            std::env::var("MUMCORD_TEST_SPEECH_MS").ok().as_deref(),
+            std::env::var_os("MUMCORD_TEST_SPEECH_STATE"),
+        )?;
+        tracing::info!("using the fake speech backend (test hook)");
+        Some(fake)
+    }
+
+    /// The fake for the three test-hook settings; no record file means no fake.
+    fn from_settings(
+        record: Option<std::ffi::OsString>,
+        speak_ms: Option<&str>,
+        state: Option<std::ffi::OsString>,
+    ) -> Option<Self> {
+        let record = record.filter(|v| !v.is_empty())?;
+        let speak_time = speak_ms
             .and_then(|v| v.parse().ok())
             .map_or(DEFAULT_SPEAK_TIME, Duration::from_millis);
-        let state = std::env::var_os("MUMCORD_TEST_SPEECH_STATE")
-            .filter(|v| !v.is_empty())
-            .map(PathBuf::from);
-        tracing::info!("using the fake speech backend (test hook)");
+        let state = state.filter(|v| !v.is_empty()).map(PathBuf::from);
         Some(Self::new(PathBuf::from(record), speak_time, state))
     }
 
@@ -206,5 +217,95 @@ mod tests {
         assert_eq!(speech.check().await, Err(Unavailable::NoVoice));
         std::fs::remove_file(&state).expect("remove");
         assert!(speech.check().await.is_ok());
+    }
+
+    #[test]
+    fn the_test_hook_settings_build_the_fake() {
+        assert!(Fake::from_settings(None, None, None).is_none());
+        assert!(Fake::from_settings(Some("".into()), None, None).is_none());
+        let fake = Fake::from_settings(Some("rec.log".into()), Some("7"), Some("st".into()))
+            .expect("fake");
+        assert_eq!(fake.record, PathBuf::from("rec.log"));
+        assert_eq!(fake.speak_time, Duration::from_millis(7));
+        assert_eq!(fake.state, Some(PathBuf::from("st")));
+        let fake = Fake::from_settings(Some("rec.log".into()), Some("soon"), Some("".into()))
+            .expect("fake");
+        assert_eq!(fake.speak_time, DEFAULT_SPEAK_TIME);
+        assert_eq!(fake.state, None);
+    }
+
+    #[tokio::test]
+    async fn every_state_fails_the_utterance_and_is_recorded() {
+        let dir = tempfile::tempdir().expect("dir");
+        let state = dir.path().join("state");
+        let record = dir.path().join("s.log");
+        let speech = Speech::fake(
+            &tokio::runtime::Handle::current(),
+            Fake::new(
+                record.clone(),
+                Duration::from_millis(1),
+                Some(state.clone()),
+            ),
+        );
+        std::fs::write(&state, "not_responding").expect("write");
+        assert_eq!(speech.check().await, Err(Unavailable::NotResponding));
+        let plain = Utterance {
+            text: "a\tb\nc".into(),
+            voice: None,
+            speed_percent: 100,
+            volume_percent: 70,
+        };
+        assert_eq!(
+            speech.speak(plain).await,
+            Outcome::Failed(Unavailable::NotResponding)
+        );
+        assert_eq!(
+            std::fs::read_to_string(&record).expect("log"),
+            "failed\t-\t100\t70\ta b c\n"
+        );
+        std::fs::write(&state, "something else").expect("write");
+        assert!(speech.check().await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn an_unwritable_record_does_not_change_the_outcome() {
+        let dir = tempfile::tempdir().expect("dir");
+        let speech = Speech::fake(
+            &tokio::runtime::Handle::current(),
+            Fake::new(
+                dir.path().join("missing/dir/s.log"),
+                Duration::from_millis(1),
+                None,
+            ),
+        );
+        assert_eq!(speech.speak(utterance("x")).await, Outcome::Finished);
+    }
+
+    #[tokio::test]
+    async fn the_environment_chooses_the_fake_in_debug_builds() {
+        let dir = tempfile::tempdir().expect("dir");
+        let record = dir.path().join("env.log");
+        let state = dir.path().join("env-state");
+        std::fs::write(&state, "no_voice").expect("write");
+        // SAFETY: only this test reads or writes these three variables.
+        unsafe {
+            std::env::set_var("MUMCORD_TEST_SPEECH", &record);
+            std::env::set_var("MUMCORD_TEST_SPEECH_MS", "1");
+            std::env::set_var("MUMCORD_TEST_SPEECH_STATE", &state);
+        }
+        let speech = Speech::new(&tokio::runtime::Handle::current());
+        // SAFETY: as above.
+        unsafe {
+            std::env::remove_var("MUMCORD_TEST_SPEECH");
+            std::env::remove_var("MUMCORD_TEST_SPEECH_MS");
+            std::env::remove_var("MUMCORD_TEST_SPEECH_STATE");
+        }
+        assert_eq!(speech.check().await, Err(Unavailable::NoVoice));
+        assert_eq!(
+            speech.speak(utterance("hi")).await,
+            Outcome::Failed(Unavailable::NoVoice)
+        );
+        assert!(record.exists());
+        assert!(Fake::from_env().is_none());
     }
 }

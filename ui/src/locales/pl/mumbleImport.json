@@ -102,7 +102,7 @@
   "settings": {
     "title": "Import z Mumble",
     "hint": "Skopiuj ulubione serwery, zapisane hasła, swój certyfikat i ustawienia audio z oficjalnego klienta Mumble.",
-    "button": "Importuj z Mumble…",
+    "button": "Importuj z Mumble",
     "searching": "Szukanie Mumble…",
     "notFound": "Nie znaleziono oficjalnego klienta Mumble na tym komputerze.",
     "breadcrumb": "Ustawienia · Serwery · Import z Mumble"

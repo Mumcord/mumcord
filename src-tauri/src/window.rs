@@ -46,6 +46,19 @@ fn connected_servers(engine: &Engine) -> usize {
         .count()
 }
 
+/// What closing the main window does now, and the number of active servers it depends on.
+fn close_action(engine: &Engine) -> (CloseAction, usize) {
+    let behaviour = engine.settings().map_or_else(
+        |e| {
+            tracing::warn!(error = %e, "reading the close behaviour failed; asking");
+            CloseBehaviour::Ask
+        },
+        |s| s.close_behaviour,
+    );
+    let connected = connected_servers(engine);
+    (decide_close(connected, behaviour), connected)
+}
+
 /// Window event hook registered on the Tauri builder.
 pub fn on_window_event(window: &Window, event: &WindowEvent) {
     if window.label() != MAIN {
@@ -58,16 +71,8 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
     // connection ends cleanly.
     api.prevent_close();
     let app = window.app_handle();
-    let engine = app.state::<Engine>();
-    let behaviour = engine.settings().map_or_else(
-        |e| {
-            tracing::warn!(error = %e, "reading the close behaviour failed; asking");
-            CloseBehaviour::Ask
-        },
-        |s| s.close_behaviour,
-    );
-    let connected = connected_servers(&engine);
-    match decide_close(connected, behaviour) {
+    let (action, connected) = close_action(&app.state::<Engine>());
+    match action {
         CloseAction::Quit => quit(app),
         CloseAction::MinimizeToTray => minimize_to_tray(app),
         CloseAction::Ask => {
@@ -345,6 +350,16 @@ mod tests {
         let reveal = StartReveal::default();
         assert!(!reveal.painted());
         assert!(!reveal.timed_out());
+    }
+
+    #[test]
+    fn closing_without_a_session_quits_whatever_the_setting() {
+        let t = crate::test_support::TestApp::new();
+        let mut settings = t.engine().settings().expect("settings");
+        settings.close_behaviour = CloseBehaviour::MinimizeToTray;
+        t.block_on(t.engine().update_settings(settings))
+            .expect("saved");
+        assert_eq!(close_action(&t.engine()), (CloseAction::Quit, 0));
     }
 
     #[test]

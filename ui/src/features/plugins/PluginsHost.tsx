@@ -7,6 +7,7 @@ import { PluginsPalette } from "./PluginsPalette";
 import { PluginToasts } from "./prompt/PluginToasts";
 import { PluginStageHost } from "./stage";
 import { usePluginFramesDeafen } from "./webview";
+import { followAppTheme } from "./webview/pageTheme";
 import { usePluginRequestRouter } from "./pluginRequestStore";
 import { usePluginMentions } from "./chat";
 
@@ -27,6 +28,9 @@ export function PluginsHost() {
   usePluginMentions();
   usePluginDeepLinks();
   usePluginFramesDeafen();
+
+  // Plugin web pages follow the app's theme (#691).
+  useEffect(() => followAppTheme(), []);
 
   useEffect(() => {
     const send = () => {

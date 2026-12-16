@@ -35,8 +35,29 @@ pub fn socket_path(
     app_folder: Option<PathBuf>,
     skipped: impl Fn(String),
 ) -> Option<PathBuf> {
+    socket_path_in(
+        std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from),
+        &std::env::temp_dir(),
+        runtime_sub,
+        name,
+        create,
+        app_folder,
+        skipped,
+    )
+}
+
+/// [`socket_path`] with the environment (`$XDG_RUNTIME_DIR`, the temporary directory) passed in.
+fn socket_path_in(
+    runtime: Option<PathBuf>,
+    temp_dir: &Path,
+    runtime_sub: Option<&str>,
+    name: &str,
+    create: bool,
+    app_folder: Option<PathBuf>,
+    skipped: impl Fn(String),
+) -> Option<PathBuf> {
     let uid = uid();
-    if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from)
+    if let Some(runtime) = runtime
         && runtime.is_dir()
     {
         let Some(sub) = runtime_sub else {
@@ -48,7 +69,7 @@ pub fn socket_path(
             Err(e) => skipped(format!("socket folder {dir:?} not used: {e}")),
         }
     }
-    let shared = std::env::temp_dir().join(format!("mumcord-{uid}"));
+    let shared = temp_dir.join(format!("mumcord-{uid}"));
     for dir in std::iter::once(shared).chain(app_folder) {
         let socket = dir.join(name);
         if socket.as_os_str().len() > MAX_SOCKET_PATH {
@@ -108,6 +129,8 @@ fn check_private_dir(is_dir: bool, owner: u32, mode: u32, uid: u32) -> Result<()
 
 #[cfg(test)]
 mod tests {
+    use std::os::unix::fs::PermissionsExt;
+
     use super::*;
 
     #[test]
@@ -154,7 +177,6 @@ mod tests {
 
     #[test]
     fn an_open_folder_is_rejected() {
-        use std::os::unix::fs::PermissionsExt;
         let base = tempfile::tempdir().expect("temp dir");
         let dir = base.path().join("mumcord");
         std::fs::create_dir(&dir).expect("create");
@@ -181,6 +203,143 @@ mod tests {
         assert!(
             check_private_dir(false, 1001, 0o120700, 1001).is_err(),
             "symlink"
+        );
+    }
+
+    fn collect() -> (std::cell::RefCell<Vec<String>>,) {
+        (std::cell::RefCell::new(Vec::new()),)
+    }
+
+    #[test]
+    fn the_runtime_dir_is_used_as_is_without_a_subfolder() {
+        let runtime = tempfile::tempdir().expect("temp dir");
+        let temp = tempfile::tempdir().expect("temp dir");
+        let got = socket_path_in(
+            Some(runtime.path().to_owned()),
+            temp.path(),
+            None,
+            "a.sock",
+            true,
+            None,
+            |_| {},
+        );
+        assert_eq!(got, Some(runtime.path().join("a.sock")));
+    }
+
+    #[test]
+    fn a_runtime_subfolder_is_created_for_the_listener_only() {
+        let runtime = tempfile::tempdir().expect("temp dir");
+        let temp = tempfile::tempdir().expect("temp dir");
+        let call = |create| {
+            socket_path_in(
+                Some(runtime.path().to_owned()),
+                temp.path(),
+                Some("mumcord"),
+                "a.sock",
+                create,
+                None,
+                |_| {},
+            )
+        };
+        let listener = call(true).expect("created");
+        assert_eq!(listener, runtime.path().join("mumcord/a.sock"));
+        assert!(runtime.path().join("mumcord").is_dir());
+        assert_eq!(call(false), Some(listener), "the client finds it");
+    }
+
+    #[test]
+    fn an_unusable_runtime_subfolder_falls_back_and_says_why() {
+        let runtime = tempfile::tempdir().expect("temp dir");
+        let temp = tempfile::tempdir().expect("temp dir");
+        std::fs::write(runtime.path().join("mumcord"), b"in the way").expect("file");
+        let (skipped,) = collect();
+        let got = socket_path_in(
+            Some(runtime.path().to_owned()),
+            temp.path(),
+            Some("mumcord"),
+            "a.sock",
+            true,
+            None,
+            |reason| skipped.borrow_mut().push(reason),
+        );
+        assert_eq!(
+            got,
+            Some(
+                temp.path()
+                    .join(format!("mumcord-{}", uid()))
+                    .join("a.sock")
+            )
+        );
+        let skipped = skipped.borrow();
+        assert_eq!(skipped.len(), 1);
+        assert!(skipped[0].contains("not used"), "{skipped:?}");
+    }
+
+    #[test]
+    fn a_missing_runtime_dir_goes_to_the_temp_folder() {
+        let temp = tempfile::tempdir().expect("temp dir");
+        let gone = temp.path().join("no-such-runtime");
+        let got = socket_path_in(
+            Some(gone),
+            temp.path(),
+            Some("m"),
+            "a.sock",
+            true,
+            None,
+            |_| {},
+        );
+        assert_eq!(
+            got,
+            Some(
+                temp.path()
+                    .join(format!("mumcord-{}", uid()))
+                    .join("a.sock")
+            )
+        );
+    }
+
+    #[test]
+    fn a_foreign_temp_folder_gives_way_to_the_app_folder() {
+        let temp = tempfile::tempdir().expect("temp dir");
+        let app = tempfile::tempdir().expect("temp dir");
+        // Open permissions stand in for a folder another user created first.
+        let shared = temp.path().join(format!("mumcord-{}", uid()));
+        std::fs::create_dir(&shared).expect("create");
+        std::fs::set_permissions(&shared, std::fs::Permissions::from_mode(0o777)).expect("chmod");
+        let (skipped,) = collect();
+        let got = socket_path_in(
+            None,
+            temp.path(),
+            None,
+            "a.sock",
+            true,
+            Some(app.path().join("run")),
+            |reason| skipped.borrow_mut().push(reason),
+        );
+        assert_eq!(got, Some(app.path().join("run/a.sock")));
+        assert_eq!(skipped.borrow().len(), 1);
+    }
+
+    #[test]
+    fn too_long_socket_paths_are_skipped_and_nothing_is_left_when_all_fail() {
+        let base = tempfile::tempdir().expect("temp dir");
+        let long = base.path().join("x".repeat(MAX_SOCKET_PATH));
+        let (skipped,) = collect();
+        let got = socket_path_in(
+            None,
+            &long,
+            None,
+            "a.sock",
+            true,
+            Some(long.clone()),
+            |reason| skipped.borrow_mut().push(reason),
+        );
+        assert_eq!(got, None);
+        let skipped = skipped.borrow();
+        assert_eq!(skipped.len(), 2);
+        assert!(
+            skipped.iter().all(|r| r.contains("too long")),
+            "{skipped:?}"
         );
     }
 }

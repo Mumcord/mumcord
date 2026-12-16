@@ -5,7 +5,7 @@
 use std::collections::HashSet;
 
 use mumcord_engine::store::GameOverlayEntry;
-use mumcord_overlay_ipc::wire::{Person, Scene};
+use mumcord_overlay_ipc::{Person, Scene};
 
 /// The user's channel, the people in it and who is talking, as the engine reports it now.
 pub struct SceneInput<'a> {
@@ -21,7 +21,7 @@ pub struct ScenePerson<'a> {
     pub deafened: bool,
 }
 
-/// Up to [`mumcord_overlay_ipc::wire::MAX_PEOPLE`] people are shown; talkers come first.
+/// Up to [`mumcord_overlay_ipc::content::MAX_PEOPLE`] people are shown; talkers come first.
 pub fn build(input: &SceneInput<'_>, talking: &HashSet<u32>, entry: &GameOverlayEntry) -> Scene {
     let mut people: Vec<Person> = input
         .people

@@ -431,13 +431,13 @@
     "output": "在你的輸出裝置上播放，不會傳入你的麥克風"
   },
   "embedHint": {
-    "image": "圖片已隱藏，因為已在<settings>「設定 > 隱私」</settings>中關閉連結預覽和嵌入內容。",
-    "gif": "GIF 已隱藏，因為已在<settings>「設定 > 隱私」</settings>中關閉連結預覽和嵌入內容。",
-    "video": "影片播放器已隱藏，因為已在<settings>「設定 > 隱私」</settings>中關閉連結預覽和嵌入內容。",
-    "audio": "音訊播放器已隱藏，因為已在<settings>「設定 > 隱私」</settings>中關閉連結預覽和嵌入內容。",
-    "music": "音樂播放器已隱藏，因為已在<settings>「設定 > 隱私」</settings>中關閉連結預覽和嵌入內容。",
-    "link": "連結預覽已隱藏，因為已在<settings>「設定 > 隱私」</settings>中關閉連結預覽和嵌入內容。",
-    "several_other": "已隱藏 {{count}} 個預覽，因為已在<settings>「設定 > 隱私」</settings>中關閉連結預覽和嵌入內容。"
+    "image": "圖片已隱藏，因為已在<settings>「設定 > 分享」</settings>中關閉連結預覽和嵌入內容。",
+    "gif": "GIF 已隱藏，因為已在<settings>「設定 > 分享」</settings>中關閉連結預覽和嵌入內容。",
+    "video": "影片播放器已隱藏，因為已在<settings>「設定 > 分享」</settings>中關閉連結預覽和嵌入內容。",
+    "audio": "音訊播放器已隱藏，因為已在<settings>「設定 > 分享」</settings>中關閉連結預覽和嵌入內容。",
+    "music": "音樂播放器已隱藏，因為已在<settings>「設定 > 分享」</settings>中關閉連結預覽和嵌入內容。",
+    "link": "連結預覽已隱藏，因為已在<settings>「設定 > 分享」</settings>中關閉連結預覽和嵌入內容。",
+    "several_other": "已隱藏 {{count}} 個預覽，因為已在<settings>「設定 > 分享」</settings>中關閉連結預覽和嵌入內容。"
   },
   "historyImage": { "loading": "圖片載入中…", "unavailable": "無法取得圖片", "load": "載入圖片" },
   "slash": { "list": "斜線指令" },

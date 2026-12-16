@@ -70,4 +70,16 @@ describe("CloseDialog", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(closeChoice).not.toHaveBeenCalled();
   });
+
+  it("stays open and shows an alert when the answer cannot be saved", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "closeChoice").mockRejectedValue(new Error("down"));
+    render(<CloseDialog />);
+    ask();
+    fireEvent.click(screen.getByRole("button", { name: "Quit" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
 });

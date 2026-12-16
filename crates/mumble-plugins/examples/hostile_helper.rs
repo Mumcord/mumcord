@@ -43,6 +43,7 @@ fn ready() -> HelperMessage {
             description: None,
             features: abi::FEATURE_NONE,
         },
+        sandbox: None,
     }
 }
 
@@ -135,7 +136,9 @@ fn answer_calls(mut reader: Stream, mut writer: Stream, mode: &str) -> ! {
 
 fn main() {
     let end = std::env::args().nth(2).expect("the channel argument");
-    let Channel { reader, mut writer } = Channel::from_arg(&end).expect("the channel");
+    let Channel {
+        reader, mut writer, ..
+    } = Channel::from_arg(&end).expect("the channel");
     let mode = std::env::var("MUMCORD_TEST_HOSTILE_MODE").unwrap_or_default();
     match mode.as_str() {
         "garbage" => {

@@ -14,6 +14,7 @@ import { resetNowGamingStore } from "../nowgaming";
 import { resetReadAloudStore } from "../readAloud/readAloudStore";
 import { refreshIdentities, setServerIdentity } from "../servers";
 import { resetNowPlayingStore } from "../nowplaying";
+import { setSettingsOpener } from "../settings/settingsOpener";
 import { addServer } from "../servers/store";
 import { UserPanel } from "./UserPanel";
 import { LEVEL_FRAME_MS } from "./useMicLevelFill";
@@ -456,7 +457,7 @@ describe("UserPanel", () => {
     const comment = vi.spyOn(api, "setOwnComment");
     files.pickImagePath.mockResolvedValue("/home/me/face.png");
     await openMenuItem("Edit profile");
-    fireEvent.click(await screen.findByRole("button", { name: "Choose picture…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Choose picture" }));
     await screen.findByText("Selected: face.png");
     const text = await editable();
     typeHtml(text, "a &lt; b<br>line");
@@ -541,7 +542,7 @@ describe("UserPanel", () => {
       "Microphone options",
       "Deafen",
       "Speaker options",
-      expect.stringMatching(/^Start recording/),
+      "Share screen",
       "Turn on camera",
       expect.stringMatching(/^Disconnect from /),
       "More disconnect options",
@@ -800,10 +801,15 @@ describe("UserPanel", () => {
 
 describe("quick settings (FR-1.66)", () => {
   const gear = () => screen.getByRole("button", { name: "Quick settings" });
+  /** Opens the Sharing submenu (#1068, #1119). */
+  const openSharing = async () => {
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Sharing" }));
+  };
 
   it("opens on right-click and saves a switch right away", async () => {
     await setup();
     fireEvent.contextMenu(gear(), { clientX: 10, clientY: 10 });
+    await openSharing();
     const links = await screen.findByRole("menuitemcheckbox", {
       name: /^Link previews and embeds/u,
     });
@@ -822,7 +828,9 @@ describe("quick settings (FR-1.66)", () => {
     fireEvent.keyDown(gear(), { key: "F10", shiftKey: true });
     const dark = await screen.findByRole("menuitemradio", { name: "Dark" });
     await waitFor(() => {
-      expect(screen.getByRole("menu")).toContainElement(document.activeElement as HTMLElement);
+      expect(screen.getByRole("menu", { name: "Quick settings" })).toContainElement(
+        document.activeElement as HTMLElement,
+      );
     });
     fireEvent.click(dark);
     await waitFor(() => {
@@ -831,7 +839,7 @@ describe("quick settings (FR-1.66)", () => {
     await waitFor(() => {
       expect(dark).toHaveAttribute("aria-checked", "true");
     });
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("menu", { name: "Quick settings" }), { key: "Escape" });
     expect(screen.queryByRole("menu", { name: "Quick settings" })).toBeNull();
     expect(gear()).toHaveFocus();
   });
@@ -850,16 +858,62 @@ describe("quick settings (FR-1.66)", () => {
     });
   });
 
+  it("moves through the rows with the arrow keys, Home and End", async () => {
+    await setup();
+    fireEvent.contextMenu(gear());
+    const menu = await screen.findByRole("menu", { name: "Quick settings" });
+    await waitFor(() => {
+      expect(menu).toContainElement(document.activeElement as HTMLElement);
+    });
+    fireEvent.keyDown(menu, { key: "Home" });
+    const first = document.activeElement;
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).not.toBe(first);
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(menu, { key: "End" });
+    expect(menu).toContainElement(document.activeElement as HTMLElement);
+    expect(document.activeElement).not.toBe(first);
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(first);
+  });
+
+  it("steps through a segmented control with the horizontal arrows", async () => {
+    await setup();
+    fireEvent.contextMenu(gear());
+    const always = await screen.findByRole("menuitemradio", { name: "Always on" });
+    always.focus();
+    const radios = within(always.parentElement as HTMLElement).getAllByRole("menuitemradio");
+    const at = radios.indexOf(always);
+    fireEvent.keyDown(always, { key: "ArrowRight" });
+    expect(radios[(at + 1) % radios.length]).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "ArrowLeft" });
+    expect(always).toHaveFocus();
+  });
+
+  it("closes with Tab and on a click outside", async () => {
+    await setup();
+    fireEvent.contextMenu(gear());
+    const menu = await screen.findByRole("menu", { name: "Quick settings" });
+    fireEvent.keyDown(menu, { key: "Tab" });
+    expect(screen.queryByRole("menu", { name: "Quick settings" })).toBeNull();
+    fireEvent.contextMenu(gear());
+    await screen.findByRole("menu", { name: "Quick settings" });
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("menu", { name: "Quick settings" })).toBeNull();
+  });
+
   it("toggles now playing and a normal click reopens the menu", async () => {
     await setup();
     fireEvent.contextMenu(gear());
+    await openSharing();
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Share what I.m listening to/u }),
     );
     await waitFor(async () => {
       expect((await api.settingsGet()).nowPlaying).toBe(true);
     });
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("menu", { name: "Quick settings" }), { key: "Escape" });
     fireEvent.click(gear());
     expect(await screen.findByRole("menu", { name: "Quick settings" })).toBeInTheDocument();
   });
@@ -894,6 +948,7 @@ describe("quick settings (FR-1.66)", () => {
   it("toggles now gaming from the quick settings", async () => {
     await setup();
     fireEvent.contextMenu(gear());
+    await openSharing();
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Share the game I.m playing/u }),
     );
@@ -905,6 +960,7 @@ describe("quick settings (FR-1.66)", () => {
   it("groups the rows and keeps every explanation behind a ?", async () => {
     await setup();
     fireEvent.contextMenu(gear());
+    await openSharing();
     const links = await screen.findByRole("menuitemcheckbox", { name: /^Link previews/u });
     const notifications = screen.getByRole("group", { name: "Notifications" });
     expect(notifications).toContainElement(
@@ -913,7 +969,7 @@ describe("quick settings (FR-1.66)", () => {
     expect(notifications).toContainElement(
       screen.getByRole("menuitemradio", { name: "Everyone" }).closest(".quick-settings__row"),
     );
-    for (const name of ["Notifications", "Sharing", "Appearance", "Account"]) {
+    for (const name of ["Notifications", "Appearance", "Account"]) {
       expect(screen.getByRole("group", { name })).toBeInTheDocument();
     }
     const row = links.closest(".quick-settings__row");
@@ -1000,6 +1056,7 @@ describe("quick settings (FR-1.66)", () => {
     await setup();
     vi.spyOn(api, "nowPlayingStatus").mockResolvedValue({ supported: false, track: null });
     fireEvent.contextMenu(gear());
+    await openSharing();
     const row = await screen.findByRole("menuitemcheckbox", {
       name: /^Share what I.m listening to/u,
     });
@@ -1009,10 +1066,111 @@ describe("quick settings (FR-1.66)", () => {
     ).toHaveAttribute("data-tooltip", "Not available on macOS");
   });
 
+  describe("Sharing group (#1068)", () => {
+    const header = () => screen.findByRole("menuitem", { name: "Sharing" });
+
+    it("is closed by default, sits right above Beta and counts its seven settings", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      const head = await header();
+      expect(head).toHaveAttribute("aria-haspopup", "menu");
+      expect(head).toHaveAttribute("aria-expanded", "false");
+      expect(head).not.toHaveAttribute("aria-controls");
+      expect(head.querySelector(".quick-settings__count")).toHaveTextContent("7");
+      expect(head.nextElementSibling).toBe(screen.getByRole("menuitem", { name: "Beta" }));
+      expect(screen.queryByRole("menuitemcheckbox", { name: /^Link previews/u })).toBeNull();
+      fireEvent.click(head);
+      expect(head).toHaveAttribute("aria-expanded", "true");
+      const submenu = screen.getByRole("menu", { name: "Sharing" });
+      expect(head).toHaveAttribute("aria-controls", submenu.id);
+      const labels = [
+        ...submenu.querySelectorAll(".quick-settings__row .quick-settings__label"),
+      ].map((label) => label.textContent);
+      expect(labels).toEqual([
+        "Share what I'm listening to",
+        "Share the game I'm playing",
+        "Receive files",
+        "Share my channel history",
+        "Link previews and embeds",
+        "Offer full-size images",
+        "Load full-size images",
+        "Sharing settings",
+      ]);
+      expect(within(submenu).queryByText("Beta")).toBeNull();
+      // A second click keeps it open: the hover may already have opened it.
+      fireEvent.click(head);
+      expect(screen.getByRole("menu", { name: "Sharing" })).toBeInTheDocument();
+    });
+
+    it("binds the receive files and history sync switches to the settings", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      const before = await api.settingsGet();
+      fireEvent.click(screen.getByRole("menuitemcheckbox", { name: /^Receive files/u }));
+      fireEvent.click(screen.getByRole("menuitemcheckbox", { name: /^Share my channel history/u }));
+      await waitFor(async () => {
+        const after = await api.settingsGet();
+        expect(after.filesReceive).toBe(!before.filesReceive);
+        expect(after.historySharing).toBe(!before.historySharing);
+      });
+    });
+
+    it("opens the Sharing page from its last row and closes the menu", async () => {
+      const openSection = vi.fn();
+      setSettingsOpener(openSection);
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      const link = screen.getByRole("menuitem", { name: "Sharing settings" });
+      const submenu = screen.getByRole("menu", { name: "Sharing" });
+      expect(submenu.lastElementChild).toBe(link);
+      expect(link.previousElementSibling).toHaveAttribute("role", "separator");
+      expect(link).toHaveTextContent(/^Sharing settings$/u);
+      fireEvent.click(link);
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(openSection).toHaveBeenCalledWith("sharing");
+      setSettingsOpener(null);
+    });
+
+    it("binds the full-size image switches to the settings", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      const offer = screen.getByRole("menuitemcheckbox", { name: /^Offer full-size images/u });
+      const load = screen.getByRole("menuitemcheckbox", { name: /^Load full-size images/u });
+      const before = await api.settingsGet();
+      fireEvent.click(offer);
+      fireEvent.click(load);
+      await waitFor(async () => {
+        const after = await api.settingsGet();
+        expect(after.offerFullImages).toBe(!before.offerFullImages);
+        expect(after.loadFullImages).toBe(!before.loadFullImages);
+      });
+    });
+  });
+
+  describe("Low-latency mode left Beta (#1099)", () => {
+    it("sits in the Voice group, without a Beta badge, and is bound to the setting", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      const voice = await screen.findByRole("group", { name: "Voice" });
+      const lowLatency = within(voice).getByRole("menuitemcheckbox", {
+        name: /^Low-latency mode/u,
+      });
+      expect(within(voice).queryByText("Beta")).toBeNull();
+      const before = await api.settingsGet();
+      fireEvent.click(lowLatency);
+      await waitFor(async () => {
+        expect((await api.settingsGet()).lowLatency).toBe(!before.lowLatency);
+      });
+    });
+  });
+
   describe("Beta group (FR-1.73)", () => {
     const header = () => screen.findByRole("menuitem", { name: "Beta" });
 
-    it("is collapsed by default and expands and collapses", async () => {
+    it("is closed by default and opens to the side on click", async () => {
       await setup();
       fireEvent.contextMenu(gear());
       const head = await header();
@@ -1020,9 +1178,10 @@ describe("quick settings (FR-1.66)", () => {
       expect(screen.queryByRole("menuitemcheckbox", { name: /^Positional audio/u })).toBeNull();
       fireEvent.click(head);
       expect(head).toHaveAttribute("aria-expanded", "true");
-      expect(head).toHaveAttribute("aria-controls", screen.getByRole("group", { name: "Beta" }).id);
+      expect(head).toHaveAttribute("aria-controls", screen.getByRole("menu", { name: "Beta" }).id);
       expect(screen.getByRole("menuitemcheckbox", { name: /^Positional audio/u })).toBeVisible();
-      fireEvent.click(head);
+      fireEvent.click(await screen.findByRole("menuitem", { name: "Sharing" }));
+      expect(head).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByRole("menuitemcheckbox", { name: /^Positional audio/u })).toBeNull();
     });
 
@@ -1030,29 +1189,51 @@ describe("quick settings (FR-1.66)", () => {
       await setup();
       fireEvent.contextMenu(gear());
       fireEvent.click(await header());
-      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+      fireEvent.keyDown(screen.getByRole("menu", { name: "Quick settings" }), { key: "Escape" });
       fireEvent.click(gear());
       expect(await header()).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByRole("menuitemcheckbox", { name: /^Positional audio/u })).toBeNull();
     });
 
-    it("binds the three switches to the settings", async () => {
+    it("lists the same features as the Beta features card, with a count that follows them", async () => {
+      await setup();
+      fireEvent.contextMenu(gear());
+      const head = await header();
+      fireEvent.click(head);
+      const group = screen.getByRole("menu", { name: "Beta" });
+      const rows = group.querySelectorAll(".quick-settings__row");
+      expect(head.querySelector(".quick-settings__count")).toHaveTextContent(String(rows.length));
+      expect(
+        [...rows].map((row) => row.querySelector(".quick-settings__label")?.textContent),
+      ).toEqual(["Positional audio", "Positional audio viewer", "Game plugins"]);
+      expect(
+        within(group).queryByRole("menuitemcheckbox", { name: /full-size images/u }),
+      ).toBeNull();
+    });
+
+    it("binds the switches to the settings", async () => {
       await setup();
       fireEvent.contextMenu(gear());
       fireEvent.click(await header());
       const positional = screen.getByRole("menuitemcheckbox", { name: /^Positional audio/u });
-      const offer = screen.getByRole("menuitemcheckbox", { name: /^Offer full-size images/u });
-      const load = screen.getByRole("menuitemcheckbox", { name: /^Load full-size images/u });
       const before = await api.settingsGet();
       fireEvent.click(positional);
-      fireEvent.click(offer);
-      fireEvent.click(load);
       await waitFor(async () => {
         const after = await api.settingsGet();
         expect(after.positional.enabled).toBe(!before.positional.enabled);
-        expect(after.offerFullImages).toBe(!before.offerFullImages);
-        expect(after.loadFullImages).toBe(!before.loadFullImages);
       });
+    });
+
+    it("opens the game plugins in the full settings and closes the menu", async () => {
+      const openSection = vi.fn();
+      setSettingsOpener(openSection);
+      await setup();
+      fireEvent.contextMenu(gear());
+      fireEvent.click(await header());
+      fireEvent.click(screen.getByRole("menuitem", { name: "Game plugins" }));
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(openSection).toHaveBeenCalledWith("gaming");
+      setSettingsOpener(null);
     });
 
     it("opens the positional audio viewer and closes the menu (FR-25.18)", async () => {
@@ -1065,27 +1246,59 @@ describe("quick settings (FR-1.66)", () => {
       closePositionalViewer();
     });
 
-    it("is keyboard operable and takes part in arrow navigation", async () => {
+    it("opens and leaves the submenu with the keyboard", async () => {
       await setup();
       fireEvent.contextMenu(gear());
       const head = await header();
       // The menu moves focus to its first item once the settings load; wait for that so it
       // cannot steal the focus from the steps below.
       await waitFor(() => {
-        expect(screen.getByRole("menu")).toContainElement(document.activeElement as HTMLElement);
+        expect(screen.getByRole("menu", { name: "Quick settings" })).toContainElement(
+          document.activeElement as HTMLElement,
+        );
       });
       head.focus();
-      fireEvent.click(head);
-      fireEvent.keyDown(head, { key: "ArrowDown" });
-      expect(screen.getByRole("menuitemcheckbox", { name: /^Positional audio/u })).toHaveFocus();
-      fireEvent.keyDown(document.activeElement ?? head, { key: "ArrowUp" });
+      fireEvent.keyDown(head, { key: "ArrowRight" });
+      const positional = await screen.findByRole("menuitemcheckbox", {
+        name: /^Positional audio/u,
+      });
+      await waitFor(() => {
+        expect(positional).toHaveFocus();
+      });
+      // Up and down stay inside the submenu and wrap there.
+      fireEvent.keyDown(positional, { key: "ArrowUp" });
+      expect(screen.getByRole("menuitem", { name: "Game plugins" })).toHaveFocus();
+      fireEvent.keyDown(document.activeElement ?? head, { key: "ArrowDown" });
+      expect(positional).toHaveFocus();
+      fireEvent.keyDown(positional, { key: "ArrowLeft" });
       expect(head).toHaveFocus();
+      expect(head).toHaveAttribute("aria-expanded", "false");
+      fireEvent.keyDown(head, { key: "Enter" });
+      await waitFor(() => {
+        expect(screen.getByRole("menuitemcheckbox", { name: /^Positional audio/u })).toHaveFocus();
+      });
+      // Escape leaves only the submenu; the quick settings stay open.
+      fireEvent.keyDown(document.activeElement ?? head, { key: "Escape" });
+      expect(head).toHaveFocus();
+      expect(screen.queryByRole("menu", { name: "Beta" })).toBeNull();
+      expect(screen.getByRole("menu", { name: "Quick settings" })).toBeInTheDocument();
+      fireEvent.keyDown(head, { key: " " });
+      await waitFor(() => {
+        expect(screen.getByRole("menu", { name: "Beta" })).toContainElement(
+          document.activeElement as HTMLElement,
+        );
+      });
+      // Down from the group row moves on in the main menu.
+      fireEvent.keyDown(document.activeElement ?? head, { key: "ArrowLeft" });
+      fireEvent.keyDown(head, { key: "ArrowDown" });
+      expect(screen.getByRole("menuitem", { name: /All settings/u })).toHaveFocus();
     });
   });
 
   it("offers no window overlay switch any more (FR-2.33)", async () => {
     await setup();
     fireEvent.contextMenu(gear());
+    await openSharing();
     await screen.findByRole("menuitemcheckbox", { name: /^Link previews/u });
     expect(screen.queryByRole("menuitemcheckbox", { name: /^Overlay/u })).toBeNull();
   });

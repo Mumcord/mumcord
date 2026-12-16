@@ -411,7 +411,6 @@ impl From<ScreenShareView> for ScreenShare {
 /// Starts sharing in the user's voice channel, optionally with sound. Closing the system
 /// picker ends the call quietly without a share.
 #[tauri::command]
-#[specta::specta]
 pub async fn screen_share_start(
     engine: State<'_, Engine>,
     window: tauri::WebviewWindow,
@@ -443,14 +442,12 @@ pub async fn screen_share_start(
 
 /// Stops the own share.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_stop(engine: State<'_, Engine>, server_id: ServerId) -> ApiResult<()> {
     Ok(engine.screen_share_stop(to_engine_server_id(server_id))?)
 }
 
 /// Pauses or resumes the own share.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_paused(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -461,7 +458,6 @@ pub fn screen_share_set_paused(
 
 /// Turns the own share's sound on or off.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_sound(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -474,7 +470,6 @@ pub fn screen_share_set_sound(
 /// dialog and Settings can show the Sound switch off and disabled with the matching note;
 /// `null` where sound can be shared.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_sound_support(engine: State<'_, Engine>) -> Option<SoundUnavailableReason> {
     #[cfg(target_os = "freebsd")]
     {
@@ -492,7 +487,6 @@ pub fn screen_share_sound_support(engine: State<'_, Engine>) -> Option<SoundUnav
 /// pick (`soundChoice` is set). Call it again to refresh the open list; empty where the
 /// system has no per-app choice.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_sound_apps(engine: State<'_, Engine>) -> ApiResult<Vec<SoundApp>> {
     Ok(engine
         .screen_share_sound_apps()?
@@ -505,7 +499,6 @@ pub fn screen_share_sound_apps(engine: State<'_, Engine>) -> ApiResult<Vec<Sound
 /// Cancel) keeps the share silent. Errors: `notFound` when the app stopped playing (keep the
 /// dialog open and refresh the list), `invalidInput` when nothing is asked.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_choose_sound(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -516,7 +509,6 @@ pub fn screen_share_choose_sound(
 
 /// Level of watched shares' sound, 0.0–1.0, while people talk (auto-ducking, FR-2.76).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_sound_level(engine: State<'_, Engine>, level: f32) -> ApiResult<()> {
     engine.screen_share_set_sound_level(level);
     Ok(())
@@ -526,7 +518,6 @@ pub fn screen_share_set_sound_level(engine: State<'_, Engine>, level: f32) -> Ap
 /// in `screen_frames`). Errors: `shareFull` when 8 people already watch, `directUnavailable`
 /// (reason in `message`) when no direct connection can be made.
 #[tauri::command]
-#[specta::specta]
 pub async fn screen_share_watch(
     engine: State<'_, Engine>,
     screen_frames: State<'_, Arc<ScreenFrames>>,
@@ -547,7 +538,6 @@ pub async fn screen_share_watch(
 
 /// Stops watching a person's share.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_unwatch(
     engine: State<'_, Engine>,
     screen_frames: State<'_, Arc<ScreenFrames>>,
@@ -566,7 +556,6 @@ pub fn screen_share_unwatch(
 /// still connecting the first frame is a keyframe anyway. Only one window gets the frames at a
 /// time.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_frames_attach(
     engine: State<'_, Engine>,
     screen_frames: State<'_, Arc<ScreenFrames>>,
@@ -594,7 +583,6 @@ impl From<VideoCodec> for Codec {
 /// Decodes a watched share's frames of `codecs` in Rust and sends RGBA pictures instead, for the
 /// codecs the webview's WebCodecs cannot decode (FR-7.59). Replaces the earlier list.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_decode_codecs(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -609,7 +597,6 @@ pub fn screen_share_set_decode_codecs(
 /// watched share, by dropping temporal layers; `null` is Auto. Through the relay broadcast the
 /// relay drops the layers too (FR-7.45).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_viewer_fps(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -620,7 +607,6 @@ pub fn screen_share_set_viewer_fps(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_request_keyframe(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -631,7 +617,6 @@ pub fn screen_share_request_keyframe(
 
 /// The shares in the user's channel (for a view opened after the last event).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_list(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -655,7 +640,6 @@ pub struct ShareStartBlock {
 /// What blocks starting a share on the server right now; `null` when sharing is possible. The
 /// settings and the relay change without an event, so the UI asks again before starting.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_block(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -673,7 +657,6 @@ pub fn screen_share_block(
 
 /// The picture the sharer's bar shows: the last keyframe the encoder took (issue #163).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_thumbnail(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -689,7 +672,6 @@ pub fn screen_share_thumbnail(
 
 /// How the own share is sent right now, for the sharer's bar and the viewers popover (issue #163).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_quality(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -704,52 +686,65 @@ pub fn screen_share_quality(
         .map(|info| info.view.into());
     Ok(engine
         .screen_share_media_stats(server)
-        .map(|s| ShareQuality {
-            quality: s.quality,
-            lowered: s.lowered.map(Into::into),
-            switched: s.switched.map(Into::into),
-            width: s.width,
-            height: s.height,
-            fps: s.fps,
-            kbps: s.kbps,
-            encoder,
-            viewers: s
-                .viewers
-                .into_iter()
-                .map(|v| ViewerQuality {
-                    session: v.session,
-                    fps: v.fps,
-                    struggling: v.struggling,
-                    slow: v.slow,
-                    codec: v.codec.map(Into::into),
-                    path: v.path.into(),
-                })
-                .collect(),
-            choice: choice.into(),
-            fanout,
-        }))
+        .map(|stats| share_quality(stats, encoder, choice, fanout)))
+}
+
+fn share_quality(
+    s: engine_share::ScreenMediaStats,
+    encoder: Option<ActiveEncoder>,
+    choice: QualityPrefs,
+    fanout: Option<ShareFanout>,
+) -> ShareQuality {
+    ShareQuality {
+        quality: s.quality,
+        lowered: s.lowered.map(Into::into),
+        switched: s.switched.map(Into::into),
+        width: s.width,
+        height: s.height,
+        fps: s.fps,
+        kbps: s.kbps,
+        encoder,
+        viewers: s
+            .viewers
+            .into_iter()
+            .map(|v| ViewerQuality {
+                session: v.session,
+                fps: v.fps,
+                struggling: v.struggling,
+                slow: v.slow,
+                codec: v.codec.map(Into::into),
+                path: v.path.into(),
+            })
+            .collect(),
+        choice: choice.into(),
+        fanout,
+    }
 }
 
 /// What the user's own watch of `session`'s share looks like (issue #163); the picture figures are
 /// counted in the UI from the frames. `None` while not watching.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_watch_stats(
     engine: State<'_, Engine>,
     server_id: ServerId,
     session: SessionId,
 ) -> ApiResult<Option<WatchStats>> {
     let server_id = to_engine_server_id(server_id);
-    let path = match engine.screen_share_watch_via_relay(server_id, session) {
-        Some(true) => SharePath::Broadcast,
-        Some(false) | None => SharePath::Direct,
-    };
+    let path = watch_path(engine.screen_share_watch_via_relay(server_id, session));
     Ok(engine
         .screen_share_sound_stats(server_id, session)
         .map(|stats| WatchStats {
             path,
             rms: stats.rms,
         }))
+}
+
+/// `via_relay` is `None` while the watch has not settled on a path yet; it starts direct.
+fn watch_path(via_relay: Option<bool>) -> SharePath {
+    match via_relay {
+        Some(true) => SharePath::Broadcast,
+        Some(false) | None => SharePath::Direct,
+    }
 }
 
 /// Why the share runs below the sharer's pick.
@@ -984,7 +979,6 @@ impl From<QualityChoice> for QualityPrefs {
 /// Changes the own share's resolution and frame rate ceiling, "Optimize for" and upload limit
 /// while it runs (Quality menu, FR-7.39); applies within a frame or two.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_set_quality(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -995,7 +989,6 @@ pub fn screen_share_set_quality(
 
 /// Releases a raw-frame credit after the webview has consumed the picture.
 #[tauri::command]
-#[specta::specta]
 pub async fn screen_frame_ack(
     screen_frames: State<'_, Arc<ScreenFrames>>,
     camera_frames: State<'_, super::camera::CameraFrames>,
@@ -1029,7 +1022,6 @@ pub async fn screen_frame_ack(
 
 /// "Undo" on "Switched to VP9 to reduce load" (FR-7.57). Errors when no Undo is offered.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_undo_encoder_switch(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -1039,7 +1031,6 @@ pub fn screen_share_undo_encoder_switch(
 
 /// What Settings → Screen sharing shows about the encoders (FR-7.60).
 #[tauri::command]
-#[specta::specta]
 pub fn screen_encoder_status(engine: State<'_, Engine>) -> EncoderStatus {
     engine.screen_encoder_status().into()
 }
@@ -1047,7 +1038,6 @@ pub fn screen_encoder_status(engine: State<'_, Engine>) -> EncoderStatus {
 /// "Check again": probes and self-tests from scratch in the background; the result comes as
 /// `screenEncoderStatusChanged`.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_encoder_check_again(engine: State<'_, Engine>) {
     engine.screen_encoder_check_again();
 }
@@ -1055,7 +1045,6 @@ pub fn screen_encoder_check_again(engine: State<'_, Engine>) {
 /// Runs the software AV1 self-test for the picks of the start dialog in the background
 /// (FR-7.56); the result comes as `screenEncoderStatusChanged`.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_encoder_prepare(engine: State<'_, Engine>, choice: QualityChoice) {
     engine.screen_encoder_prepare(choice.into());
 }
@@ -1064,6 +1053,7 @@ pub fn screen_encoder_prepare(engine: State<'_, Engine>, choice: QualityChoice) 
 mod tests {
     use super::*;
     use mumcord_engine::screen_share::{AppIcon as EngineAppIcon, AppName, SoundStatus};
+    use tauri::Manager;
 
     fn view(sound_status: SoundStatus) -> ScreenShareView {
         ScreenShareView {
@@ -1250,6 +1240,467 @@ mod tests {
         assert_eq!(switched.reason, SwitchReason::Viewer { session: 7 });
         assert_eq!(switched.to.codec, VideoCodec::Vp9);
     }
+
+    #[test]
+    fn sound_modes_and_reasons_map_one_to_one() {
+        assert_eq!(
+            ShareSoundMode::from(EngineSoundMode::Desktop),
+            ShareSoundMode::Desktop
+        );
+        assert_eq!(
+            ShareSoundMode::from(EngineSoundMode::App),
+            ShareSoundMode::App
+        );
+        assert_eq!(
+            ShareSoundMode::from(EngineSoundMode::None),
+            ShareSoundMode::None
+        );
+        assert_eq!(
+            SoundUnavailableReason::from(EngineSoundUnavailable::NoPipeWire),
+            SoundUnavailableReason::NoPipeWire
+        );
+        for (engine, ui) in [
+            (EngineSoundUnavailable::OsTooOld, ShareSoundReason::OsTooOld),
+            (
+                EngineSoundUnavailable::NoPipeWire,
+                ShareSoundReason::NoPipeWire,
+            ),
+            (
+                EngineSoundUnavailable::CaptureFailed,
+                ShareSoundReason::CaptureFailed,
+            ),
+        ] {
+            assert_eq!(
+                ShareSoundReason::from(EngineNoSoundReason::Unavailable(engine)),
+                ui
+            );
+        }
+    }
+
+    #[test]
+    fn sound_apps_never_reach_a_log() {
+        let app = SoundApp {
+            id: "secret-id".into(),
+            name: "Secret Player".into(),
+            icon: None,
+        };
+        assert_eq!(format!("{app:?}"), "SoundApp(..)");
+    }
+
+    #[test]
+    fn every_relay_refusal_has_its_fanout_reason() {
+        use engine_share::{BroadcastErrorReason as Bcast, FanoutUnavailable as F};
+        use mumcord_engine::peer::RelayUnavailable as R;
+        for (reason, expected) in [
+            (F::Relay(R::NotRegistered), FanoutReason::NotRegistered),
+            (
+                F::Refused(Bcast::NotRegistered),
+                FanoutReason::NotRegistered,
+            ),
+            (F::Relay(R::GroupNotAllowed), FanoutReason::GroupNotAllowed),
+            (
+                F::Refused(Bcast::GroupNotAllowed),
+                FanoutReason::GroupNotAllowed,
+            ),
+            (F::Relay(R::NoHello), FanoutReason::NoHello),
+            (F::Refused(Bcast::NoHello), FanoutReason::NoHello),
+            (F::Refused(Bcast::Full), FanoutReason::Full),
+            (F::Relay(R::Denied), FanoutReason::Refused),
+        ] {
+            assert_eq!(FanoutReason::from(reason), expected, "{reason:?}");
+        }
+    }
+
+    #[test]
+    fn viewer_paths_and_watch_blocks_map_one_to_one() {
+        use engine_share::ViewerPath as P;
+        assert_eq!(ViewerPath::from(P::Direct), ViewerPath::Direct);
+        assert_eq!(ViewerPath::from(P::Relay), ViewerPath::Relay);
+        assert_eq!(ViewerPath::from(P::Broadcast), ViewerPath::Broadcast);
+        for (engine, ui) in [
+            (EngineWatchBlock::P2pOff, WatchBlock::P2pOff),
+            (EngineWatchBlock::ConsentOff, WatchBlock::ConsentOff),
+            (
+                EngineWatchBlock::PeerUnsupported,
+                WatchBlock::PeerUnsupported,
+            ),
+            (EngineWatchBlock::NoDirectPath, WatchBlock::NoDirectPath),
+        ] {
+            assert_eq!(WatchBlock::from(engine), ui);
+        }
+    }
+
+    #[test]
+    fn a_blocked_screen_share_carries_the_relay_reason() {
+        let s = ScreenShare::from(ScreenShareView {
+            kind: Some(EngineShareKind::Screen),
+            blocked: Some(EngineWatchBlock::Relay(
+                mumcord_engine::peer::RelayUnavailable::NoRelay,
+            )),
+            ..view(SoundStatus::default())
+        });
+        assert_eq!(s.kind, Some(ShareKind::Screen));
+        assert_eq!(s.blocked, Some(WatchBlock::RelayUnavailable));
+        assert_eq!(s.relay_reason, Some(RelayUnavailable::NoRelay));
+    }
+
+    #[test]
+    fn encoder_details_map_for_the_badge_and_settings() {
+        use engine_share::{Av1Skipped as S, GpuVendor as G, LoweredReason as L};
+        for (engine, ui) in [
+            (L::UploadTooSlow, LoweredReason::UploadTooSlow),
+            (L::EncoderTooSlow, LoweredReason::EncoderTooSlow),
+            (L::ManyViewers, LoweredReason::ManyViewers),
+        ] {
+            assert_eq!(LoweredReason::from(engine), ui);
+        }
+        for (engine, ui) in [
+            (G::Nvidia, GpuVendor::Nvidia),
+            (G::Amd, GpuVendor::Amd),
+            (G::Intel, GpuVendor::Intel),
+            (G::Unknown, GpuVendor::Unknown),
+        ] {
+            assert_eq!(GpuVendor::from(engine), ui);
+        }
+        for (engine, ui) in [
+            (S::TooHeavy, Av1Skipped::TooHeavy),
+            (S::OnBattery, Av1Skipped::OnBattery),
+            (S::AboveSoftwareLimit, Av1Skipped::AboveSoftwareLimit),
+        ] {
+            assert_eq!(Av1Skipped::from(engine), ui);
+        }
+
+        let gpu_av1 = engine_share::ActiveEncoder {
+            codec: engine_share::wire::Codec::Av1,
+            gpu: Some(G::Amd),
+        };
+        let status = EncoderStatus::from(engine_share::EncoderStatus {
+            checking: true,
+            av1_hardware: Some(G::Amd),
+            vp9_hardware: None,
+            av1_software_limit: Some(engine_share::SoftwareLimit {
+                height: 720,
+                fps: 30,
+            }),
+            active: gpu_av1,
+            av1_skipped: Some(S::OnBattery),
+            software_warning: true,
+        });
+        assert_eq!(
+            status,
+            EncoderStatus {
+                checking: true,
+                av1_hardware: Some(GpuVendor::Amd),
+                vp9_hardware: None,
+                av1_software_limit: Some(SoftwareLimit {
+                    height: 720,
+                    fps: 30
+                }),
+                active: ActiveEncoder {
+                    codec: VideoCodec::Av1,
+                    gpu: Some(GpuVendor::Amd)
+                },
+                av1_skipped: Some(Av1Skipped::OnBattery),
+                software_warning: true,
+            }
+        );
+    }
+
+    #[test]
+    fn a_load_fallback_keeps_its_numbers_for_the_details() {
+        let switched = EncoderSwitch::from(engine_share::EncoderSwitch {
+            reason: engine_share::SwitchReason::Load(engine_share::LoadDetails {
+                encode_ms: 40.5,
+                budget_ms: 33.3,
+                dropped: 12,
+            }),
+            from: engine_share::ActiveEncoder {
+                codec: engine_share::wire::Codec::Av1,
+                gpu: Some(engine_share::GpuVendor::Intel),
+            },
+            to: engine_share::ActiveEncoder {
+                codec: engine_share::wire::Codec::Vp9,
+                gpu: None,
+            },
+            undo: true,
+        });
+        assert_eq!(
+            switched.reason,
+            SwitchReason::Load {
+                details: LoadDetails {
+                    encode_ms: 40.5,
+                    budget_ms: 33.3,
+                    dropped: 12
+                }
+            }
+        );
+        assert_eq!(switched.from.gpu, Some(GpuVendor::Intel));
+        assert!(switched.undo);
+    }
+
+    #[test]
+    fn the_preview_keeps_cores_and_clamps_huge_viewer_counts() {
+        let preview = SharePreview::from(engine_share::SharePreview {
+            quality: "1080p30".into(),
+            width: 1920,
+            height: 1080,
+            fps: 30,
+            kbps: 4_000,
+            encoder: engine_share::ActiveEncoder {
+                codec: engine_share::wire::Codec::Vp9,
+                gpu: None,
+            },
+            software_warning: false,
+            av1_skipped: Some(engine_share::Av1Skipped::TooHeavy),
+            path: engine_share::SharePath::Broadcast {
+                max_viewers: usize::MAX,
+            },
+            cpu_cores: Some(engine_share::CpuCores { used: 4, total: 8 }),
+        });
+        assert_eq!(
+            preview.path,
+            PreviewPath::Broadcast {
+                max_viewers: u32::MAX
+            }
+        );
+        assert_eq!(preview.cpu_cores, Some(CpuCores { used: 4, total: 8 }));
+        assert_eq!(preview.av1_skipped, Some(Av1Skipped::TooHeavy));
+        assert_eq!(
+            (preview.width, preview.height, preview.kbps),
+            (1920, 1080, 4_000)
+        );
+    }
+
+    fn choice() -> QualityChoice {
+        QualityChoice {
+            resolution: ScreenResolution::P1080,
+            fps: ScreenFps::Fps30,
+            optimize: ScreenOptimize::Balanced,
+            upload_limit: ScreenUploadLimit::Auto,
+        }
+    }
+
+    /// A frame channel whose `alive` count shows whether something still holds it.
+    fn frame_channel(alive: &Arc<()>) -> FrameChannel {
+        let alive = Arc::clone(alive);
+        FrameChannel::new(move |_| {
+            let _ = &alive;
+            Ok(())
+        })
+    }
+
+    #[test]
+    fn media_stats_become_the_sharers_quality_figures() {
+        let stats = engine_share::ScreenMediaStats {
+            quality: "1080p30".into(),
+            lowered: Some(engine_share::LoweredReason::ManyViewers),
+            width: 1920,
+            height: 1080,
+            fps: 30,
+            kbps: 4_000,
+            viewers: vec![
+                engine_share::ViewerMediaStats {
+                    session: 4,
+                    fps: 15,
+                    slow: true,
+                    codec: Some(engine_share::wire::Codec::Av1),
+                    path: engine_share::ViewerPath::Relay,
+                    ..Default::default()
+                },
+                engine_share::ViewerMediaStats {
+                    session: 5,
+                    fps: 30,
+                    struggling: true,
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        let quality = share_quality(stats, None, choice().into(), Some(ShareFanout::Starting));
+        assert_eq!(quality.quality, "1080p30");
+        assert_eq!(quality.lowered, Some(LoweredReason::ManyViewers));
+        assert_eq!(quality.switched, None);
+        assert_eq!(
+            (quality.width, quality.height, quality.fps, quality.kbps),
+            (1920, 1080, 30, 4_000)
+        );
+        assert_eq!(quality.choice, choice());
+        assert_eq!(quality.fanout, Some(ShareFanout::Starting));
+        assert_eq!(
+            quality.viewers,
+            [
+                ViewerQuality {
+                    session: 4,
+                    fps: 15,
+                    struggling: false,
+                    slow: true,
+                    codec: Some(VideoCodec::Av1),
+                    path: ViewerPath::Relay,
+                },
+                ViewerQuality {
+                    session: 5,
+                    fps: 30,
+                    struggling: true,
+                    slow: false,
+                    codec: None,
+                    path: ViewerPath::Direct,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_watch_counts_as_broadcast_only_once_it_runs_over_the_relay() {
+        assert_eq!(watch_path(Some(true)), SharePath::Broadcast);
+        assert_eq!(watch_path(Some(false)), SharePath::Direct);
+        assert_eq!(watch_path(None), SharePath::Direct);
+    }
+
+    #[test]
+    fn share_commands_without_a_share_are_refused() {
+        use super::super::types::ErrorCode;
+        let t = crate::test_support::TestApp::new();
+        let code = |result: ApiResult<()>| result.expect_err("nothing to change").code;
+        let codes = [
+            code(screen_share_stop(t.engine(), 7)),
+            code(screen_share_set_paused(t.engine(), 7, true)),
+            code(screen_share_set_sound(t.engine(), 7, true)),
+            code(screen_share_choose_sound(t.engine(), 7, None)),
+            code(screen_share_set_decode_codecs(
+                t.engine(),
+                7,
+                2,
+                vec![VideoCodec::Av1],
+            )),
+            code(screen_share_set_viewer_fps(t.engine(), 7, 2, Some(15))),
+            code(screen_share_request_keyframe(t.engine(), 7, 2)),
+            code(screen_share_set_quality(t.engine(), 7, choice())),
+            code(screen_share_undo_encoder_switch(t.engine(), 7)),
+        ];
+        use ErrorCode::{InvalidInput, NotConnected, NotFound};
+        assert_eq!(
+            codes,
+            [
+                NotConnected,
+                NotConnected,
+                NotConnected,
+                InvalidInput, // no "Which app's sound?" is open
+                NotFound,     // no watch of that person
+                NotFound,
+                NotFound,
+                NotFound, // no own share
+                NotFound,
+            ]
+        );
+        assert!(screen_share_set_sound_level(t.engine(), 0.5).is_ok());
+        #[cfg(not(target_os = "freebsd"))]
+        assert_eq!(
+            screen_share_sound_support(t.engine()),
+            t.engine().screen_share_sound_unavailable().map(Into::into)
+        );
+        // Nothing asks "Which app's sound?", yet the list can be read; never an app twice.
+        if let Ok(apps) = screen_share_sound_apps(t.engine()) {
+            let mut ids: Vec<&str> = apps.iter().map(|a| a.id.as_str()).collect();
+            ids.sort_unstable();
+            ids.dedup();
+            assert_eq!(ids.len(), apps.len());
+        }
+
+        assert!(screen_share_list(t.engine(), 7).expect("list").is_empty());
+        assert_eq!(
+            screen_share_thumbnail(t.engine(), 7).expect("thumbnail"),
+            None
+        );
+        assert_eq!(screen_share_quality(t.engine(), 7).expect("quality"), None);
+        assert_eq!(
+            screen_share_watch_stats(t.engine(), 7, 2).expect("stats"),
+            None
+        );
+    }
+
+    #[test]
+    fn p2p_off_blocks_starting_a_share() {
+        let t = crate::test_support::TestApp::new();
+        let mut settings = t.engine().settings().expect("settings");
+        settings.p2p_mode = mumcord_engine::store::P2pMode::Off;
+        t.block_on(t.engine().update_settings(settings))
+            .expect("store");
+        assert_eq!(
+            screen_share_block(t.engine(), 7).expect("block"),
+            Some(ShareStartBlock {
+                blocked: WatchBlock::P2pOff,
+                relay_reason: None,
+            })
+        );
+
+        let mut settings = t.engine().settings().expect("settings");
+        settings.p2p_mode = mumcord_engine::store::P2pMode::RelayOnly;
+        t.block_on(t.engine().update_settings(settings))
+            .expect("store");
+        let block = screen_share_block(t.engine(), 7)
+            .expect("block")
+            .expect("no relay to send through");
+        assert_eq!(block.blocked, WatchBlock::RelayUnavailable);
+        assert!(block.relay_reason.is_some());
+    }
+
+    #[test]
+    fn frame_channels_are_released_when_a_watch_cannot_start_or_ends() {
+        let t = crate::test_support::TestApp::new();
+        t.app.manage(Arc::new(ScreenFrames::default()));
+        let frames = || t.app.state::<Arc<ScreenFrames>>();
+        let alive = Arc::new(());
+
+        let failed = t.block_on(screen_share_watch(
+            t.engine(),
+            frames(),
+            7,
+            2,
+            frame_channel(&alive),
+        ));
+        assert!(failed.is_err());
+        assert_eq!(Arc::strong_count(&alive), 1, "the channel was let go");
+
+        screen_share_frames_attach(t.engine(), frames(), 7, 2, frame_channel(&alive))
+            .expect("attach");
+        assert_eq!(Arc::strong_count(&alive), 2, "the pop-out holds the frames");
+        assert!(screen_share_unwatch(t.engine(), frames(), 7, 2).is_err());
+        assert_eq!(Arc::strong_count(&alive), 1, "unwatch lets the channel go");
+    }
+
+    #[test]
+    fn frame_credits_must_be_numbers() {
+        use super::super::types::ErrorCode;
+        let t = crate::test_support::TestApp::new();
+        t.app.manage(Arc::new(ScreenFrames::default()));
+        t.app.manage(super::super::camera::CameraFrames(Arc::new(
+            ScreenFrames::default(),
+        )));
+        let ack = |token: &str| {
+            t.block_on(screen_frame_ack(
+                t.app.state(),
+                t.app.state(),
+                token.to_owned(),
+            ))
+        };
+        assert_eq!(
+            ack("not a number").expect_err("rejected").code,
+            ErrorCode::InvalidInput
+        );
+        // A credit nobody waits for anymore (the watch ended) is simply dropped.
+        assert!(ack("18446744073709551615").is_ok());
+    }
+
+    #[test]
+    fn the_preview_follows_the_picks() {
+        let t = crate::test_support::TestApp::new();
+        let preview = screen_share_preview(t.engine(), 7, choice(), ScreenCodec::Vp9);
+        assert_eq!((preview.height, preview.fps), (1080, 30));
+        assert_eq!(preview.quality, "1080p30");
+        assert_eq!(preview.encoder.codec, VideoCodec::Vp9);
+        let status = screen_encoder_status(t.engine());
+        assert!(!status.software_warning);
+    }
 }
 
 /// How the share would reach its viewers, for the start dialog's "Viewers get" line.
@@ -1329,7 +1780,6 @@ impl From<engine_share::SharePreview> for SharePreview {
 
 /// What a share started now with these picks would get (FR-7.36). Starts no self-test.
 #[tauri::command]
-#[specta::specta]
 pub fn screen_share_preview(
     engine: State<'_, Engine>,
     server_id: ServerId,

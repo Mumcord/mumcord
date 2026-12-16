@@ -86,7 +86,7 @@ async function say(html: string): Promise<void> {
 }
 
 async function openChatSettings(): Promise<void> {
-  await openSettingsGroup("Privacy & Connections");
+  await openSettingsGroup("Sharing");
 }
 
 // AC-1.39 (link preview card, switch off → plain link and no request), AC-1.40 (YouTube and
@@ -328,13 +328,13 @@ describe("chat: link previews, player cards and inline images (AC-1.39, AC-1.40,
     expect(site.requests.length).toBe(before);
 
     // Issue #261: each message names what was hidden in one hint that leads to the switch.
-    const tail = "hidden because link previews and embeds are off in Settings > Privacy.";
+    const tail = "hidden because link previews and embeds are off in Settings > Sharing.";
     const hint = (text: string) =>
       $(`//li[contains(@class,'chat-message')][contains(., '${text}')]//p[@class='embed-hint']`);
     await expect(hint("plain")).toHaveText(`Link preview ${tail}`);
     await expect(hint("no pictures")).toHaveText(`2 previews ${tail}`);
-    await hint("no pictures").$("button=Settings > Privacy").click();
-    await expect($("//button[@role='tab' and .='Privacy & Connections']")).toHaveAttribute(
+    await hint("no pictures").$("button=Settings > Sharing").click();
+    await expect($("//button[@role='tab' and .='Sharing']")).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -343,7 +343,7 @@ describe("chat: link previews, player cards and inline images (AC-1.39, AC-1.40,
   });
 
   // Issue #160: the watch party loads YouTube, so it follows the same switch.
-  it("with embeds switched off Watch together is disabled and names the privacy settings", async () => {
+  it("with embeds switched off Watch together is disabled and names the Sharing settings", async () => {
     const apps = $("button[aria-label='Apps']");
     await apps.waitForClickable();
     await apps.click();
@@ -351,11 +351,11 @@ describe("chat: link previews, player cards and inline images (AC-1.39, AC-1.40,
     await watch.waitForDisplayed();
     await expect(watch).toHaveAttribute("aria-disabled", "true");
     await expect(watch).toHaveText(
-      expect.stringContaining("Turn on embedded players in Privacy settings to watch together"),
+      expect.stringContaining("Turn on embedded players in Sharing settings to watch together"),
     );
-    const link = $("//button[@role='menuitem' and .='Open Privacy settings']");
+    const link = $("//button[@role='menuitem' and .='Open Sharing settings']");
     await link.click();
-    await expect($("//button[@role='tab' and .='Privacy & Connections']")).toHaveAttribute(
+    await expect($("//button[@role='tab' and .='Sharing']")).toHaveAttribute(
       "aria-selected",
       "true",
     );

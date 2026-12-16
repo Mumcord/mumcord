@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "开始录音",
-    "startWithKey": "开始录音（{{key}}）"
-  },
   "menu": {
-    "start": "开始录音…",
+    "start": "开始录音",
     "startHint": "混合文件或每人一个文件",
     "stop": "停止录音"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "文件夹",
-    "browse": "浏览…",
+    "browse": "浏览",
     "choose": "选择录音文件夹",
     "useDefault": "使用默认文件夹"
   },

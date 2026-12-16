@@ -91,5 +91,24 @@
   "suppressionFallback": {
     "title": "It-tnaqqis tal-istorbju huwa bil-mod wisq",
     "text": "Bil-mod wisq fuq dan il-kompjuter bħalissa. Jintuża “{{standard}}” sakemm ilaħħaq."
+  },
+  "event": {
+    "someone": "Xi ħadd",
+    "userJoined": "{{name}} ingħaqad mal-kanal tiegħek",
+    "userLeft": "{{name}} ħalla l-kanal tiegħek",
+    "voiceJoin": "Ingħaqadt ma’ {{channel}}",
+    "channelSwitch": "Qbiżt għal {{channel}}",
+    "hangUp": "Skonnettjajt",
+    "partyJoined": "{{name}} ingħaqad mal-ħarsa flimkien tiegħek",
+    "partyLeft": "{{name}} ħalla l-ħarsa flimkien tiegħek",
+    "shareStopped": "{{name}} waqaf jaqsam l-iskrin tiegħu",
+    "viewerStarted": "{{name}} beda jara l-qsim tal-iskrin tiegħek",
+    "viewerStopped": "{{name}} waqaf jara l-qsim tal-iskrin tiegħek",
+    "cameraStarted": "{{name}} qabbad il-kamera tiegħu",
+    "cameraStopped": "{{name}} tefa l-kamera tiegħu",
+    "ownCameraStarted": "Bdejt taqsam il-kamera tiegħek",
+    "ownCameraStopped": "Waqaft taqsam il-kamera tiegħek",
+    "kicked": "Ġejt imkeċċi mis-server",
+    "banned": "Ġejt ipprojbit mis-server"
   }
 }

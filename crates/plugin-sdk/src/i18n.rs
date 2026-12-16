@@ -415,6 +415,17 @@ mod tests {
     }
 
     #[test]
+    fn other_events_leave_the_language_alone() {
+        let mut s = strings();
+        assert!(!s.on_event(&Event::Joined(crate::types::Peer {
+            session: 1,
+            name: "a".into(),
+            key: None,
+        })));
+        assert_eq!(s.tn("votes", 1, &[]), "1 vote");
+    }
+
+    #[test]
     fn language_changed_event_switches() {
         let mut s = strings();
         assert!(s.on_event(&Event::LanguageChanged("de".into())));

@@ -34,21 +34,23 @@
   "rating": {
     "good": "Good",
     "fair": "Fair",
-    "poor": "Poor"
+    "poor": "Poor",
+    "measuring": "Measuring…"
   },
   "reason": {
     "good_one": "No problems in the last minute",
     "good_other": "No problems in the last {{count}} minutes",
     "network": "Some voice from others was concealed: network loss",
-    "cpu": "Your audio processing is running late: high CPU load",
-    "device": "Your audio device had dropouts"
+    "cpu": "Your audio processing sometimes runs late",
+    "device": "Your audio device had dropouts",
+    "measuring": "Not enough data yet. The rating appears after the first minute."
   },
   "details": "Details",
   "sinceConnected": "Counts since connected. Graphs: last {{minutes}} min.",
   "about": "About {{label}}",
   "help": {
     "dropouts": "Gaps when your audio device could not keep up (overruns, underruns or restarts). Normal: 0.",
-    "late": "Audio frames your computer handled too late, usually under high CPU load. Normal: 0 or close to it.",
+    "late": "Audio frames your computer handled too late or took longer than 10 ms to process. Common causes: power saving on the processor, audio threads without real-time priority, or the “Advanced (AI)” noise suppression. Normal: 0 or close to it.",
     "concealed": "Voice frames from others that never arrived in time, so the client filled the gap. Caused by network loss. Normal: close to 0.",
     "jitter": "Delay added to even out voice packets from others that arrive unevenly. Normal: 20–60 ms.",
     "processing": "Time needed to process one 10 ms frame of your microphone audio. Normal: well below 10 ms.",
@@ -62,10 +64,10 @@
   "quick": {
     "open": "Voice quality",
     "title": "Voice quality",
-    "status": "Ping {{latency}}, loss {{loss}}",
+    "status": "Ping {{latency}} · Loss {{loss}}",
     "lowLatency": "Low-latency mode",
     "lowLatencyHint": "For playing music together in real time. Push-to-talk works best.",
-    "voiceSettings": "Voice settings…",
+    "voiceSettings": "Voice settings",
     "applies": "Applies at once, saved like Settings → Audio",
     "keys": "Esc closes · ↑↓ moves · ← → adjusts",
     "bandwidthLabel": "Estimated bandwidth",
@@ -76,7 +78,6 @@
     "bandwidthHintWithin": "With low-latency mode: ≈ {{value}} kbit/s (10 ms packets), still within the limit.",
     "bandwidthHintOver": "With low-latency mode: ≈ {{value}} kbit/s (10 ms packets), above the limit.",
     "bandwidthHintNoLimit": "With low-latency mode: ≈ {{value}} kbit/s (10 ms packets).",
-    "beta": "Beta",
     "moreInfo": "More information: {{topic}}",
     "effectiveShort": "Sending now",
     "effectiveTip": "The bitrate being sent right now, after adapting to packet loss.",

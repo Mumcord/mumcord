@@ -94,6 +94,16 @@ pub(crate) struct OwnShare {
     reannounce: BTreeMap<u32, Instant>,
     /// The relay broadcast (spec 07, FR-7.40); `None` until the share decided about one.
     pub fanout: Option<Fanout>,
+    /// The connection's usage report, which gets this share's entry when it ends (issue #908).
+    pub telemetry: Option<crate::telemetry::ShareSink>,
+}
+
+impl Drop for OwnShare {
+    fn drop(&mut self) {
+        if let (Some(sink), Some(facts)) = (&self.telemetry, self.share_facts()) {
+            crate::telemetry::push_share(sink, &facts);
+        }
+    }
 }
 
 impl OwnShare {
@@ -112,6 +122,7 @@ impl OwnShare {
             encoder: Arc::default(),
             reannounce: BTreeMap::new(),
             fanout: None,
+            telemetry: None,
         }
     }
 
@@ -207,6 +218,23 @@ impl OwnShare {
         if let Some(media) = &self.media {
             media.set_av1_blocker(self.av1_blocker());
         }
+    }
+
+    /// What the usage report says about this share so far (issue #908); `None` without media.
+    pub fn share_facts(&self) -> Option<crate::telemetry::ShareFacts> {
+        let stats = self.media.as_ref()?.stats();
+        let encoder = self.active_encoder();
+        Some(crate::telemetry::ShareFacts {
+            kind: Some(crate::telemetry::ShareReportKind::Screen),
+            codec: encoder.map(|e| e.codec),
+            hardware: encoder.is_some_and(|e| e.gpu.is_some()),
+            width: stats.width,
+            height: stats.height,
+            fps: stats.fps,
+            frames: stats.frames_total,
+            dropped: stats.dropped_total,
+            duration: Some(self.started_at.elapsed()),
+        })
     }
 
     /// The encoder the share's media opened; `None` until it opened one.

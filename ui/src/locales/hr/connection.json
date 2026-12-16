@@ -34,22 +34,24 @@
   "rating": {
     "good": "Dobar",
     "fair": "Srednji",
-    "poor": "Loš"
+    "poor": "Loš",
+    "measuring": "Mjerenje…"
   },
   "reason": {
     "good_one": "Bez problema u posljednjoj {{count}} minuti",
     "good_few": "Bez problema u posljednje {{count}} minute",
     "good_other": "Bez problema u posljednjih {{count}} minuta",
     "network": "Dio glasa drugih je prikriven: gubitak u mreži",
-    "cpu": "Obrada tvog zvuka kasni: visoko opterećenje procesora",
-    "device": "Tvoj zvučni uređaj imao je prekide"
+    "cpu": "Obrada tvog zvuka ponekad kasni",
+    "device": "Tvoj zvučni uređaj imao je prekide",
+    "measuring": "Još nema dovoljno podataka. Ocjena se pojavljuje nakon prve minute."
   },
   "details": "Pojedinosti",
   "sinceConnected": "Brojači od povezivanja. Grafovi: posljednjih {{minutes}} min.",
   "about": "O stavci {{label}}",
   "help": {
     "dropouts": "Praznine kad zvučni uređaj nije stizao (preljev, podljev ili ponovno pokretanje). Normalno: 0.",
-    "late": "Zvučni okviri koje je računalo obradilo prekasno, obično zbog visokog opterećenja procesora. Normalno: 0 ili blizu 0.",
+    "late": "Zvučni okviri koje je računalo obradilo prekasno ili im je obrada trajala dulje od 10 ms. Česti uzroci: štednja energije procesora, zvučne niti bez prioriteta u stvarnom vremenu ili uklanjanje šuma „Napredno (AI)”. Normalno: 0 ili blizu 0.",
     "concealed": "Glasovni okviri drugih koji nisu stigli na vrijeme pa je klijent popunio prazninu. Uzrok: gubitak u mreži. Normalno: blizu 0.",
     "jitter": "Kašnjenje koje izravnava glasovne pakete drugih koji stižu neravnomjerno. Normalno: 20–60 ms.",
     "processing": "Vrijeme obrade jednog okvira od 10 ms s tvog mikrofona. Normalno: znatno ispod 10 ms.",
@@ -63,10 +65,10 @@
   "quick": {
     "open": "Kvaliteta glasa",
     "title": "Kvaliteta glasa",
-    "status": "Ping {{latency}}, gubitak {{loss}}",
+    "status": "Ping {{latency}} · Gubitak {{loss}}",
     "lowLatency": "Način niske latencije",
     "lowLatencyHint": "Za zajedničko sviranje u stvarnom vremenu. Najbolje radi s Push-to-talkom.",
-    "voiceSettings": "Postavke glasa…",
+    "voiceSettings": "Postavke glasa",
     "applies": "Primjenjuje se odmah, sprema se kao u odjeljku Postavke → Zvuk",
     "keys": "Esc zatvara · ↑↓ pomiče · ← → podešava",
     "bandwidthLabel": "Procijenjena propusnost sa zaglavljima",
@@ -77,7 +79,6 @@
     "bandwidthHintWithin": "S načinom niske latencije: ≈ {{value}} kbit/s (paketi od 10 ms), još unutar ograničenja.",
     "bandwidthHintOver": "S načinom niske latencije: ≈ {{value}} kbit/s (paketi od 10 ms), iznad ograničenja.",
     "bandwidthHintNoLimit": "S načinom niske latencije: ≈ {{value}} kbit/s (paketi od 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Više informacija: {{topic}}",
     "effectiveShort": "Trenutno se šalje",
     "effectiveTip": "Brzina prijenosa koja se trenutno šalje, nakon prilagodbe gubitku paketa.",

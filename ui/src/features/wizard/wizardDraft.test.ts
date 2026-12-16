@@ -32,7 +32,7 @@ describe("changedSettings", () => {
       ...settings,
       inputDevice: "mic-usb",
       privateMessages: { ...settings.privateMessages },
-      sounds: { ...settings.sounds },
+      events: { ...settings.events },
     };
     expect(changedSettings(settings, after)).toEqual({ inputDevice: "mic-usb" });
     const pm = {

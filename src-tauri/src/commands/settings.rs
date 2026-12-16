@@ -487,37 +487,22 @@ pub enum LogLevel {
     Debug,
 }
 
-/// Which message notifications are shown (FR-1.48c, QA.16).
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+/// An own sound file replacing the sounds of one event (#1113).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
-pub enum NotificationMode {
-    /// In-app toasts only, while the window has focus.
-    InApp,
-    /// System notifications only, also while the window has focus.
-    Desktop,
-    /// Toasts while the window has focus, system notifications otherwise.
-    Both,
-    Off,
+pub struct CustomSoundView {
+    pub event: super::events::NotifyEvent,
+    /// The name of the file the user picked.
+    pub file_name: String,
+    pub trim_db: i8,
 }
 
-impl From<store::NotificationMode> for NotificationMode {
-    fn from(mode: store::NotificationMode) -> Self {
-        match mode {
-            store::NotificationMode::InApp => Self::InApp,
-            store::NotificationMode::Desktop => Self::Desktop,
-            store::NotificationMode::Both => Self::Both,
-            store::NotificationMode::Off => Self::Off,
-        }
-    }
-}
-
-impl From<NotificationMode> for store::NotificationMode {
-    fn from(mode: NotificationMode) -> Self {
-        match mode {
-            NotificationMode::InApp => Self::InApp,
-            NotificationMode::Desktop => Self::Desktop,
-            NotificationMode::Both => Self::Both,
-            NotificationMode::Off => Self::Off,
+impl From<&store::CustomSound> for CustomSoundView {
+    fn from(custom: &store::CustomSound) -> Self {
+        Self {
+            event: custom.event.into(),
+            file_name: custom.file_name.clone(),
+            trim_db: custom.trim_db,
         }
     }
 }
@@ -548,77 +533,6 @@ impl From<SoundTheme> for store::SoundTheme {
             SoundTheme::Rich => Self::Rich,
         }
     }
-}
-
-/// How each kind of activity-feed event notifies (#597, #660), with the same choices as
-/// messages. Every kind starts as `inApp`.
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ActivityNotifySettings {
-    /// Someone connected, left or moved channel.
-    pub joins: NotificationMode,
-    pub screen_share: NotificationMode,
-    pub watch_party: NotificationMode,
-    pub plugin_activity: NotificationMode,
-    /// Events a plugin pushes to the feed.
-    pub plugin_event: NotificationMode,
-}
-
-impl From<store::ActivityNotifySettings> for ActivityNotifySettings {
-    fn from(s: store::ActivityNotifySettings) -> Self {
-        Self {
-            joins: s.joins.into(),
-            screen_share: s.screen_share.into(),
-            watch_party: s.watch_party.into(),
-            plugin_activity: s.plugin_activity.into(),
-            plugin_event: s.plugin_event.into(),
-        }
-    }
-}
-
-impl From<ActivityNotifySettings> for store::ActivityNotifySettings {
-    fn from(s: ActivityNotifySettings) -> Self {
-        Self {
-            joins: s.joins.into(),
-            screen_share: s.screen_share.into(),
-            watch_party: s.watch_party.into(),
-            plugin_activity: s.plugin_activity.into(),
-            plugin_event: s.plugin_event.into(),
-        }
-    }
-}
-
-/// Notification sound toggles per event (FR-1.27).
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct SoundSettings {
-    pub join_leave: bool,
-    pub self_mute: bool,
-    pub self_deaf: bool,
-    pub messages: bool,
-    /// The "ping" when a message mentions you, in place of the message sound (QA.41).
-    pub mention: bool,
-    /// A mention is announced as such in notifications (QA.41).
-    pub mention_notify: bool,
-    /// You join a channel for voice yourself (QA.23).
-    pub voice_join: bool,
-    /// You disconnect from a server yourself (QA.19).
-    pub hang_up: bool,
-    /// You quit Mumcord while in a voice channel (#325).
-    pub quit: bool,
-    /// You switch to another channel while in voice (#325).
-    pub channel_switch: bool,
-    pub party_started: bool,
-    pub party_joined: bool,
-    pub party_left: bool,
-    pub share_started: bool,
-    pub share_stopped: bool,
-    pub viewer_started: bool,
-    pub viewer_stopped: bool,
-    /// The server kicks you (#205).
-    pub kicked: bool,
-    /// The server bans you (#205).
-    pub banned: bool,
 }
 
 /// Positional audio (FR-1.41): voices of people in the same game placed in 3D.
@@ -847,15 +761,21 @@ pub struct Settings {
     pub other_apps_ducking_self: bool,
     /// "Never lower these apps": shown or program names.
     pub other_apps_ducking_exclusions: Vec<String>,
-    /// "Sound theme: Classic / Rich" (default classic, #339).
+    /// "Sound theme: Classic / Rich" (#339); new profiles start with Rich as the fallback of
+    /// the Lo-fi pack (#1113).
     pub sound_theme: SoundTheme,
-    pub sounds: SoundSettings,
+    /// "Notification volume" in percent, 0–100 (default 100, #1115).
+    pub notification_volume: u8,
+    /// The chosen sound pack's id (#1113); `null` plays the sound theme alone, which is then
+    /// also the fallback of a pack.
+    pub sound_pack: Option<String>,
+    /// The own sounds (#1113). Read-only here: the `custom_sound_*` commands change them.
+    pub custom_sounds: Vec<CustomSoundView>,
     /// Read aloud (spec 22).
     pub read_aloud: super::read_aloud::ReadAloudSettings,
-    /// "Notifications: In-app / Desktop / Both / Off" (default both, FR-1.48c).
-    pub notifications: NotificationMode,
-    /// Activity events that notify (#597).
-    pub activity_notify: ActivityNotifySettings,
+    /// How each event notifies: Off, Notification, Sound or Both, and whether as a system
+    /// notification too (Settings → Notifications, #1115).
+    pub events: super::events::EventSettings,
     /// "Keep activity history after a restart" (#661); off by default.
     pub keep_activity_history: bool,
     pub close_behaviour: CloseBehaviour,
@@ -968,6 +888,13 @@ pub struct Settings {
     /// The version whose "What's new" was shown or skipped last; `null` before the first start
     /// that knew about it.
     pub whats_new_seen: Option<String>,
+    /// "Help improve Mumcord" → "Install and update reports" (issue #908; default off).
+    pub telemetry_install: bool,
+    /// "Help improve Mumcord" → "Usage measurements" (issue #908; default off).
+    pub telemetry_metrics: bool,
+    /// The setup step or the one-time prompt answered "Help improve Mumcord"; the prompt shows
+    /// only while the wizard is done and this is false.
+    pub telemetry_asked: bool,
     /// The setup style chosen in the wizard (issue #159); `null` until the wizard stored one.
     /// Settings compares it with the current values ("Balanced, customised").
     pub setup_preset: Option<SetupPreset>,
@@ -1076,30 +1003,11 @@ impl Settings {
             other_apps_ducking_self: s.other_apps_ducking_self,
             other_apps_ducking_exclusions: s.other_apps_ducking_exclusions.clone(),
             read_aloud: (&s.read_aloud).into(),
-            sounds: SoundSettings {
-                join_leave: s.sounds.user_joined || s.sounds.user_left,
-                self_mute: s.sounds.self_mute,
-                self_deaf: s.sounds.self_deafen,
-                messages: s.sounds.new_message,
-                mention: s.sounds.mention,
-                mention_notify: s.sounds.mention_notify,
-                voice_join: s.sounds.voice_join,
-                hang_up: s.sounds.hang_up,
-                quit: s.sounds.quit,
-                channel_switch: s.sounds.channel_switch,
-                party_started: s.sounds.party_started,
-                party_joined: s.sounds.party_joined,
-                party_left: s.sounds.party_left,
-                share_started: s.sounds.share_started,
-                share_stopped: s.sounds.share_stopped,
-                viewer_started: s.sounds.viewer_started,
-                viewer_stopped: s.sounds.viewer_stopped,
-                kicked: s.sounds.kicked,
-                banned: s.sounds.banned,
-            },
             sound_theme: s.sounds.theme.into(),
-            notifications: s.notifications.into(),
-            activity_notify: s.activity_notify.into(),
+            notification_volume: s.sounds.volume_percent,
+            sound_pack: s.sounds.pack.clone(),
+            custom_sounds: s.sounds.custom.iter().map(Into::into).collect(),
+            events: (&s.events).into(),
             keep_activity_history: s.keep_activity_history,
             close_behaviour: match s.close_behaviour {
                 store::CloseBehaviour::Ask => CloseBehaviour::Ask,
@@ -1181,6 +1089,9 @@ impl Settings {
             window_overlay_notice_shown: s.window_overlay_notice_shown,
             whats_new_auto: s.whats_new_auto,
             whats_new_seen: s.whats_new_seen.clone(),
+            telemetry_install: s.telemetry_install,
+            telemetry_metrics: s.telemetry_metrics,
+            telemetry_asked: s.telemetry_asked,
             setup_preset: s.setup_preset.map(Into::into),
             private_messages: (&s.private_messages).into(),
             blocked_messages: s.blocked_messages.into(),
@@ -1276,29 +1187,10 @@ impl Settings {
         s.other_apps_ducking_exclusions =
             store::normalize_app_exclusions(self.other_apps_ducking_exclusions.clone());
         s.read_aloud = self.read_aloud.to_store();
-        s.sounds.user_joined = self.sounds.join_leave;
-        s.sounds.user_left = self.sounds.join_leave;
-        s.sounds.self_mute = self.sounds.self_mute;
-        s.sounds.self_deafen = self.sounds.self_deaf;
-        s.sounds.new_message = self.sounds.messages;
-        s.sounds.mention = self.sounds.mention;
-        s.sounds.mention_notify = self.sounds.mention_notify;
-        s.sounds.voice_join = self.sounds.voice_join;
-        s.sounds.hang_up = self.sounds.hang_up;
-        s.sounds.quit = self.sounds.quit;
-        s.sounds.channel_switch = self.sounds.channel_switch;
         s.sounds.theme = self.sound_theme.into();
-        s.sounds.party_started = self.sounds.party_started;
-        s.sounds.party_joined = self.sounds.party_joined;
-        s.sounds.party_left = self.sounds.party_left;
-        s.sounds.share_started = self.sounds.share_started;
-        s.sounds.share_stopped = self.sounds.share_stopped;
-        s.sounds.viewer_started = self.sounds.viewer_started;
-        s.sounds.viewer_stopped = self.sounds.viewer_stopped;
-        s.sounds.kicked = self.sounds.kicked;
-        s.sounds.banned = self.sounds.banned;
-        s.notifications = self.notifications.into();
-        s.activity_notify = self.activity_notify.into();
+        s.sounds.volume_percent = self.notification_volume.min(100);
+        s.sounds.pack.clone_from(&self.sound_pack);
+        s.events = self.events.into();
         s.keep_activity_history = self.keep_activity_history;
         s.close_behaviour = match self.close_behaviour {
             CloseBehaviour::Ask => store::CloseBehaviour::Ask,
@@ -1387,6 +1279,9 @@ impl Settings {
         s.window_overlay_notice_shown = self.window_overlay_notice_shown;
         s.whats_new_auto = self.whats_new_auto;
         s.whats_new_seen.clone_from(&self.whats_new_seen);
+        s.telemetry_install = self.telemetry_install;
+        s.telemetry_metrics = self.telemetry_metrics;
+        s.telemetry_asked = self.telemetry_asked;
         s.setup_preset = self.setup_preset.map(Into::into);
         s.private_messages = (&self.private_messages).into();
         s.blocked_messages = self.blocked_messages.into();
@@ -1501,6 +1396,39 @@ pub fn active_ptt_key(s: &store::Settings) -> Option<String> {
     }
 }
 
+/// What the app shell has to update after a settings change; the engine applies the rest.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct ShellChanges {
+    update_check: bool,
+    logging: bool,
+    mouse_buttons: bool,
+    /// The push-to-talk key to register changed, or the mouse buttons it may use.
+    ptt: bool,
+    hotkeys: bool,
+    language: bool,
+    p2p_mode: bool,
+    developer_mode: bool,
+}
+
+impl ShellChanges {
+    fn between(previous: &store::Settings, stored: &store::Settings) -> Self {
+        let mouse_buttons = stored.allow_mouse_buttons != previous.allow_mouse_buttons;
+        Self {
+            update_check: stored.update_check != previous.update_check,
+            logging: stored.log_level != previous.log_level
+                || stored.log_to_disk != previous.log_to_disk,
+            mouse_buttons,
+            ptt: mouse_buttons || active_ptt_key(stored) != active_ptt_key(previous),
+            hotkeys: stored.hotkeys != previous.hotkeys
+                || stored.global_hotkeys != previous.global_hotkeys
+                || stored.camera_hotkey != previous.camera_hotkey,
+            language: stored.language != previous.language,
+            p2p_mode: stored.p2p_mode != previous.p2p_mode,
+            developer_mode: stored.developer_mode != previous.developer_mode,
+        }
+    }
+}
+
 /// (Re)binds the global push-to-talk key in the background (FR-1.21).
 pub fn configure_ptt(app: &AppHandle, key: Option<String>) {
     let app = app.clone();
@@ -1512,7 +1440,6 @@ pub fn configure_ptt(app: &AppHandle, key: Option<String>) {
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn settings_get(engine: State<'_, Engine>) -> ApiResult<Settings> {
     Ok(Settings::from_store(&engine.settings()?))
 }
@@ -1520,7 +1447,6 @@ pub fn settings_get(engine: State<'_, Engine>) -> ApiResult<Settings> {
 /// The values a fresh install starts with. Settings marks what differs from them as changed and
 /// "Reset section" goes back to them (#161).
 #[tauri::command]
-#[specta::specta]
 pub fn settings_default() -> Settings {
     Settings::from_store(&store::Settings::default())
 }
@@ -1532,14 +1458,12 @@ fn window_overlay_notice_due(settings: &store::Settings) -> bool {
 
 /// Whether the one-time notice about the removed window overlay still has to be shown.
 #[tauri::command]
-#[specta::specta]
 pub fn window_overlay_notice_pending(engine: State<'_, Engine>) -> ApiResult<bool> {
     Ok(window_overlay_notice_due(&engine.settings()?))
 }
 
 /// Marks the notice as shown so it never comes back.
 #[tauri::command]
-#[specta::specta]
 pub async fn window_overlay_notice_dismiss(engine: State<'_, Engine>) -> ApiResult<()> {
     let mut settings = engine.settings()?;
     settings.window_overlay_notice_shown = true;
@@ -1550,14 +1474,12 @@ pub async fn window_overlay_notice_dismiss(engine: State<'_, Engine>) -> ApiResu
 /// Whether the user still has to be told that their saved audio device was reset to the system
 /// default because it could not be matched to the new device list (issue #183).
 #[tauri::command]
-#[specta::specta]
 pub fn audio_device_notice_pending(engine: State<'_, Engine>) -> ApiResult<bool> {
     Ok(engine.settings()?.audio_device_notice)
 }
 
 /// Marks the audio device notice as shown so it never comes back.
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_device_notice_dismiss(engine: State<'_, Engine>) -> ApiResult<()> {
     let mut settings = engine.settings()?;
     settings.audio_device_notice = false;
@@ -1567,7 +1489,6 @@ pub async fn audio_device_notice_dismiss(engine: State<'_, Engine>) -> ApiResult
 
 /// Replaces the whole record and applies changes immediately; returns the stored record.
 #[tauri::command]
-#[specta::specta]
 pub async fn settings_update(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -1582,7 +1503,8 @@ pub async fn settings_update(
         return Err(ApiError::new(ErrorCode::Internal, e.to_string()));
     }
     let stored = engine.update_settings(settings.to_store(&previous)).await?;
-    if stored.update_check != previous.update_check
+    let changed = ShellChanges::between(&previous, &stored);
+    if changed.update_check
         && let Some(companions) = app.try_state::<crate::companion::CompanionUpdates>()
     {
         // Off: companion checks stop at once and their hints disappear (FR-18.25).
@@ -1592,7 +1514,7 @@ pub async fn settings_update(
             companions.consent_changed(consent).await;
         });
     }
-    if stored.log_level != previous.log_level || stored.log_to_disk != previous.log_to_disk {
+    if changed.logging {
         let logs_dir = crate::portable::log_dir(&app)
             .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;
         if let Err(e) = diag::set_disk_logging(
@@ -1604,27 +1526,22 @@ pub async fn settings_update(
             tracing::warn!(error = %e, "changing the log settings failed");
         }
     }
-    let key = active_ptt_key(&stored);
-    let mouse_changed = stored.allow_mouse_buttons != previous.allow_mouse_buttons;
-    if mouse_changed {
+    if changed.mouse_buttons {
         crate::ptt::set_evdev_mouse_allowed(stored.allow_mouse_buttons);
     }
-    if mouse_changed || key != active_ptt_key(&previous) {
-        configure_ptt(&app, key);
+    if changed.ptt {
+        configure_ptt(&app, active_ptt_key(&stored));
     }
-    if stored.hotkeys != previous.hotkeys
-        || stored.global_hotkeys != previous.global_hotkeys
-        || stored.camera_hotkey != previous.camera_hotkey
-    {
+    if changed.hotkeys {
         super::hotkeys::configure(&app, &stored);
     }
-    if stored.language != previous.language {
+    if changed.language {
         crate::tray::language_changed(&app);
     }
-    if stored.p2p_mode != previous.p2p_mode {
+    if changed.p2p_mode {
         crate::plugins::refresh_all_relay_availability(&app);
     }
-    if stored.developer_mode != previous.developer_mode {
+    if changed.developer_mode {
         crate::plugins::developer_mode_changed(&app, stored.developer_mode);
     }
     crate::remote_control::settings_changed(&app, &stored);
@@ -1634,6 +1551,89 @@ pub async fn settings_update(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_shell_updates_only_what_a_settings_change_touches() {
+        let previous = store::Settings {
+            talk_mode: store::TalkMode::VoiceActivation,
+            ptt_key: Some("F5".into()),
+            ..store::Settings::default()
+        };
+        let changes = |edit: fn(&mut store::Settings)| {
+            let mut stored = previous.clone();
+            edit(&mut stored);
+            ShellChanges::between(&previous, &stored)
+        };
+        assert_eq!(changes(|_| {}), ShellChanges::default());
+        // The key only counts in push-to-talk mode.
+        assert_eq!(
+            changes(|s| s.ptt_key = Some("F6".into())),
+            ShellChanges::default()
+        );
+        assert_eq!(
+            changes(|s| s.talk_mode = store::TalkMode::PushToTalk),
+            ShellChanges {
+                ptt: true,
+                ..Default::default()
+            }
+        );
+        assert_eq!(
+            changes(|s| s.allow_mouse_buttons = !s.allow_mouse_buttons),
+            ShellChanges {
+                mouse_buttons: true,
+                ptt: true,
+                ..Default::default()
+            }
+        );
+        for edit in [
+            (|s: &mut store::Settings| s.global_hotkeys = !s.global_hotkeys) as fn(&mut _),
+            |s| s.hotkeys.clear(),
+            |s| s.camera_hotkey = Some("Ctrl+K".into()),
+        ] {
+            let mut stored = previous.clone();
+            stored.hotkeys = vec![store::Hotkey {
+                key: "F8".into(),
+                action: store::HotkeyAction::ToggleMute,
+            }];
+            let mut before = previous.clone();
+            before.hotkeys = stored.hotkeys.clone();
+            edit(&mut stored);
+            assert_eq!(
+                ShellChanges::between(&before, &stored),
+                ShellChanges {
+                    hotkeys: true,
+                    ..Default::default()
+                }
+            );
+        }
+        assert_eq!(
+            changes(|s| s.log_to_disk = !s.log_to_disk),
+            ShellChanges {
+                logging: true,
+                ..Default::default()
+            }
+        );
+        assert_eq!(
+            changes(|s| s.log_level = store::LogLevel::Debug).logging,
+            previous.log_level != store::LogLevel::Debug
+        );
+        let all = changes(|s| {
+            s.update_check = store::Consent::No;
+            s.language = Some("de".into());
+            s.p2p_mode = store::P2pMode::DirectOnly;
+            s.developer_mode = !s.developer_mode;
+        });
+        assert_eq!(
+            all,
+            ShellChanges {
+                update_check: true,
+                language: true,
+                p2p_mode: true,
+                developer_mode: true,
+                ..Default::default()
+            }
+        );
+    }
 
     #[test]
     fn the_remote_talk_limit_only_takes_the_offered_choices() {
@@ -1687,24 +1687,32 @@ mod tests {
         assert!(!ui.wizard_completed);
         assert_eq!(ui.log_level, LogLevel::Info);
         assert!(ui.send_default_avatar);
-        assert_eq!(ui.notifications, NotificationMode::InApp);
-        assert_eq!(ui.activity_notify.joins, NotificationMode::InApp);
+        assert_eq!(
+            ui.events.message.with,
+            super::super::events::NotifyWith::Both
+        );
+        assert!(!ui.events.message.system);
+        assert_eq!(
+            ui.events.self_mute.with,
+            super::super::events::NotifyWith::Sound
+        );
+        assert_eq!(ui.notification_volume, 100);
         assert!(!ui.keep_activity_history);
-        assert_eq!(ui.sound_theme, SoundTheme::Classic);
-        assert!(ui.sounds.channel_switch);
+        assert_eq!(ui.sound_theme, SoundTheme::Rich);
 
         ui.wizard_completed = true;
         ui.talk_mode = TalkMode::PushToTalk;
         ui.ptt_key = Some("Ctrl+A".into());
         ui.voice_activation = VoiceActivation::Manual;
         ui.voice_threshold_dbfs = -25;
-        ui.sounds.join_leave = false;
-        ui.sounds.hang_up = false;
-        ui.sounds.quit = false;
-        ui.sounds.channel_switch = false;
+        ui.events.channel_joins.with = super::super::events::NotifyWith::Notification;
+        ui.events.hang_up.with = super::super::events::NotifyWith::Off;
+        ui.events.quit.system = true;
+        assert_eq!(ui.sound_pack.as_deref(), Some(store::DEFAULT_SOUND_PACK));
+        assert!(ui.custom_sounds.is_empty());
+        ui.notification_volume = 140;
         ui.sound_theme = SoundTheme::Classic;
-        ui.sounds.share_stopped = false;
-        ui.sounds.banned = false;
+        ui.sound_pack = Some("calm".into());
         ui.log_level = LogLevel::Debug;
         assert!(ui.log_to_disk && ui.durable_saves);
         assert!(ui.link_previews_on_disk && ui.plugin_registry_cache);
@@ -1758,12 +1766,15 @@ mod tests {
         assert_eq!(too_loud.to_store(&base).voice_threshold_dbfs, 0);
         assert_eq!(stored.enabled_plugins, ["gtav"]);
         assert!(stored.wizard_completed);
-        assert!(!stored.sounds.user_joined && !stored.sounds.user_left);
-        assert!(!stored.sounds.hang_up && stored.sounds.voice_join);
-        assert!(!stored.sounds.quit && !stored.sounds.channel_switch);
+        assert_eq!(
+            stored.events.channel_joins.with,
+            store::NotifyWith::Notification
+        );
+        assert_eq!(stored.events.hang_up.with, store::NotifyWith::Off);
+        assert!(stored.events.quit.system && !stored.events.kicked.system);
         assert_eq!(stored.sounds.theme, store::SoundTheme::Classic);
-        assert!(!stored.sounds.share_stopped && stored.sounds.party_started);
-        assert!(!stored.sounds.banned && stored.sounds.kicked);
+        assert_eq!(stored.sounds.volume_percent, 100, "clamped");
+        assert_eq!(stored.sounds.pack.as_deref(), Some("calm"));
         assert_eq!(stored.log_level, store::LogLevel::Debug);
         assert_eq!(
             stored.input_device, None,
@@ -1773,6 +1784,7 @@ mod tests {
 
         let mut back = Settings::from_store(&stored);
         back.input_device = Some(String::new());
+        ui.notification_volume = 100;
         assert_eq!(back, ui);
     }
 
@@ -1925,8 +1937,12 @@ mod tests {
         assert!(ui.whats_new_auto);
         assert_eq!(ui.whats_new_seen, None);
         assert_eq!(ui.setup_preset, None);
+        assert!(!ui.telemetry_install && !ui.telemetry_metrics && !ui.telemetry_asked);
         ui.whats_new_auto = false;
         ui.whats_new_seen = Some("0.4.4".into());
+        ui.telemetry_install = true;
+        ui.telemetry_metrics = true;
+        ui.telemetry_asked = true;
         ui.setup_preset = Some(SetupPreset::Balanced);
         let stored = ui.to_store(&base);
         assert_eq!(stored.max_connected_servers, 15);
@@ -1942,6 +1958,8 @@ mod tests {
         assert!(back.talking_first && back.window_overlay_notice_shown);
         assert!(!back.whats_new_auto);
         assert_eq!(back.whats_new_seen.as_deref(), Some("0.4.4"));
+        assert!(stored.telemetry_install && stored.telemetry_metrics && stored.telemetry_asked);
+        assert!(back.telemetry_install && back.telemetry_metrics && back.telemetry_asked);
         assert_eq!(stored.setup_preset, Some(store::SetupPreset::Balanced));
         assert_eq!(back.setup_preset, Some(SetupPreset::Balanced));
         assert_eq!(back.allow_direct_connections, Consent::No);
@@ -2060,5 +2078,201 @@ mod tests {
         assert_eq!(ui.to_store(&base).video_ducking_percent, 10);
         ui.video_ducking_percent = 90;
         assert_eq!(ui.to_store(&base).video_ducking_percent, 80);
+    }
+
+    /// Every variant of the enums the window edits must survive a trip through the UI record.
+    #[test]
+    fn every_choice_round_trips_through_the_ui_record() {
+        let round_trips = |s: store::Settings| {
+            assert_eq!(
+                Settings::from_store(&s).to_store(&store::Settings::default()),
+                s
+            );
+        };
+        for theme in [
+            store::ThemePreference::System,
+            store::ThemePreference::Dark,
+            store::ThemePreference::Light,
+        ] {
+            round_trips(store::Settings {
+                theme,
+                ..Default::default()
+            });
+        }
+        for voice_activation in [
+            store::VoiceActivation::Automatic,
+            store::VoiceActivation::Manual,
+        ] {
+            round_trips(store::Settings {
+                voice_activation,
+                ..Default::default()
+            });
+        }
+        for noise_suppression_backend in [
+            store::NoiseBackend::Light,
+            store::NoiseBackend::Standard,
+            store::NoiseBackend::Advanced,
+        ] {
+            round_trips(store::Settings {
+                noise_suppression_backend,
+                ..Default::default()
+            });
+        }
+        for close_behaviour in [
+            store::CloseBehaviour::Ask,
+            store::CloseBehaviour::MinimizeToTray,
+            store::CloseBehaviour::Quit,
+        ] {
+            round_trips(store::Settings {
+                close_behaviour,
+                ..Default::default()
+            });
+        }
+        for chat_display in [store::ChatDisplay::Cozy, store::ChatDisplay::Compact] {
+            round_trips(store::Settings {
+                chat_display,
+                ..Default::default()
+            });
+        }
+        for log_level in [
+            store::LogLevel::Error,
+            store::LogLevel::Warn,
+            store::LogLevel::Info,
+            store::LogLevel::Debug,
+        ] {
+            round_trips(store::Settings {
+                log_level,
+                ..Default::default()
+            });
+        }
+        for theme in [store::SoundTheme::Classic, store::SoundTheme::Rich] {
+            round_trips(store::Settings {
+                sounds: store::SoundSettings {
+                    theme,
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+        for viewer_orientation in [
+            store::ViewerOrientation::FacingUp,
+            store::ViewerOrientation::NorthUp,
+        ] {
+            round_trips(store::Settings {
+                positional: store::PositionalSettings {
+                    viewer_orientation,
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+        for blocked_messages in [
+            store::BlockedMessages::Collapse,
+            store::BlockedMessages::Hide,
+        ] {
+            round_trips(store::Settings {
+                blocked_messages,
+                ..Default::default()
+            });
+        }
+        for p2p_mode in [
+            store::P2pMode::DirectRelay,
+            store::P2pMode::RelayFirst,
+            store::P2pMode::DirectOnly,
+            store::P2pMode::RelayOnly,
+            store::P2pMode::Off,
+        ] {
+            round_trips(store::Settings {
+                p2p_mode,
+                ..Default::default()
+            });
+        }
+        for preset in [
+            store::SetupPreset::EverythingOn,
+            store::SetupPreset::Balanced,
+            store::SetupPreset::MaximumPrivacy,
+            store::SetupPreset::Custom,
+        ] {
+            round_trips(store::Settings {
+                setup_preset: Some(preset),
+                ..Default::default()
+            });
+        }
+        for plugins_updates in [
+            store::PluginUpdates::Auto,
+            store::PluginUpdates::Notify,
+            store::PluginUpdates::Off,
+        ] {
+            round_trips(store::Settings {
+                plugins_updates,
+                ..Default::default()
+            });
+        }
+        for rule in [
+            store::PmRule::Everyone,
+            store::PmRule::FriendsOnly,
+            store::PmRule::Nobody,
+        ] {
+            round_trips(store::Settings {
+                private_messages: store::PrivateMessageSettings {
+                    rule,
+                    server_rules: BTreeMap::from([(3, rule)]),
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+    }
+
+    #[test]
+    fn choosing_stable_over_release_candidates_is_stored() {
+        let base = store::Settings {
+            update_channel: Some(store::UpdateChannel::ReleaseCandidates),
+            ..Default::default()
+        };
+        let mut ui = Settings::from_store(&base);
+        assert_eq!(ui.update_channel, UpdateChannel::ReleaseCandidates);
+        ui.update_channel = UpdateChannel::Stable;
+        assert_eq!(
+            ui.to_store(&base).update_channel,
+            Some(store::UpdateChannel::Stable)
+        );
+    }
+
+    #[test]
+    fn every_stored_log_level_maps_to_its_log_file_level() {
+        assert_eq!(diag_level(store::LogLevel::Error), diag::LogLevel::Error);
+        assert_eq!(diag_level(store::LogLevel::Warn), diag::LogLevel::Warn);
+        assert_eq!(diag_level(store::LogLevel::Info), diag::LogLevel::Info);
+        assert_eq!(diag_level(store::LogLevel::Debug), diag::LogLevel::Debug);
+    }
+
+    #[test]
+    fn one_time_notices_stay_dismissed() {
+        let t = crate::test_support::TestApp::new();
+        assert_eq!(
+            settings_get(t.engine()).expect("settings"),
+            settings_default()
+        );
+        assert!(!window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(!audio_device_notice_pending(t.engine()).expect("pending"));
+
+        let mut stored = t.engine().settings().expect("settings");
+        stored.legacy_window_overlay_enabled = true;
+        stored.audio_device_notice = true;
+        t.block_on(t.engine().update_settings(stored))
+            .expect("store");
+        assert!(window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(audio_device_notice_pending(t.engine()).expect("pending"));
+
+        t.block_on(window_overlay_notice_dismiss(t.engine()))
+            .expect("dismiss overlay notice");
+        t.block_on(audio_device_notice_dismiss(t.engine()))
+            .expect("dismiss device notice");
+        assert!(!window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(!audio_device_notice_pending(t.engine()).expect("pending"));
+        let stored = t.engine().settings().expect("settings");
+        assert!(stored.window_overlay_notice_shown);
+        assert!(stored.legacy_window_overlay_enabled, "only the notice goes");
     }
 }

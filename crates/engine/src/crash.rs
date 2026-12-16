@@ -37,6 +37,9 @@ const SEEN: &str = "seen";
 const UPLOADED: &str = "uploaded";
 /// Where the Upload button sends one report (#573); the server keeps it for 90 days.
 pub const UPLOAD_URL: &str = "https://crash.mumcord.app/api/v1/reports";
+/// Where the reports of "Help improve Mumcord" go (issue #908): the crash report host, with
+/// `/install` and `/metrics` below it.
+pub const TELEMETRY_BASE_URL: &str = "https://crash.mumcord.app/api/v1/telemetry";
 /// What was running, kept on disk too so the report of a native crash can show it next start.
 const CONTEXT: &str = "context";
 /// The loaded libraries at a fatal signal, for naming the native stack at the next start.
@@ -178,6 +181,110 @@ fn system_lines() -> &'static [String] {
     SYSTEM.get().map(Vec::as_slice).unwrap_or_default()
 }
 
+/// What the previous run left in the crash folder, read at start before this run writes its own
+/// files there.
+struct Previous {
+    /// How the previous run ended when it did not shut down, with the end of its log.
+    unclean: Option<(CrashKind, Vec<String>)>,
+    thread: String,
+    /// The named stack of a native crash.
+    stack: String,
+    context: String,
+    /// An overrun the previous run recorded but could not report any more (it was ended
+    /// first).
+    #[cfg(target_os = "linux")]
+    overrun: Option<((NativeCrash, String), Vec<String>)>,
+    #[cfg(target_os = "linux")]
+    run: Option<exit_reason::Run>,
+}
+
+impl Previous {
+    /// Reads what the previous run left and removes its context file.
+    fn read(dir: &Path) -> Self {
+        let left = fs::read_to_string(dir.join(MARKER)).ok();
+        let native = left.as_deref().and_then(parse_marker);
+        let unclean = left.map(|_| match &native {
+            Some(crash) => CrashKind::Signal(crash.signal.clone()),
+            None => CrashKind::Unexpected,
+        });
+        let unclean = unclean.map(|kind| (kind, previous_log_tail(dir)));
+        let thread = native
+            .as_ref()
+            .and_then(|crash| crash.thread.clone())
+            .unwrap_or_else(|| "-".to_owned());
+        #[cfg(target_os = "linux")]
+        let overrun = overrun::take_record(dir).map(|record| (record, previous_log_tail(dir)));
+        let context = fs::read_to_string(dir.join(CONTEXT)).unwrap_or_default();
+        let _ = fs::remove_file(dir.join(CONTEXT));
+        // Read before this run notes its own details in the same file.
+        #[cfg(target_os = "linux")]
+        let run = exit_reason::Run::load(dir);
+        // The libraries still sit where the crashed run had them on disk, so the stack can be
+        // named now; the mapping file is reused for this run's handler.
+        let stack = native
+            .as_ref()
+            .map(|crash| {
+                let maps = fs::read_to_string(dir.join(MAPS)).unwrap_or_default();
+                let mut lines = Vec::new();
+                if let Some(fault) = crash.fault {
+                    lines.push(format!("faulting address: 0x{fault:x}"));
+                }
+                lines.extend(symbolize(&crash.ips, &maps));
+                lines.join("\n")
+            })
+            .unwrap_or_default();
+        Self {
+            unclean,
+            thread,
+            stack,
+            context,
+            #[cfg(target_os = "linux")]
+            overrun,
+            #[cfg(target_os = "linux")]
+            run,
+        }
+    }
+
+    /// Writes the reports of what the previous run left: an unclean end, and an overrun it
+    /// could not report itself.
+    fn report(self, dir: &Path, version: &str) {
+        if let Some((kind, previous)) = self.unclean {
+            let cause = match &kind {
+                CrashKind::Signal(name) => format!("Mumcord was stopped by {name}"),
+                _ => unexpected_cause(cfg!(windows)).to_owned(),
+            };
+            // A run that left no record was ended in a way the app could not see; on Linux the
+            // system journal often knows how.
+            #[cfg(target_os = "linux")]
+            let ended_by =
+                (kind == CrashKind::Unexpected).then(|| exit_reason::ended_by(self.run.as_ref()));
+            #[cfg(not(target_os = "linux"))]
+            let ended_by: Option<String> = None;
+            if PHONE && kind == CrashKind::Unexpected {
+                drop_unexpected_reports(dir);
+            }
+            let report = Report {
+                kind,
+                thread: &self.thread,
+                cause: &cause,
+                backtrace: &self.stack,
+                log: &previous,
+                context: &self.context,
+                uptime_secs: None,
+                ended_by: ended_by.as_deref(),
+            };
+            let _ = write_report(dir, version, &report);
+            let _ = prune(dir);
+        }
+        #[cfg(target_os = "linux")]
+        if let Some((record, log)) = self.overrun {
+            let cause = "A real-time thread ran past its time budget in the previous run, which \
+                         ended before this report was written";
+            let _ = overrun::write(dir, version, &record, cause, &log, &self.context, None);
+        }
+    }
+}
+
 /// Sets up crash reporting for this run: records a report for an unclean previous run, installs
 /// the panic hook and the native signal handler, and leaves a marker until [`clean_exit`].
 /// `private_roots` are folders of the app that name the user or the device (an Android app's data
@@ -187,39 +294,7 @@ pub fn install(dir: &Path, version: &str, private_roots: &[PathBuf]) -> io::Resu
     let _ = PRIVATE_ROOTS.set(roots_to_shorten(private_roots));
     fs::create_dir_all(dir)?;
     let marker = dir.join(MARKER);
-    let left = fs::read_to_string(&marker).ok();
-    let native = left.as_deref().and_then(parse_marker);
-    let unclean = left.map(|_| match &native {
-        Some(crash) => CrashKind::Signal(crash.signal.clone()),
-        None => CrashKind::Unexpected,
-    });
-    let previous = unclean.as_ref().map(|_| previous_log_tail(dir));
-    let thread = native
-        .as_ref()
-        .and_then(|crash| crash.thread.clone())
-        .unwrap_or_else(|| "-".to_owned());
-    // An overrun the previous run recorded but could not report any more (it was ended first).
-    #[cfg(target_os = "linux")]
-    let previous_overrun = overrun::take_record(dir).map(|record| (record, previous_log_tail(dir)));
-    let previous_context = fs::read_to_string(dir.join(CONTEXT)).unwrap_or_default();
-    let _ = fs::remove_file(dir.join(CONTEXT));
-    // Read before this run notes its own details in the same file.
-    #[cfg(target_os = "linux")]
-    let previous_run = exit_reason::Run::load(dir);
-    // The libraries still sit where the crashed run had them on disk, so the stack can be
-    // named now; the mapping file is reused for this run's handler.
-    let stack = native
-        .as_ref()
-        .map(|crash| {
-            let maps = fs::read_to_string(dir.join(MAPS)).unwrap_or_default();
-            let mut lines = Vec::new();
-            if let Some(fault) = crash.fault {
-                lines.push(format!("faulting address: 0x{fault:x}"));
-            }
-            lines.extend(symbolize(&crash.ips, &maps));
-            lines.join("\n")
-        })
-        .unwrap_or_default();
+    let previous = Previous::read(dir);
     {
         // The system details take a few tool calls; the report of an unclean previous run waits
         // for them, the start does not.
@@ -228,48 +303,7 @@ pub fn install(dir: &Path, version: &str, private_roots: &[PathBuf]) -> io::Resu
             .name("crash-sysinfo".to_owned())
             .spawn(move || {
                 let _ = SYSTEM.set(crate::sysinfo::collect());
-                if let (Some(kind), Some(previous)) = (unclean, previous) {
-                    let cause = match &kind {
-                        CrashKind::Signal(name) => format!("Mumcord was stopped by {name}"),
-                        _ => unexpected_cause(cfg!(windows)).to_owned(),
-                    };
-                    // A run that left no record was ended in a way the app could not see; on
-                    // Linux the system journal often knows how.
-                    #[cfg(target_os = "linux")]
-                    let ended_by = (kind == CrashKind::Unexpected)
-                        .then(|| exit_reason::ended_by(previous_run.as_ref()));
-                    #[cfg(not(target_os = "linux"))]
-                    let ended_by: Option<String> = None;
-                    if PHONE && kind == CrashKind::Unexpected {
-                        drop_unexpected_reports(&dir);
-                    }
-                    let report = Report {
-                        kind,
-                        thread: &thread,
-                        cause: &cause,
-                        backtrace: &stack,
-                        log: &previous,
-                        context: &previous_context,
-                        uptime_secs: None,
-                        ended_by: ended_by.as_deref(),
-                    };
-                    let _ = write_report(&dir, &version, &report);
-                    let _ = prune(&dir);
-                }
-                #[cfg(target_os = "linux")]
-                if let Some((record, log)) = previous_overrun {
-                    let cause = "A real-time thread ran past its time budget in the previous run, \
-                                 which ended before this report was written";
-                    let _ = overrun::write(
-                        &dir,
-                        &version,
-                        &record,
-                        cause,
-                        &log,
-                        &previous_context,
-                        None,
-                    );
-                }
+                previous.report(&dir, &version);
             });
     }
     fs::write(&marker, b"")?;
@@ -303,28 +337,34 @@ pub fn report_overrun() {
     }
     let spawned = std::thread::Builder::new()
         .name("overrun-report".to_owned())
-        .spawn(|| {
-            let Some(record) = overrun::take_record(&state.dir) else {
-                return;
-            };
-            let cause = "A real-time thread ran past its time budget; Mumcord kept running \
-                         (not a crash)";
-            let uptime = Some(state.started.elapsed().as_secs());
-            let log = diag::recent_log_lines();
-            if let Err(e) = overrun::write(
-                &state.dir,
-                &state.version,
-                &record,
-                cause,
-                &log,
-                &context_now(),
-                uptime,
-            ) {
-                tracing::warn!(error = %e, "writing the real-time overrun report failed");
-            }
-        });
+        .spawn(|| state.write_overrun());
     if let Err(e) = spawned {
         tracing::warn!(error = %e, "no thread for the real-time overrun report");
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl State {
+    /// Writes the report of the overrun recorded in this run, if there is one.
+    fn write_overrun(&self) {
+        let Some(record) = overrun::take_record(&self.dir) else {
+            return;
+        };
+        let cause = "A real-time thread ran past its time budget; Mumcord kept running \
+                     (not a crash)";
+        let uptime = Some(self.started.elapsed().as_secs());
+        let log = diag::recent_log_lines();
+        if let Err(e) = overrun::write(
+            &self.dir,
+            &self.version,
+            &record,
+            cause,
+            &log,
+            &context_now(),
+            uptime,
+        ) {
+            tracing::warn!(error = %e, "writing the real-time overrun report failed");
+        }
     }
 }
 
@@ -353,13 +393,20 @@ pub fn on_quit_signal(quit: impl FnOnce() + Send + 'static) {
 /// The app is closing normally: the next start does not report a crash.
 pub fn clean_exit() {
     if let Some(state) = STATE.get() {
-        let _ = fs::remove_file(state.dir.join(MARKER));
-        let _ = fs::remove_file(state.dir.join(CONTEXT));
-        let _ = fs::remove_file(state.dir.join(MAPS));
+        state.clean_exit();
+    }
+}
+
+impl State {
+    /// Removes what tells the next start that this run did not end cleanly.
+    fn clean_exit(&self) {
+        let _ = fs::remove_file(self.dir.join(MARKER));
+        let _ = fs::remove_file(self.dir.join(CONTEXT));
+        let _ = fs::remove_file(self.dir.join(MAPS));
         #[cfg(target_os = "linux")]
         {
-            let _ = fs::remove_file(state.dir.join(exit_reason::RUN));
-            overrun::remove_record(&state.dir);
+            let _ = fs::remove_file(self.dir.join(exit_reason::RUN));
+            overrun::remove_record(&self.dir);
         }
     }
 }
@@ -371,37 +418,50 @@ fn install_panic_hook() {
             // Push buffered log lines to the file too (spec 12 FR-12.1); the report below
             // already uses the exact in-memory ring.
             crate::diag::flush_log();
-            let thread = std::thread::current();
-            let message = match info.payload().downcast_ref::<&str>() {
-                Some(s) => (*s).to_owned(),
-                None => info
-                    .payload()
-                    .downcast_ref::<String>()
-                    .cloned()
-                    .unwrap_or_else(|| "panic".to_owned()),
-            };
-            let location = info
-                .location()
-                .map(|l| format!(" at {}:{}", l.file(), l.line()))
-                .unwrap_or_default();
-            let backtrace = std::backtrace::Backtrace::force_capture().to_string();
-            let cause = format!("{message}{location}");
-            let log = diag::recent_log_lines();
-            let context = context_now();
-            let report = Report {
-                kind: CrashKind::Panic,
-                thread: thread.name().unwrap_or("unnamed"),
-                cause: &cause,
-                backtrace: &backtrace,
-                log: &log,
-                context: &context,
-                uptime_secs: Some(state.started.elapsed().as_secs()),
-                ended_by: None,
-            };
-            let _ = write_report(&state.dir, &state.version, &report);
+            let _ = state.write_panic(
+                std::thread::current().name(),
+                info.payload(),
+                info.location(),
+            );
         }
         previous(info);
     }));
+}
+
+impl State {
+    /// Writes the report of a panic on the thread `thread` with `payload` at `location`.
+    fn write_panic(
+        &self,
+        thread: Option<&str>,
+        payload: &(dyn std::any::Any + Send),
+        location: Option<&std::panic::Location<'_>>,
+    ) -> io::Result<PathBuf> {
+        let message = match payload.downcast_ref::<&str>() {
+            Some(s) => (*s).to_owned(),
+            None => payload
+                .downcast_ref::<String>()
+                .cloned()
+                .unwrap_or_else(|| "panic".to_owned()),
+        };
+        let location = location
+            .map(|l| format!(" at {}:{}", l.file(), l.line()))
+            .unwrap_or_default();
+        let backtrace = std::backtrace::Backtrace::force_capture().to_string();
+        let cause = format!("{message}{location}");
+        let log = diag::recent_log_lines();
+        let context = context_now();
+        let report = Report {
+            kind: CrashKind::Panic,
+            thread: thread.unwrap_or("unnamed"),
+            cause: &cause,
+            backtrace: &backtrace,
+            log: &log,
+            context: &context,
+            uptime_secs: Some(self.started.elapsed().as_secs()),
+            ended_by: None,
+        };
+        write_report(&self.dir, &self.version, &report)
+    }
 }
 
 /// Reports that the window has not answered for `stalled`: writes one report of kind
@@ -413,13 +473,20 @@ fn install_panic_hook() {
 /// Linux only so far; another platform needs its own way to read the other threads' stacks.
 #[cfg(target_os = "linux")]
 pub fn report_freeze(stalled: Duration) -> io::Result<PathBuf> {
-    let state = STATE
+    STATE
         .get()
-        .ok_or_else(|| io::Error::other("crash reports are not set up"))?;
-    let uptime = state.started.elapsed().as_secs();
-    let path = write_freeze_report(&state.dir, &state.version, stalled, uptime)?;
-    prune(&state.dir)?;
-    Ok(path)
+        .ok_or_else(|| io::Error::other("crash reports are not set up"))?
+        .report_freeze(stalled)
+}
+
+#[cfg(target_os = "linux")]
+impl State {
+    fn report_freeze(&self, stalled: Duration) -> io::Result<PathBuf> {
+        let uptime = self.started.elapsed().as_secs();
+        let path = write_freeze_report(&self.dir, &self.version, stalled, uptime)?;
+        prune(&self.dir)?;
+        Ok(path)
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -555,26 +622,32 @@ fn drop_unexpected_reports(dir: &Path) {
 /// and other lines that are not frames (multi-line messages) are dropped. The stack is cut to
 /// 64 KiB; private folders are shortened as in every report. Fails when [`install`] has not run.
 pub fn record_foreign(cause: &str, stack: &str) -> io::Result<PathBuf> {
-    let state = STATE
+    STATE
         .get()
-        .ok_or_else(|| io::Error::other("crash reports are not set up"))?;
-    let cause = exception_type(cause.lines().next().unwrap_or_default());
-    let stack = foreign_stack(stack);
-    let log = diag::recent_log_lines();
-    let context = context_now();
-    let report = Report {
-        kind: CrashKind::Foreign,
-        thread: "-",
-        cause: &cause,
-        backtrace: &stack,
-        log: &log,
-        context: &context,
-        uptime_secs: Some(state.started.elapsed().as_secs()),
-        ended_by: None,
-    };
-    let path = write_report(&state.dir, &state.version, &report)?;
-    prune(&state.dir)?;
-    Ok(path)
+        .ok_or_else(|| io::Error::other("crash reports are not set up"))?
+        .record_foreign(cause, stack)
+}
+
+impl State {
+    fn record_foreign(&self, cause: &str, stack: &str) -> io::Result<PathBuf> {
+        let cause = exception_type(cause.lines().next().unwrap_or_default());
+        let stack = foreign_stack(stack);
+        let log = diag::recent_log_lines();
+        let context = context_now();
+        let report = Report {
+            kind: CrashKind::Foreign,
+            thread: "-",
+            cause: &cause,
+            backtrace: &stack,
+            log: &log,
+            context: &context,
+            uptime_secs: Some(self.started.elapsed().as_secs()),
+            ended_by: None,
+        };
+        let path = write_report(&self.dir, &self.version, &report)?;
+        prune(&self.dir)?;
+        Ok(path)
+    }
 }
 
 /// The exception type of a `Type: message` line, without the message.
@@ -833,6 +906,38 @@ fn upload_url() -> String {
     UPLOAD_URL.to_owned()
 }
 
+/// Where the data donation reports go: [`TELEMETRY_BASE_URL`]. Test builds may point it at a
+/// local server with `MUMCORD_TELEMETRY_URL` (the base, without `/install`), loopback only, as
+/// [`upload_url`] does.
+pub(crate) fn telemetry_base_url() -> String {
+    #[cfg(any(test, feature = "test-backend"))]
+    if let Some(url) = test_upload_url(std::env::var("MUMCORD_TELEMETRY_URL").ok().as_deref()) {
+        return url.trim_end_matches('/').to_owned();
+    }
+    TELEMETRY_BASE_URL.to_owned()
+}
+
+/// The HTTP client for the crash report host: the system's certificate store, HTTPS only (plain
+/// HTTP only for the loopback test server, see [`upload_url`]) and no redirects.
+pub(crate) fn report_client(url: &str, timeout: Duration) -> Result<reqwest::Client, String> {
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let tls = {
+        use rustls_platform_verifier::BuilderVerifierExt;
+        rustls::ClientConfig::builder_with_provider(provider)
+            .with_safe_default_protocol_versions()
+            .and_then(|b| b.with_platform_verifier())
+            .map_err(|e| e.to_string())?
+            .with_no_client_auth()
+    };
+    reqwest::Client::builder()
+        .tls_backend_preconfigured(tls)
+        .https_only(!cfg!(any(test, feature = "test-backend")) || url.starts_with("https:"))
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(timeout)
+        .build()
+        .map_err(|e| e.to_string())
+}
+
 /// The test override if it names a loopback server.
 #[cfg(any(test, feature = "test-backend"))]
 fn test_upload_url(value: Option<&str>) -> Option<String> {
@@ -849,23 +954,7 @@ fn test_upload_url(value: Option<&str>) -> Option<String> {
 
 async fn upload_to(dir: &Path, id: &str, comment: &str, url: &str) -> Result<(), String> {
     let body = upload_body(dir, id, comment).map_err(|e| e.to_string())?;
-    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-    let tls = {
-        use rustls_platform_verifier::BuilderVerifierExt;
-        rustls::ClientConfig::builder_with_provider(provider)
-            .with_safe_default_protocol_versions()
-            .and_then(|b| b.with_platform_verifier())
-            .map_err(|e| e.to_string())?
-            .with_no_client_auth()
-    };
-    let client = reqwest::Client::builder()
-        .tls_backend_preconfigured(tls)
-        // Plain HTTP only for the loopback test server (see `upload_url`).
-        .https_only(!cfg!(any(test, feature = "test-backend")) || url.starts_with("https:"))
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(std::time::Duration::from_secs(30))
-        .build()
-        .map_err(|e| e.to_string())?;
+    let client = report_client(url, Duration::from_secs(30))?;
     let response = client
         .post(url)
         .header(reqwest::header::CONTENT_TYPE, "text/plain; charset=utf-8")
@@ -1901,7 +1990,7 @@ fn parse_marker(text: &str) -> Option<NativeCrash> {
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
-mod tests {
+pub(crate) mod tests {
     #[test]
     fn a_windows_marker_names_each_frame_by_module_and_offset() {
         let marker = "EXCEPTION_ACCESS_VIOLATION (0xc0000005)\nthread id 4242\nfault 0x10\n\
@@ -2194,7 +2283,7 @@ mod tests {
     }
 
     /// Answers one HTTP request with 200 and hands back what it received.
-    fn one_shot_server() -> (String, std::thread::JoinHandle<String>) {
+    pub(crate) fn one_shot_server() -> (String, std::thread::JoinHandle<String>) {
         use std::io::Read;
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}/api/v1/reports", listener.local_addr().unwrap());
@@ -2510,5 +2599,213 @@ mod tests {
     fn a_freeze_is_its_own_kind() {
         assert_eq!(CrashKind::Freeze.as_str(), "freeze");
         assert_eq!(CrashKind::parse("freeze"), CrashKind::Freeze);
+    }
+
+    /// A crash folder in a data folder whose newest log ends with "last line".
+    fn data_dir() -> (tempfile::TempDir, PathBuf) {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("logs")).unwrap();
+        fs::write(root.path().join("logs/mumcord.log"), "a\nlast line\n").unwrap();
+        let dir = root.path().join("crash-reports");
+        fs::create_dir_all(&dir).unwrap();
+        (root, dir)
+    }
+
+    #[test]
+    fn a_native_crash_of_the_previous_run_is_reported_at_the_next_start() {
+        let (_root, dir) = data_dir();
+        fs::write(
+            dir.join(MARKER),
+            "SIGSEGV\nthread audio-out\nfault 0x10\nip 0x1\n",
+        )
+        .unwrap();
+        fs::write(dir.join(CONTEXT), "camera: on\n").unwrap();
+        let previous = Previous::read(&dir);
+        // The context file belongs to the new run from now on.
+        assert!(!dir.join(CONTEXT).exists());
+        previous.report(&dir, "0.9.0");
+
+        let reports = list(&dir);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].kind, CrashKind::Signal("SIGSEGV".into()));
+        assert_eq!(reports[0].cause, "Mumcord was stopped by SIGSEGV");
+        let text = read(&dir, &reports[0].id).unwrap();
+        for part in [
+            "audio-out",
+            "faulting address: 0x10",
+            "last line",
+            "camera: on",
+        ] {
+            assert!(text.contains(part), "{part} missing in {text}");
+        }
+    }
+
+    #[test]
+    fn a_run_that_left_only_its_marker_closed_unexpectedly() {
+        let (_root, dir) = data_dir();
+        fs::write(dir.join(MARKER), "").unwrap();
+        Previous::read(&dir).report(&dir, "0.9.0");
+        let reports = list(&dir);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].kind, CrashKind::Unexpected);
+        assert_eq!(reports[0].cause, unexpected_cause(cfg!(windows)));
+        #[cfg(target_os = "linux")]
+        assert!(
+            read(&dir, &reports[0].id)
+                .unwrap()
+                .contains("ended by: unknown (previous run not recorded)")
+        );
+    }
+
+    #[test]
+    fn a_clean_previous_run_leaves_nothing_to_report() {
+        let (_root, dir) = data_dir();
+        Previous::read(&dir).report(&dir, "0.9.0");
+        assert!(list(&dir).is_empty());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_overrun_the_previous_run_could_not_report_is_reported_now() {
+        let (_root, dir) = data_dir();
+        fs::write(dir.join("overrun"), "SIGXCPU\nthread audio-in\nip 0x1\n").unwrap();
+        Previous::read(&dir).report(&dir, "0.9.0");
+        let reports = list(&dir);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].kind, CrashKind::Overrun);
+        assert!(reports[0].cause.contains("in the previous run"));
+        // The record is used up.
+        assert!(!dir.join("overrun").exists());
+    }
+
+    fn state(dir: &Path) -> State {
+        State {
+            dir: dir.to_path_buf(),
+            version: "0.9.0".into(),
+            started: Instant::now(),
+        }
+    }
+
+    #[test]
+    fn a_panic_is_reported_with_its_message_place_and_thread() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = state(dir.path());
+        let here = std::panic::Location::caller();
+        let text: Box<dyn std::any::Any + Send> = Box::new("index out of range");
+        let path = state
+            .write_panic(Some("audio-out"), text.as_ref(), Some(here))
+            .unwrap();
+        let report = fs::read_to_string(path).unwrap();
+        assert!(report.contains("audio-out"));
+        let listed = list(dir.path());
+        assert_eq!(listed[0].kind, CrashKind::Panic);
+        assert_eq!(
+            listed[0].cause,
+            format!("index out of range at {}:{}", here.file(), here.line())
+        );
+
+        let owned: Box<dyn std::any::Any + Send> = Box::new(String::from("owned message"));
+        let other: Box<dyn std::any::Any + Send> = Box::new(42_u8);
+        state.write_panic(None, owned.as_ref(), None).unwrap();
+        let path = state.write_panic(None, other.as_ref(), None).unwrap();
+        assert!(fs::read_to_string(path).unwrap().contains("unnamed"));
+        let causes: Vec<String> = list(dir.path()).into_iter().map(|r| r.cause).collect();
+        assert!(causes.contains(&"owned message".to_owned()));
+        assert!(causes.contains(&"panic".to_owned()));
+    }
+
+    #[test]
+    fn a_foreign_exception_is_recorded_without_its_messages() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = state(dir.path())
+            .record_foreign(
+                "java.lang.IllegalStateException: server example.org refused",
+                "java.lang.IllegalStateException: server example.org refused\n\
+                 \tat org.mumcord.App.run(App.kt:12)\n",
+            )
+            .unwrap();
+        let text = fs::read_to_string(path).unwrap();
+        assert!(text.contains("org.mumcord.App.run(App.kt:12)"));
+        assert!(!text.contains("example.org"));
+        let listed = list(dir.path());
+        assert_eq!(listed[0].kind, CrashKind::Foreign);
+        assert_eq!(listed[0].cause, "java.lang.IllegalStateException");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_freeze_is_reported_through_the_running_state() {
+        let dir = tempfile::tempdir().unwrap();
+        state(dir.path())
+            .report_freeze(Duration::from_secs(8))
+            .unwrap();
+        assert_eq!(list(dir.path())[0].kind, CrashKind::Freeze);
+    }
+
+    #[test]
+    fn without_install_nothing_is_recorded() {
+        // The tests never install the process-wide handlers.
+        assert!(record_foreign("x", "y").is_err());
+        #[cfg(target_os = "linux")]
+        assert!(report_freeze(Duration::from_secs(1)).is_err());
+        clean_exit();
+    }
+
+    #[test]
+    fn a_clean_exit_leaves_nothing_for_the_next_start_to_report() {
+        let (_root, dir) = data_dir();
+        #[cfg(target_os = "linux")]
+        let left = [
+            MARKER,
+            CONTEXT,
+            MAPS,
+            exit_reason::RUN,
+            "overrun",
+            "overrun-maps",
+        ];
+        #[cfg(not(target_os = "linux"))]
+        let left = [MARKER, CONTEXT, MAPS];
+        for name in &left {
+            fs::write(dir.join(name), "x").unwrap();
+        }
+        state(&dir).clean_exit();
+        for name in left {
+            assert!(!dir.join(name).exists(), "{name} is left");
+        }
+        Previous::read(&dir).report(&dir, "0.9.0");
+        assert!(list(&dir).is_empty());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_overrun_of_this_run_is_reported_once() {
+        let (_root, dir) = data_dir();
+        let state = state(&dir);
+        state.write_overrun();
+        assert!(list(&dir).is_empty(), "nothing recorded, nothing reported");
+        fs::write(dir.join("overrun"), "SIGXCPU\nthread audio-in\nip 0x1\n").unwrap();
+        state.write_overrun();
+        state.write_overrun();
+        let reports = list(&dir);
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].kind, CrashKind::Overrun);
+        assert!(reports[0].cause.contains("kept running"));
+    }
+
+    #[test]
+    fn every_windows_exception_has_its_name() {
+        for (code, name) in [
+            (0xC000_0005, "EXCEPTION_ACCESS_VIOLATION"),
+            (0xC000_0409, "STATUS_STACK_BUFFER_OVERRUN"),
+            (0xC000_001D, "EXCEPTION_ILLEGAL_INSTRUCTION"),
+            (0xC000_0094, "EXCEPTION_INT_DIVIDE_BY_ZERO"),
+            (0xC000_0006, "EXCEPTION_IN_PAGE_ERROR"),
+            (0xC000_0374, "STATUS_HEAP_CORRUPTION"),
+            (0xC000_0096, "EXCEPTION_PRIV_INSTRUCTION"),
+            (0x8000_0003, "EXCEPTION_BREAKPOINT"),
+            (0xE06D_7363, "C++ exception"),
+        ] {
+            assert_eq!(codes::exception_name(code), name, "{code:x}");
+        }
     }
 }

@@ -102,12 +102,28 @@ export function ConnectionQuickPanel({ onOpenVoiceSettings }: { onOpenVoiceSetti
             {t("quick.title")}
             <InfoTip label={more(t("quick.title"))} text={t("quick.applies")} />
           </span>
-          <span className="connection-quick__summary">
-            {stats?.audio ? (
-              <AudioRatingBadge rating={stats.audio.rating} issue={stats.audio.issue} compact />
+          {stats?.audio ? (
+            <AudioRatingBadge rating={stats.audio.rating} issue={stats.audio.issue} compact />
+          ) : null}
+        </div>
+        {serverName || stats ? (
+          <p className="connection-quick__details">
+            {serverName ? (
+              <span
+                className="connection-quick__server"
+                data-tooltip={serverName}
+                data-tooltip-overflow
+              >
+                {serverName}
+              </span>
+            ) : null}
+            {serverName && stats ? (
+              <span className="connection-quick__separator" aria-hidden="true">
+                {" · "}
+              </span>
             ) : null}
             {stats ? (
-              <span>
+              <span className="connection-quick__status">
                 {t("quick.status", {
                   latency:
                     stats.rttMs === null
@@ -117,12 +133,11 @@ export function ConnectionQuickPanel({ onOpenVoiceSettings }: { onOpenVoiceSetti
                 })}
               </span>
             ) : null}
-          </span>
-        </div>
+          </p>
+        ) : null}
         {stats?.audio?.rating !== "good" ? (
           <AudioRatingReason issue={stats?.audio?.issue ?? null} />
         ) : null}
-        {serverName ? <p className="settings-hint">{serverName}</p> : null}
       </header>
       {settings ? (
         <section className="connection-quick__section">
@@ -162,7 +177,6 @@ export function ConnectionQuickPanel({ onOpenVoiceSettings }: { onOpenVoiceSetti
         <section className="connection-quick__section">
           <Switch
             label={source(t("quick.lowLatency"), "lowLatency")}
-            badge={t("quick.beta")}
             description={t("quick.lowLatencyHint")}
             descriptionLabel={more(t("quick.lowLatency"))}
             checked={settings.lowLatency}
@@ -223,7 +237,6 @@ export function ConnectionQuickPanel({ onOpenVoiceSettings }: { onOpenVoiceSetti
         <button type="button" className="connection-quick__link" onClick={onOpenVoiceSettings}>
           {t("quick.voiceSettings")}
         </button>
-        <span className="settings-hint">{t("quick.keys")}</span>
       </footer>
     </div>
   );

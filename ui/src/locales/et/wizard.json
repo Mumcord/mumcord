@@ -38,7 +38,8 @@
     "features": "Funktsioonid",
     "appearance": "Välimus",
     "startup": "Käivitus ja uuendused",
-    "summary": "Kõik valmis"
+    "summary": "Kõik valmis",
+    "helpImprove": "Aita parandada"
   },
   "welcome": {
     "title": "Häälvestlus, mis tundub nagu",
@@ -66,7 +67,7 @@
     "import": "Impordi olemasolev identiteet",
     "name": "Vaikimisi kuvatav nimi",
     "nameHint": "Kasutatakse serverites, mis sind veel ei tunne. Seda saab serveripõhiselt muuta.",
-    "chooseFile": "Vali fail…",
+    "chooseFile": "Vali fail",
     "noFile": "Faili pole valitud",
     "chosenFile": "Valitud fail: {{file}}",
     "password": "Faili parool",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Mikrofon avaneb, kui räägid. Midagi pole vaja all hoida ega vajutada.",
     "pushToTalkDesc": "Parim mürarikastesse ruumidesse. Klahvi valid ise.",
     "sensitivity": "Tundlikkus",
-    "changeLater": "Saad seda kõike hiljem muuta: Seaded → Hääl ja heli."
+    "changeLater": "Saad seda kõike hiljem muuta: Seaded → Mikrofon."
   },
   "style": {
     "title": "Kui palju soovid jagada?",
@@ -247,7 +248,8 @@
       "features": "Vali oma lisad",
       "appearance": "Vali oma välimus",
       "startup": "Mumcordi käivitamine",
-      "summary": "Kontrolli oma valikuid"
+      "summary": "Kontrolli oma valikuid",
+      "helpImprove": "Aita parandada"
     },
     "hints": {
       "welcome": "Tere, mina olen Aaron! Juhatan sind seadistuses. See võtab vaid minuti.",
@@ -261,7 +263,46 @@
       "features": "Lülita sisse ainult need lisad, mis sulle meeldivad. Iga kaart näitab, kes seda näeb.",
       "appearance": "Hele, tume või nagu su süsteem: vali siin oma välimus.",
       "startup": "Vali, kuidas Mumcord käivitub, kui arvutisse sisse logid.",
-      "summary": "Kõik valmis! Vaata siin oma valikud üle; Muuda viib sind tagasi mis tahes sammu juurde."
+      "summary": "Kõik valmis! Vaata siin oma valikud üle; Muuda viib sind tagasi mis tahes sammu juurde.",
+      "helpImprove": "Sinu valik: jaga meeskonnaga mõnda lihtsat numbrit või hoia mõlemad väljas."
     }
+  },
+  "helpImprove": {
+    "title": "Aita Mumcordi paremaks teha",
+    "subtitle": "Mumcordi teeb väike meeskond. Mõned lihtsad numbrid sinu rakendusest ütlevad meile, milliseid süsteeme peaksime edasi toetama ja kus hääl või ühendused tõrguvad. Valik on sinu: mõlemad on väljas, kuni sa need sisse lülitad.",
+    "canShare": "Mida saad jagada",
+    "installWhen": "Saadetakse üks kord, kui paigaldad või uuendad Mumcordi.",
+    "installItems": {
+      "version": "Mumcordi versioon",
+      "system": "Operatsioonisüsteem ja protsessori tüüp",
+      "kind": "Uus paigaldus või uuendus millelt versioonilt"
+    },
+    "installKept": "Hoitakse 1 aasta",
+    "noId": "Paigaldusepõhist ID-d pole",
+    "installWhy": "Näitab meile, milliseid versioone ja süsteeme peame toetama.",
+    "metricsWhen": "Saadetakse aeg-ajalt, kui Mumcord töötab.",
+    "metricsItems": {
+      "system": "Süsteem: versioon, operatsioonisüsteemi väljaanne või distributsioon, protsessor, RAM, graafikakaart",
+      "voice": "Hääle viivitus, paketikadu ja värinapuhver numbritena",
+      "connections": "Ühendused: kestus, taasühendused, veakoodid, serveri mumpeeri ja mumboti versioonid",
+      "shares": "Ekraani jagamine ja kaamerad: koodek, eraldusvõime, kaadrisagedus, kodeerija, vahele jäänud kaadrid"
+    },
+    "metricsKept": "Hoitakse 3 kuud",
+    "hardware": "Protsessori ja graafikakaardi mudel, ümardatud RAM",
+    "metricsWhy": "Aitab meil leida ja parandada heli- ja ühendusprobleeme.",
+    "neverSent": "Ei saadeta kunagi",
+    "never": {
+      "names": "Sinu või kellegi teise nime",
+      "servers": "Serveriaadresse",
+      "chat": "Vestlussõnumeid",
+      "media": "Heli, pilte ega videot",
+      "certificates": "Sertifikaatide räsisid (sinu identiteet)",
+      "plugins": "Midagi pluginate kohta"
+    },
+    "goodToKnow": "Hea teada",
+    "noSlowdown": "Saatmine ei aeglusta Mumcordi kunagi. Kui meie teenus pole kättesaadav, andmed lihtsalt kustutatakse.",
+    "changeLater": "Seda saad igal ajal muuta jaotises Seaded → Privaatsus ja ühendused.",
+    "turnOn": "Lülita sisse ja jätka",
+    "continueWithout": "Jätka ilma"
   }
 }

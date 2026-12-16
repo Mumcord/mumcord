@@ -34,16 +34,21 @@ pub fn deny_new_windows<'a, R: Runtime, M: Manager<R>>(
     builder: WebviewWindowBuilder<'a, R, M>,
 ) -> WebviewWindowBuilder<'a, R, M> {
     builder.on_new_window(|url, _features| {
-        match new_window_target(url.as_str()) {
-            Some(target) => {
-                if let Err(error) = open_url(target) {
-                    tracing::warn!(error = %error, "opening a link in the system browser failed");
-                }
-            }
-            None => tracing::debug!(scheme = url.scheme(), "refused to open a new window"),
-        }
+        refuse_new_window(&url, open_url);
         tauri::webview::NewWindowResponse::Deny
     })
+}
+
+/// Hands a web or mail link a page wanted a new window for to `open`; drops anything else.
+fn refuse_new_window(url: &tauri::Url, open: impl FnOnce(&str) -> io::Result<()>) {
+    match new_window_target(url.as_str()) {
+        Some(target) => {
+            if let Err(error) = open(target) {
+                tracing::warn!(error = %error, "opening a link in the system browser failed");
+            }
+        }
+        None => tracing::debug!(scheme = url.scheme(), "refused to open a new window"),
+    }
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
@@ -96,18 +101,27 @@ pub fn open_url(url: &str) -> io::Result<()> {
 /// The desktop's link launchers for `url`, quiet and with the host's environment.
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 fn launchers(url: &str) -> Vec<std::process::Command> {
-    use std::process::Stdio;
-
     let overrides = std::env::var_os("APPDIR")
         .map(|appdir| host_env(&appdir, std::env::vars_os()))
         .unwrap_or_default();
+    launchers_with(url, &overrides)
+}
+
+/// The launchers for `url` with stdio closed and the environment `overrides` applied.
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+fn launchers_with(
+    url: &str,
+    overrides: &[(std::ffi::OsString, Option<std::ffi::OsString>)],
+) -> Vec<std::process::Command> {
+    use std::process::Stdio;
+
     let mut launchers = open::commands(url);
     for launcher in &mut launchers {
         launcher
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
-        for (key, value) in &overrides {
+        for (key, value) in overrides {
             match value {
                 Some(value) => launcher.env(key, value),
                 None => launcher.env_remove(key),
@@ -194,6 +208,49 @@ mod tests {
         assert_eq!(new_window_target("javascript:alert(1)"), None);
         assert_eq!(new_window_target("tauri://localhost/index.html"), None);
         assert_eq!(new_window_target(""), None);
+    }
+
+    #[test]
+    fn a_refused_window_opens_only_web_and_mail_links() {
+        let mut opened = Vec::new();
+        for link in [
+            "https://mumcord.app/",
+            "javascript:alert(1)",
+            "file:///etc/passwd",
+            "mailto:a@b.c",
+        ] {
+            refuse_new_window(&link.parse().expect("url"), |target| {
+                opened.push(target.to_owned());
+                Ok(())
+            });
+        }
+        assert_eq!(opened, ["https://mumcord.app/", "mailto:a@b.c"]);
+        refuse_new_window(&"https://mumcord.app/".parse().expect("url"), |_| {
+            Err(io::Error::other("no browser"))
+        });
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[test]
+    fn launchers_get_the_link_and_the_host_environment() {
+        use std::ffi::{OsStr, OsString};
+
+        let overrides = vec![
+            (OsString::from("PATH"), Some(OsString::from("/usr/bin"))),
+            (OsString::from("LD_LIBRARY_PATH"), None),
+        ];
+        let launchers = launchers_with("https://mumcord.app/", &overrides);
+        assert!(!launchers.is_empty());
+        for launcher in &launchers {
+            assert!(
+                launcher
+                    .get_args()
+                    .any(|arg| arg == OsStr::new("https://mumcord.app/"))
+            );
+            let envs: Vec<_> = launcher.get_envs().collect();
+            assert!(envs.contains(&(OsStr::new("PATH"), Some(OsStr::new("/usr/bin")))));
+            assert!(envs.contains(&(OsStr::new("LD_LIBRARY_PATH"), None)));
+        }
     }
 
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]

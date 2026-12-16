@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "開始錄製",
-    "startWithKey": "開始錄製（{{key}}）"
-  },
   "menu": {
-    "start": "開始錄製…",
+    "start": "開始錄製",
     "startHint": "混合檔案或每人一個檔案",
     "stop": "停止錄製"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "資料夾",
-    "browse": "瀏覽…",
+    "browse": "瀏覽",
     "choose": "選擇錄製資料夾",
     "useDefault": "使用預設資料夾"
   },

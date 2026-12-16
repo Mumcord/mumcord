@@ -91,5 +91,24 @@
   "suppressionFallback": {
     "title": "Tá an laghdú torainn rómhall",
     "text": "Rómhall ar an ríomhaire seo faoi láthair. “{{standard}}” in úsáid go dtí go gcoinneoidh sé suas."
+  },
+  "event": {
+    "someone": "Duine éigin",
+    "userJoined": "Tháinig {{name}} isteach i do chainéal",
+    "userLeft": "D’fhág {{name}} do chainéal",
+    "voiceJoin": "Tháinig tú isteach i {{channel}}",
+    "channelSwitch": "D’athraigh tú go {{channel}}",
+    "hangUp": "Dhícheangail tú",
+    "partyJoined": "Tháinig {{name}} isteach i do Bhreathnú le chéile",
+    "partyLeft": "D’fhág {{name}} do Bhreathnú le chéile",
+    "shareStopped": "Stop {{name}} dá scáileán a chomhroinnt",
+    "viewerStarted": "Thosaigh {{name}} ag breathnú ar do chomhroinnt scáileáin",
+    "viewerStopped": "Stop {{name}} de bheith ag breathnú ar do chomhroinnt scáileáin",
+    "cameraStarted": "Chas {{name}} a cheamara air",
+    "cameraStopped": "Mhúch {{name}} a cheamara",
+    "ownCameraStarted": "Thosaigh tú ag comhroinnt do cheamara",
+    "ownCameraStopped": "Stop tú de do cheamara a chomhroinnt",
+    "kicked": "Caitheadh amach as an bhfreastalaí thú",
+    "banned": "Cuireadh cosc ort ón bhfreastalaí"
   }
 }

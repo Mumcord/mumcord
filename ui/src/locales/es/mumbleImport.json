@@ -94,7 +94,7 @@
   "settings": {
     "title": "Importar desde Mumble",
     "hint": "Copia servidores favoritos, contraseñas guardadas, tu certificado y los ajustes de audio desde el cliente oficial de Mumble.",
-    "button": "Importar desde Mumble…",
+    "button": "Importar desde Mumble",
     "searching": "Buscando Mumble…",
     "notFound": "No se encontró el cliente oficial de Mumble en este ordenador.",
     "breadcrumb": "Ajustes · Servidores · Importar desde Mumble"

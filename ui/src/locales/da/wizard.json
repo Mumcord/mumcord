@@ -38,7 +38,8 @@
     "features": "Funktioner",
     "appearance": "Udseende",
     "startup": "Start og opdateringer",
-    "summary": "Alt er klart"
+    "summary": "Alt er klart",
+    "helpImprove": "Hjælp til"
   },
   "welcome": {
     "title": "Stemmechat, der føles som",
@@ -66,7 +67,7 @@
     "import": "Importér en eksisterende identitet",
     "name": "Standardvisningsnavn",
     "nameHint": "Bruges på servere, der ikke kender dig endnu. Du kan ændre det pr. server.",
-    "chooseFile": "Vælg fil…",
+    "chooseFile": "Vælg fil",
     "noFile": "Ingen fil valgt",
     "chosenFile": "Valgt fil: {{file}}",
     "password": "Filadgangskode",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Din mikrofon åbner, når du taler. Intet at holde eller trykke på.",
     "pushToTalkDesc": "Bedst til larmende rum. Du vælger tasten.",
     "sensitivity": "Følsomhed",
-    "changeLater": "Du kan ændre alt dette senere under Indstillinger → Tale og lyd."
+    "changeLater": "Du kan ændre alt dette senere under Indstillinger → Mikrofon."
   },
   "style": {
     "title": "Hvor meget vil du dele?",
@@ -247,7 +248,8 @@
       "features": "Vælg dine ekstra funktioner",
       "appearance": "Vælg dit udseende",
       "startup": "Når Mumcord starter",
-      "summary": "Tjek dine valg"
+      "summary": "Tjek dine valg",
+      "helpImprove": "Hjælp til"
     },
     "hints": {
       "welcome": "Hej, jeg er Aaron! Jeg guider dig gennem opsætningen. Det tager kun et minut.",
@@ -261,7 +263,46 @@
       "features": "Slå kun de ekstra funktioner til, du kan lide. Hvert kort viser, hvem der kan se det.",
       "appearance": "Lyst, mørkt eller som dit system: vælg dit udseende her.",
       "startup": "Vælg, hvordan Mumcord starter, når du logger ind på din computer.",
-      "summary": "Så er alt klar! Tjek dine valg her; Redigér tager dig tilbage til et hvilket som helst trin."
+      "summary": "Så er alt klar! Tjek dine valg her; Redigér tager dig tilbage til et hvilket som helst trin.",
+      "helpImprove": "Dit valg: del nogle få enkle tal med teamet, eller lad begge være slået fra."
     }
+  },
+  "helpImprove": {
+    "title": "Hjælp med at gøre Mumcord bedre",
+    "subtitle": "Mumcord laves af et lille team. Nogle få enkle tal fra din app fortæller os, hvilke systemer vi skal blive ved med at understøtte, og hvor stemme eller forbindelser går galt. Det er dit valg: begge er slået fra, indtil du slår dem til.",
+    "canShare": "Hvad du kan dele",
+    "installWhen": "Sendes én gang, når du installerer eller opdaterer Mumcord.",
+    "installItems": {
+      "version": "Mumcord-version",
+      "system": "Styresystem og processortype",
+      "kind": "Ny installation eller opdatering fra hvilken version"
+    },
+    "installKept": "Gemmes i 1 år",
+    "noId": "Intet ID pr. installation",
+    "installWhy": "Viser os, hvilke versioner og systemer vi skal understøtte.",
+    "metricsWhen": "Sendes af og til, mens Mumcord kører.",
+    "metricsItems": {
+      "system": "System: version, udgave eller distribution af styresystemet, processor, RAM, grafikkort",
+      "voice": "Stemmeforsinkelse, pakketab og jitterbuffer som tal",
+      "connections": "Forbindelser: varighed, genforbindelser, fejlkoder, serverens versioner af mumpeer og mumbot",
+      "shares": "Skærmdeling og kameraer: kodek, opløsning, billedfrekvens, encoder, droppede billeder"
+    },
+    "metricsKept": "Gemmes i 3 måneder",
+    "hardware": "Model af processor og grafikkort, afrundet RAM",
+    "metricsWhy": "Hjælper os med at finde og rette lyd- og forbindelsesproblemer.",
+    "neverSent": "Sendes aldrig",
+    "never": {
+      "names": "Dit navn eller andres",
+      "servers": "Serveradresser",
+      "chat": "Chatbeskeder",
+      "media": "Lyd, billeder eller video",
+      "certificates": "Certifikat-hashes (din identitet)",
+      "plugins": "Noget om plugins"
+    },
+    "goodToKnow": "Godt at vide",
+    "noSlowdown": "Afsendelsen gør aldrig Mumcord langsommere. Hvis vores tjeneste ikke kan nås, kasseres dataene bare.",
+    "changeLater": "Du kan til enhver tid ændre det under Indstillinger → Privatliv og forbindelser.",
+    "turnOn": "Slå til og fortsæt",
+    "continueWithout": "Fortsæt uden"
   }
 }

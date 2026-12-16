@@ -1,5 +1,5 @@
 // Noise suppression (FR-3.65, AC-3.56, PR #126): Settings → Voice offers Light, Standard, Advanced
-// (AI) with a Beta badge and Off, every backend has to lower noise while keeping the voice, and the
+// (AI) and Off (no Beta badge since #1069), every backend has to lower noise while keeping the voice, and the
 // choice changes while the microphone runs. The client reads the test clip as its microphone through
 // the file audio backend, so the bot records what the app sends.
 // Voice activation is put on the manual threshold with the slider at its minimum and the automatic
@@ -20,6 +20,7 @@ import { $, $$, browser, expect } from "@wdio/globals";
 import { app, bot, repoRoot, testenv } from "../../helpers/index.ts";
 import { align, concat, RATE, readWav, silence, speechAndGap, writeWav } from "../../helpers/voice-audio.ts";
 import { connectFromEmptyState, openSettings, waitFor, wizard } from "../app/flows.ts";
+import { openSettingsAdvanced } from "../../helpers/settings-ui.ts";
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
@@ -72,7 +73,7 @@ async function openVoiceSettings(): Promise<void> {
   if (!(await overlay.isDisplayed())) await openSettings();
   // The noise suppression choice lives in the voice section. Clicking the tab keeps the run
   // independent of where the keyboard focus currently is.
-  const tab = await $("button[id$='-tab-voiceAudio']");
+  const tab = await $("button[id$='-tab-microphone']");
   await tab.waitForDisplayed({ timeout: 30_000 });
   await tab.click();
   await (await $(NOISE_GROUP)).waitForDisplayed({ timeout: 30_000 });
@@ -248,6 +249,8 @@ describe("noise suppression backends", () => {
     await app.restart({ freshProfile: true });
     await wizard("NoiseTester");
     await openVoiceSettings();
+    // "Connect muted" sits in the page's collapsed "Advanced" fold (#1117).
+    await openSettingsAdvanced();
     const muteSwitch = await switchByText("Connect muted");
     if (await muteSwitch.isSelected()) await muteSwitch.click();
     await sendContinuously();
@@ -262,11 +265,11 @@ describe("noise suppression backends", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it("offers Light, Standard, Advanced (AI) with a Beta badge and Off, Standard selected", async () => {
+  it("offers Light, Standard, Advanced (AI) and Off without a Beta badge, Standard selected", async () => {
     await openVoiceSettings();
     expect(await choiceValue()).toBe(STANDARD);
     const labels = await (await $$(`${NOISE_GROUP}//label`)).map((label) => label.getText());
-    expect(labels.map((label) => label.replace(/\s+/g, " ").trim())).toEqual([LIGHT, STANDARD, `${ADVANCED} Beta`, "Off"]);
+    expect(labels.map((label) => label.replace(/\s+/g, " ").trim())).toEqual([LIGHT, STANDARD, ADVANCED, "Off"]);
   });
 
   it("sends the audio unchanged while suppression is off", async () => {

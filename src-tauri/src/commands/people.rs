@@ -163,7 +163,6 @@ impl From<ProfileView> for PersonProfile {
 
 /// Sets local volume (0–200 %); remembered by certificate hash per server.
 #[tauri::command]
-#[specta::specta]
 pub fn person_set_volume(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -176,7 +175,6 @@ pub fn person_set_volume(
 /// Sets the volume of a person's screen share sound (0–200 %), separate from their voice;
 /// remembered like the voice volume.
 #[tauri::command]
-#[specta::specta]
 pub fn person_set_share_volume(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -190,7 +188,6 @@ pub fn person_set_share_volume(
 /// person's `userUpserted` (issue #172). `confirmed` says the server answered the move at all,
 /// which the `/move` result line needs (issue #378, FR-10.35).
 #[tauri::command]
-#[specta::specta]
 pub async fn person_move(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -205,7 +202,6 @@ pub async fn person_move(
 
 /// Mutes a person locally; remembered by certificate hash per server.
 #[tauri::command]
-#[specta::specta]
 pub fn person_set_local_mute(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -218,7 +214,6 @@ pub fn person_set_local_mute(
 /// Saves the private note about a person (at most 1000 characters; empty removes it);
 /// remembered by certificate hash per server.
 #[tauri::command]
-#[specta::specta]
 pub fn person_set_note(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -230,7 +225,6 @@ pub fn person_set_note(
 
 /// Comment and avatar of a person, fetched from the server when not known yet.
 #[tauri::command]
-#[specta::specta]
 pub async fn person_profile(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -240,4 +234,119 @@ pub async fn person_profile(
         .person_profile(to_engine_server_id(server_id), session)
         .await?
         .into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
+
+    fn user_view() -> UserView {
+        UserView {
+            session: 5,
+            channel_id: 2,
+            name: "Anna".into(),
+            cert_hash: Some("aa".into()),
+            registered: true,
+            self_mute: true,
+            self_deaf: false,
+            server_mute: false,
+            server_deaf: true,
+            suppressed: false,
+            priority_speaker: true,
+            recording: false,
+            listening_channel_ids: vec![3],
+            has_avatar: true,
+            avatar_hash: Some("ff".into()),
+            has_comment: true,
+            comment_hash: Some("ee".into()),
+            volume: 120,
+            local_mute: false,
+            share_volume: 90,
+            mumcord_features: None,
+            mumcord_bot: None,
+        }
+    }
+
+    #[test]
+    fn a_mumble_user_is_neither_mumcord_nor_a_bot() {
+        let user = User::from(user_view());
+        assert_eq!(user.session, 5);
+        assert_eq!(user.listening_channel_ids, [3]);
+        assert!(user.self_mute && user.server_deaf && user.priority_speaker);
+        assert_eq!(user.volume, 120);
+        assert_eq!(user.share_volume, 90);
+        assert!(!user.is_mumcord);
+        assert!(user.mumcord_features.is_empty());
+        assert_eq!(user.product, None);
+        assert_eq!(user.version, None);
+        assert_eq!(user.bot, None);
+    }
+
+    #[test]
+    fn a_mumcord_bot_names_its_product_and_modules() {
+        let mut view = user_view();
+        view.mumcord_features = Some(vec!["history".into()]);
+        view.mumcord_bot = Some(mumcord_engine::mumcord::Bot {
+            name: "Archivist".into(),
+            product: "mumbot".into(),
+            version: Some("1.2.0".into()),
+            modules: vec!["history".into()],
+            voice: false,
+        });
+        let user = User::from(view);
+        assert!(user.is_mumcord);
+        assert_eq!(user.mumcord_features, ["history"]);
+        assert_eq!(user.product.as_deref(), Some("mumbot"));
+        assert_eq!(user.version.as_deref(), Some("1.2.0"));
+        assert_eq!(
+            user.bot,
+            Some(UserBot {
+                voice: false,
+                modules: vec!["history".into()],
+            })
+        );
+    }
+
+    #[test]
+    fn a_profile_keeps_comment_avatar_and_note() {
+        let profile = PersonProfile::from(ProfileView {
+            comment: Some("<b>hi</b>".into()),
+            avatar: None,
+            note: "met at the meetup".into(),
+        });
+        assert_eq!(profile.comment.as_deref(), Some("<b>hi</b>"));
+        assert_eq!(profile.avatar, None);
+        assert_eq!(profile.note, "met at the meetup");
+    }
+
+    #[test]
+    fn per_person_controls_need_a_connection_to_the_server() {
+        let t = TestApp::new();
+        let codes = [
+            person_set_volume(t.engine(), 1, 5, 100)
+                .expect_err("volume")
+                .code,
+            person_set_share_volume(t.engine(), 1, 5, 100)
+                .expect_err("share volume")
+                .code,
+            person_set_local_mute(t.engine(), 1, 5, true)
+                .expect_err("mute")
+                .code,
+            person_set_note(t.engine(), 1, 5, "note".into())
+                .expect_err("note")
+                .code,
+            t.block_on(person_move(t.engine(), 1, 5, 2))
+                .expect_err("move")
+                .code,
+            t.block_on(person_profile(t.engine(), 1, 5))
+                .expect_err("profile")
+                .code,
+        ];
+        assert!(
+            codes.iter().all(|c| *c == ErrorCode::NotConnected),
+            "{codes:?}"
+        );
+    }
 }

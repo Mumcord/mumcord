@@ -34,21 +34,23 @@
   "rating": {
     "good": "İyi",
     "fair": "Orta",
-    "poor": "Zayıf"
+    "poor": "Zayıf",
+    "measuring": "Ölçülüyor…"
   },
   "reason": {
     "good_one": "Son {{count}} dakikada sorun yok",
     "good_other": "Son {{count}} dakikada sorun yok",
     "network": "Başkalarından gelen sesin bir kısmı gizlendi: ağ kaybı",
-    "cpu": "Ses işlemen geride kalıyor: yüksek CPU yükü",
-    "device": "Ses cihazında kesintiler oldu"
+    "cpu": "Ses işlemen bazen geride kalıyor",
+    "device": "Ses cihazında kesintiler oldu",
+    "measuring": "Henüz yeterli veri yok. Değerlendirme ilk dakikadan sonra görünür."
   },
   "details": "Ayrıntılar",
   "sinceConnected": "Sayılar bağlantıdan bu yana. Grafikler: son {{minutes}} dk.",
   "about": "Hakkında: {{label}}",
   "help": {
     "dropouts": "Ses cihazının yetişemediği boşluklar (taşmalar, yetersiz akışlar veya yeniden başlatmalar). Normal: 0.",
-    "late": "Bilgisayarının çok geç işlediği ses kareleri, genellikle yüksek CPU yükünde. Normal: 0 veya ona yakın.",
+    "late": "Bilgisayarının çok geç işlediği veya işlenmesi 10 ms'den uzun süren ses kareleri. Yaygın nedenler: işlemcinin güç tasarrufu, gerçek zamanlı önceliği olmayan ses iş parçacıkları veya “Gelişmiş (yapay zekâ)” gürültü bastırma. Normal: 0 veya ona yakın.",
     "concealed": "Başkalarından gelen ve zamanında ulaşmayan ses kareleri; istemci boşluğu doldurdu. Ağ kaybından kaynaklanır. Normal: 0'a yakın.",
     "jitter": "Başkalarından düzensiz gelen ses paketlerini dengelemek için eklenen gecikme. Normal: 20–60 ms.",
     "processing": "Mikrofon sesinin 10 ms'lik bir karesini işlemek için gereken süre. Normal: 10 ms'nin epey altında.",
@@ -62,10 +64,10 @@
   "quick": {
     "open": "Ses kalitesi",
     "title": "Ses kalitesi",
-    "status": "Ping {{latency}}, kayıp {{loss}}",
+    "status": "Ping {{latency}} · Kayıp {{loss}}",
     "lowLatency": "Düşük gecikme modu",
     "lowLatencyHint": "Gerçek zamanlı birlikte müzik çalmak için. En iyi Push-to-talk ile çalışır.",
-    "voiceSettings": "Ses ayarları…",
+    "voiceSettings": "Ses ayarları",
     "applies": "Hemen uygulanır, Ayarlar → Ses gibi kaydedilir",
     "keys": "Esc kapatır · ↑↓ taşır · ← → ayarlar",
     "bandwidthLabel": "Tahmini bant genişliği",
@@ -76,7 +78,6 @@
     "bandwidthHintWithin": "Düşük gecikme moduyla: ≈ {{value}} kbit/s (10 ms paketler), hâlâ sınırın içinde.",
     "bandwidthHintOver": "Düşük gecikme moduyla: ≈ {{value}} kbit/s (10 ms paketler), sınırın üstünde.",
     "bandwidthHintNoLimit": "Düşük gecikme moduyla: ≈ {{value}} kbit/s (10 ms paketler).",
-    "beta": "Beta",
     "moreInfo": "Daha fazla bilgi: {{topic}}",
     "effectiveShort": "Şu an gönderilen",
     "effectiveTip": "Paket kaybına uyum sağladıktan sonra şu anda gönderilen bit hızı.",

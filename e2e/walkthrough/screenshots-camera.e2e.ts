@@ -21,7 +21,7 @@ import { botInBackground, type BackgroundBot } from "../helpers/bot.ts";
 import * as camera from "../helpers/camera.ts";
 import { sendText, startScreenShare } from "../helpers/chat-ui.ts";
 import * as files from "../helpers/files-ui.ts";
-import { openAllSettings } from "../helpers/settings-ui.ts";
+import { openAllSettings, openSettingsAdvanced } from "../helpers/settings-ui.ts";
 import {
   on,
   setRoomOpen,
@@ -181,11 +181,14 @@ const image = (name: string) => async () => {
       );
       await both(
         "settings-hotkeys-camera",
-        page("Voice & Audio", () => scrollToText("Turn camera on / off")),
+        page("Microphone", async () => {
+          await openSettingsAdvanced();
+          await scrollToText("Turn camera on / off");
+        }),
       );
       await both(
         "settings-file-sharing",
-        page("Privacy & Connections", () => scrollToText("File sharing")),
+        page("Sharing", () => scrollToText("File sharing")),
       );
       await closeOverlays();
     });

@@ -132,9 +132,15 @@ fn detect(data_dir: &Path) -> Option<NewerProfile> {
 /// the message on stderr is all there is then.
 #[cfg(target_os = "linux")]
 fn can_show_dialog() -> bool {
+    has_display(|var| std::env::var_os(var))
+}
+
+/// Whether `var` names a Wayland or X11 display.
+#[cfg(target_os = "linux")]
+fn has_display(var: impl Fn(&str) -> Option<std::ffi::OsString>) -> bool {
     ["WAYLAND_DISPLAY", "DISPLAY"]
         .iter()
-        .any(|var| std::env::var_os(var).is_some_and(|value| !value.is_empty()))
+        .any(|name| var(name).is_some_and(|value| !value.is_empty()))
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -147,13 +153,18 @@ fn ask(newer: &NewerProfile) -> Choice {
         .set_level(MessageLevel::Warning)
         .set_title("Mumcord needs an update")
         .set_description(newer.message())
-        .set_buttons(if newer.rollback_to.is_some() {
-            MessageButtons::YesNoCancelCustom(DOWNLOAD.into(), ROLL_BACK.into(), QUIT.into())
-        } else {
-            MessageButtons::OkCancelCustom(DOWNLOAD.into(), QUIT.into())
-        })
+        .set_buttons(buttons(newer))
         .show();
     choice(&result)
+}
+
+/// Rolling back is offered only when the profile can be rolled back.
+fn buttons(newer: &NewerProfile) -> MessageButtons {
+    if newer.rollback_to.is_some() {
+        MessageButtons::YesNoCancelCustom(DOWNLOAD.into(), ROLL_BACK.into(), QUIT.into())
+    } else {
+        MessageButtons::OkCancelCustom(DOWNLOAD.into(), QUIT.into())
+    }
 }
 
 /// Closing the dialog any other way (Escape, the window's close button) means Quit.
@@ -221,6 +232,13 @@ mod tests {
     }
 
     #[test]
+    fn an_unreadable_profile_is_left_to_the_normal_start() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::fs::write(dir.path().join(DB_FILE_NAME), vec![7u8; 4096]).expect("write");
+        assert_eq!(detect(dir.path()), None);
+    }
+
+    #[test]
     fn only_the_download_button_opens_the_download_page() {
         assert_eq!(
             choice(&MessageDialogResult::Custom(DOWNLOAD.into())),
@@ -249,5 +267,36 @@ mod tests {
         assert!(message.contains("roll the profile back to this version"));
         assert!(message.contains("(profile versions 32 to 33) will be lost"));
         assert!(message.contains("backup copy"));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_dialog_needs_a_wayland_or_x11_display() {
+        let only = |name: &'static str, value: &'static str| {
+            move |var: &str| (var == name).then(|| std::ffi::OsString::from(value))
+        };
+        assert!(has_display(only("WAYLAND_DISPLAY", "wayland-0")));
+        assert!(has_display(only("DISPLAY", ":0")));
+        assert!(!has_display(only("DISPLAY", "")));
+        assert!(!has_display(|_| None));
+    }
+
+    #[test]
+    fn rolling_back_is_offered_only_when_possible() {
+        let mut newer = NewerProfile {
+            found: 33,
+            supported: 30,
+            rollback_to: Some(31),
+        };
+        assert!(matches!(
+            buttons(&newer),
+            MessageButtons::YesNoCancelCustom(download, roll_back, quit)
+                if download == DOWNLOAD && roll_back == ROLL_BACK && quit == QUIT
+        ));
+        newer.rollback_to = None;
+        assert!(matches!(
+            buttons(&newer),
+            MessageButtons::OkCancelCustom(download, quit) if download == DOWNLOAD && quit == QUIT
+        ));
     }
 }

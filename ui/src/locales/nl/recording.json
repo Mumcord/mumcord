@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Opname starten",
-    "startWithKey": "Opname starten ({{key}})"
-  },
   "menu": {
-    "start": "Opname starten…",
+    "start": "Opname starten",
     "startHint": "Gemengd bestand of één bestand per persoon",
     "stop": "Opname stoppen"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Map",
-    "browse": "Bladeren…",
+    "browse": "Bladeren",
     "choose": "Kies de map voor opnames",
     "useDefault": "Standaardmap gebruiken"
   },

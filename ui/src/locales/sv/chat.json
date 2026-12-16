@@ -456,14 +456,14 @@
     "output": "Spelas upp på din utgångsenhet, inte in i mikrofonen"
   },
   "embedHint": {
-    "image": "Bild dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Integritet</settings>.",
-    "gif": "GIF dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Integritet</settings>.",
-    "video": "Videospelare dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Integritet</settings>.",
-    "audio": "Ljudspelare dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Integritet</settings>.",
-    "music": "Musikspelare dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Integritet</settings>.",
-    "link": "Länkförhandsvisning dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Integritet</settings>.",
-    "several_one": "{{count}} förhandsvisning dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Integritet</settings>.",
-    "several_other": "{{count}} förhandsvisningar dolda, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Integritet</settings>."
+    "image": "Bild dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Delning</settings>.",
+    "gif": "GIF dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Delning</settings>.",
+    "video": "Videospelare dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Delning</settings>.",
+    "audio": "Ljudspelare dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Delning</settings>.",
+    "music": "Musikspelare dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Delning</settings>.",
+    "link": "Länkförhandsvisning dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Delning</settings>.",
+    "several_one": "{{count}} förhandsvisning dold, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Delning</settings>.",
+    "several_other": "{{count}} förhandsvisningar dolda, eftersom länkförhandsvisningar och inbäddningar är avstängda i <settings>Inställningar > Delning</settings>."
   },
   "historyImage": {
     "loading": "Läser in bild…",

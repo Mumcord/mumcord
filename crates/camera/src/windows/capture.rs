@@ -12,10 +12,10 @@ use ::windows::Win32::Media::MediaFoundation::{
     IMF2DBuffer2, IMFMediaBuffer, IMFMediaSource, IMFMediaType, IMFSample, IMFSourceReader,
     MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_SYMBOLIC_LINK, MF_E_NO_MORE_TYPES,
     MF_MT_DEFAULT_STRIDE, MF_MT_FRAME_RATE, MF_MT_FRAME_SIZE, MF_MT_SUBTYPE,
-    MF_READWRITE_DISABLE_CONVERTERS, MF_SOURCE_READER_ALL_STREAMS,
-    MF_SOURCE_READER_FIRST_VIDEO_STREAM, MF_SOURCE_READERF_ENDOFSTREAM, MF_SOURCE_READERF_ERROR,
-    MF2DBuffer_LockFlags_Read, MFCreateAttributes, MFCreateDeviceSource,
-    MFCreateSourceReaderFromMediaSource,
+    MF_MT_VIDEO_NOMINAL_RANGE, MF_MT_YUV_MATRIX, MF_READWRITE_DISABLE_CONVERTERS,
+    MF_SOURCE_READER_ALL_STREAMS, MF_SOURCE_READER_FIRST_VIDEO_STREAM,
+    MF_SOURCE_READERF_ENDOFSTREAM, MF_SOURCE_READERF_ERROR, MF2DBuffer_LockFlags_Read,
+    MFCreateAttributes, MFCreateDeviceSource, MFCreateSourceReaderFromMediaSource,
 };
 use ::windows::core::{HSTRING, Interface};
 
@@ -24,7 +24,7 @@ use super::com::{Com, MediaFoundation, mf_error, video_capture_attributes};
 use super::media_type::{self, raw, tight_stride};
 use crate::mode::{self, Geometry, Mode, PixelFormat};
 use crate::pump::{Pump, Raw};
-use crate::{CameraError, CaptureRequest, CaptureSession, FrameSink};
+use crate::{CameraError, CaptureRequest, CaptureSession, ColorEncoding, FrameSink};
 
 const STREAM: u32 = MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32;
 const ALL_STREAMS: u32 = MF_SOURCE_READER_ALL_STREAMS.0 as u32;
@@ -150,11 +150,12 @@ fn run(
             return;
         }
     };
-    tracing::debug!(mode = ?reader.mode, "media foundation camera mode");
+    tracing::debug!(mode = ?reader.mode, encoding = ?reader.encoding, "media foundation camera mode");
     if ready.send(Ok(Source(reader.source.clone()))).is_err() {
         return;
     }
     let mut pump = Pump::new(reader.mode, reader.geometry, sink);
+    pump.set_encoding(reader.encoding);
     reader.read(&mut pump, stop);
 }
 
@@ -163,6 +164,8 @@ struct Reader {
     reader: IMFSourceReader,
     mode: Mode,
     geometry: Geometry,
+    /// The colour encoding the chosen media type declares.
+    encoding: ColorEncoding,
     /// Bytes per row for buffers that cannot be locked as 2D buffers.
     stride: usize,
 }
@@ -239,11 +242,19 @@ impl Reader {
             .map(|stride| stride as i32)
             .filter(|&stride| stride > 0)
             .map_or_else(|| tight_stride(mode.format, mode.width), |s| s as usize);
+        // SAFETY: the keys are constants; a missing attribute is an error and reads as unknown.
+        let encoding = unsafe {
+            media_type::encoding(
+                media_type.GetUINT32(&MF_MT_YUV_MATRIX).ok(),
+                media_type.GetUINT32(&MF_MT_VIDEO_NOMINAL_RANGE).ok(),
+            )
+        };
         Ok(Self {
             source: source.clone(),
             reader,
             mode,
             geometry,
+            encoding,
             stride,
         })
     }

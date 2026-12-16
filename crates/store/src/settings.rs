@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::db::Store;
 use crate::error::Result;
+use crate::notify_events::{EventSettings, NotifyEvent};
 use crate::servers::ServerId;
 use crate::settings_compat;
 
@@ -269,40 +270,6 @@ pub enum SoundTheme {
     Rich,
 }
 
-/// How each kind of activity-feed event notifies (#597, #660): off, an in-app toast, a system
-/// notification or both, like messages. Every kind starts as an in-app toast.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct ActivityNotifySettings {
-    pub joins: NotificationMode,
-    pub screen_share: NotificationMode,
-    pub watch_party: NotificationMode,
-    pub plugin_activity: NotificationMode,
-    pub plugin_event: NotificationMode,
-}
-
-impl ActivityNotifySettings {
-    /// The modes for a profile saved before #660, which had one switch per kind under the
-    /// `activity_notify` key and showed every switched-on kind like messages (`messages`). A
-    /// switch missing from the record had its old default: joins off, everything else on.
-    fn from_switches(switches: Option<&serde_json::Value>, messages: NotificationMode) -> Self {
-        let mode = |key: &str, default: bool| {
-            let on = switches
-                .and_then(|s| s.get(key))
-                .and_then(serde_json::Value::as_bool)
-                .unwrap_or(default);
-            if on { messages } else { NotificationMode::Off }
-        };
-        Self {
-            joins: mode("joins", false),
-            screen_share: mode("screen_share", true),
-            watch_party: mode("watch_party", true),
-            plugin_activity: mode("plugin_activity", true),
-            plugin_event: mode("plugin_event", true),
-        }
-    }
-}
-
 /// Read aloud (spec 22, section 7): speaks new messages with the system's voices. Off by
 /// default; the other fields keep their values while it is off.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -368,74 +335,85 @@ impl ReadAloudSettings {
     }
 }
 
-/// Per-event sound toggles (FR-1.27) and the sound theme.
+/// The sound theme and the notification volume (FR-1.27). Which event plays a sound is in
+/// [`EventSettings`] (#1115).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct SoundSettings {
-    /// Which set of sounds plays (#325).
+    /// Which set of sounds plays (#325); with a [`pack`](Self::pack) the theme the pack's
+    /// missing sounds come from (#1113). A stored record without it had the old default,
+    /// Classic.
+    #[serde(default)]
     pub theme: SoundTheme,
-    pub user_joined: bool,
-    pub user_left: bool,
-    pub self_mute: bool,
-    pub self_deafen: bool,
-    /// New message in a followed channel or private chat.
-    pub new_message: bool,
-    /// A message mentions you: the "ping" in place of the message sound (QA.41).
-    pub mention: bool,
-    /// A mention gets its own highlighted notification (QA.41).
-    pub mention_notify: bool,
-    /// You join a channel for voice yourself (QA.23).
-    pub voice_join: bool,
-    /// You disconnect from a server yourself (QA.19).
-    pub hang_up: bool,
-    /// You quit Mumcord while in a voice channel (#325).
-    pub quit: bool,
-    /// You switch to another channel while in voice (#325).
-    pub channel_switch: bool,
-    /// Someone starts a watch party in your channel (FR-2.77).
-    pub party_started: bool,
-    /// Someone joins the watch party (FR-2.77).
-    pub party_joined: bool,
-    /// Someone leaves the watch party (FR-2.77).
-    pub party_left: bool,
-    /// Someone starts a screen share in your channel (FR-2.77).
-    pub share_started: bool,
-    /// A screen share in your channel ends (FR-2.77).
-    pub share_stopped: bool,
-    /// Someone starts watching your screen share (FR-2.77).
-    pub viewer_started: bool,
-    /// Someone stops watching your screen share (FR-2.77).
-    pub viewer_stopped: bool,
-    /// The server kicks you (#205).
-    pub kicked: bool,
-    /// The server bans you (#205).
-    pub banned: bool,
+    /// "Notification volume" (#1115): loudness of the notification sounds in percent, 0–100,
+    /// separate from voices. Clamped on load.
+    pub volume_percent: u8,
+    /// The id of the chosen sound pack (#1113, FR-1.27b); `None` plays the theme alone. An id
+    /// whose pack is gone also plays the theme. New profiles start with [`DEFAULT_SOUND_PACK`];
+    /// a stored record without it predates packs and keeps playing its theme.
+    #[serde(default)]
+    pub pack: Option<String>,
+    /// Own sound files replacing the sounds of single events (#1113), at most one per event.
+    pub custom: Vec<CustomSound>,
 }
 
+/// The sound pack of new profiles (#1113): the bundled Lo-fi pack, with Rich as its fallback.
+pub const DEFAULT_SOUND_PACK: &str = "lo-fi";
+
 impl Default for SoundSettings {
+    /// The sounds of a new profile. Stored records fill missing fields from the field defaults
+    /// instead (Classic, no pack), so existing profiles keep what they had.
     fn default() -> Self {
         Self {
-            theme: SoundTheme::default(),
-            user_joined: true,
-            user_left: true,
-            self_mute: true,
-            self_deafen: true,
-            new_message: true,
-            mention: true,
-            mention_notify: true,
-            voice_join: true,
-            hang_up: true,
-            quit: true,
-            channel_switch: true,
-            party_started: true,
-            party_joined: true,
-            party_left: true,
-            share_started: true,
-            share_stopped: true,
-            viewer_started: true,
-            viewer_stopped: true,
-            kicked: true,
-            banned: true,
+            theme: SoundTheme::Rich,
+            volume_percent: 100,
+            pack: Some(DEFAULT_SOUND_PACK.to_owned()),
+            custom: Vec::new(),
+        }
+    }
+}
+
+/// Quietest and loudest volume trim of an own sound in dB (#1113).
+pub const MIN_CUSTOM_SOUND_TRIM_DB: i8 = -12;
+pub const MAX_CUSTOM_SOUND_TRIM_DB: i8 = 6;
+
+/// Longest file name of an own sound kept for display, in characters.
+const MAX_CUSTOM_SOUND_NAME: usize = 120;
+
+/// An own file that replaces every sound of one event (#1113, FR-1.27b). The engine keeps the
+/// decoded copy; the settings remember what to show.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CustomSound {
+    pub event: NotifyEvent,
+    /// Name of the file the user picked, shown in the event's row.
+    pub file_name: String,
+    /// Volume trim in dB, [`MIN_CUSTOM_SOUND_TRIM_DB`]–[`MAX_CUSTOM_SOUND_TRIM_DB`].
+    pub trim_db: i8,
+}
+
+impl SoundSettings {
+    /// The own sound of `event`, if the user replaced it.
+    pub fn custom(&self, event: NotifyEvent) -> Option<&CustomSound> {
+        self.custom.iter().find(|c| c.event == event)
+    }
+
+    /// Keeps stored values in range: volume and trims clamped, one own sound per event, file
+    /// names cut to a sane length.
+    fn normalize(&mut self) {
+        self.volume_percent = self.volume_percent.min(100);
+        let mut seen = Vec::new();
+        self.custom.retain(|c| {
+            let first = !seen.contains(&c.event);
+            seen.push(c.event);
+            first
+        });
+        for custom in &mut self.custom {
+            custom.trim_db = custom
+                .trim_db
+                .clamp(MIN_CUSTOM_SOUND_TRIM_DB, MAX_CUSTOM_SOUND_TRIM_DB);
+            if let Some((cut, _)) = custom.file_name.char_indices().nth(MAX_CUSTOM_SOUND_NAME) {
+                custom.file_name.truncate(cut);
+            }
         }
     }
 }
@@ -875,11 +853,9 @@ pub struct Settings {
     pub sounds: SoundSettings,
     /// Read aloud (spec 22).
     pub read_aloud: ReadAloudSettings,
-    pub notifications: NotificationMode,
-    /// How activity events notify (#597, #660). Stored under a new key: the old one held one
-    /// switch per kind, which an older Mumcord still reads.
-    #[serde(rename = "activity_notifications")]
-    pub activity_notify: ActivityNotifySettings,
+    /// How each event notifies: sound, notification, both or nothing (#1115). Records from
+    /// before it are migrated from `sounds`, `notifications` and `activity_notifications`.
+    pub events: EventSettings,
     /// "Keep activity history after a restart" (#661): the activity feed is saved on this
     /// device. Off by default; the "Everything on" setup preset turns it on.
     pub keep_activity_history: bool,
@@ -1094,6 +1070,36 @@ pub struct Settings {
     /// Skin tone applied to emoji that support one: 0 none, 1 … 5 the Fitzpatrick tones
     /// (spec 27 FR-27.11). Never sent anywhere.
     pub emoji_skin_tone: u8,
+    /// "Install and update reports" of "Help improve Mumcord" (issue #908). Off by default:
+    /// nothing is sent unless the user turns it on.
+    pub telemetry_install: bool,
+    /// "Usage measurements" of "Help improve Mumcord" (issue #908): one report per ended
+    /// connection. Off by default.
+    pub telemetry_metrics: bool,
+    /// The setup step or the one-time prompt answered "Help improve Mumcord" (issue #908).
+    /// Profiles from before the question load with `false` and get the prompt once.
+    pub telemetry_asked: bool,
+    /// The numeric version that ran last, for telling an update from a fresh install.
+    pub last_run_version: Option<String>,
+    /// The install or update not reported yet; sent once while "Install and update reports" is
+    /// on, then cleared. A newer event replaces an older one.
+    pub telemetry_install_pending: Option<TelemetryInstallEvent>,
+}
+
+/// An install or update for the install report (issue #908).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TelemetryInstallEvent {
+    pub kind: TelemetryInstallKind,
+    /// The version updated from; only for an update.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_version: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TelemetryInstallKind {
+    Install,
+    Update,
 }
 
 /// What a call recording writes (spec 26).
@@ -1322,8 +1328,7 @@ impl Default for Settings {
             other_apps_ducking_exclusions: Vec::new(),
             sounds: SoundSettings::default(),
             read_aloud: ReadAloudSettings::default(),
-            notifications: NotificationMode::default(),
-            activity_notify: ActivityNotifySettings::default(),
+            events: EventSettings::default(),
             keep_activity_history: false,
             do_not_disturb: false,
             follow_system_dnd: true,
@@ -1422,6 +1427,11 @@ impl Default for Settings {
             recording_ask_before_start: true,
             recording_notice_confirmed: false,
             emoji_skin_tone: 0,
+            telemetry_install: false,
+            telemetry_metrics: false,
+            telemetry_asked: false,
+            last_run_version: None,
+            telemetry_install_pending: None,
         }
     }
 }
@@ -1518,18 +1528,23 @@ impl Store {
                         P2pMode::DirectRelay
                     };
                 }
-                if !has_key(&json, "notifications") {
-                    // #660 made in-app the default for new profiles; older ones keep "Both".
-                    settings.notifications = NotificationMode::Both;
+                if !has_key(&json, "events")
+                    && let Ok(old) = serde_json::from_str::<serde_json::Value>(&json)
+                {
+                    // #1115: sounds and notifications became one list of events.
+                    settings.events = EventSettings::migrate(&old);
                 }
-                if !has_key(&json, "activity_notifications") {
-                    // #660: keep how activity notified before, one switch per kind.
-                    let old = serde_json::from_str::<serde_json::Value>(&json).ok();
-                    settings.activity_notify = ActivityNotifySettings::from_switches(
-                        old.as_ref().and_then(|v| v.get("activity_notify")),
-                        settings.notifications,
-                    );
+                if !has_key(&json, "sounds") {
+                    // A profile from before the sound settings kept the old default sounds;
+                    // only new profiles start with the Lo-fi pack (#1113).
+                    settings.sounds = SoundSettings {
+                        theme: SoundTheme::Classic,
+                        pack: None,
+                        ..SoundSettings::default()
+                    };
                 }
+                settings.events.normalize();
+                settings.sounds.normalize();
                 if settings.music_quality && !has_key(&json, "bitrate_kbps") {
                     // Music quality used to lift the cap; keep those users at "Max".
                     settings.bitrate_kbps = None;
@@ -1675,9 +1690,10 @@ mod tests {
         changed.ptt_key = Some("F13".into());
         changed.voice_activation = VoiceActivation::Manual;
         changed.voice_threshold_dbfs = -25;
-        changed.sounds.user_left = false;
-        changed.sounds.voice_join = false;
-        changed.sounds.hang_up = false;
+        changed.events.channel_joins.with = crate::NotifyWith::Notification;
+        changed.events.voice_join.with = crate::NotifyWith::Off;
+        changed.events.hang_up.system = true;
+        changed.sounds.volume_percent = 40;
         changed.max_connected_servers = 9;
         changed.app_theme_id = "custom-1".into();
         changed.custom_themes = vec![Theme {
@@ -1701,17 +1717,39 @@ mod tests {
         changed.audio_device_notice = true;
         changed.whats_new_auto = false;
         changed.whats_new_seen = Some("0.4.4".into());
+        changed.telemetry_install = true;
+        changed.telemetry_metrics = true;
+        changed.telemetry_asked = true;
+        changed.last_run_version = Some("0.14.0".into());
+        changed.telemetry_install_pending = Some(TelemetryInstallEvent {
+            kind: TelemetryInstallKind::Update,
+            from_version: Some("0.13.0".into()),
+        });
         changed.setup_preset = Some(SetupPreset::MaximumPrivacy);
         changed.enabled_plugins = vec!["gtav".into()];
         changed.wizard_completed = true;
         changed.log_level = LogLevel::Debug;
         changed.ptt_compatibility_mode = true;
         changed.noise_suppression_backend = NoiseBackend::Advanced;
-        changed.notifications = NotificationMode::InApp;
         changed.connect_muted = false;
         store.save_settings(&changed).expect("save");
         store.save_settings(&changed).expect("save twice");
         assert_eq!(store.settings().expect("reload"), changed);
+    }
+
+    #[test]
+    fn data_donation_is_off_and_unasked_for_new_and_old_profiles() {
+        // Issue #908: nothing is sent unless switched on; old profiles get the prompt once.
+        for settings in [
+            Settings::default(),
+            load_raw(r#"{"wizard_completed":true,"whats_new_seen":"0.13.0"}"#),
+        ] {
+            assert!(!settings.telemetry_install);
+            assert!(!settings.telemetry_metrics);
+            assert!(!settings.telemetry_asked);
+            assert_eq!(settings.last_run_version, None);
+            assert_eq!(settings.telemetry_install_pending, None);
+        }
     }
 
     #[test]
@@ -2460,11 +2498,67 @@ mod tests {
     }
 
     #[test]
+    fn new_profiles_start_with_lo_fi_and_old_ones_keep_their_sounds() {
+        let (_dir, store) = temp_store();
+        let fresh = store.settings().expect("load").sounds;
+        assert_eq!(fresh.pack.as_deref(), Some(DEFAULT_SOUND_PACK));
+        assert_eq!(fresh.theme, SoundTheme::Rich);
+
+        for (stored, theme) in [
+            (
+                r#"{"sounds":{"theme":"rich","volume_percent":80}}"#,
+                SoundTheme::Rich,
+            ),
+            (r#"{"sounds":{"volume_percent":80}}"#, SoundTheme::Classic),
+            (r#"{"keep_activity_history":true}"#, SoundTheme::Classic),
+        ] {
+            store
+                .conn
+                .execute(
+                    "INSERT OR REPLACE INTO settings (id, data) VALUES (1, ?1)",
+                    params![stored],
+                )
+                .expect("store");
+            let loaded = store.settings().expect("load").sounds;
+            assert_eq!(loaded.pack, None, "{stored}");
+            assert_eq!(loaded.theme, theme, "{stored}");
+        }
+    }
+
+    #[test]
+    fn sound_packs_need_no_migration_and_load_normalized() {
+        let old: Settings =
+            serde_json::from_str(r#"{"sounds":{"theme":"rich","volume_percent":60}}"#)
+                .expect("parse");
+        assert_eq!(old.sounds.pack, None);
+        assert!(old.sounds.custom.is_empty());
+        assert_eq!(old.sounds.theme, SoundTheme::Rich);
+
+        let mut stored: SoundSettings = serde_json::from_str(&format!(
+            r#"{{"pack":"calm","custom":[
+                {{"event":"channel_joins","file_name":"{}","trim_db":40}},
+                {{"event":"channel_joins","file_name":"second.ogg","trim_db":0}},
+                {{"event":"message","file_name":"pling.wav","trim_db":-90}}]}}"#,
+            "a".repeat(300)
+        ))
+        .expect("parse");
+        stored.normalize();
+        assert_eq!(stored.pack.as_deref(), Some("calm"));
+        assert_eq!(stored.custom.len(), 2);
+        let joins = stored.custom(NotifyEvent::ChannelJoins).expect("joins");
+        assert_eq!(joins.trim_db, MAX_CUSTOM_SOUND_TRIM_DB);
+        assert_eq!(joins.file_name.chars().count(), MAX_CUSTOM_SOUND_NAME);
+        let message = stored.custom(NotifyEvent::Message).expect("message");
+        assert_eq!(message.trim_db, MIN_CUSTOM_SOUND_TRIM_DB);
+        assert!(stored.custom(NotifyEvent::Mention).is_none());
+    }
+
+    #[test]
     fn stored_rich_sound_theme_is_kept() {
         let parsed: Settings =
             serde_json::from_str(r#"{"sounds":{"theme":"rich"}}"#).expect("parse");
         assert_eq!(parsed.sounds.theme, SoundTheme::Rich);
-        assert_eq!(Settings::default().sounds.theme, SoundTheme::Classic);
+        assert_eq!(Settings::default().sounds.theme, SoundTheme::Rich);
     }
 
     #[test]
@@ -2499,27 +2593,64 @@ mod tests {
     }
 
     #[test]
-    fn activity_switches_become_modes_and_old_records_keep_both() {
+    fn old_sounds_and_notifications_become_events_once() {
+        use crate::{EventNotify, NotifyWith};
         let old = load_raw(
-            r#"{"notifications":"desktop","activity_notify":{"joins":true,"watch_party":false}}"#,
+            r#"{"notifications":"desktop","activity_notify":{"joins":true,"watch_party":false},
+                "sounds":{"theme":"rich","new_message":false,"user_joined":false,"user_left":false}}"#,
         );
-        assert_eq!(old.notifications, NotificationMode::Desktop);
-        assert_eq!(old.activity_notify.joins, NotificationMode::Desktop);
-        assert_eq!(old.activity_notify.watch_party, NotificationMode::Off);
-        assert_eq!(old.activity_notify.screen_share, NotificationMode::Desktop);
+        let on = |with, system| EventNotify { with, system };
+        assert_eq!(old.events.message, on(NotifyWith::Notification, true));
+        assert_eq!(old.events.channel_joins, on(NotifyWith::Notification, true));
+        assert_eq!(old.events.party_started, on(NotifyWith::Sound, false));
+        assert_eq!(old.sounds.theme, SoundTheme::Rich);
+        assert_eq!(old.sounds.volume_percent, 100);
         assert!(!old.keep_activity_history);
 
         let older = load_raw(r#"{"theme":"dark"}"#);
-        assert_eq!(older.notifications, NotificationMode::Both);
-        assert_eq!(older.activity_notify.joins, NotificationMode::Off);
-        assert_eq!(older.activity_notify.plugin_event, NotificationMode::Both);
+        assert_eq!(older.events.message, on(NotifyWith::Both, true));
+        assert_eq!(older.events.server_presence, on(NotifyWith::Off, false));
 
+        // Saved in the new format: the events are read as stored, the old keys are ignored.
         let new = load_raw(
-            r#"{"notifications":"in_app","activity_notifications":{"joins":"both"},"keep_activity_history":true}"#,
+            r#"{"notifications":"off","events":{"message":{"with":"sound","system":true},"self_mute":{"with":"both"}},
+                "sounds":{"volume_percent":250},"keep_activity_history":true}"#,
         );
-        assert_eq!(new.activity_notify.joins, NotificationMode::Both);
-        assert_eq!(new.activity_notify.watch_party, NotificationMode::InApp);
+        assert_eq!(new.events.message, on(NotifyWith::Sound, true));
+        assert_eq!(new.events.mention, on(NotifyWith::Both, false));
+        assert_eq!(
+            new.events.self_mute,
+            on(NotifyWith::Sound, false),
+            "own actions only sound"
+        );
+        assert_eq!(new.sounds.volume_percent, 100);
         assert!(new.keep_activity_history);
+    }
+
+    #[test]
+    fn migrated_events_survive_a_save_and_the_old_keys_stay_for_older_versions() {
+        let (_dir, store) = temp_store();
+        store
+            .conn
+            .execute(
+                "INSERT INTO settings (id, data) VALUES (1, ?1)",
+                params![r#"{"notifications":"off","sounds":{"mention":false}}"#],
+            )
+            .expect("insert");
+        let mut settings = store.settings().expect("load");
+        settings.events.mention.system = true;
+        store.save_settings(&settings).expect("save");
+        let reloaded = store.settings().expect("reload");
+        assert_eq!(reloaded.events, settings.events);
+        let raw: String = store
+            .conn
+            .query_row("SELECT data FROM settings WHERE id = 1", [], |row| {
+                row.get(0)
+            })
+            .expect("raw");
+        let raw: serde_json::Value = serde_json::from_str(&raw).expect("json");
+        assert_eq!(raw["notifications"], "off");
+        assert_eq!(raw["sounds"]["mention"], false);
     }
 
     #[test]
@@ -2529,27 +2660,10 @@ mod tests {
                 .expect("parse");
         assert_eq!(parsed.theme, ThemePreference::Dark);
         assert_eq!(parsed.chat_display, ChatDisplay::Cozy);
-        assert!(!parsed.sounds.user_joined);
-        assert!(parsed.sounds.user_left);
-        assert!(
-            parsed.sounds.voice_join
-                && parsed.sounds.hang_up
-                && parsed.sounds.quit
-                && parsed.sounds.channel_switch,
-            "new sounds are on for settings saved before they existed"
-        );
         assert_eq!(
             parsed.sounds.theme,
             SoundTheme::Classic,
             "profiles without a stored sound theme get the classic sounds"
-        );
-        assert!(
-            parsed.sounds.party_started && parsed.sounds.viewer_stopped,
-            "activity sounds are on for older settings"
-        );
-        assert!(
-            parsed.sounds.kicked && parsed.sounds.banned,
-            "kick and ban sounds are on for older settings"
         );
         assert!(parsed.noise_suppression);
         assert!(
@@ -2558,7 +2672,6 @@ mod tests {
         );
         assert!(!parsed.wizard_completed);
         assert_eq!(parsed.log_level, LogLevel::Info);
-        assert_eq!(parsed.notifications, NotificationMode::InApp);
         assert!(parsed.link_previews, "link previews are on for old records");
         assert_eq!(parsed.preview_cache_days, Some(7), "7 days for old records");
         assert_eq!(

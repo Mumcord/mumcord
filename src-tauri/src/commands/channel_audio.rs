@@ -94,7 +94,6 @@ impl From<EngineActive> for ActiveAudioProfile {
 
 /// The channels of a connected server that have an audio profile.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_audio_profiles(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -109,7 +108,6 @@ pub fn channel_audio_profiles(
 /// Saves the audio profile of a channel, or removes it with `null` ("Remove profile"). Applies
 /// at once when the user is in that channel.
 #[tauri::command]
-#[specta::specta]
 pub fn channel_audio_profile_set(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -126,7 +124,70 @@ pub fn channel_audio_profile_set(
 /// The channel profile in effect now; `null` runs on the global settings. Follow
 /// `ActiveAudioProfileChanged` afterwards.
 #[tauri::command]
-#[specta::specta]
 pub fn active_audio_profile(engine: State<'_, Engine>) -> ApiResult<Option<ActiveAudioProfile>> {
     Ok(engine.active_audio_profile().map(Into::into))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    const PROFILE: ChannelAudioProfile = ChannelAudioProfile {
+        music_quality: Some(true),
+        low_latency: None,
+        bitrate_kbps: Some(96),
+    };
+
+    #[test]
+    fn profiles_go_to_the_store_and_back_unchanged() {
+        let stored = StoreProfile::from(PROFILE);
+        assert_eq!(stored.bitrate_kbps, Some(96));
+        assert_eq!(ChannelAudioProfile::from(stored), PROFILE);
+        let entry = ChannelAudioEntry::from(ChannelAudioView {
+            channel_id: 5,
+            profile: stored,
+        });
+        assert_eq!(
+            entry,
+            ChannelAudioEntry {
+                channel_id: 5,
+                profile: PROFILE,
+            }
+        );
+        let active = ActiveAudioProfile::from(EngineActive {
+            server_id: 3.into(),
+            channel_id: 5,
+            profile: stored,
+        });
+        assert_eq!(
+            active,
+            ActiveAudioProfile {
+                server_id: 3,
+                channel_id: 5,
+                profile: PROFILE,
+            }
+        );
+    }
+
+    #[test]
+    fn profiles_need_a_connection_and_a_sane_bitrate() {
+        let t = TestApp::new();
+        assert_eq!(active_audio_profile(t.engine()), Ok(None));
+        assert!(channel_audio_profiles(t.engine(), 9).is_err());
+        let set = channel_audio_profile_set(t.engine(), 9, 5, Some(PROFILE));
+        assert_eq!(
+            set.err().map(|e| e.code),
+            Some(super::super::types::ErrorCode::NotConnected)
+        );
+        let silly = ChannelAudioProfile {
+            bitrate_kbps: Some(100_000),
+            ..PROFILE
+        };
+        let refused = channel_audio_profile_set(t.engine(), 9, 5, Some(silly));
+        assert_eq!(
+            refused.err().map(|e| e.code),
+            Some(super::super::types::ErrorCode::InvalidInput)
+        );
+    }
 }

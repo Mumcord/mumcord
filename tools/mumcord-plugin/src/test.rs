@@ -1521,6 +1521,20 @@ steps:
     }
 
     #[test]
+    fn node_texts_cover_every_component() {
+        let nodes = every_component();
+        let texts: Vec<&str> = nodes.iter().flat_map(node_texts).collect();
+        for expected in [
+            "Hello", "Logo", "Cat", "Level", "Go", "soon", "Close it", "New", "Loading", "Waiting",
+            "Sound", "Voice", "Alpha", "Beta", "Volume", "Name", "Bob", "Secret", "Pick", "Ends",
+            "Copy it", "Rows", "Row one",
+        ] {
+            assert!(texts.contains(&expected), "{expected} missing in {texts:?}");
+        }
+        assert!(!texts.contains(&"payload"), "the copied text is not shown");
+    }
+
+    #[test]
     fn unknown_fields_are_refused() {
         let yaml = "steps:\n  - expect: {tree: {slot: panel, txt: x}}\n";
         assert!(serde_saphyr::from_str::<Scenario>(yaml).is_err());
@@ -1615,6 +1629,344 @@ steps:
         assert!(matches(&Expect::PanelPopover { open: false }, &closed));
     }
 
+    fn mock_io(channel: Vec<Peer>, max_payload: usize) -> MockIo {
+        MockIo {
+            name: "Poll".into(),
+            max_payload,
+            channel,
+            bots: HashMap::new(),
+            outputs: Arc::default(),
+            gestures: Mutex::default(),
+            claims: Mutex::default(),
+        }
+    }
+
+    fn peer(session: u32) -> Peer {
+        Peer {
+            session,
+            name: format!("u{session}"),
+            key: None,
+        }
+    }
+
+    fn last(io: &MockIo) -> Output {
+        lock(&io.outputs).last().cloned().expect("an output")
+    }
+
+    #[test]
+    fn mock_io_records_trees_dialogs_and_menu_entries() {
+        let io = mock_io(vec![peer(1)], MAX_PAYLOAD);
+        assert_eq!(io.app_menu_set_state("poll", "item", false, None), Ok(()));
+        io.set_tree("poll", Slot::MemberBadge(3), vec![], None)
+            .expect("accepted");
+        assert!(matches!(
+            last(&io),
+            Output::Tree {
+                slot: SlotSpec::MemberBadge(3),
+                ..
+            }
+        ));
+        io.clear("poll", Slot::ChatCard("c".into()));
+        assert!(matches!(last(&io), Output::Cleared(SlotSpec::ChatCard(id)) if id == "c"));
+        io.open_dialog("poll", "Title".into(), Some("Sub".into()))
+            .expect("accepted");
+        assert!(matches!(last(&io), Output::Dialog(t, Some(s)) if t == "Title" && s == "Sub"));
+        io.close_dialog("poll");
+        assert!(matches!(last(&io), Output::DialogClosed));
+        io.set_user_menu_entry("poll", Some("Label".into()))
+            .expect("accepted");
+        assert!(matches!(last(&io), Output::MenuEntry(Some(l), None) if l == "Label"));
+        assert_eq!(io.start_game_burst("poll"), Ok(()));
+        assert_eq!(io.presence("poll").expect("ok").len(), 1);
+        assert!(io.bot("poll", 1).expect("ok").is_none());
+    }
+
+    #[test]
+    fn opening_permissions_needs_a_fresh_gesture() {
+        let io = mock_io(vec![], MAX_PAYLOAD);
+        assert_eq!(io.open_permissions("poll"), Err(Error::NotPermitted));
+        lock(&io.gestures).gesture("poll", Instant::now());
+        assert_eq!(io.open_permissions("poll"), Ok(()));
+    }
+
+    #[test]
+    fn peer_messages_check_size_and_recipients() {
+        let io = mock_io(vec![peer(1), peer(2)], 4);
+        assert_eq!(
+            io.peer_send("poll", Target::Channel, 1, vec![0; 5]),
+            Err(Error::TooLarge)
+        );
+        assert_eq!(
+            io.peer_send("poll", Target::Direct(9), 1, vec![1]),
+            Err(Error::NoRecipients)
+        );
+        io.peer_send("poll", Target::Direct(2), 3, vec![7])
+            .expect("session 2 is in the channel");
+        assert!(matches!(
+            last(&io),
+            Output::Message { to: Target::Direct(2), kind: 3, payload } if payload == [7]
+        ));
+        let alone = mock_io(vec![peer(1)], 4);
+        assert_eq!(
+            alone.peer_send("poll", Target::Channel, 1, vec![]),
+            Err(Error::NoRecipients)
+        );
+    }
+
+    #[test]
+    fn chat_lines_need_a_gesture_and_get_the_plugin_prefix() {
+        let io = mock_io(vec![], MAX_PAYLOAD);
+        assert_eq!(
+            io.chat_send("poll", "hi".into(), None),
+            Err(Error::NotPermitted)
+        );
+        lock(&io.gestures).gesture("poll", Instant::now());
+        assert_eq!(io.chat_send("poll", "  ".into(), None), Err(Error::Invalid));
+        let long = "x".repeat(10_000);
+        assert_eq!(io.chat_send("poll", long, None), Err(Error::TooLarge));
+        io.chat_send("poll", "hi".into(), None).expect("fresh");
+        assert!(matches!(last(&io), Output::Chat(line) if line == "[Poll] hi"));
+        assert_eq!(io.line_hash("poll", "hi"), line_hash("Poll", "hi"));
+        io.supersede("poll", "card".into(), 4, 0, None).expect("ok");
+        assert!(matches!(
+            last(&io),
+            Output::Supersede { card, sender: 4 } if card == "card"
+        ));
+    }
+
+    #[test]
+    fn replacing_a_message_needs_a_token_the_plugin_was_given() {
+        let io = mock_io(vec![], MAX_PAYLOAD);
+        assert_eq!(
+            io.replace_message("poll", 1, None),
+            Err(Error::NotPermitted)
+        );
+        let token = lock(&io.claims).issue("poll", MOCK_SERVER, 5);
+        io.replace_message("poll", token, Some("card".into()))
+            .expect("valid token");
+        assert!(matches!(
+            last(&io),
+            Output::Replaced { message: 5, card: Some(c) } if c == "card"
+        ));
+    }
+
+    #[test]
+    fn slots_round_trip_through_the_wit_type() {
+        for slot in [
+            SlotSpec::Panel,
+            SlotSpec::MemberBadge(1),
+            SlotSpec::ProfileCard(2),
+            SlotSpec::ChatCard("c".into()),
+            SlotSpec::ChatDecoration(3),
+            SlotSpec::Settings,
+            SlotSpec::Dialog,
+        ] {
+            assert_eq!(SlotSpec::from_wit(&slot.to_wit()), slot);
+        }
+    }
+
+    #[test]
+    fn plugin_folders_and_packages_open_and_bad_ones_say_why() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let missing = PluginFiles::open(dir.path()).err().expect("no manifest");
+        assert!(format!("{missing:#}").contains("has no"));
+        std::fs::write(dir.path().join(MANIFEST_FILE), "{").expect("write");
+        let bad = PluginFiles::open(dir.path()).err().expect("bad manifest");
+        assert!(format!("{bad:#}").contains("manifest is invalid"));
+        let unreadable = PluginFiles::open(&dir.path().join("none.mcplugin"))
+            .err()
+            .expect("missing file");
+        assert!(format!("{unreadable:#}").contains("could not read"));
+        let junk = dir.path().join("junk.mcplugin");
+        std::fs::write(&junk, "not a zip").expect("write");
+        let invalid = PluginFiles::open(&junk).err().expect("not a package");
+        assert!(format!("{invalid:#}").contains("invalid package"));
+        std::fs::write(dir.path().join(MANIFEST_FILE), manifest_json()).expect("write");
+        let ok = PluginFiles::open(dir.path()).expect("valid folder");
+        assert_eq!(ok.manifest.id, "tester");
+    }
+
+    #[test]
+    fn expectations_match_only_their_own_kind_of_output() {
+        let tree = Output::Tree {
+            slot: SlotSpec::Panel,
+            nodes: every_component(),
+        };
+        let expect_tree = |slot, text: Option<&str>, nodes| Expect::Tree {
+            slot,
+            text: text.map(String::from),
+            nodes,
+        };
+        assert!(matches(
+            &expect_tree(SlotSpec::Panel, Some("Alpha"), Some(21)),
+            &tree
+        ));
+        assert!(!matches(
+            &expect_tree(SlotSpec::Panel, Some("zzz"), None),
+            &tree
+        ));
+        assert!(!matches(
+            &expect_tree(SlotSpec::Panel, None, Some(2)),
+            &tree
+        ));
+        assert!(!matches(
+            &expect_tree(SlotSpec::Settings, None, None),
+            &tree
+        ));
+        assert!(matches(
+            &Expect::Cleared(SlotSpec::Dialog),
+            &Output::Cleared(SlotSpec::Dialog)
+        ));
+        let message = |to: Target| Output::Message {
+            to,
+            kind: 1,
+            payload: vec![0xab],
+        };
+        let expect_message = |to: Option<ToSpec>, hex: Option<&str>| Expect::Message {
+            to,
+            kind: Some(1),
+            text: None,
+            hex: hex.map(String::from),
+        };
+        assert!(matches(
+            &expect_message(Some(ToSpec::Word("channel".into())), Some("ab")),
+            &message(Target::Channel)
+        ));
+        assert!(matches(
+            &expect_message(Some(ToSpec::Session(4)), None),
+            &message(Target::Direct(4))
+        ));
+        assert!(!matches(
+            &expect_message(Some(ToSpec::Session(4)), None),
+            &message(Target::Channel)
+        ));
+        assert!(!matches(
+            &expect_message(None, Some("ac")),
+            &message(Target::Channel)
+        ));
+        assert!(!matches(
+            &expect_message(None, Some("zz")),
+            &message(Target::Channel)
+        ));
+        assert!(matches(
+            &Expect::Chat {
+                text: Some("hi".into())
+            },
+            &Output::Chat("[Poll] hi".into())
+        ));
+        assert!(matches(
+            &Expect::Notification {
+                title: Some("T".into()),
+                body: None
+            },
+            &Output::Notification {
+                title: "Title".into(),
+                body: "b".into()
+            }
+        ));
+        assert!(matches(
+            &Expect::Dialog {
+                title: Some("Conf".into())
+            },
+            &Output::Dialog("Configure".into(), None)
+        ));
+        assert!(matches(
+            &Expect::Stopped {
+                error: Some("boom".into())
+            },
+            &Output::Stopped("it went boom".into())
+        ));
+        assert!(matches(
+            &Expect::Copied { text: "x".into() },
+            &Output::Copied("x".into())
+        ));
+        assert!(!matches(
+            &Expect::Copied { text: "x".into() },
+            &Output::Copied("y".into())
+        ));
+        assert!(!matches(&Expect::Nothing, &Output::DialogClosed));
+    }
+
+    #[test]
+    fn every_output_and_step_has_a_readable_summary() {
+        let tree = Output::Tree {
+            slot: SlotSpec::Panel,
+            nodes: every_component(),
+        };
+        assert!(summary(&tree).starts_with("tree Panel, 21 nodes"));
+        let cases = [
+            (Output::Cleared(SlotSpec::Settings), "cleared Settings"),
+            (Output::Dialog("T".into(), None), "dialog \"T\""),
+            (
+                Output::Dialog("T".into(), Some("S".into())),
+                "dialog \"T\" (\"S\")",
+            ),
+            (Output::DialogClosed, "dialog closed"),
+            (Output::PanelPopover(true), "panel popover opened"),
+            (Output::PanelPopover(false), "panel popover closed"),
+            (
+                Output::MenuEntry(Some("L".into()), None),
+                "menu entry Some(\"L\")",
+            ),
+            (
+                Output::MenuEntry(None, Some(vec![2])),
+                "menu entry None for [2]",
+            ),
+            (
+                Output::Message {
+                    to: Target::Channel,
+                    kind: 2,
+                    payload: vec![1, 171],
+                },
+                "message to Target::Channel, kind 2, payload 01ab",
+            ),
+            (Output::Chat("l".into()), "chat \"l\""),
+            (
+                Output::Supersede {
+                    card: "c".into(),
+                    sender: 3,
+                },
+                "supersede card \"c\" of 3",
+            ),
+            (
+                Output::Replaced {
+                    message: 1,
+                    card: Some("c".into()),
+                },
+                "message 1 replaced by card \"c\"",
+            ),
+            (
+                Output::Replaced {
+                    message: 1,
+                    card: None,
+                },
+                "message 1 hidden",
+            ),
+            (
+                Output::Notification {
+                    title: "t".into(),
+                    body: "b".into(),
+                },
+                "notification \"t\" \"b\"",
+            ),
+            (Output::Stopped("e".into()), "stopped: e"),
+            (Output::Copied("x".into()), "copied \"x\""),
+        ];
+        for (output, expected) in cases {
+            assert_eq!(summary(&output), expected);
+        }
+        assert_eq!(describe(&Step::Wait(5)), "wait 5 ms");
+        assert_eq!(
+            describe(&Step::Copy(CopySpec {
+                slot: None,
+                label: "L".into()
+            })),
+            "copy \"L\""
+        );
+        assert!(describe(&Step::Expect(Expect::Nothing)).starts_with("expect"));
+        assert!(describe(&Step::Event(EventSpec::DialogClosed)).starts_with("event"));
+    }
+
     #[test]
     fn hex_round_trips() {
         assert_eq!(decode_hex("00 ff").expect("valid"), [0, 255]);
@@ -1631,6 +1983,170 @@ steps:
         assert!(files.asset("/etc/passwd").is_none());
     }
 
+    /// One node of every component kind under a row stack, with an animation on the first child.
+    pub(crate) fn every_component() -> Vec<Node> {
+        use mumcord_plugins::wit::ui::{
+            Align, Animation, Button, ButtonKind, Chip, CopyButton, Countdown, Direction,
+            FilePicker, IconButton, Image, InputPurpose, ListProps, Meter, Password, Progress,
+            Select, SelectOption, Slider, Sprite, Stack, Text, TextInput, TextStyle, Toggle,
+        };
+        let leaf = |component| Node {
+            component,
+            animation: None,
+            children: vec![],
+        };
+        let mut nodes = vec![Node {
+            component: Component::Stack(Stack {
+                direction: Direction::Row,
+                gap: 4,
+                align: Align::Stretch,
+                justify: None,
+            }),
+            animation: None,
+            children: (1..=19).collect(),
+        }];
+        nodes.push(Node {
+            component: Component::Text(Text {
+                text: "Hello".into(),
+                style: TextStyle::Monospace,
+                color: Some("accent".into()),
+            }),
+            animation: Some(Animation::Bob),
+            children: vec![],
+        });
+        let leaves = [
+            Component::Image(Image {
+                asset: "a.png".into(),
+                alt: "Logo".into(),
+                width: 8,
+                height: 9,
+            }),
+            Component::Sprite(Sprite {
+                asset: "s.png".into(),
+                alt: "Cat".into(),
+                frame_width: 10,
+                frame_height: 12,
+                frames: 4,
+                fps: 2,
+                still_frame: 2,
+            }),
+            Component::Meter(Meter {
+                label: "Level".into(),
+                value: 3.0,
+                color: Some("accent".into()),
+            }),
+            Component::Button(Button {
+                label: "Go".into(),
+                action: "go".into(),
+                kind: ButtonKind::Danger,
+                disabled: true,
+                expanded: None,
+                detail: Some("soon".into()),
+            }),
+            Component::IconButton(IconButton {
+                icon: "x.svg".into(),
+                label: "Close it".into(),
+                action: "close".into(),
+                disabled: true,
+            }),
+            Component::Chip(Chip {
+                text: "New".into(),
+                color: Some("accent".into()),
+                tone: None,
+            }),
+            Component::Divider,
+            Component::Progress(Progress {
+                label: "Loading".into(),
+                value: Some(0.5),
+            }),
+            Component::Progress(Progress {
+                label: "Waiting".into(),
+                value: None,
+            }),
+            Component::Toggle(Toggle {
+                label: "Sound".into(),
+                value: true,
+                action: "sound".into(),
+                disabled: false,
+            }),
+            Component::Select(Select {
+                label: "Voice".into(),
+                options: vec![
+                    SelectOption {
+                        value: "a".into(),
+                        label: "Alpha".into(),
+                    },
+                    SelectOption {
+                        value: "b".into(),
+                        label: "Beta".into(),
+                    },
+                ],
+                selected: Some("b".into()),
+                action: "voice".into(),
+                refresh_action: None,
+                disabled: false,
+            }),
+            Component::Slider(Slider {
+                label: "Volume".into(),
+                min: 0.0,
+                max: 10.0,
+                step: 1.0,
+                value: 4.0,
+                action: "volume".into(),
+                disabled: false,
+            }),
+            Component::TextInput(TextInput {
+                label: "Name".into(),
+                value: "Bob".into(),
+                placeholder: "who".into(),
+                max_bytes: 20,
+                purpose: InputPurpose::Plain,
+                action: "name".into(),
+                disabled: false,
+                help: None,
+                help_tone: None,
+                error: None,
+            }),
+            Component::Password(Password {
+                label: "Secret".into(),
+                secret: "s".into(),
+                action: "secret".into(),
+                disabled: false,
+                help: None,
+                help_tone: None,
+                error: None,
+            }),
+            Component::FilePicker(FilePicker {
+                label: "Pick".into(),
+                accept: vec![".png".into(), ".gif".into()],
+                action: "pick".into(),
+                disabled: false,
+            }),
+            Component::Countdown(Countdown {
+                label: "Ends".into(),
+                until: 99,
+            }),
+            Component::CopyButton(CopyButton {
+                label: "Copy it".into(),
+                text: "payload".into(),
+                kind: ButtonKind::Secondary,
+            }),
+            Component::List(ListProps {
+                label: "Rows".into(),
+                reorder_action: None,
+            }),
+        ];
+        nodes.extend(leaves.into_iter().map(leaf));
+        // The list (node 19) holds one row, node 20.
+        nodes[19].children = vec![20];
+        nodes.push(leaf(Component::Text(Text {
+            text: "Row one".into(),
+            style: TextStyle::Caption,
+            color: None,
+        })));
+        nodes
+    }
+
     /// An unpacked test plugin in `dir`.
     pub(crate) fn files(dir: &Path) -> PluginFiles {
         PluginFiles {
@@ -1641,11 +2157,12 @@ steps:
     }
 
     pub(crate) fn manifest() -> Manifest {
-        Manifest::parse(
-            br#"{"manifest":1,"id":"tester","name":"Tester","version":"1.0.0","api":"^1.0",
-                "authors":["Tests"],"description":"A test plugin","categories":["tools"],
-                "license":"MIT"}"#,
-        )
-        .expect("valid manifest")
+        Manifest::parse(manifest_json().as_bytes()).expect("valid manifest")
+    }
+
+    fn manifest_json() -> &'static str {
+        r#"{"manifest":1,"id":"tester","name":"Tester","version":"1.0.0","api":"^1.0",
+            "authors":["Tests"],"description":"A test plugin","categories":["tools"],
+            "license":"MIT"}"#
     }
 }

@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "Bestanden delen",
-    "new": "Nieuw",
     "receive": "Bestanden ontvangen van andere Mumcord-gebruikers",
     "receiveHint": "Bestanden komen van de afzender zolang die online is. Geblokkeerde mensen kunnen je geen bestanden sturen.",
     "maxSize": "Maximale bestandsgrootte",
@@ -149,7 +148,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Bestanden opslaan in",
-    "change": "Wijzigen…",
+    "change": "Wijzigen",
     "relayNote": "Bestanden lopen altijd via de relay van de server, zodat niemand je IP-adres ziet. Servers zonder relay kunnen geen bestanden delen. Niets wordt gedownload zonder jouw klik en bevestiging.",
     "encryptionNote": "Bestanden zijn end-to-end versleuteld en worden na het downloaden gecontroleerd."
   }

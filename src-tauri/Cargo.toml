@@ -26,6 +26,7 @@ tauri-build.workspace = true
 [dependencies]
 mumcord-engine.workspace = true
 mumcord-overlay-ipc = { workspace = true, features = ["render"] }
+ingame-overlay.workspace = true
 mumcord-rpc.workspace = true
 mumble-client-protocol.workspace = true
 mumcord-plugins.workspace = true
@@ -141,11 +142,21 @@ core-foundation.workspace = true
 libc.workspace = true
 
 [dev-dependencies]
-# `tauri::test` mock app for the X11 push-to-talk check.
+# `tauri::test` mock app for the X11 push-to-talk check and the command tests.
 tauri = { version = "2.13", features = ["test"] }
 tempfile.workspace = true
 # Signs throwaway update bundles in the updater tests (issue #168); never used to ship.
 minisign = "0.10"
+# In-memory secret store for the engine in command tests (test_support.rs).
+mumcord-store = { workspace = true, features = ["test-util"] }
+# An engine without the screen share encoder probe for the command tests (test_support.rs).
+mumcord-engine = { workspace = true, features = ["test-util"] }
+# Build small Wasm plugins for the plugin host tests, as the plugins crate does.
+wat.workspace = true
+wit-component.workspace = true
+# Checksums of the test plugin packages in the plugin registry tests; FreeBSD has no updater,
+# so it does not get sha2 from the desktop block above.
+sha2.workspace = true
 
 [lints]
 workspace = true

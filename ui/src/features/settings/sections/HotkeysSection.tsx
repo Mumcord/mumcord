@@ -62,7 +62,7 @@ async function clearWhisperKey(targetId: string): Promise<void> {
   );
 }
 
-/** Settings → Voice & Audio → Hotkeys card (issue #64, FR-3.72, FR-3.73): every action with its global key. */
+/** Settings → Microphone → Advanced → Hotkeys card (issue #64, FR-3.72, FR-3.73): every action with its global key. */
 export function HotkeysCard({ settings, update }: SettingsSectionProps) {
   const { t } = useTranslation("settings");
   const [status, setStatus] = useState<HotkeysStatus | null>(null);
@@ -477,7 +477,7 @@ export function HotkeysCard({ settings, update }: SettingsSectionProps) {
   );
 }
 
-/** "Add 'switch to channel' shortcut…": pick a channel of a connected server, then its key. */
+/** "Add 'switch to channel' shortcut": pick a channel of a connected server, then its key. */
 function AddChannelHotkey({
   taken,
   onPick,

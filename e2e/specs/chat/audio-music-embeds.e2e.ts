@@ -154,7 +154,7 @@ describe("chat: audio and music embeds (#260, #262)", () => {
   });
 
   it("with previews switched off shows plain links and fetches nothing", async () => {
-    await openSettingsGroup("Privacy & Connections");
+    await openSettingsGroup("Sharing");
     const toggle = $(
       "//input[@role='switch'][@id=//label[.='Show link previews and embeds']/@for]",
     );

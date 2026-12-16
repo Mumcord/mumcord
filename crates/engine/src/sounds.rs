@@ -31,16 +31,28 @@
 //! Being kicked or banned (#205) has its own sounds: the session code calls
 //! [`SoundHub::removed`] when the server removes the own session, before voice is torn down.
 //! A plain disconnect or a server shutdown removes nobody and stays silent.
+//!
+//! Since #1115 sounds and notifications share one list of events ([`NotifyEvent`]): each sound
+//! belongs to an event whose choice (Off / Notification / Sound / Both) decides whether it
+//! plays. For the events only the hub sees (people in your channel, your own voice, cameras,
+//! party and share viewers, kicks and bans) it also hands an [`EventNotice`] to the engine's
+//! event flow when the choice includes a notification; the UI shows it. Messages, started
+//! shares and parties, the server-wide presence and plugin activity are notified by the UI's
+//! own paths. The notification volume scales every sound; previews (▶ in the settings) go
+//! through the plugin-sound worker so that a new preview stops the previous one.
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use mumcord_store::{SoundSettings, SoundTheme, Store};
+use mumcord_store::{EventSettings, NotifyEvent, SoundSettings, SoundTheme, Store};
+
+use crate::camera::session::CameraState;
 
 use crate::plugin_sounds::PluginSounds;
 use crate::session::EngineEvent;
+use crate::sound_packs::SoundLibrary;
 
 /// Mix-in gain of the sounds on top of their already low level.
 pub const SOUND_GAIN: f32 = 1.0;
@@ -81,7 +93,40 @@ pub enum Sound {
     Kicked,
     /// The server bans you (#205).
     Banned,
+    /// Someone turns their camera on in your channel (#1115).
+    CameraStarted,
+    CameraStopped,
+    /// You start sharing your own camera (#1115).
+    OwnCameraStarted,
+    OwnCameraStopped,
+    /// Someone connects to the server or moves between other channels (#1115); played for the
+    /// UI's activity notifications.
+    ServerJoined,
+    /// Someone leaves the server (#1115).
+    ServerLeft,
+    /// Someone starts a plugin activity (#1115).
+    PluginActivity,
+    /// A plugin pushed an event (#1115).
+    PluginEvent,
 }
+
+/// What the hub reads from the settings: the theme and volume, and each event's choice.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SoundPrefs {
+    pub sounds: SoundSettings,
+    pub events: EventSettings,
+}
+
+/// An event the hub saw whose choice includes a notification (#1115). `session` is the person
+/// it is about, if it is about someone else.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EventNotice {
+    pub sound: Sound,
+    pub session: Option<u32>,
+}
+
+/// Where the hub's notices go: the engine's event flow.
+pub type NoticeSink = Box<dyn Fn(EventNotice) + Send + Sync>;
 
 /// Longest the quit waits for its sound (#325), so quitting never feels stuck.
 pub const QUIT_WAIT_MAX: Duration = Duration::from_millis(1500);
@@ -114,13 +159,19 @@ type SoundSet = &'static [(&'static str, &'static [u8])];
 /// The synthesized tones of `assets/sounds/classic/generate.py` (plus the kick and ban effects).
 const CLASSIC: SoundSet = sound_set!("classic":
     "user_joined", "user_left", "mute", "unmute", "deafen", "undeafen", "message", "mention",
-    "voice_join", "hang_up", "quit", "channel_switch", "kicked", "banned",
+    "voice_join", "hang_up", "quit", "channel_switch", "kicked", "banned", "party_started",
+    "party_joined", "party_left", "share_started", "share_stopped", "viewer_started",
+    "viewer_stopped", "camera_started", "camera_stopped", "own_camera_started",
+    "own_camera_stopped", "server_joined", "server_left", "plugin_activity", "plugin_event",
 );
 
 /// The ElevenLabs sounds of `assets/sounds/rich/`.
 const RICH: SoundSet = sound_set!("rich":
     "user_joined", "user_left", "mute", "unmute", "deafen", "undeafen", "message", "mention",
-    "voice_join", "hang_up", "quit", "channel_switch", "kicked", "banned",
+    "voice_join", "hang_up", "quit", "channel_switch", "kicked", "banned", "party_started",
+    "party_joined", "party_left", "share_started", "share_stopped", "viewer_started",
+    "viewer_stopped", "camera_started", "camera_stopped", "own_camera_started",
+    "own_camera_stopped", "server_joined", "server_left", "plugin_activity", "plugin_event",
 );
 
 /// The bundled variant of the sound file `name` in `theme`, if that theme has one.
@@ -149,24 +200,72 @@ fn resolve(
 }
 
 impl Sound {
-    /// The bundled file this sound plays. Activity sounds reuse others: starts sound like the
-    /// own join, coming and going like people joining and leaving the channel.
-    fn file(self) -> &'static str {
+    /// Every sound.
+    pub const ALL: [Self; 29] = [
+        Self::UserJoined,
+        Self::UserLeft,
+        Self::Mute,
+        Self::Unmute,
+        Self::Deafen,
+        Self::Undeafen,
+        Self::Message,
+        Self::Mention,
+        Self::VoiceJoin,
+        Self::HangUp,
+        Self::Quit,
+        Self::ChannelSwitch,
+        Self::PartyStarted,
+        Self::PartyJoined,
+        Self::PartyLeft,
+        Self::ShareStarted,
+        Self::ShareStopped,
+        Self::ViewerStarted,
+        Self::ViewerStopped,
+        Self::Kicked,
+        Self::Banned,
+        Self::CameraStarted,
+        Self::CameraStopped,
+        Self::OwnCameraStarted,
+        Self::OwnCameraStopped,
+        Self::ServerJoined,
+        Self::ServerLeft,
+        Self::PluginActivity,
+        Self::PluginEvent,
+    ];
+
+    /// The bundled file this sound plays; every sound has its own (#1116). Sound packs use the
+    /// same names (#1113).
+    pub fn file(self) -> &'static str {
         match self {
-            Self::UserJoined | Self::PartyJoined | Self::ViewerStarted => "user_joined",
-            Self::UserLeft | Self::PartyLeft | Self::ViewerStopped => "user_left",
+            Self::UserJoined => "user_joined",
+            Self::UserLeft => "user_left",
             Self::Mute => "mute",
             Self::Unmute => "unmute",
             Self::Deafen => "deafen",
             Self::Undeafen => "undeafen",
             Self::Message => "message",
             Self::Mention => "mention",
-            Self::VoiceJoin | Self::PartyStarted | Self::ShareStarted => "voice_join",
-            Self::HangUp | Self::ShareStopped => "hang_up",
+            Self::VoiceJoin => "voice_join",
+            Self::HangUp => "hang_up",
             Self::Quit => "quit",
             Self::ChannelSwitch => "channel_switch",
+            Self::PartyStarted => "party_started",
+            Self::PartyJoined => "party_joined",
+            Self::PartyLeft => "party_left",
+            Self::ShareStarted => "share_started",
+            Self::ShareStopped => "share_stopped",
+            Self::ViewerStarted => "viewer_started",
+            Self::ViewerStopped => "viewer_stopped",
             Self::Kicked => "kicked",
             Self::Banned => "banned",
+            Self::CameraStarted => "camera_started",
+            Self::CameraStopped => "camera_stopped",
+            Self::OwnCameraStarted => "own_camera_started",
+            Self::OwnCameraStopped => "own_camera_stopped",
+            Self::ServerJoined => "server_joined",
+            Self::ServerLeft => "server_left",
+            Self::PluginActivity => "plugin_activity",
+            Self::PluginEvent => "plugin_event",
         }
     }
 
@@ -175,29 +274,96 @@ impl Sound {
         resolve(self.file(), theme, bundled)
     }
 
-    /// Whether the settings enable this sound.
-    pub fn enabled(self, s: &SoundSettings) -> bool {
+    /// The event of the settings list this sound belongs to (#1115).
+    pub fn event(self) -> NotifyEvent {
         match self {
-            Self::UserJoined => s.user_joined,
-            Self::UserLeft => s.user_left,
-            Self::Mute | Self::Unmute => s.self_mute,
-            Self::Deafen | Self::Undeafen => s.self_deafen,
-            Self::Message => s.new_message,
-            Self::Mention => s.mention,
-            Self::VoiceJoin => s.voice_join,
-            Self::HangUp => s.hang_up,
-            Self::Quit => s.quit,
-            Self::ChannelSwitch => s.channel_switch,
-            Self::PartyStarted => s.party_started,
-            Self::PartyJoined => s.party_joined,
-            Self::PartyLeft => s.party_left,
-            Self::ShareStarted => s.share_started,
-            Self::ShareStopped => s.share_stopped,
-            Self::ViewerStarted => s.viewer_started,
-            Self::ViewerStopped => s.viewer_stopped,
-            Self::Kicked => s.kicked,
-            Self::Banned => s.banned,
+            Self::UserJoined | Self::UserLeft => NotifyEvent::ChannelJoins,
+            Self::ServerJoined | Self::ServerLeft => NotifyEvent::ServerPresence,
+            Self::Mute | Self::Unmute => NotifyEvent::SelfMute,
+            Self::Deafen | Self::Undeafen => NotifyEvent::SelfDeafen,
+            Self::Message => NotifyEvent::Message,
+            Self::Mention => NotifyEvent::Mention,
+            Self::VoiceJoin => NotifyEvent::VoiceJoin,
+            Self::HangUp => NotifyEvent::HangUp,
+            Self::Quit => NotifyEvent::Quit,
+            Self::ChannelSwitch => NotifyEvent::ChannelSwitch,
+            Self::PartyStarted => NotifyEvent::PartyStarted,
+            Self::PartyJoined => NotifyEvent::PartyJoined,
+            Self::PartyLeft => NotifyEvent::PartyLeft,
+            Self::ShareStarted => NotifyEvent::ShareStarted,
+            Self::ShareStopped => NotifyEvent::ShareStopped,
+            Self::ViewerStarted => NotifyEvent::ViewerStarted,
+            Self::ViewerStopped => NotifyEvent::ViewerStopped,
+            Self::Kicked => NotifyEvent::Kicked,
+            Self::Banned => NotifyEvent::Banned,
+            Self::CameraStarted => NotifyEvent::CameraStarted,
+            Self::CameraStopped => NotifyEvent::CameraStopped,
+            Self::OwnCameraStarted => NotifyEvent::OwnCameraStarted,
+            Self::OwnCameraStopped => NotifyEvent::OwnCameraStopped,
+            Self::PluginActivity => NotifyEvent::PluginActivity,
+            Self::PluginEvent => NotifyEvent::PluginEvent,
         }
+    }
+
+    /// The sound the ▶ preview of `event` plays: the first of its sounds.
+    pub fn of_event(event: NotifyEvent) -> Self {
+        match event {
+            NotifyEvent::Message => Self::Message,
+            NotifyEvent::Mention => Self::Mention,
+            NotifyEvent::ChannelJoins => Self::UserJoined,
+            NotifyEvent::ServerPresence => Self::ServerJoined,
+            NotifyEvent::VoiceJoin => Self::VoiceJoin,
+            NotifyEvent::ChannelSwitch => Self::ChannelSwitch,
+            NotifyEvent::SelfMute => Self::Mute,
+            NotifyEvent::SelfDeafen => Self::Deafen,
+            NotifyEvent::HangUp => Self::HangUp,
+            NotifyEvent::Quit => Self::Quit,
+            NotifyEvent::PartyStarted => Self::PartyStarted,
+            NotifyEvent::PartyJoined => Self::PartyJoined,
+            NotifyEvent::PartyLeft => Self::PartyLeft,
+            NotifyEvent::ShareStarted => Self::ShareStarted,
+            NotifyEvent::ShareStopped => Self::ShareStopped,
+            NotifyEvent::ViewerStarted => Self::ViewerStarted,
+            NotifyEvent::ViewerStopped => Self::ViewerStopped,
+            NotifyEvent::CameraStarted => Self::CameraStarted,
+            NotifyEvent::CameraStopped => Self::CameraStopped,
+            NotifyEvent::OwnCameraStarted => Self::OwnCameraStarted,
+            NotifyEvent::OwnCameraStopped => Self::OwnCameraStopped,
+            NotifyEvent::PluginActivity => Self::PluginActivity,
+            NotifyEvent::PluginEvent => Self::PluginEvent,
+            NotifyEvent::Kicked => Self::Kicked,
+            NotifyEvent::Banned => Self::Banned,
+        }
+    }
+
+    /// Whether the event's choice includes the sound.
+    pub fn enabled(self, prefs: &SoundPrefs) -> bool {
+        prefs.events.get(self.event()).sound()
+    }
+
+    /// Whether the hub notifies about this sound's event itself. Messages, mentions, started
+    /// shares and parties, the server-wide presence and plugin activity are notified by the
+    /// UI; the own mute, deafen and quit never notify.
+    fn hub_notice(self) -> bool {
+        matches!(
+            self,
+            Self::UserJoined
+                | Self::UserLeft
+                | Self::VoiceJoin
+                | Self::ChannelSwitch
+                | Self::HangUp
+                | Self::PartyJoined
+                | Self::PartyLeft
+                | Self::ShareStopped
+                | Self::ViewerStarted
+                | Self::ViewerStopped
+                | Self::CameraStarted
+                | Self::CameraStopped
+                | Self::OwnCameraStarted
+                | Self::OwnCameraStopped
+                | Self::Kicked
+                | Self::Banned
+        )
     }
 
     /// The sound for the server removing the own session: a ban, or a kick by someone.
@@ -223,14 +389,6 @@ impl Sound {
         decode_wav(self.wav(theme))
     }
 
-    /// Samples in `theme` with the mix-in gain applied.
-    fn mixed(self, theme: SoundTheme) -> Vec<f32> {
-        self.samples(theme)
-            .into_iter()
-            .map(|s| s * SOUND_GAIN)
-            .collect()
-    }
-
     /// A notification about messages or activity, which Do Not Disturb silences (FR-3.111).
     /// Voice presence (people joining or leaving) and feedback for the user's own actions
     /// keep playing: voice keeps working during Do Not Disturb.
@@ -246,6 +404,12 @@ impl Sound {
                 | Self::ShareStopped
                 | Self::ViewerStarted
                 | Self::ViewerStopped
+                | Self::CameraStarted
+                | Self::CameraStopped
+                | Self::ServerJoined
+                | Self::ServerLeft
+                | Self::PluginActivity
+                | Self::PluginEvent
         )
     }
 
@@ -256,6 +420,12 @@ impl Sound {
             Self::Undeafen | Self::VoiceJoin | Self::ChannelSwitch | Self::HangUp
         )
     }
+}
+
+/// `samples` with the mix-in gain and the notification volume (percent) applied.
+fn with_volume(samples: &[f32], volume_percent: u8) -> Vec<f32> {
+    let gain = SOUND_GAIN * f32::from(volume_percent.min(100)) / 100.0;
+    samples.iter().map(|s| s * gain).collect()
 }
 
 /// Decodes the embedded 16-bit mono WAV files (RIFF chunks as written by ffmpeg or
@@ -311,6 +481,11 @@ struct Tracker {
     party: Option<BTreeSet<u32>>,
     /// The screen shares in the own channel: sharer -> viewers.
     shares: HashMap<u32, BTreeSet<u32>>,
+    /// Who has their camera on in the own channel; `None` until the first room view after
+    /// connecting or moving, which is the baseline and makes no sound.
+    cameras: Option<BTreeSet<u32>>,
+    /// The own camera is on air.
+    own_camera: bool,
 }
 
 impl Tracker {
@@ -351,15 +526,17 @@ impl Tracker {
         true
     }
 
-    /// Watch party and screen share changes of other people (FR-2.77) as sounds. The user's
-    /// own actions stay silent, and so does leaving for another channel.
-    fn activity(&mut self, event: &EngineEvent) -> Vec<Sound> {
+    /// Watch party, screen share and camera changes of other people (FR-2.77, #1115) as
+    /// sounds, with the person each is about. The user's own party and share actions stay
+    /// silent, and so does leaving for another channel; the own camera has its own sounds.
+    fn activity(&mut self, event: &EngineEvent) -> Vec<(Sound, Option<u32>)> {
         let own = self.own;
         let mut sounds = Vec::new();
         match event {
             EngineEvent::ServerSynced(_) => {
                 self.party = None;
                 self.shares.clear();
+                self.cameras = None;
             }
             EngineEvent::UserUpserted(u) if Some(u.session) == own => {
                 let moved = self
@@ -369,6 +546,7 @@ impl Tracker {
                 if moved {
                     self.party = None;
                     self.shares.clear();
+                    self.cameras = None;
                 }
             }
             EngineEvent::WatchPartyChanged(view) => {
@@ -379,15 +557,20 @@ impl Tracker {
                 match (prev, next, view) {
                     (None, Some(now), Some(v)) => {
                         if !v.joined && own.is_none_or(|o| !now.contains(&o)) {
-                            sounds.push(Sound::PartyStarted);
+                            sounds.push((Sound::PartyStarted, None));
                         }
                     }
                     (Some(before), Some(now), _) => {
                         let others = |set: &BTreeSet<u32>, other: &BTreeSet<u32>| {
-                            set.difference(other).filter(|s| Some(**s) != own).count()
+                            set.difference(other)
+                                .filter(|s| Some(**s) != own)
+                                .copied()
+                                .collect::<Vec<_>>()
                         };
-                        sounds.extend((0..others(&now, &before)).map(|_| Sound::PartyJoined));
-                        sounds.extend((0..others(&before, &now)).map(|_| Sound::PartyLeft));
+                        let joined = others(&now, &before);
+                        let left = others(&before, &now);
+                        sounds.extend(joined.into_iter().map(|s| (Sound::PartyJoined, Some(s))));
+                        sounds.extend(left.into_iter().map(|s| (Sound::PartyLeft, Some(s))));
                     }
                     _ => {}
                 }
@@ -400,19 +583,55 @@ impl Tracker {
                 let prev = std::mem::replace(&mut self.shares, next.clone());
                 for sharer in next.keys().filter(|s| Some(**s) != own) {
                     if !prev.contains_key(sharer) {
-                        sounds.push(Sound::ShareStarted);
+                        sounds.push((Sound::ShareStarted, Some(*sharer)));
                     }
                 }
                 for sharer in prev.keys().filter(|s| Some(**s) != own) {
                     if !next.contains_key(sharer) {
-                        sounds.push(Sound::ShareStopped);
+                        sounds.push((Sound::ShareStopped, Some(*sharer)));
                     }
                 }
                 if let Some(o) = own
                     && let (Some(before), Some(now)) = (prev.get(&o), next.get(&o))
                 {
-                    sounds.extend(now.difference(before).map(|_| Sound::ViewerStarted));
-                    sounds.extend(before.difference(now).map(|_| Sound::ViewerStopped));
+                    sounds.extend(
+                        now.difference(before)
+                            .map(|v| (Sound::ViewerStarted, Some(*v))),
+                    );
+                    sounds.extend(
+                        before
+                            .difference(now)
+                            .map(|v| (Sound::ViewerStopped, Some(*v))),
+                    );
+                }
+            }
+            EngineEvent::CameraRoomChanged(room) => {
+                let next: BTreeSet<u32> = room
+                    .tiles
+                    .iter()
+                    .map(|t| t.sharer)
+                    .filter(|s| Some(*s) != own)
+                    .collect();
+                if let Some(prev) = self.cameras.replace(next.clone()) {
+                    sounds.extend(
+                        next.difference(&prev)
+                            .map(|s| (Sound::CameraStarted, Some(*s))),
+                    );
+                    sounds.extend(
+                        prev.difference(&next)
+                            .map(|s| (Sound::CameraStopped, Some(*s))),
+                    );
+                }
+            }
+            EngineEvent::CameraChanged(view) => {
+                let on = view.state == CameraState::OnAir;
+                if on != std::mem::replace(&mut self.own_camera, on) {
+                    let sound = if on {
+                        Sound::OwnCameraStarted
+                    } else {
+                        Sound::OwnCameraStopped
+                    };
+                    sounds.push((sound, None));
                 }
             }
             _ => {}
@@ -420,9 +639,9 @@ impl Tracker {
         sounds
     }
 
-    /// Updates the state from `event`; returns the sound it calls for and whether the own
-    /// user was deafened before it.
-    fn observe(&mut self, event: &EngineEvent) -> Option<(Sound, bool)> {
+    /// Updates the state from `event`; returns the sound it calls for, whether the own user was
+    /// deafened before it and the other person it is about.
+    fn observe(&mut self, event: &EngineEvent) -> Option<(Sound, bool, Option<u32>)> {
         match event {
             EngineEvent::ServerSynced(snapshot) => {
                 self.own = Some(snapshot.self_session);
@@ -472,14 +691,14 @@ impl Tracker {
                     if self.join_echo(u.self_mute, u.self_deaf) {
                         return None;
                     }
-                    return Some((sound, was_deaf));
+                    return Some((sound, was_deaf, None));
                 }
                 let own_channel = own_channel?;
                 let was_here = before.is_some_and(|k| k.channel == own_channel);
                 let is_here = u.channel_id == own_channel;
                 match (was_here, is_here) {
-                    (false, true) => Some((Sound::UserJoined, was_deaf)),
-                    (true, false) => Some((Sound::UserLeft, was_deaf)),
+                    (false, true) => Some((Sound::UserJoined, was_deaf, Some(u.session))),
+                    (true, false) => Some((Sound::UserLeft, was_deaf, Some(u.session))),
                     _ => None,
                 }
             }
@@ -487,8 +706,11 @@ impl Tracker {
                 let was_deaf = self.own_deaf();
                 let own_channel = self.own_channel();
                 let removed = self.users.remove(session)?;
-                (Some(*session) != self.own && Some(removed.channel) == own_channel)
-                    .then_some((Sound::UserLeft, was_deaf))
+                (Some(*session) != self.own && Some(removed.channel) == own_channel).then_some((
+                    Sound::UserLeft,
+                    was_deaf,
+                    Some(*session),
+                ))
             }
             _ => None,
         }
@@ -512,17 +734,31 @@ struct State {
 
 /// Maps engine events to sounds and plays them. Cheap to share.
 pub struct SoundHub {
-    settings: Box<dyn Fn() -> SoundSettings + Send + Sync>,
+    settings: Box<dyn Fn() -> SoundPrefs + Send + Sync>,
+    /// Where notices of the hub's own events go (#1115); unset in tests and until the engine
+    /// connects it.
+    notices: std::sync::OnceLock<NoticeSink>,
     state: Mutex<State>,
     /// Do Not Disturb is in effect (manual switch or the followed system state).
     do_not_disturb: AtomicBool,
     /// Plugin sound effects (spec 09), mixed into this hub's output.
     plugins: PluginSounds,
+    /// Sound packs and own sounds (#1113): where each sound's samples come from.
+    library: Arc<SoundLibrary>,
 }
 
 impl SoundHub {
-    /// `settings` returns the current per-event toggles.
-    pub fn new(settings: impl Fn() -> SoundSettings + Send + Sync + 'static) -> Arc<Self> {
+    /// `settings` returns the current theme, volume and per-event choices.
+    /// The hub plays the built-in themes and packs only; see [`with_library`](Self::with_library).
+    pub fn new(settings: impl Fn() -> SoundPrefs + Send + Sync + 'static) -> Arc<Self> {
+        Self::with_library(settings, SoundLibrary::built_in_only())
+    }
+
+    /// A hub whose sounds come from `library` (#1113).
+    pub fn with_library(
+        settings: impl Fn() -> SoundPrefs + Send + Sync + 'static,
+        library: Arc<SoundLibrary>,
+    ) -> Arc<Self> {
         Arc::new_cyclic(|hub: &std::sync::Weak<Self>| {
             let hub = hub.clone();
             Self::with_plugin_sounds(
@@ -530,16 +766,20 @@ impl SoundHub {
                 PluginSounds::new(Box::new(move |samples| {
                     hub.upgrade().is_some_and(|hub| hub.push_out(samples))
                 })),
+                library,
             )
         })
     }
 
     fn with_plugin_sounds(
-        settings: impl Fn() -> SoundSettings + Send + Sync + 'static,
+        settings: impl Fn() -> SoundPrefs + Send + Sync + 'static,
         plugins: PluginSounds,
+        library: Arc<SoundLibrary>,
     ) -> Self {
         Self {
+            library,
             settings: Box::new(settings),
+            notices: std::sync::OnceLock::new(),
             state: Mutex::new(State {
                 tracker: Tracker::default(),
                 out: None,
@@ -554,22 +794,28 @@ impl SoundHub {
 
     /// A hub reading the toggles from the store. Emitting can happen while the store is
     /// locked on the same thread; then the last read value is used instead of blocking.
-    pub fn from_store(store: Arc<Mutex<Store>>) -> Arc<Self> {
+    pub fn from_store(store: Arc<Mutex<Store>>, library: Arc<SoundLibrary>) -> Arc<Self> {
         // Seeds the plugin-sound volume and mute; the app updates them when the settings change.
         let plugin_settings = store
             .try_lock()
             .ok()
             .map(|s| s.settings().map(|s| s.plugins));
-        let cache = Mutex::new(SoundSettings::default());
-        let hub = Self::new(move || {
-            let mut cached = cache.lock().unwrap_or_else(PoisonError::into_inner);
-            if let Ok(store) = store.try_lock()
-                && let Ok(settings) = store.settings()
-            {
-                *cached = settings.sounds;
-            }
-            cached.clone()
-        });
+        let cache = Mutex::new(SoundPrefs::default());
+        let hub = Self::with_library(
+            move || {
+                let mut cached = cache.lock().unwrap_or_else(PoisonError::into_inner);
+                if let Ok(store) = store.try_lock()
+                    && let Ok(settings) = store.settings()
+                {
+                    *cached = SoundPrefs {
+                        sounds: settings.sounds,
+                        events: settings.events,
+                    };
+                }
+                cached.clone()
+            },
+            library,
+        );
         match plugin_settings {
             Some(Ok(p)) => {
                 hub.plugins.set_volume(p.sound_volume);
@@ -581,6 +827,53 @@ impl SoundHub {
             None => tracing::warn!("plugin-sound settings not read: the store is busy"),
         }
         hub
+    }
+
+    /// Sends the notices of the hub's own events (#1115) to `sink`. Only the first call counts.
+    pub fn set_notices(&self, sink: NoticeSink) {
+        if self.notices.set(sink).is_err() {
+            tracing::warn!("sound hub notices are already connected");
+        }
+    }
+
+    /// The notice for `sound` if the hub notifies about it and its event's choice includes a
+    /// notification.
+    fn notice_of(prefs: &SoundPrefs, sound: Sound, session: Option<u32>) -> Option<EventNotice> {
+        (sound.hub_notice() && prefs.events.get(sound.event()).notification())
+            .then_some(EventNotice { sound, session })
+    }
+
+    /// Hands the notice for `sound` to the sink now, for events of the user's own actions.
+    fn notice(&self, prefs: &SoundPrefs, sound: Sound, session: Option<u32>) {
+        if let Some(notice) = Self::notice_of(prefs, sound, session)
+            && let Some(sink) = self.notices.get()
+        {
+            sink(notice);
+        }
+    }
+
+    /// Sound packs and own sounds (#1113).
+    pub fn library(&self) -> &Arc<SoundLibrary> {
+        &self.library
+    }
+
+    /// The samples of `sound` with `sounds` (source and volume) applied.
+    fn mixed(&self, sound: Sound, sounds: &SoundSettings) -> Vec<f32> {
+        with_volume(&self.library.samples(sound, sounds), sounds.volume_percent)
+    }
+
+    /// [`mixed`](Self::mixed) with the settings of `prefs`.
+    fn mixed_for(&self, sound: Sound, prefs: &SoundPrefs) -> Vec<f32> {
+        self.mixed(sound, &prefs.sounds)
+    }
+
+    /// Plays `samples` (already from a source, without the volume) as a settings preview.
+    pub fn preview_samples(&self, samples: &[f32]) {
+        if self.state().out.is_none() {
+            return;
+        }
+        let volume = (self.settings)().sounds.volume_percent;
+        self.plugins.preview(with_volume(samples, volume));
     }
 
     /// Plugin sound effects (spec 09): play requests from the plugin host, the plugin-sound
@@ -627,8 +920,11 @@ impl SoundHub {
         self.plugins.reset();
     }
 
-    /// Feeds one engine event (called for every emitted event).
-    pub fn observe(&self, event: &EngineEvent) {
+    /// Feeds one engine event (called for every emitted event). Returns the notices it calls
+    /// for about other people; the caller sends them after the event itself, so the UI already
+    /// knows the person who just joined.
+    pub fn observe(&self, event: &EngineEvent) -> Vec<EventNotice> {
+        let mut notices = Vec::new();
         let mut state = self.state();
         if matches!(event, EngineEvent::ServerSynced(_)) {
             state.pending_join = false;
@@ -637,7 +933,8 @@ impl SoundHub {
         // The activity diff runs first: it must see the user's own channel before the
         // channel tracking below moves on.
         let activity = state.tracker.activity(event);
-        if let Some((sound, was_deaf)) = state.tracker.observe(event) {
+        if let Some((sound, was_deaf, session)) = state.tracker.observe(event) {
+            notices.extend(Self::notice_of(&(self.settings)(), sound, session));
             self.play_locked(&mut state, sound, was_deaf);
         }
         if let Some((target, sound)) = state.awaiting_move
@@ -649,12 +946,19 @@ impl SoundHub {
         let deaf = state.tracker.own_deaf();
         self.plugins.set_deafened(deaf);
         self.plugins.observe(event);
-        for sound in activity {
+        if !activity.is_empty() {
+            let prefs = (self.settings)();
+            for &(sound, session) in &activity {
+                notices.extend(Self::notice_of(&prefs, sound, session));
+            }
+        }
+        for (sound, _) in activity {
             if sound.rate_limited() && !self.burst_allowed(&mut state, sound) {
                 continue;
             }
             self.play_locked(&mut state, sound, deaf);
         }
+        notices
     }
 
     /// Plays `sound` now (for events the hub cannot see, such as [`Sound::Message`]),
@@ -667,16 +971,34 @@ impl SoundHub {
 
     /// The sound theme the settings choose.
     pub fn theme(&self) -> SoundTheme {
-        (self.settings)().theme
+        (self.settings)().sounds.theme
+    }
+
+    /// The ▶ preview of `event` in `theme` at the notification volume (#1114, #1115), whatever
+    /// the event's choice and the deaf state say. It goes through the plugin-sound worker,
+    /// which drops the previous preview, so a new preview stops the one still playing. Only
+    /// audible while voice audio runs.
+    pub fn preview(&self, event: NotifyEvent, sounds: &SoundSettings) {
+        if self.state().out.is_none() {
+            return;
+        }
+        let sound = Sound::of_event(event);
+        self.plugins.preview(self.mixed(sound, sounds));
+    }
+
+    /// The saved sound settings.
+    pub fn sound_settings(&self) -> SoundSettings {
+        (self.settings)().sounds
     }
 
     /// Plays `sound` now whatever the toggles and the deaf state say: the "Test sound" button
     /// of the output popover must be audible so the user can judge the chosen device and volume.
     /// `theme` is the one to hear, which may not be saved yet (the sound theme preview).
-    pub fn play_test(&self, sound: Sound, theme: SoundTheme) {
+    pub fn play_test(&self, sound: Sound, sounds: &SoundSettings) {
+        let samples = self.mixed(sound, sounds);
         let mut state = self.state();
         if let Some(out) = state.out.as_mut()
-            && !out(&sound.mixed(theme))
+            && !out(&samples)
         {
             tracing::debug!("test sound skipped: mixer input is full");
         }
@@ -710,6 +1032,7 @@ impl SoundHub {
 
     /// Plays the join or switch sound; a join waits for audio that is still starting.
     fn arrival_sound(&self, state: &mut State, sound: Sound) {
+        self.notice(&(self.settings)(), sound, None);
         if state.out.is_some() {
             self.play_locked(state, sound, false);
         } else if sound == Sound::VoiceJoin {
@@ -725,9 +1048,10 @@ impl SoundHub {
         state.pending_join = false;
         state.awaiting_move = None;
         state.tracker.joining = None;
-        let settings = (self.settings)();
-        (state.out.is_some() && Sound::HangUp.enabled(&settings))
-            .then(|| Sound::HangUp.mixed(settings.theme))
+        let prefs = (self.settings)();
+        self.notice(&prefs, Sound::HangUp, None);
+        (state.out.is_some() && Sound::HangUp.enabled(&prefs))
+            .then(|| self.mixed_for(Sound::HangUp, &prefs))
     }
 
     /// The user quits Mumcord (#325). Returns the quit samples (gain applied) if `in_voice` (a
@@ -737,12 +1061,12 @@ impl SoundHub {
     /// pipeline.
     pub fn quit(&self, in_voice: bool) -> Option<Vec<f32>> {
         let state = self.state();
-        let settings = (self.settings)();
+        let prefs = (self.settings)();
         (in_voice
             && state.out.is_some()
             && !state.tracker.own_deaf()
-            && Sound::Quit.enabled(&settings))
-        .then(|| Sound::Quit.mixed(settings.theme))
+            && Sound::Quit.enabled(&prefs))
+        .then(|| self.mixed_for(Sound::Quit, &prefs))
     }
 
     /// The server removed the own session (#205). Returns the kick or ban samples (gain
@@ -755,9 +1079,10 @@ impl SoundHub {
         state.awaiting_move = None;
         state.tracker.joining = None;
         let sound = Sound::for_removal(actor, ban)?;
-        let settings = (self.settings)();
-        (state.out.is_some() && !state.tracker.own_deaf() && sound.enabled(&settings))
-            .then(|| sound.mixed(settings.theme))
+        let prefs = (self.settings)();
+        self.notice(&prefs, sound, None);
+        (state.out.is_some() && !state.tracker.own_deaf() && sound.enabled(&prefs))
+            .then(|| self.mixed_for(sound, &prefs))
     }
 
     /// Whether a rate-limited `sound` is not too close to the last one. A sound that would
@@ -781,15 +1106,15 @@ impl SoundHub {
         if was_deaf && !sound.own_action() {
             return;
         }
-        let settings = (self.settings)();
-        if !sound.enabled(&settings) || self.silenced(sound) {
+        let prefs = (self.settings)();
+        if !sound.enabled(&prefs) || self.silenced(sound) {
             return;
         }
         if self.plugins.mixing() {
             // Plugin sounds play: the plugin-sound worker sums this in (spec 09).
-            self.plugins.notification(&sound.mixed(settings.theme));
+            self.plugins.notification(&self.mixed_for(sound, &prefs));
         } else if let Some(out) = state.out.as_mut()
-            && !out(&sound.mixed(settings.theme))
+            && !out(&self.mixed_for(sound, &prefs))
         {
             tracing::debug!("notification sound skipped: mixer input is full");
         }
@@ -804,29 +1129,7 @@ mod tests {
     use mumcord_audio::mixer::{Playback, PlaybackConfig, PlaybackSink};
     use mumcord_audio::{FRAME_SAMPLES, Frame};
 
-    const ALL: [Sound; 21] = [
-        Sound::UserJoined,
-        Sound::UserLeft,
-        Sound::Mute,
-        Sound::Unmute,
-        Sound::Deafen,
-        Sound::Undeafen,
-        Sound::Message,
-        Sound::Mention,
-        Sound::VoiceJoin,
-        Sound::HangUp,
-        Sound::Quit,
-        Sound::ChannelSwitch,
-        Sound::PartyStarted,
-        Sound::PartyJoined,
-        Sound::PartyLeft,
-        Sound::ShareStarted,
-        Sound::ShareStopped,
-        Sound::ViewerStarted,
-        Sound::ViewerStopped,
-        Sound::Kicked,
-        Sound::Banned,
-    ];
+    const ALL: [Sound; 29] = Sound::ALL;
 
     fn user(session: u32, channel_id: u32, mute: bool, deaf: bool) -> UserView {
         UserView {
@@ -907,7 +1210,7 @@ mod tests {
     }
 
     fn sound(t: &mut Tracker, e: EngineEvent) -> Option<Sound> {
-        t.observe(&e).map(|(s, _)| s)
+        t.observe(&e).map(|(s, _, _)| s)
     }
 
     #[test]
@@ -972,44 +1275,34 @@ mod tests {
         );
     }
 
-    #[test]
-    fn toggles_gate_each_sound() {
-        let off = SoundSettings {
-            theme: SoundTheme::default(),
-            user_joined: false,
-            user_left: false,
-            self_mute: false,
-            self_deafen: false,
-            new_message: false,
-            mention: false,
-            mention_notify: false,
-            voice_join: false,
-            hang_up: false,
-            quit: false,
-            channel_switch: false,
-            party_started: false,
-            party_joined: false,
-            party_left: false,
-            share_started: false,
-            share_stopped: false,
-            viewer_started: false,
-            viewer_stopped: false,
-            kicked: false,
-            banned: false,
-        };
-        for s in ALL {
-            assert!(s.enabled(&SoundSettings::default()), "{s:?}");
-            assert!(!s.enabled(&off), "{s:?}");
+    /// The default choices with the sound of `events` switched off.
+    fn without(events: &[NotifyEvent]) -> SoundPrefs {
+        let mut prefs = test_prefs();
+        for event in events {
+            prefs.events.get_mut(*event).with = mumcord_store::NotifyWith::Off;
         }
-        let only_mute = SoundSettings {
-            self_mute: true,
-            ..off
-        };
-        assert!(Sound::Mute.enabled(&only_mute) && Sound::Unmute.enabled(&only_mute));
-        assert!(!Sound::Deafen.enabled(&only_mute));
+        prefs
     }
 
-    fn hub_with_log(settings: SoundSettings) -> (Arc<SoundHub>, Arc<Mutex<Vec<usize>>>) {
+    #[test]
+    fn every_sound_belongs_to_one_event_and_its_choice_gates_it() {
+        let off = without(&NotifyEvent::ALL);
+        for s in ALL {
+            assert!(s.enabled(&test_prefs()) || s.event().sound_only(), "{s:?}");
+            assert!(!s.enabled(&off), "{s:?}");
+        }
+        let only_mute = without(&[NotifyEvent::SelfDeafen]);
+        assert!(Sound::Mute.enabled(&only_mute) && Sound::Unmute.enabled(&only_mute));
+        assert!(!Sound::Deafen.enabled(&only_mute) && !Sound::Undeafen.enabled(&only_mute));
+        let mut notification = test_prefs();
+        notification.events.message.with = mumcord_store::NotifyWith::Notification;
+        assert!(!Sound::Message.enabled(&notification));
+        for event in NotifyEvent::ALL {
+            assert_eq!(Sound::of_event(event).event(), event, "{event:?}");
+        }
+    }
+
+    fn hub_with_log(settings: SoundPrefs) -> (Arc<SoundHub>, Arc<Mutex<Vec<usize>>>) {
         let hub = SoundHub::new(move || settings.clone());
         let log = Arc::new(Mutex::new(Vec::new()));
         let l = log.clone();
@@ -1022,20 +1315,17 @@ mod tests {
 
     #[test]
     fn test_sound_plays_even_when_deafened_and_toggles_are_off() {
-        let (hub, log) = hub_with_log(SoundSettings {
-            new_message: false,
-            ..SoundSettings::default()
-        });
+        let (hub, log) = hub_with_log(without(&[NotifyEvent::Message]));
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         hub.play(Sound::Message);
         assert!(log.lock().unwrap().is_empty());
-        hub.play_test(Sound::Message, SoundTheme::default());
+        hub.play_test(Sound::Message, &SoundSettings::default());
         assert_eq!(log.lock().unwrap().len(), 1);
     }
 
     #[test]
     fn deafened_suppresses_all_but_undeafen() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![
             user(1, 10, false, false),
             user(2, 10, false, false),
@@ -1059,7 +1349,7 @@ mod tests {
 
     #[test]
     fn do_not_disturb_silences_notifications_but_not_voice_or_own_actions() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.set_do_not_disturb(true);
         for sound in ALL {
             log.lock().unwrap().clear();
@@ -1077,10 +1367,7 @@ mod tests {
 
     #[test]
     fn nothing_without_audio_or_with_toggle_off() {
-        let (hub, log) = hub_with_log(SoundSettings {
-            self_mute: false,
-            ..SoundSettings::default()
-        });
+        let (hub, log) = hub_with_log(without(&[NotifyEvent::SelfMute]));
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.observe(&EngineEvent::UserUpserted(user(1, 10, true, false)));
         assert!(log.lock().unwrap().is_empty());
@@ -1122,28 +1409,49 @@ mod tests {
 
     /// The longest `s` may be in `theme`. Classic cues stay short except the two-part ban
     /// effect. Rich: the kick, ban, quit and new-message sounds take at most 1 s, the connect
-    /// chime (also the party and share starts) 1.2 s, the mention 0.7 s, people joining and
-    /// leaving 0.8 s and the hang up (also the share stop) 0.9 s; every other cue stays short.
+    /// chime 1.2 s, the hang up 0.9 s, people joining and leaving and the activity sounds of
+    /// others (party, share, viewer, camera, server, plugin) 0.8 s, the mention 0.7 s; the
+    /// short cues of your own actions (mute, deafen, own camera, channel switch) stay short.
     fn max_ms(theme: SoundTheme, s: Sound) -> usize {
         match (theme, s) {
             (_, Sound::Banned) => 1000,
             (SoundTheme::Classic, _) => 500,
             (SoundTheme::Rich, Sound::Kicked | Sound::Quit | Sound::Message) => 1000,
-            (SoundTheme::Rich, Sound::VoiceJoin | Sound::PartyStarted | Sound::ShareStarted) => {
-                1200
-            }
-            (SoundTheme::Rich, Sound::Mention) => 700,
+            (SoundTheme::Rich, Sound::VoiceJoin) => 1200,
+            (SoundTheme::Rich, Sound::HangUp) => 900,
             (
                 SoundTheme::Rich,
                 Sound::UserJoined
                 | Sound::UserLeft
+                | Sound::PartyStarted
                 | Sound::PartyJoined
                 | Sound::PartyLeft
+                | Sound::ShareStarted
+                | Sound::ShareStopped
                 | Sound::ViewerStarted
-                | Sound::ViewerStopped,
+                | Sound::ViewerStopped
+                | Sound::CameraStarted
+                | Sound::CameraStopped
+                | Sound::ServerJoined
+                | Sound::ServerLeft
+                | Sound::PluginActivity
+                | Sound::PluginEvent,
             ) => 800,
-            (SoundTheme::Rich, Sound::HangUp | Sound::ShareStopped) => 900,
+            (SoundTheme::Rich, Sound::Mention) => 700,
             (SoundTheme::Rich, _) => 400,
+        }
+    }
+
+    #[test]
+    fn every_sound_has_a_file_of_its_own() {
+        let mut files: Vec<&str> = ALL.iter().map(|s| s.file()).collect();
+        files.sort_unstable();
+        files.dedup();
+        assert_eq!(files.len(), ALL.len(), "two sounds share a file");
+        // Every bundled file belongs to a sound, so none is shipped unused.
+        for set in [CLASSIC, RICH] {
+            assert_eq!(set.len(), ALL.len());
+            assert!(set.iter().all(|(name, _)| files.contains(name)));
         }
     }
 
@@ -1179,9 +1487,13 @@ mod tests {
     #[test]
     fn the_theme_setting_picks_the_played_variant() {
         for theme in [SoundTheme::Classic, SoundTheme::Rich] {
-            let (hub, log) = hub_with_log(SoundSettings {
-                theme,
-                ..SoundSettings::default()
+            let (hub, log) = hub_with_log(SoundPrefs {
+                sounds: SoundSettings {
+                    theme,
+                    pack: None,
+                    ..SoundSettings::default()
+                },
+                ..test_prefs()
             });
             hub.observe(&synced(vec![user(1, 10, false, false)]));
             hub.play(Sound::Message);
@@ -1194,13 +1506,18 @@ mod tests {
             assert_eq!(quit.len(), Sound::Quit.samples(theme).len(), "{theme:?}");
             assert_eq!(hub.theme(), theme);
         }
-        assert_eq!(SoundSettings::default().theme, SoundTheme::Classic);
+        assert_eq!(SoundSettings::default().theme, SoundTheme::Rich);
     }
 
     #[test]
     fn the_test_sound_plays_the_previewed_theme() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
-        hub.play_test(Sound::VoiceJoin, SoundTheme::Classic);
+        let (hub, log) = hub_with_log(test_prefs());
+        let classic = SoundSettings {
+            theme: SoundTheme::Classic,
+            pack: None,
+            ..SoundSettings::default()
+        };
+        hub.play_test(Sound::VoiceJoin, &classic);
         assert_eq!(
             played(&log),
             vec![Sound::VoiceJoin.samples(SoundTheme::Classic).len()]
@@ -1217,9 +1534,22 @@ mod tests {
         sounds.iter().map(|s| len(*s)).collect()
     }
 
-    /// Sample count of `s` in the default theme, which the hubs in these tests play.
+    /// Sample count of `s` in the Classic theme, which the hubs in these tests play.
     fn len(s: Sound) -> usize {
-        s.samples(SoundTheme::default()).len()
+        s.samples(SoundTheme::Classic).len()
+    }
+
+    /// The settings of these tests: the Classic theme without a pack, whose sounds all differ in
+    /// length, so the played lengths tell the sounds apart.
+    fn test_prefs() -> SoundPrefs {
+        SoundPrefs {
+            sounds: SoundSettings {
+                theme: SoundTheme::Classic,
+                pack: None,
+                ..SoundSettings::default()
+            },
+            events: EventSettings::default(),
+        }
     }
 
     #[test]
@@ -1247,7 +1577,7 @@ mod tests {
     /// replaces the undeafen and unmute cues of the server's two-step echo.
     #[test]
     fn join_from_read_only_plays_join_instead_of_echo_cues() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![
             user(1, 10, true, true),
             user(2, 11, false, false),
@@ -1277,7 +1607,7 @@ mod tests {
     /// server confirms the move; a refused switch stays silent (#325).
     #[test]
     fn channel_switch_sound_waits_for_the_confirmed_move() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.channel_switch(12, false, false);
         assert!(played(&log).is_empty(), "not before the server confirms");
@@ -1298,26 +1628,23 @@ mod tests {
     /// The switch is the user's own action: it plays while deafened, but its toggle silences it.
     #[test]
     fn channel_switch_follows_its_toggle_not_deafness() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         hub.channel_switch(12, true, true);
         hub.observe(&EngineEvent::UserUpserted(user(1, 12, true, true)));
         assert_eq!(played(&log), lens(&[Sound::ChannelSwitch]), "deafened");
 
-        let (off, log) = hub_with_log(SoundSettings {
-            channel_switch: false,
-            ..SoundSettings::default()
-        });
+        let (off, log) = hub_with_log(without(&[NotifyEvent::ChannelSwitch]));
         off.observe(&synced(vec![user(1, 10, false, false)]));
         off.channel_switch(12, false, false);
         off.observe(&EngineEvent::UserUpserted(user(1, 12, false, false)));
         assert!(played(&log).is_empty(), "toggle off");
-        assert!(Sound::ChannelSwitch.enabled(&SoundSettings::default()));
+        assert!(Sound::ChannelSwitch.enabled(&test_prefs()));
     }
 
     #[test]
     fn join_sound_waits_for_the_confirmed_move() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.voice_join(Some(12), false, false);
         assert!(played(&log).is_empty(), "not before the server confirms");
@@ -1332,7 +1659,7 @@ mod tests {
 
     #[test]
     fn a_new_connection_drops_an_unconfirmed_join() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.voice_join(Some(12), false, false);
         hub.observe(&synced(vec![user(1, 10, false, false)]));
@@ -1342,7 +1669,7 @@ mod tests {
 
     #[test]
     fn join_without_voice_change_keeps_later_cues() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.voice_join(Some(12), false, false);
         hub.observe(&EngineEvent::UserUpserted(user(1, 12, false, false)));
@@ -1352,7 +1679,7 @@ mod tests {
 
     #[test]
     fn unreached_join_stops_swallowing_after_two_echoes() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         hub.voice_join(None, false, false);
         hub.observe(&EngineEvent::UserUpserted(user(1, 10, true, false)));
@@ -1365,18 +1692,18 @@ mod tests {
     /// fresh connect and the restore of channel and mute state after a reconnect.
     #[test]
     fn no_join_sound_for_read_only_landing_or_reconnect_restore() {
-        let (hub, log) = hub_with_log(SoundSettings::default());
+        let (hub, log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.observe(&EngineEvent::UserUpserted(user(1, 10, true, true)));
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         hub.observe(&EngineEvent::UserUpserted(user(1, 14, false, false)));
         hub.observe(&EngineEvent::UserUpserted(user(1, 14, true, false)));
-        assert!(!played(&log).contains(&Sound::VoiceJoin.samples(SoundTheme::default()).len()));
+        assert!(!played(&log).contains(&len(Sound::VoiceJoin)));
     }
 
     #[test]
     fn join_sound_waits_for_starting_audio() {
-        let hub = SoundHub::new(SoundSettings::default);
+        let hub = SoundHub::new(test_prefs);
         let log = Arc::new(Mutex::new(Vec::new()));
         let attach = |hub: &SoundHub| {
             let l = log.clone();
@@ -1410,10 +1737,7 @@ mod tests {
 
     #[test]
     fn join_sound_toggle() {
-        let (hub, log) = hub_with_log(SoundSettings {
-            voice_join: false,
-            ..SoundSettings::default()
-        });
+        let (hub, log) = hub_with_log(without(&[NotifyEvent::VoiceJoin]));
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         hub.voice_join(None, false, false);
         hub.observe(&EngineEvent::UserUpserted(user(1, 10, true, false)));
@@ -1425,18 +1749,12 @@ mod tests {
 
     #[test]
     fn hang_up_needs_voice_and_toggle() {
-        let (hub, _log) = hub_with_log(SoundSettings::default());
+        let (hub, _log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, true, true)]));
         let samples = hub.hang_up().expect("voice on, toggle on, also read-only");
-        assert_eq!(
-            samples.len(),
-            Sound::HangUp.samples(SoundTheme::default()).len()
-        );
+        assert_eq!(samples.len(), len(Sound::HangUp));
 
-        let (off, _log) = hub_with_log(SoundSettings {
-            hang_up: false,
-            ..SoundSettings::default()
-        });
+        let (off, _log) = hub_with_log(without(&[NotifyEvent::HangUp]));
         assert!(off.hang_up().is_none(), "toggle off");
 
         hub.detach();
@@ -1454,19 +1772,13 @@ mod tests {
     /// does, like the other sounds that are not the user's own deafen action.
     #[test]
     fn quit_needs_voice_toggle_and_hearing() {
-        let (hub, _log) = hub_with_log(SoundSettings::default());
+        let (hub, _log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, true, false)]));
         let samples = hub.quit(true).expect("in voice, toggle on, muted");
-        assert_eq!(
-            samples.len(),
-            Sound::Quit.samples(SoundTheme::default()).len()
-        );
+        assert_eq!(samples.len(), len(Sound::Quit));
         assert!(hub.quit(false).is_none(), "read-only, not in voice");
 
-        let (off, _log) = hub_with_log(SoundSettings {
-            quit: false,
-            ..SoundSettings::default()
-        });
+        let (off, _log) = hub_with_log(without(&[NotifyEvent::Quit]));
         off.observe(&synced(vec![user(1, 10, false, false)]));
         assert!(off.quit(true).is_none(), "toggle off");
 
@@ -1481,7 +1793,7 @@ mod tests {
     #[test]
     fn quit_waits_for_the_sound_but_never_long() {
         assert_eq!(quit_wait(0), Duration::ZERO, "no sound, no wait");
-        let quit = Sound::Quit.samples(SoundTheme::default()).len();
+        let quit = len(Sound::Quit);
         let wait = quit_wait(quit);
         assert!(
             wait > Duration::from_secs_f64(quit as f64 / 48_000.0),
@@ -1509,28 +1821,19 @@ mod tests {
 
     #[test]
     fn removed_needs_voice_toggle_and_hearing() {
-        let (hub, _log) = hub_with_log(SoundSettings::default());
+        let (hub, _log) = hub_with_log(test_prefs());
         hub.observe(&synced(vec![user(1, 10, false, false)]));
         let kicked = hub.removed(Some(2), false).expect("kicked");
-        assert_eq!(
-            kicked.len(),
-            Sound::Kicked.samples(SoundTheme::default()).len()
-        );
+        assert_eq!(kicked.len(), len(Sound::Kicked));
         let banned = hub.removed(Some(2), true).expect("banned");
-        assert_eq!(
-            banned.len(),
-            Sound::Banned.samples(SoundTheme::default()).len()
-        );
+        assert_eq!(banned.len(), len(Sound::Banned));
         assert!(hub.removed(None, false).is_none(), "no kick, no sound");
 
-        let (off, _log) = hub_with_log(SoundSettings {
-            kicked: false,
-            ..SoundSettings::default()
-        });
+        let (off, _log) = hub_with_log(without(&[NotifyEvent::Kicked]));
         assert!(off.removed(Some(2), false).is_none(), "kick toggle off");
         assert!(off.removed(Some(2), true).is_some(), "ban toggle stays on");
 
-        let (deaf, _log) = hub_with_log(SoundSettings::default());
+        let (deaf, _log) = hub_with_log(test_prefs());
         deaf.observe(&synced(vec![user(1, 10, true, true)]));
         assert!(deaf.removed(Some(2), true).is_none(), "deafened");
 
@@ -1540,7 +1843,7 @@ mod tests {
 
     #[test]
     fn hang_up_drops_a_pending_join() {
-        let hub = SoundHub::new(SoundSettings::default);
+        let hub = SoundHub::new(test_prefs);
         hub.voice_join(None, false, false);
         assert!(hub.hang_up().is_none());
         let log = Arc::new(Mutex::new(Vec::new()));
@@ -1570,7 +1873,7 @@ mod tests {
         let (_playback, ports) =
             Playback::start(Capture(out.clone()), PlaybackConfig::default()).expect("playback");
         let mut mix_in = ports.mix_in;
-        let hub = SoundHub::new(SoundSettings::default);
+        let hub = SoundHub::new(test_prefs);
         hub.attach(Box::new(move |samples| {
             if mix_in.slots() < samples.len() {
                 return false;
@@ -1633,7 +1936,7 @@ mod tests {
         )
     }
 
-    fn activity_hub(settings: SoundSettings) -> (Arc<SoundHub>, Arc<Mutex<Vec<usize>>>) {
+    fn activity_hub(settings: SoundPrefs) -> (Arc<SoundHub>, Arc<Mutex<Vec<usize>>>) {
         let (hub, log) = hub_with_log(settings);
         hub.observe(&synced(vec![
             user(1, 10, false, false),
@@ -1650,7 +1953,7 @@ mod tests {
 
     #[test]
     fn party_events_of_others_play_sounds() {
-        let (hub, log) = activity_hub(SoundSettings::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&party(&[2], false));
         assert_eq!(played(&log), lens(&[Sound::PartyStarted]));
         log.lock().unwrap().clear();
@@ -1664,7 +1967,7 @@ mod tests {
 
     #[test]
     fn own_party_actions_are_silent() {
-        let (hub, log) = activity_hub(SoundSettings::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&party(&[1], true));
         hub.observe(&party(&[1, 2], true));
         assert_eq!(
@@ -1682,7 +1985,7 @@ mod tests {
 
     #[test]
     fn share_events_play_sounds() {
-        let (hub, log) = activity_hub(SoundSettings::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&shares(&[(2, &[])]));
         assert_eq!(played(&log), lens(&[Sound::ShareStarted]));
         log.lock().unwrap().clear();
@@ -1692,7 +1995,7 @@ mod tests {
 
     #[test]
     fn own_share_and_its_viewers() {
-        let (hub, log) = activity_hub(SoundSettings::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&shares(&[(1, &[])]));
         assert!(played(&log).is_empty(), "own share start is silent");
         hub.observe(&shares(&[(1, &[2])]));
@@ -1708,10 +2011,7 @@ mod tests {
 
     #[test]
     fn toggle_off_silences_that_event_only() {
-        let (hub, log) = activity_hub(SoundSettings {
-            share_started: false,
-            ..SoundSettings::default()
-        });
+        let (hub, log) = activity_hub(without(&[NotifyEvent::ShareStarted]));
         hub.observe(&shares(&[(2, &[])]));
         assert!(played(&log).is_empty());
         hub.observe(&shares(&[]));
@@ -1720,7 +2020,7 @@ mod tests {
 
     #[test]
     fn deafened_user_hears_no_activity() {
-        let (hub, log) = activity_hub(SoundSettings::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&EngineEvent::UserUpserted(user(1, 10, true, true)));
         log.lock().unwrap().clear();
         hub.observe(&party(&[2], false));
@@ -1730,7 +2030,7 @@ mod tests {
 
     #[test]
     fn joins_and_leaves_are_rate_limited_to_one_per_second() {
-        let (hub, log) = activity_hub(SoundSettings::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&party(&[1], true));
         hub.observe(&party(&[1, 2, 3], true));
         assert_eq!(
@@ -1755,11 +2055,183 @@ mod tests {
 
     #[test]
     fn changing_channel_ends_activity_silently() {
-        let (hub, log) = activity_hub(SoundSettings::default());
+        let (hub, log) = activity_hub(test_prefs());
         hub.observe(&shares(&[(2, &[])]));
         log.lock().unwrap().clear();
         hub.observe(&EngineEvent::UserUpserted(user(1, 11, false, false)));
         hub.observe(&shares(&[]));
         assert!(played(&log).is_empty());
+    }
+
+    fn room(sharers: &[u32]) -> EngineEvent {
+        EngineEvent::CameraRoomChanged(crate::camera::CameraRoomView {
+            server_id: 0,
+            open: true,
+            videos_hidden: false,
+            tiles: sharers
+                .iter()
+                .map(|s| crate::camera::CameraTile {
+                    sharer: *s,
+                    state: crate::camera::TileState::Playing,
+                    hidden: false,
+                    quality: crate::camera::TileQuality::Auto,
+                    data_saver: false,
+                    fps_badge: None,
+                    paused: false,
+                })
+                .collect(),
+        })
+    }
+
+    fn own_camera(state: CameraState) -> EngineEvent {
+        EngineEvent::CameraChanged(crate::camera::CameraView {
+            state,
+            ..crate::camera::CameraView::off(0)
+        })
+    }
+
+    /// A hub whose notices, returned or sent to the sink, are collected.
+    fn noticing(prefs: SoundPrefs) -> (impl Fn(&EngineEvent), Arc<Mutex<Vec<EventNotice>>>) {
+        let (hub, _log) = activity_hub(prefs);
+        let notices = Arc::new(Mutex::new(Vec::new()));
+        let n = notices.clone();
+        hub.set_notices(Box::new(move |notice| n.lock().unwrap().push(notice)));
+        let n = notices.clone();
+        let observe = move |event: &EngineEvent| n.lock().unwrap().extend(hub.observe(event));
+        (observe, notices)
+    }
+
+    #[test]
+    fn cameras_of_others_sound_after_the_baseline() {
+        let (hub, log) = activity_hub(test_prefs());
+        hub.observe(&room(&[2]));
+        assert!(
+            played(&log).is_empty(),
+            "the first room view is the baseline"
+        );
+        hub.observe(&room(&[2, 3, 1]));
+        assert_eq!(played(&log), lens(&[Sound::CameraStarted]));
+        log.lock().unwrap().clear();
+        hub.observe(&room(&[3]));
+        assert_eq!(played(&log), lens(&[Sound::CameraStopped]));
+        log.lock().unwrap().clear();
+        hub.observe(&EngineEvent::UserUpserted(user(1, 11, false, false)));
+        hub.observe(&room(&[4]));
+        assert!(played(&log).is_empty(), "moving takes a new baseline");
+    }
+
+    #[test]
+    fn the_own_camera_sounds_on_air_and_off() {
+        let (hub, log) = activity_hub(test_prefs());
+        hub.observe(&own_camera(CameraState::Preview));
+        hub.observe(&own_camera(CameraState::Requesting));
+        assert!(played(&log).is_empty());
+        hub.observe(&own_camera(CameraState::OnAir));
+        assert_eq!(played(&log), lens(&[Sound::OwnCameraStarted]));
+        hub.observe(&own_camera(CameraState::OnAir));
+        log.lock().unwrap().clear();
+        hub.observe(&own_camera(CameraState::Off));
+        assert_eq!(played(&log), lens(&[Sound::OwnCameraStopped]));
+    }
+
+    #[test]
+    fn notices_follow_the_notification_part_of_the_choice() {
+        // People coming and going start on Sound only (#1144); these two notify here.
+        let mut prefs = test_prefs();
+        prefs.events.channel_joins.with = mumcord_store::NotifyWith::Both;
+        prefs.events.camera_started.with = mumcord_store::NotifyWith::Both;
+        let (observe, notices) = noticing(prefs);
+        observe(&EngineEvent::UserUpserted(user(4, 10, false, false)));
+        observe(&room(&[]));
+        observe(&room(&[2]));
+        observe(&shares(&[(3, &[])]));
+        observe(&shares(&[]));
+        observe(&EngineEvent::UserUpserted(user(1, 10, true, false)));
+        let got: Vec<_> = notices.lock().unwrap().clone();
+        assert_eq!(
+            got,
+            [
+                EventNotice {
+                    sound: Sound::UserJoined,
+                    session: Some(4)
+                },
+                EventNotice {
+                    sound: Sound::CameraStarted,
+                    session: Some(2)
+                },
+                // The started share is notified by the UI's activity path.
+                EventNotice {
+                    sound: Sound::ShareStopped,
+                    session: Some(3)
+                },
+            ],
+            "own mute never notifies"
+        );
+
+        let mut sound_only = test_prefs();
+        sound_only.events.channel_joins.with = mumcord_store::NotifyWith::Sound;
+        let (observe, notices) = noticing(sound_only);
+        observe(&EngineEvent::UserUpserted(user(4, 10, false, false)));
+        assert!(notices.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_notification_only_event_notifies_without_a_sound() {
+        let mut prefs = test_prefs();
+        prefs.events.channel_joins.with = mumcord_store::NotifyWith::Notification;
+        prefs.events.hang_up.with = mumcord_store::NotifyWith::Both;
+        let (hub, log) = activity_hub(prefs.clone());
+        let notices = Arc::new(Mutex::new(Vec::new()));
+        let n = notices.clone();
+        hub.set_notices(Box::new(move |notice| n.lock().unwrap().push(notice)));
+        hub.set_notices(Box::new(|_| panic!("only the first sink counts")));
+        let left = hub.observe(&EngineEvent::UserRemoved {
+            session: 2,
+            actor: None,
+            reason: None,
+            ban: false,
+        });
+        notices.lock().unwrap().extend(left);
+        assert!(played(&log).is_empty());
+        assert_eq!(notices.lock().unwrap().len(), 1);
+        assert!(hub.hang_up().is_some());
+        assert!(hub.removed(Some(7), true).is_some());
+        let kinds: Vec<_> = notices.lock().unwrap().iter().map(|n| n.sound).collect();
+        assert_eq!(kinds, [Sound::UserLeft, Sound::HangUp, Sound::Banned]);
+    }
+
+    #[test]
+    fn the_notification_volume_scales_every_sound() {
+        let rich = Sound::Message.samples(SoundTheme::Rich);
+        let full = with_volume(&rich, 100);
+        let half = with_volume(&rich, 50);
+        assert_eq!(full.len(), half.len());
+        for (f, h) in full.iter().zip(&half) {
+            assert!((f * 0.5 - h).abs() < 1e-6);
+        }
+        assert!(with_volume(&rich, 0).iter().all(|s| *s == 0.0));
+        assert_eq!(with_volume(&rich, 250), full);
+    }
+
+    #[test]
+    fn the_hub_plays_the_chosen_pack_and_previews_its_samples() {
+        let prefs = SoundPrefs {
+            sounds: SoundSettings {
+                pack: Some("calm".into()),
+                ..SoundSettings::default()
+            },
+            ..test_prefs()
+        };
+        let (hub, log) = hub_with_log(prefs.clone());
+        let calm = hub.library().samples(Sound::Message, &prefs.sounds);
+        assert_ne!(
+            &*calm,
+            Sound::Message.samples(SoundTheme::Classic).as_slice()
+        );
+        hub.play(Sound::Message);
+        assert_eq!(played(&log), vec![calm.len()]);
+        assert_eq!(hub.sound_settings().pack.as_deref(), Some("calm"));
+        hub.preview_samples(&calm);
+        hub.preview(NotifyEvent::Message, &prefs.sounds);
     }
 }

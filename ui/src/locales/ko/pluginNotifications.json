@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "이 서버는 {{name}} 사용",
     "noReason": "서버에서 추천함",
-    "install": "설치…",
+    "install": "설치",
     "installLabel": "{{name}} 설치",
     "addRepositoryLabel": "{{name}}의 저장소 추가",
     "details": "세부 정보 보기",

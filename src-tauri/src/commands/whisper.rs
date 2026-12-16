@@ -9,7 +9,7 @@ use mumcord_engine::store;
 use mumcord_engine::whisper::WhisperDenied;
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, Runtime, State};
 use tauri_specta::Event;
 
 use super::types::{ApiError, ApiResult, ErrorCode, ServerId, SessionId};
@@ -256,16 +256,21 @@ static FAILED_KEYS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// Registers the whisper keys of `settings`; at start-up and after every change.
 pub fn configure_keys(app: &AppHandle, settings: &store::Settings) {
-    let keys: Vec<(String, String)> = settings
-        .whisper_targets
-        .iter()
-        .filter_map(|t| Some((t.id.clone(), t.hotkey.clone()?)))
-        .collect();
+    let keys = target_keys(settings);
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let failed = ptt::whisper::configure(&app, &keys).await;
         *FAILED_KEYS.lock().unwrap_or_else(PoisonError::into_inner) = failed;
     });
+}
+
+/// `(target id, key)` of every target that has a key.
+fn target_keys(settings: &store::Settings) -> Vec<(String, String)> {
+    settings
+        .whisper_targets
+        .iter()
+        .filter_map(|t| Some((t.id.clone(), t.hotkey.clone()?)))
+        .collect()
 }
 
 /// Connects the whisper keys to [`start`] and [`stop`]; called once at start-up.
@@ -282,7 +287,12 @@ pub fn install_key_handler(app: &AppHandle) {
 }
 
 /// Starts whispering to the saved target `target_id` and tells the UI.
-fn start(app: &AppHandle, engine: &Engine, target_id: &str, held: bool) -> WhisperState {
+fn start<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    target_id: &str,
+    held: bool,
+) -> WhisperState {
     let target = engine
         .settings()
         .ok()
@@ -332,7 +342,7 @@ fn denied_state(target_id: String, denied: WhisperDenied) -> WhisperState {
 
 /// Ends the own whisper; with `only`, just when that target is the one being held, so
 /// releasing one key never ends a whisper started by another key or the UI.
-fn stop(app: &AppHandle, engine: &Engine, only: Option<&str>) {
+fn stop<R: Runtime>(app: &AppHandle<R>, engine: &Engine, only: Option<&str>) {
     {
         let mut active = active();
         if active.is_none() || only.is_some_and(|id| active.as_deref() != Some(id)) {
@@ -346,7 +356,7 @@ fn stop(app: &AppHandle, engine: &Engine, only: Option<&str>) {
 
 /// The engine ended the whisper itself: everyone it was bound to left, or voice left the
 /// server. The banner goes away as after [`stop`].
-pub fn on_engine_ended(app: &AppHandle) -> tauri::Result<()> {
+pub fn on_engine_ended<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     if active().take().is_none() {
         return Ok(());
     }
@@ -356,7 +366,7 @@ pub fn on_engine_ended(app: &AppHandle) -> tauri::Result<()> {
     .emit(app)
 }
 
-fn emit(app: &AppHandle, state: WhisperState) {
+fn emit<R: Runtime>(app: &AppHandle<R>, state: WhisperState) {
     if let Err(e) = (WhisperStateChanged { state }).emit(app) {
         tracing::warn!(error = %e, "emitting the whisper state failed");
     }
@@ -364,7 +374,6 @@ fn emit(app: &AppHandle, state: WhisperState) {
 
 /// The saved whisper targets and whether their keys work here.
 #[tauri::command]
-#[specta::specta]
 pub fn whisper_setup(engine: State<'_, Engine>) -> ApiResult<WhisperSetup> {
     let failed = FAILED_KEYS
         .lock()
@@ -376,26 +385,29 @@ pub fn whisper_setup(engine: State<'_, Engine>) -> ApiResult<WhisperSetup> {
 /// Replaces the saved targets (in the given order) and re-registers their keys. A key equal to
 /// the push-to-talk key or another target's key is `invalidInput`.
 #[tauri::command]
-#[specta::specta]
 pub async fn whisper_targets_save(
     app: AppHandle,
     engine: State<'_, Engine>,
     targets: Vec<WhisperTarget>,
 ) -> ApiResult<WhisperSetup> {
-    let mut settings = engine.settings()?;
-    settings.whisper_targets = validated(&targets, settings.ptt_key.as_deref(), &settings.hotkeys)?;
-    let stored = engine.update_settings(settings).await?;
+    let stored = save_targets(&engine, &targets).await?;
     // A deleted or edited target must not keep whispering.
     stop(&app, &engine, None);
     configure_keys(&app, &stored);
     whisper_setup(engine)
 }
 
+/// Checks and stores the targets; returns the stored settings.
+async fn save_targets(engine: &Engine, targets: &[WhisperTarget]) -> ApiResult<store::Settings> {
+    let mut settings = engine.settings()?;
+    settings.whisper_targets = validated(targets, settings.ptt_key.as_deref(), &settings.hotkeys)?;
+    Ok(engine.update_settings(settings).await?)
+}
+
 /// Checks a key captured for a whisper target and returns its canonical form; `invalidInput`
 /// if it is not a usable keyboard shortcut or is already the push-to-talk or another
 /// target's key.
 #[tauri::command]
-#[specta::specta]
 pub fn whisper_key_check(
     engine: State<'_, Engine>,
     target_id: String,
@@ -420,7 +432,6 @@ pub fn whisper_key_check(
 /// Starts whispering or shouting to a saved target from the UI; it lasts until
 /// [`whisper_stop`]. A refusal comes back as `denied` with the reason.
 #[tauri::command]
-#[specta::specta]
 pub fn whisper_start(
     app: AppHandle,
     engine: State<'_, Engine>,
@@ -431,7 +442,6 @@ pub fn whisper_start(
 
 /// Ends the own whisper or shout; talking goes back to the own channel.
 #[tauri::command]
-#[specta::specta]
 pub fn whisper_stop(app: AppHandle, engine: State<'_, Engine>) -> ApiResult<()> {
     stop(&app, &engine, None);
     Ok(())
@@ -493,5 +503,293 @@ mod tests {
         };
         assert!(validated(&[empty], None, &[]).is_err());
         assert!(validated(&[target("a", None), target("b", None)], None, &[]).is_ok());
+    }
+
+    #[test]
+    fn too_many_targets_or_bad_names_are_refused() {
+        let many: Vec<WhisperTarget> = (0..=MAX_TARGETS)
+            .map(|i| target(&i.to_string(), None))
+            .collect();
+        assert!(validated(&many, None, &[]).is_err());
+        let mut unnamed = target("a", None);
+        unnamed.name = "  ".into();
+        assert!(validated(&[unnamed], None, &[]).is_err());
+        let mut long = target("a", None);
+        long.name = "x".repeat(MAX_NAME_CHARS + 1);
+        assert!(validated(&[long], None, &[]).is_err());
+    }
+
+    #[test]
+    fn denials_and_incoming_kinds_keep_their_reason() {
+        use mumcord_engine::whisper::WhisperKind;
+        for (denied, reason) in [
+            (
+                WhisperDenied::NoVoiceServer,
+                WhisperDeniedReason::NoVoiceServer,
+            ),
+            (WhisperDenied::Muted, WhisperDeniedReason::Muted),
+            (WhisperDenied::ServerMuted, WhisperDeniedReason::ServerMuted),
+            (WhisperDenied::NobodyHere, WhisperDeniedReason::NobodyHere),
+            (
+                WhisperDenied::AmbiguousName,
+                WhisperDeniedReason::AmbiguousName,
+            ),
+            (
+                WhisperDenied::ChannelNotFound,
+                WhisperDeniedReason::ChannelNotFound,
+            ),
+        ] {
+            assert_eq!(
+                denied_state("t".into(), denied),
+                WhisperState::Denied {
+                    target_id: "t".into(),
+                    reason,
+                    channel: None,
+                }
+            );
+        }
+        assert_eq!(
+            denied_state(
+                "t".into(),
+                WhisperDenied::NoPermission {
+                    channel: "Raid".into()
+                }
+            ),
+            WhisperState::Denied {
+                target_id: "t".into(),
+                reason: WhisperDeniedReason::NoPermission,
+                channel: Some("Raid".into()),
+            }
+        );
+        assert_eq!(
+            IncomingWhisperKind::from(WhisperKind::Whisper),
+            IncomingWhisperKind::Whisper
+        );
+        assert_eq!(
+            IncomingWhisperKind::from(WhisperKind::Shout),
+            IncomingWhisperKind::Shout
+        );
+    }
+
+    /// A test app whose whisper state events end up in the returned receiver.
+    fn app_with_events() -> (
+        crate::test_support::TestApp,
+        std::sync::mpsc::Receiver<WhisperState>,
+    ) {
+        let t = crate::test_support::TestApp::new();
+        tauri_specta::Builder::<tauri::test::MockRuntime>::new()
+            .events(tauri_specta::collect_events![WhisperStateChanged])
+            .mount_events(t.app.handle())
+            .expect("events");
+        let (tx, rx) = std::sync::mpsc::channel();
+        WhisperStateChanged::listen_any(t.app.handle(), move |e| {
+            let _ = tx.send(e.payload.state);
+        });
+        (t, rx)
+    }
+
+    fn next(rx: &std::sync::mpsc::Receiver<WhisperState>) -> WhisperState {
+        rx.recv_timeout(std::time::Duration::from_secs(5))
+            .expect("whisper state event")
+    }
+
+    /// The whispering target is process-wide; tests that start or end whispers take turns.
+    static WHISPERING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    #[test]
+    fn whispering_needs_a_saved_target_and_a_voice_server() {
+        let _turn = WHISPERING.lock().unwrap_or_else(PoisonError::into_inner);
+        let (t, rx) = app_with_events();
+        let unknown = start(t.app.handle(), &t.engine(), "nope", false);
+        let expected = WhisperState::Denied {
+            target_id: "nope".into(),
+            reason: WhisperDeniedReason::UnknownTarget,
+            channel: None,
+        };
+        assert_eq!(unknown, expected);
+        assert_eq!(next(&rx), expected, "the UI hears the refusal");
+
+        let people = WhisperTarget {
+            receivers: WhisperReceivers::People {
+                names: vec!["Anna".into()],
+            },
+            ..target("team", Some("F9"))
+        };
+        t.block_on(save_targets(&t.engine(), &[people]))
+            .expect("save");
+        let state = start(t.app.handle(), &t.engine(), "team", true);
+        assert_eq!(
+            state,
+            WhisperState::Denied {
+                target_id: "team".into(),
+                reason: WhisperDeniedReason::NoVoiceServer,
+                channel: None,
+            }
+        );
+        assert_eq!(next(&rx), state);
+
+        // Nothing is being held, so stopping and the engine's end announce nothing.
+        stop(t.app.handle(), &t.engine(), None);
+        on_engine_ended(t.app.handle()).expect("nothing to end");
+        assert!(rx.try_recv().is_err());
+
+        // A held key ends only its own whisper; ending one tells the UI it is over.
+        *active() = Some("team".into());
+        stop(t.app.handle(), &t.engine(), Some("raid"));
+        assert!(rx.try_recv().is_err(), "another key's release ends nothing");
+        stop(t.app.handle(), &t.engine(), Some("team"));
+        assert_eq!(next(&rx), WhisperState::Idle);
+        assert_eq!(*active(), None);
+        *active() = Some("team".into());
+        on_engine_ended(t.app.handle()).expect("ended");
+        assert_eq!(next(&rx), WhisperState::Idle);
+        assert_eq!(*active(), None);
+    }
+
+    #[test]
+    fn saved_targets_come_back_with_their_keys() {
+        let t = crate::test_support::TestApp::new();
+        let people = WhisperTarget {
+            receivers: WhisperReceivers::People {
+                names: vec![" Anna ".into()],
+            },
+            ..target("team", Some("F9"))
+        };
+        let stored = t
+            .block_on(save_targets(&t.engine(), &[people, target("raid", None)]))
+            .expect("save");
+        assert_eq!(stored.whisper_targets.len(), 2);
+        assert_eq!(
+            target_keys(&stored),
+            [("team".to_owned(), "F9".to_owned())],
+            "only targets with a key get one registered"
+        );
+        let setup = whisper_setup(t.engine()).expect("setup");
+        let ids: Vec<&str> = setup.targets.iter().map(|t| t.id.as_str()).collect();
+        assert_eq!(ids, ["team", "raid"]);
+        assert_eq!(
+            setup.targets[0].receivers,
+            WhisperReceivers::People {
+                names: vec!["Anna".into()]
+            }
+        );
+
+        assert_eq!(
+            whisper_key_check(t.engine(), "team".into(), "F9".into()).expect("own key"),
+            "F9"
+        );
+        assert_eq!(
+            whisper_key_check(t.engine(), "raid".into(), "F9".into())
+                .expect_err("taken by team")
+                .code,
+            ErrorCode::InvalidInput
+        );
+        assert!(
+            t.block_on(save_targets(
+                &t.engine(),
+                &[target("a", None), target("a", None)]
+            ))
+            .is_err()
+        );
+        assert_eq!(
+            whisper_setup(t.engine()).expect("setup").targets.len(),
+            2,
+            "a refused list changes nothing"
+        );
+    }
+
+    /// On the connected server, once it carries voice, a saved shout target starts a whisper,
+    /// which the UI hears as active, and stopping it tells the UI it is over.
+    fn shout_on_a_connected_server(
+        t: &mut crate::test_support::TestApp,
+        rx: &std::sync::mpsc::Receiver<WhisperState>,
+        port: u16,
+        username: &str,
+        confirm_join: impl FnOnce(u32),
+    ) {
+        let _turn = WHISPERING.lock().unwrap_or_else(PoisonError::into_inner);
+        let server = t.connect(port, username);
+        // Joining a channel makes the server the voice server, which whispers go to.
+        let raid = t
+            .engine()
+            .snapshot_of(server)
+            .and_then(|s| s.channels.into_iter().find(|c| c.name == "Raid"))
+            .expect("the Raid channel")
+            .id;
+        t.engine().join_channel(server, raid).expect("join");
+        confirm_join(raid);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        // The server confirms the move and the unmute that comes with voice a moment later; until
+        // then the user may still be muted from before, and a muted user cannot whisper.
+        let can_talk = || {
+            t.engine().voice_server() == Some(server)
+                && t.engine().snapshot_of(server).is_some_and(|s| {
+                    s.users.iter().any(|u| {
+                        u.session == s.self_session
+                            && u.channel_id == raid
+                            && !u.self_mute
+                            && !u.self_deaf
+                    })
+                })
+        };
+        while !can_talk() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "no unmuted voice server"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        t.block_on(save_targets(&t.engine(), &[target("raid", None)]))
+            .expect("save");
+        let active = WhisperState::Active {
+            target_id: "raid".into(),
+            held: false,
+        };
+        assert_eq!(start(t.app.handle(), &t.engine(), "raid", false), active);
+        assert_eq!(next(rx), active);
+        assert_eq!(active_target().as_deref(), Some("raid"));
+        stop(t.app.handle(), &t.engine(), None);
+        assert_eq!(next(rx), WhisperState::Idle);
+        assert_eq!(active_target(), None);
+    }
+
+    fn active_target() -> Option<String> {
+        active().clone()
+    }
+
+    #[test]
+    fn a_shout_target_whispers_on_the_fake_server() {
+        use mumble_client_protocol::framing::MessageType;
+        use mumble_client_protocol::proto;
+        use mumcord_engine::test_server::{FakeServer, Welcome};
+        let server = FakeServer::start(Welcome::default().channel(7, 0, "Raid"));
+        let (mut t, rx) = app_with_events();
+        // The fake server does not answer the move; it confirms it the way a real server does.
+        shout_on_a_connected_server(&mut t, &rx, server.port, "Shouter", |raid| {
+            server.send(
+                MessageType::UserState,
+                &proto::UserState {
+                    session: Some(mumcord_engine::test_server::OWN_SESSION),
+                    channel_id: Some(raid),
+                    self_mute: Some(false),
+                    self_deaf: Some(false),
+                    ..Default::default()
+                },
+            );
+        });
+        let target: proto::VoiceTarget = server.expect(MessageType::VoiceTarget);
+        assert_eq!(target.targets.len(), 1);
+        assert_eq!(target.targets[0].channel_id, Some(7));
+        assert_eq!(target.targets[0].children, Some(true));
+    }
+
+    #[test]
+    fn a_shout_target_whispers_on_the_local_test_server() {
+        let Some(port) = crate::test_support::live_port() else {
+            return;
+        };
+        let (mut t, rx) = app_with_events();
+        let name = crate::test_support::unique_name("shouter");
+        shout_on_a_connected_server(&mut t, &rx, port, &name, |_| {});
     }
 }

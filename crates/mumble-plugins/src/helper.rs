@@ -39,7 +39,8 @@ use crate::protocol::{
     PositionalData, ProtocolError, ReportedInfo, SettingKind, SettingValue, StartFailure,
     TransmissionMode, read_frame, write_frame,
 };
-use crate::spawn::{CHANNEL_ARG, Channel, Stream};
+use crate::sandbox::{self, SandboxLimits};
+use crate::spawn::{CHANNEL_ARG, Channel, FilePass, Stream};
 
 /// How long an API call waits for Mumcord's answer before it returns
 /// `MUMBLE_EC_API_REQUEST_TIMEOUT` (FR-19.55).
@@ -82,6 +83,10 @@ struct Host {
     /// outside of that every API function answers with an error (FR-19.27).
     active: AtomicBool,
     allocations: Mutex<HashMap<usize, Allocation>>,
+    /// What the sandbox blocks, if the helper restricted itself before the plugin was loaded.
+    sandbox: Option<SandboxLimits>,
+    /// Where the audio exchange file arrives open (#981).
+    files: FilePass,
 }
 
 static HOST: OnceLock<Host> = OnceLock::new();
@@ -90,10 +95,51 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Writes the coverage counters of a measured test run, which `_exit` would otherwise lose.
+/// Without `--cfg coverage` (every normal build) this does nothing.
+///
+/// Mumcord may end the helper while it writes them (it kills a helper as soon as it is done
+/// with it), and a half-written `.profraw` file breaks the merge of every file of the run. So
+/// the counters go to a file of the helper's own under another name first and are renamed to
+/// `.profraw` only once complete.
+#[allow(unexpected_cfgs)]
+fn flush_coverage() {
+    #[cfg(coverage)]
+    {
+        unsafe extern "C" {
+            fn __llvm_profile_set_filename(name: *const std::ffi::c_char);
+            fn __llvm_profile_write_file() -> i32;
+        }
+        let Some(pattern) = std::env::var_os("LLVM_PROFILE_FILE") else {
+            return;
+        };
+        let dir = std::path::Path::new(&pattern)
+            .parent()
+            .map(std::path::Path::to_path_buf)
+            .unwrap_or_default();
+        let name = format!("mumcord-plugin-host-{}", std::process::id());
+        let partial = dir.join(format!("{name}.partial"));
+        let Ok(partial_name) = std::ffi::CString::new(partial.as_os_str().as_encoded_bytes())
+        else {
+            return;
+        };
+        // SAFETY: the profiler runtime is linked into every build made with `--cfg coverage`;
+        // it copies the name before this returns.
+        let written = unsafe {
+            __llvm_profile_set_filename(partial_name.as_ptr());
+            __llvm_profile_write_file()
+        };
+        if written == 0 {
+            let _ = std::fs::rename(&partial, dir.join(format!("{name}.profraw")));
+        }
+    }
+}
+
 /// Ends the helper at once, without running the plugin's exit handlers: they could hang, and
 /// the helper must be gone when Mumcord is.
 #[cfg(unix)]
 fn hard_exit(code: i32) -> ! {
+    flush_coverage();
     // SAFETY: `_exit` only ends the process.
     unsafe { libc::_exit(code) }
 }
@@ -102,6 +148,7 @@ fn hard_exit(code: i32) -> ! {
 /// the helper must be gone when Mumcord is.
 #[cfg(windows)]
 fn hard_exit(code: i32) -> ! {
+    flush_coverage();
     use windows_sys::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
     // SAFETY: ends the own process; the handle is the pseudo handle of this process.
     unsafe { TerminateProcess(GetCurrentProcess(), code.cast_unsigned()) };
@@ -933,6 +980,9 @@ fn start(
     // SAFETY: loading runs the library's initialisers. That is the point of this process: the
     // user approved this file, and whatever it does stays in the helper.
     let library = unsafe { Library::new(path) }.map_err(|e| cannot_load(e.to_string()))?;
+    // FreeBSD's capability mode forbids opening by path, so it starts once the library is in;
+    // before any function of the plugin runs.
+    sandbox::after_load().map_err(|detail| StartFailure::Sandbox { detail })?;
     for name in abi::MANDATORY_FUNCTIONS {
         // SAFETY: the symbol is only looked up, not called.
         if unsafe { symbol::<*const c_void>(&library, name) }.is_none() {
@@ -1144,16 +1194,42 @@ fn perform(
             }
         }
         PluginCall::CheckUpdate => return Some(check_update(library)),
-        PluginCall::StartAudio { path } => return Some(start_audio(library, &path, audio)),
+        PluginCall::StartAudio { path, file } => {
+            return Some(start_audio(library, &path, file, audio));
+        }
         // Waits for the callback that runs right now, if any.
         PluginCall::StopAudio => *audio = None,
     }
     None
 }
 
-/// Starts running the plugin's audio callbacks for the shared file at `path` (phase C).
-fn start_audio(library: &Library, path: &Path, audio: &mut Option<AudioThread>) -> CallResult {
+/// Starts running the plugin's audio callbacks for the shared file at `path`, handed over
+/// as `file` on Windows (phase C).
+fn start_audio(
+    library: &Library,
+    path: &Path,
+    file: Option<u64>,
+    audio: &mut Option<AudioThread>,
+) -> CallResult {
     *audio = None;
+    let Some(host) = HOST.get() else {
+        return CallResult::Audio { lanes: 0 };
+    };
+    // Mumcord hands the file over open: a sandboxed helper may not open it by path. Taken
+    // before anything else, so a file handed over for nothing is closed, not left waiting.
+    let file = match host.files.receive(path, file) {
+        Ok(file) => file,
+        Err(error) => {
+            // Only the kind: the error could name the path, which holds the user's name.
+            host.send(&HelperMessage::Log {
+                line: format!(
+                    "Mumcord: the shared audio file did not arrive ({:?}), so the plugin gets no audio",
+                    error.kind()
+                ),
+            });
+            return CallResult::Audio { lanes: 0 };
+        }
+    };
     // SAFETY: names and types are those of Mumble's plugin interface.
     let callbacks = unsafe {
         Callbacks {
@@ -1168,7 +1244,7 @@ fn start_audio(library: &Library, path: &Path, audio: &mut Option<AudioThread>) 
     }
     // SAFETY: the library stays loaded while the thread runs: `serve` ends the thread before
     // it lets go of the library.
-    match unsafe { AudioThread::start(path, callbacks) } {
+    match unsafe { AudioThread::start(&file, callbacks) } {
         Ok(thread) => {
             *audio = Some(thread);
             CallResult::Audio { lanes }
@@ -1370,6 +1446,7 @@ fn serve(host: &Host, tasks: &Receiver<Task>) -> i32 {
                 library,
                 plugin_id,
                 deactivate_features,
+                ..
             }) => {
                 if plugin.is_some() {
                     return 1;
@@ -1388,6 +1465,7 @@ fn serve(host: &Host, tasks: &Receiver<Task>) -> i32 {
                         host.send(&HelperMessage::Ready {
                             protocol: PROTOCOL_VERSION,
                             info,
+                            sandbox: host.sandbox,
                         });
                     }
                     Err(failure) => {
@@ -1445,8 +1523,41 @@ pub fn run(mut arguments: impl Iterator<Item = String>) -> ! {
         (Some(CHANNEL_ARG), Some(end)) => Channel::from_arg(&end),
         _ => hard_exit(2),
     };
-    let Ok(Channel { reader, writer }) = channel else {
+    let Ok(Channel {
+        mut reader,
+        mut writer,
+        files,
+    }) = channel
+    else {
         hard_exit(2)
+    };
+    // Mumcord's first message is the start. A sandbox it asks for is set up here, before the
+    // reader thread exists and before anything of the plugin is loaded (#981).
+    let first = match read_frame::<HostMessage>(&mut reader, MAX_HOST_FRAME) {
+        Ok(message) => message,
+        Err(ProtocolError::Closed) => hard_exit(0),
+        Err(_) => hard_exit(1),
+    };
+    let sandbox = match &first {
+        HostMessage::Start {
+            protocol,
+            library,
+            sandbox: Some(request),
+            ..
+        } if *protocol == PROTOCOL_VERSION => {
+            match sandbox::enter(*request, library) {
+                Ok(limits) => Some(limits),
+                Err(detail) => {
+                    // Mumcord reads the failure; the helper ends either way.
+                    let _ = write_frame(
+                        &mut writer,
+                        &HelperMessage::Failed(StartFailure::Sandbox { detail }),
+                    );
+                    hard_exit(0)
+                }
+            }
+        }
+        _ => None,
     };
     let (tasks, queue) = mpsc::channel();
     let (answers, answered) = mpsc::channel();
@@ -1459,7 +1570,12 @@ pub fn run(mut arguments: impl Iterator<Item = String>) -> ! {
         plugin_id: AtomicU32::new(0),
         active: AtomicBool::new(false),
         allocations: Mutex::new(HashMap::new()),
+        sandbox,
+        files,
     });
+    if host.tasks.send(Task::Host(first)).is_err() {
+        hard_exit(1);
+    }
     let spawned = thread::Builder::new()
         .name("channel".to_owned())
         .spawn(move || read_messages(reader, host, &answers));
@@ -1528,6 +1644,19 @@ mod tests {
         assert_eq!(
             size_of::<ApiTable<abi::PlaySampleV1_2Fn>>(),
             abi::API_SLOTS * size_of::<usize>()
+        );
+    }
+
+    /// The tables are built at compile time; building one at run time shows what they hold.
+    #[test]
+    fn spare_slots_answer_with_a_generic_error() {
+        let table = api_table(play_sample_v1_0 as abi::PlaySampleV1_0Fn);
+        assert_eq!(table.spare.len(), abi::API_SLOTS - abi::API_FUNCTION_COUNT);
+        assert!(
+            table
+                .spare
+                .iter()
+                .all(|slot| slot() == abi::EC_GENERIC_ERROR)
         );
     }
 }

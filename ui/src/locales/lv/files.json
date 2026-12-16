@@ -141,7 +141,6 @@
   },
   "settings": {
     "title": "Failu kopīgošana",
-    "new": "Jauns",
     "receive": "Saņemt failus no citiem Mumcord lietotājiem",
     "receiveHint": "Faili nāk no sūtītāja, kamēr sūtītājs ir tiešsaistē. Bloķētas personas nevar sūtīt tev failus.",
     "maxSize": "Maksimālais faila izmērs",
@@ -151,7 +150,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Saglabāt failus mapē",
-    "change": "Mainīt…",
+    "change": "Mainīt",
     "relayNote": "Faili vienmēr iet caur servera releju, tāpēc neviens neredz tavu IP adresi. Serveri bez releja nevar kopīgot failus. Nekas netiek lejupielādēts bez tava klikšķa un apstiprinājuma.",
     "encryptionNote": "Faili ir šifrēti no gala līdz galam un tiek pārbaudīti pēc lejupielādes."
   }

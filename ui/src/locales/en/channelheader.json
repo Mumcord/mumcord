@@ -60,8 +60,8 @@
       "jam": "⚡ Jam (low latency)",
       "custom": "Custom"
     },
-    "audioEdit": "Edit…",
-    "audioSet": "Set up…",
+    "audioEdit": "Edit",
+    "audioSet": "Set up",
     "cleared": "History last cleared",
     "never": "Never",
     "copyLink": "Copy link",
@@ -88,7 +88,6 @@
     "musicIncluded": "Included while low-latency mode is on.",
     "lowLatency": "Low-latency mode",
     "lowLatencyHint": "Smallest packets. More bandwidth, less robust.",
-    "beta": "Beta",
     "on": "on",
     "off": "off",
     "followsDefault": "Default ({{value}})",

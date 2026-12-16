@@ -1,5 +1,5 @@
 // AC-15.1 – AC-15.7 (spec 15 §11, issue #872): "Forget local mutes when Mumcord starts".
-// One global switch on Settings → Chat & Notifications. With it on, every stored local mute of
+// One global switch on Settings → Chat. With it on, every stored local mute of
 // every server is cleared exactly once per app start, before the first connect; volumes, share
 // volumes, blocks and friends stay. Reconnects and server switches never clear, and turning the
 // switch on clears nothing right away.
@@ -279,7 +279,7 @@ function forgetSwitch(name = OPTION_ON) {
 }
 
 async function openLocalMutes(): Promise<void> {
-  await openSettingsGroup("Chat & Notifications");
+  await openSettingsGroup("Chat");
   const card = settingsCard("Local mutes");
   await card.waitForDisplayed({ timeout: 10_000 });
   await forgetSwitch().scrollIntoView();
@@ -320,7 +320,7 @@ function resultGroup(group: string) {
 
 async function searchFindsOption(query: string): Promise<string[]> {
   await searchSettings(query);
-  const group = resultGroup("Chat & Notifications");
+  const group = resultGroup("Chat");
   await group.waitForDisplayed({ timeout: 10_000 });
   return group.$$("button.settings-search__result").map((row) => row.getText());
 }
@@ -343,7 +343,7 @@ describe("chat: forget local mutes on start (AC-15.1 – AC-15.7)", function () 
     await app.restart({
       audio: `file:${silentWav("forget-mutes-silence.wav", 600)}:${out.path}`,
     });
-    // The rich sound theme's long tones would spill into the measurement windows.
+    // The default Lo-fi sounds' long tones would spill into the measurement windows.
     await app.useClassicSounds();
     await finishWizard(USER);
     await $("button[aria-label='Add a server']").waitForDisplayed({ timeout: 30_000 });

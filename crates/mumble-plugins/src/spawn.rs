@@ -108,7 +108,7 @@ pub fn helper_env(extra: &[(OsString, OsString)]) -> Vec<(OsString, OsString)> {
     env
 }
 
-pub use imp::{Channel, ChannelCloser, HelperChild, Stream};
+pub use imp::{Channel, ChannelCloser, FilePass, HelperChild, Stream};
 
 impl Channel {
     /// The helper's side: opens the channel named by the value of [`CHANNEL_ARG`].
@@ -134,9 +134,11 @@ pub fn spawn_helper(
 #[cfg(unix)]
 mod imp {
     use std::ffi::OsString;
+    use std::fs::File;
     use std::io;
     use std::net::Shutdown;
     use std::os::fd::{AsRawFd, FromRawFd, RawFd};
+    use std::os::unix::fs::OpenOptionsExt;
     use std::os::unix::net::UnixStream;
     use std::os::unix::process::{CommandExt, ExitStatusExt};
     use std::path::Path;
@@ -149,6 +151,111 @@ mod imp {
     pub struct Channel {
         pub reader: Stream,
         pub writer: Stream,
+        pub files: FilePass,
+    }
+
+    /// Hands files Mumcord opened to the helper as open descriptors, so the helper never opens
+    /// them by path: a sandboxed helper cannot do that without being able to reach other files
+    /// too (#981).
+    pub struct FilePass(UnixStream);
+
+    impl FilePass {
+        /// Mumcord's side: opens `path` for reading and writing and hands it over. Never waits.
+        /// The descriptor travels on its own socket, so there is nothing to put in the call.
+        pub fn send(&self, path: &Path) -> io::Result<Option<u64>> {
+            let file = std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .custom_flags(libc::O_NOFOLLOW)
+                .open(path)?;
+            let fd = file.as_raw_fd();
+            let mut byte = 0u8;
+            let mut data = libc::iovec {
+                iov_base: (&raw mut byte).cast(),
+                iov_len: 1,
+            };
+            let mut control = Control::default();
+            // SAFETY: the message points at one byte and at a control buffer large enough for
+            // one descriptor, as CMSG_SPACE computes it; the header is filled in through the
+            // C library's own macros before the call.
+            let sent = unsafe {
+                let mut message: libc::msghdr = std::mem::zeroed();
+                message.msg_iov = &raw mut data;
+                message.msg_iovlen = 1;
+                message.msg_control = control.0.as_mut_ptr().cast();
+                message.msg_controllen = Control::space() as _;
+                let header = libc::CMSG_FIRSTHDR(&raw const message);
+                (*header).cmsg_level = libc::SOL_SOCKET;
+                (*header).cmsg_type = libc::SCM_RIGHTS;
+                (*header).cmsg_len = libc::CMSG_LEN(size_of::<RawFd>() as u32) as _;
+                libc::CMSG_DATA(header).cast::<RawFd>().write_unaligned(fd);
+                libc::sendmsg(self.0.as_raw_fd(), &raw const message, libc::MSG_DONTWAIT)
+            };
+            if sent == 1 {
+                Ok(None)
+            } else {
+                Err(io::Error::last_os_error())
+            }
+        }
+
+        /// The helper's side: the file Mumcord handed over for `path`, which has to be waiting
+        /// already. `path` itself is not opened.
+        pub fn receive(&self, _path: &Path, _file: Option<u64>) -> io::Result<File> {
+            let mut byte = 0u8;
+            let mut data = libc::iovec {
+                iov_base: (&raw mut byte).cast(),
+                iov_len: 1,
+            };
+            let mut control = Control::default();
+            // SAFETY: as in `send`; the descriptor is only read from a header the kernel
+            // filled in as SCM_RIGHTS of the expected length.
+            let fd = unsafe {
+                let mut message: libc::msghdr = std::mem::zeroed();
+                message.msg_iov = &raw mut data;
+                message.msg_iovlen = 1;
+                message.msg_control = control.0.as_mut_ptr().cast();
+                message.msg_controllen = Control::space() as _;
+                if libc::recvmsg(self.0.as_raw_fd(), &raw mut message, RECEIVE_FLAGS) != 1 {
+                    return Err(io::Error::last_os_error());
+                }
+                let header = libc::CMSG_FIRSTHDR(&raw const message);
+                if header.is_null()
+                    || (*header).cmsg_level != libc::SOL_SOCKET
+                    || (*header).cmsg_type != libc::SCM_RIGHTS
+                    || (*header).cmsg_len as usize
+                        != libc::CMSG_LEN(size_of::<RawFd>() as u32) as usize
+                {
+                    return Err(io::Error::from(io::ErrorKind::InvalidData));
+                }
+                libc::CMSG_DATA(header).cast::<RawFd>().read_unaligned()
+            };
+            // macOS has no MSG_CMSG_CLOEXEC; the helper starts no programs in the meantime.
+            #[cfg(target_os = "macos")]
+            // SAFETY: plain fcntl on the descriptor just received.
+            unsafe {
+                libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC);
+            }
+            // SAFETY: the kernel just installed `fd` in this process for this message.
+            Ok(unsafe { File::from_raw_fd(fd) })
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    const RECEIVE_FLAGS: libc::c_int = libc::MSG_DONTWAIT;
+    #[cfg(not(target_os = "macos"))]
+    const RECEIVE_FLAGS: libc::c_int = libc::MSG_DONTWAIT | libc::MSG_CMSG_CLOEXEC;
+
+    /// Room for the control message of one descriptor, aligned for `cmsghdr`.
+    #[derive(Default)]
+    struct Control([u64; 4]);
+
+    impl Control {
+        fn space() -> usize {
+            // SAFETY: CMSG_SPACE only computes a size.
+            let space = unsafe { libc::CMSG_SPACE(size_of::<RawFd>() as u32) } as usize;
+            debug_assert!(space <= size_of::<Self>());
+            space
+        }
     }
 
     /// Unblocks a thread that reads from the channel.
@@ -162,10 +269,11 @@ mod imp {
     }
 
     impl Channel {
-        fn new(stream: UnixStream) -> io::Result<Self> {
+        fn new(stream: UnixStream, files: UnixStream) -> io::Result<Self> {
             Ok(Self {
                 writer: stream.try_clone()?,
                 reader: stream,
+                files: FilePass(files),
             })
         }
 
@@ -175,16 +283,26 @@ mod imp {
     }
 
     pub(super) fn open(arg: &str) -> Option<Channel> {
-        let fd: RawFd = arg.parse().ok().filter(|fd| *fd > 2)?;
-        // SAFETY: Mumcord started this process with exactly this descriptor open for it, and
-        // nothing else in the helper owns it. A wrong number only yields a stream whose reads
-        // fail.
-        let stream = unsafe { UnixStream::from_raw_fd(fd) };
+        let (channel, files) = arg.split_once(',')?;
+        let channel: RawFd = channel.parse().ok().filter(|fd| *fd > 2)?;
+        let files: RawFd = files.parse().ok().filter(|fd| *fd > 2 && *fd != channel)?;
         // Programs the plugin starts must not inherit the channel: Mumcord notices a dead
         // helper by the channel closing.
-        // SAFETY: plain fcntl on a descriptor this process owns.
-        unsafe { libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) };
-        Channel::new(stream).ok()
+        // SAFETY: plain fcntl on descriptors this process owns.
+        unsafe {
+            libc::fcntl(channel, libc::F_SETFD, libc::FD_CLOEXEC);
+            libc::fcntl(files, libc::F_SETFD, libc::FD_CLOEXEC);
+        }
+        // SAFETY: Mumcord started this process with exactly these descriptors open for it,
+        // and nothing else in the helper owns them. A wrong number only yields a stream whose
+        // reads fail.
+        let (channel, files) = unsafe {
+            (
+                UnixStream::from_raw_fd(channel),
+                UnixStream::from_raw_fd(files),
+            )
+        };
+        Channel::new(channel, files).ok()
     }
 
     /// Marks every open descriptor in `first..=last` close-on-exec. Runs between fork and
@@ -240,8 +358,10 @@ mod imp {
         env: &[(OsString, OsString)],
     ) -> io::Result<(HelperChild, Channel)> {
         let (ours, theirs) = UnixStream::pair()?;
+        let (files_ours, files_theirs) = UnixStream::pair()?;
         let theirs_fd = theirs.as_raw_fd();
-        if theirs_fd <= 2 {
+        let files_fd = files_theirs.as_raw_fd();
+        if theirs_fd <= 2 || files_fd <= 2 {
             return Err(io::Error::other(
                 "the channel landed on a standard descriptor",
             ));
@@ -250,7 +370,7 @@ mod imp {
         let mut command = Command::new(helper);
         command
             .arg(super::CHANNEL_ARG)
-            .arg(theirs_fd.to_string())
+            .arg(format!("{theirs_fd},{files_fd}"))
             .env_clear()
             .envs(env.iter().map(|(k, v)| (k, v)))
             .stdin(Stdio::null())
@@ -260,23 +380,24 @@ mod imp {
         // (fcntl, close_range); it touches no memory shared with other threads.
         unsafe {
             command.pre_exec(move || {
+                // Everything Mumcord has open stays behind, whoever opened it and however.
+                // Marking instead of closing keeps the descriptor through which the standard
+                // library reports a failed exec.
+                close_on_exec(3, highest);
                 // The channel is made inheritable here, in the child only: done in Mumcord
                 // itself, any other program Mumcord starts at that moment would inherit it.
-                if libc::fcntl(theirs_fd, libc::F_SETFD, 0) != 0 {
-                    return Err(io::Error::last_os_error());
+                for fd in [theirs_fd, files_fd] {
+                    if libc::fcntl(fd, libc::F_SETFD, 0) != 0 {
+                        return Err(io::Error::last_os_error());
+                    }
                 }
-                // Everything else Mumcord has open stays behind, whoever opened it and
-                // however. Marking instead of closing keeps the descriptor through which the
-                // standard library reports a failed exec.
-                close_on_exec(3, theirs_fd - 1);
-                close_on_exec(theirs_fd.saturating_add(1), highest);
                 Ok(())
             });
         }
         let child = command.spawn()?;
         // Mumcord must not hold the helper's end, or a dead helper would not close the channel.
-        drop(theirs);
-        Ok((HelperChild(child), Channel::new(ours)?))
+        drop((theirs, files_theirs));
+        Ok((HelperChild(child), Channel::new(ours, files_ours)?))
     }
 
     /// The running helper process.
@@ -314,15 +435,16 @@ mod imp {
     use std::ptr::{null, null_mut};
 
     use windows_sys::Win32::Foundation::{
-        HANDLE, HANDLE_FLAG_INHERIT, SetHandleInformation, WAIT_OBJECT_0, WAIT_TIMEOUT,
+        DUPLICATE_SAME_ACCESS, DuplicateHandle, HANDLE, HANDLE_FLAG_INHERIT, SetHandleInformation,
+        WAIT_OBJECT_0, WAIT_TIMEOUT,
     };
     use windows_sys::Win32::System::Pipes::CreatePipe;
     use windows_sys::Win32::System::Threading::{
         CREATE_NO_WINDOW, CREATE_UNICODE_ENVIRONMENT, CreateProcessW,
-        DeleteProcThreadAttributeList, EXTENDED_STARTUPINFO_PRESENT, GetExitCodeProcess, INFINITE,
-        InitializeProcThreadAttributeList, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, PROCESS_INFORMATION,
-        STARTF_USESTDHANDLES, STARTUPINFOEXW, TerminateProcess, UpdateProcThreadAttribute,
-        WaitForSingleObject,
+        DeleteProcThreadAttributeList, EXTENDED_STARTUPINFO_PRESENT, GetCurrentProcess,
+        GetExitCodeProcess, INFINITE, InitializeProcThreadAttributeList,
+        PROC_THREAD_ATTRIBUTE_HANDLE_LIST, PROCESS_INFORMATION, STARTF_USESTDHANDLES,
+        STARTUPINFOEXW, TerminateProcess, UpdateProcThreadAttribute, WaitForSingleObject,
     };
 
     /// One direction of the channel.
@@ -332,6 +454,60 @@ mod imp {
     pub struct Channel {
         pub reader: Stream,
         pub writer: Stream,
+        pub files: FilePass,
+    }
+
+    /// Hands files Mumcord opened to the helper as handles duplicated into the helper process,
+    /// so the helper never opens them by path: the sandboxed helper runs with a low-integrity
+    /// token, which cannot open a file of the user's for writing (#1095).
+    pub struct FilePass {
+        /// Mumcord's side: the helper process. `None` in the helper.
+        helper: Option<OwnedHandle>,
+    }
+
+    impl FilePass {
+        /// Mumcord's side: opens `path` for reading and writing and duplicates it into the
+        /// helper. Returns the handle value the helper finds it under, for the call.
+        pub fn send(&self, path: &Path) -> io::Result<Option<u64>> {
+            let helper = self
+                .helper
+                .as_ref()
+                .ok_or_else(|| io::Error::from(io::ErrorKind::Unsupported))?;
+            // Opened for reading and writing only, so the helper gets no more than that.
+            let file = std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .open(path)?;
+            let mut duplicate: HANDLE = null_mut();
+            // SAFETY: both process handles and the file handle are open, and `duplicate` is a
+            // valid place for the handle value in the helper.
+            let ok = unsafe {
+                DuplicateHandle(
+                    GetCurrentProcess(),
+                    file.as_raw_handle(),
+                    helper.as_raw_handle(),
+                    &raw mut duplicate,
+                    0,
+                    0,
+                    DUPLICATE_SAME_ACCESS,
+                )
+            };
+            if ok == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(Some(duplicate as u64))
+        }
+
+        /// The helper's side: the file Mumcord duplicated into this process as `file`.
+        /// `path` itself is not opened.
+        pub fn receive(&self, _path: &Path, file: Option<u64>) -> io::Result<File> {
+            let handle = file.filter(|handle| *handle != 0).ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidInput, "no file was handed over")
+            })?;
+            // SAFETY: Mumcord duplicated this handle into this process for this one call, and
+            // nothing else in the helper owns it.
+            Ok(unsafe { File::from_raw_handle(handle as RawHandle) })
+        }
     }
 
     /// Unblocks a thread that reads from the channel. On Windows ending the helper does that:
@@ -358,6 +534,7 @@ mod imp {
             Some(Channel {
                 reader: File::from_raw_handle(read as RawHandle),
                 writer: File::from_raw_handle(write as RawHandle),
+                files: FilePass { helper: None },
             })
         }
     }
@@ -528,6 +705,9 @@ mod imp {
         };
         // Mumcord must not hold the helper's ends, or a dead helper would not close the channel.
         drop((helper_read, helper_write));
+        let files = FilePass {
+            helper: Some(process.try_clone()?),
+        };
         Ok((
             HelperChild {
                 process,
@@ -536,6 +716,7 @@ mod imp {
             Channel {
                 reader: File::from(our_read),
                 writer: File::from(our_write),
+                files,
             },
         ))
     }
@@ -656,5 +837,11 @@ mod tests {
     fn an_empty_override_counts_as_not_set() {
         let (_root, exe) = layout(true, false);
         assert!(find_helper(Some(OsString::new()), Some(&exe)).is_some());
+    }
+
+    #[test]
+    fn a_channel_argument_that_is_not_one_is_refused() {
+        let error = Channel::from_arg("not-a-channel").err().expect("refused");
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
     }
 }

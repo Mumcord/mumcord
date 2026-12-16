@@ -279,6 +279,19 @@ async fn unmuting_while_deafened_undeafens_like_the_button() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_remote_undeafen_says_so() {
+    let s = setup(&settings(true, true), None);
+    s.set_voice(DEAF);
+    assert_eq!(s.exit(Command::Undeaf).await, 0);
+    assert_eq!(
+        *s.fake.changes.lock().expect("lock"),
+        [VoiceChange::Deaf(false)]
+    );
+    assert!(!s.voice().deafened);
+    assert_eq!(s.notices(), [RemoteNoticeKind::Undeafened]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn the_notice_switch_silences_the_unmute_notice() {
     let s = setup(
         &Settings {
@@ -319,6 +332,38 @@ async fn start_talking_needs_voice_push_to_talk_and_no_mute() {
     assert_eq!(s.exit(Command::StartTalking).await, 0, "mute wins");
     assert!(!s.talking());
     assert_eq!(s.voice(), MUTED, "never unmutes");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn quitting_closes_the_channel_and_releases_a_hold() {
+    let s = setup(&settings(true, true), None);
+    assert_eq!(s.exit(Command::StartTalking).await, 0);
+    assert!(s.held());
+    s.remote.shut_down();
+    assert!(!socket_exists(&s.socket), "the socket goes with the app");
+    assert!(!s.talking() && !s.held(), "the microphone never stays open");
+}
+
+#[tokio::test]
+async fn refused_connections_are_logged_once_per_interval() {
+    let s = setup(&Settings::default(), None);
+    s.remote.refused(Refusal::OtherUser, Via::CommandLine);
+    s.remote.refused(Refusal::Malformed, Via::CommandLine);
+    let now = Instant::now();
+    let mut state = s.remote.lock();
+    // Both kinds were logged just now; each has its own interval.
+    assert!(
+        state
+            .log_other_user
+            .as_mut()
+            .is_some_and(|once| !once.pass(now))
+    );
+    assert!(
+        state
+            .log_malformed
+            .as_mut()
+            .is_some_and(|once| !once.pass(now))
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]

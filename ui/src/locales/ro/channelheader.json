@@ -62,8 +62,8 @@
       "jam": "⚡ Jam (latență redusă)",
       "custom": "Personalizat"
     },
-    "audioEdit": "Editează…",
-    "audioSet": "Configurează…",
+    "audioEdit": "Editează",
+    "audioSet": "Configurează",
     "cleared": "Istoric șters ultima dată",
     "never": "Niciodată",
     "copyLink": "Copiază linkul",
@@ -90,7 +90,6 @@
     "musicIncluded": "Inclus cât timp modul cu latență redusă este activat.",
     "lowLatency": "Mod cu latență redusă",
     "lowLatencyHint": "Cele mai mici pachete. Mai multă lățime de bandă, mai puțin robust.",
-    "beta": "Beta",
     "on": "activat",
     "off": "dezactivat",
     "followsDefault": "Implicit ({{value}})",

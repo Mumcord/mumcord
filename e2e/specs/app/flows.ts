@@ -205,7 +205,7 @@ export async function wizard(name: string, options: WizardOptions = {}): Promise
   const order: readonly string[] = SETUP_STYLES;
   const key = order.indexOf(style) < order.indexOf(card.value) ? "ArrowUp" : "ArrowDown";
   await pressUntil(key, (f) => f.value === style, `setup style ${style}`, order.length);
-  // Enter on a radio continues: a preset jumps to the summary, Custom to its first step.
+  // Enter on a radio continues: a preset jumps to Help improve, Custom to its first step.
   await browser.keys(["Enter"]);
 
   if (style === "custom") {
@@ -216,6 +216,10 @@ export async function wizard(name: string, options: WizardOptions = {}): Promise
       await wizardPrimaryByKeyboard(`wizard Next on ${step}`);
     }
   }
+
+  // "Help improve Mumcord" (#908): Enter is "Continue without", both switches stay off.
+  await waitForWizardStep("helpImprove");
+  await wizardPrimaryByKeyboard("wizard Continue without");
 
   await waitForWizardStep("summary");
   await onStep?.("summary");

@@ -22,7 +22,6 @@ export function NoiseSuppressionRadios({ settings, update }: SettingsSectionProp
       options={NOISE_CHOICES.map((choice) => ({
         value: choice,
         label: t(`voice.noiseChoice.${choice}`),
-        badge: choice === "advanced" ? t("voice.noiseChoiceBeta") : undefined,
         recommended: choice === "standard",
         tip:
           choice === "off"

@@ -580,3 +580,20 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
+
+/* Sharing the screen: red with a red ring like the camera on air, so the state reads by more than
+   the icon colour (issue #1108). */
+.userpanel__toggle--share[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+
+/* Blocked: stays focusable so the tooltip and screen readers can name the reason. */
+.userpanel__toggle--share[aria-disabled="true"] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.userpanel__toggle--share[aria-disabled="true"]:hover {
+  background: transparent;
+}

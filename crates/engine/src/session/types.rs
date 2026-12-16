@@ -410,6 +410,8 @@ pub struct AudioHealthView {
     /// Average and worst mixing time per 10 ms frame (decode, concealment), in µs.
     pub mix_time_avg_us: u64,
     pub mix_time_max_us: u64,
+    /// Frames whose capture processing or mixing took longer than the 10 ms they last.
+    pub slow_frames: u64,
     /// Voice threads (of capture and playback) that got real-time scheduling.
     pub realtime_threads: u32,
     /// 10 ms frames decoded from received voice (the base of the concealed share).
@@ -427,6 +429,7 @@ impl AudioHealthView {
                 + self.capture_overruns
                 + self.playback_underruns,
             late_frames: self.capture_late_frames + self.playback_late_wakeups,
+            slow_frames: self.slow_frames,
             concealed_frames: self.concealed_frames,
             received_frames: self.received_frames,
         }
@@ -778,6 +781,9 @@ pub enum EngineEvent {
     WatchPartyChanged(Option<crate::watch_party::WatchPartyView>),
     /// The screen shares in the user's channel changed; the full list (FR-2.42 – FR-2.46).
     ScreenSharesChanged(Vec<crate::screen_share::ScreenShareView>),
+    /// An event of the settings' event list that only the sound hub sees, whose choice includes
+    /// a notification (#1115); the UI shows it like an activity notification.
+    EventNotice(crate::sounds::EventNotice),
     /// The own camera changed state, viewers or error (spec 08, section 6.4); `Off` once it
     /// is off.
     CameraChanged(crate::camera::CameraView),

@@ -25,7 +25,7 @@ import { STALL_MS } from "./stall";
 import { WatchTogetherButton } from "./WatchTogetherButton";
 import { positionAt, resetWatchPartyStore, type LiveParty } from "./watchPartyStore";
 import { loadCommand, parseBridgeReport, playerOrigin } from "./playerBridge";
-import { ENDED, PAUSED, PLAYING, isVideoId, videoIdOf, watchUrl } from "./youtube";
+import { BUFFERING, ENDED, PAUSED, PLAYING, isVideoId, videoIdOf, watchUrl } from "./youtube";
 import { renderWithEmbeds as render, withEmbeds } from "../../app/testPreferences";
 
 const VIDEO = "dQw4w9WgXcQ";
@@ -258,6 +258,51 @@ describe("player sync", () => {
     expect(sent).toEqual([]);
   });
 
+  it("does not jump a player in sync when the party view changes (issue #1105)", () => {
+    const s = sync();
+    s.update(live({ positionMs: 60_000 }));
+    s.onReady();
+    s.onState(PLAYING);
+    s.onTime(60);
+    calls = [];
+    // The player runs 1.5 s behind the party (it started late), within the tolerance.
+    now += 4000;
+    s.onTime(62.5);
+    // Someone's position report changes the view; the party itself did not change.
+    s.update(live({ positionMs: 64_000 }));
+    now += 1000;
+    s.onTime(63.5);
+    expect(calls).toEqual([]);
+    expect(sent).toEqual([]);
+  });
+
+  it("still corrects a real drift when the party view changes", () => {
+    const s = sync();
+    s.update(live({ positionMs: 60_000 }));
+    s.onReady();
+    s.onState(PLAYING);
+    s.onTime(60);
+    s.onState(BUFFERING);
+    calls = [];
+    now += 4000;
+    s.update(live({ positionMs: 64_000 }));
+    expect(calls).toContain("seek 64000");
+  });
+
+  it("applies a small seek by the host at once", () => {
+    const s = sync();
+    s.update(live({ positionMs: 60_000 }));
+    s.onReady();
+    s.onState(PLAYING);
+    s.onTime(60);
+    calls = [];
+    now += 2000;
+    s.onTime(62);
+    const command = { kind: "seek", positionMs: 63_500 } as const;
+    s.update(live({ positionMs: 63_500, lastAction: { session: ANNA, command } }));
+    expect(calls).toEqual(["seek 63500"]);
+  });
+
   it("starts a latecomer at the current position", () => {
     const s = sync();
     s.update(live({ positionMs: 60_000 }, 4_000));
@@ -339,12 +384,12 @@ describe("panel", () => {
   };
 
   it("with embedded players off loads no player, thumbnail or preview and links to the privacy settings", () => {
-    const openPrivacySettings = vi.fn();
+    const openSharingSettings = vi.fn();
     const preview = vi.spyOn(api, "linkPreview");
     const playerPage = vi.spyOn(api, "embedPlayerOpen");
     clearPreviews();
     rtlRender(<WatchPartyPanel serverId={1} channelId={channelId} />, {
-      wrapper: withEmbeds(false, { openPrivacySettings }),
+      wrapper: withEmbeds(false, { openSharingSettings }),
     });
     announce(
       party({
@@ -359,8 +404,8 @@ describe("panel", () => {
     );
     expect(screen.queryByTitle("Watch party player")).toBeNull();
     expect(document.querySelector("iframe, img")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Open Privacy settings" }));
-    expect(openPrivacySettings).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Open Sharing settings" }));
+    expect(openSharingSettings).toHaveBeenCalledTimes(1);
     expect(preview).not.toHaveBeenCalled();
     expect(playerPage).not.toHaveBeenCalled();
   });

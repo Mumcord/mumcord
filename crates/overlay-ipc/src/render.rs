@@ -1,16 +1,59 @@
 //! Draws a scene into an RGBA image on the CPU. Runs on the game-side IPC thread whenever the
 //! scene or options change, never per frame; the render thread only uploads the finished image.
 
-use ab_glyph::{Font, FontRef, PxScale, ScaleFont, point};
+use ab_glyph_rasterizer::{Point, Rasterizer, point};
+/// The bundled font type, for callers that keep it loaded.
+pub use skrifa::FontRef;
+use skrifa::charmap::Charmap;
+use skrifa::instance::{LocationRef, Size};
+use skrifa::metrics::GlyphMetrics;
+use skrifa::outline::{DrawSettings, OutlineGlyphCollection, OutlinePen};
+use skrifa::{GlyphId, MetadataProvider};
 
-use crate::wire::{Config, Person, Scene};
+use crate::content::{Config, Person, Scene};
 
 /// Noto Sans Medium, subset to Latin, Greek and Cyrillic (SIL OFL 1.1, see `assets/OFL.txt`).
 const FONT: &[u8] = include_bytes!("../assets/NotoSans-Medium-subset.ttf");
 
 /// The bundled font. `None` only if the embedded file were broken (covered by a test).
 pub fn font() -> Option<FontRef<'static>> {
-    FontRef::try_from_slice(FONT).ok()
+    FontRef::new(FONT).ok()
+}
+
+/// The font at one text size. `px` is the height from descender to ascender (not the em size),
+/// which is how the overlay has always sized its text.
+struct Face<'a> {
+    charmap: Charmap<'a>,
+    metrics: GlyphMetrics<'a>,
+    outlines: OutlineGlyphCollection<'a>,
+    /// Pixels per font unit.
+    scale: f32,
+    ascent: f32,
+    descent: f32,
+}
+
+impl<'a> Face<'a> {
+    fn new(font: &FontRef<'a>, px: f32) -> Self {
+        let metrics = font.metrics(Size::unscaled(), LocationRef::default());
+        let scale = px / (metrics.ascent - metrics.descent);
+        Self {
+            charmap: font.charmap(),
+            metrics: font.glyph_metrics(Size::unscaled(), LocationRef::default()),
+            outlines: font.outline_glyphs(),
+            scale,
+            ascent: metrics.ascent * scale,
+            descent: metrics.descent * scale,
+        }
+    }
+
+    /// Missing characters draw as the font's box glyph.
+    fn glyph(&self, c: char) -> GlyphId {
+        self.charmap.map(c).unwrap_or(GlyphId::NOTDEF)
+    }
+
+    fn advance(&self, id: GlyphId) -> f32 {
+        self.metrics.advance_width(id).unwrap_or(0.0) * self.scale
+    }
 }
 
 /// Premultiplied RGBA pixels, row by row, `width * height * 4` bytes.
@@ -103,8 +146,8 @@ pub fn render(
     }
     let size = f32::from(config.size_percent.clamp(50, 200)) / 100.0;
     let u = (size * display_scale.clamp(0.5, 4.0)).max(0.25);
-    let name_font = font.as_scaled(PxScale::from(NAME_PX * u));
-    let header_font = font.as_scaled(PxScale::from(HEADER_PX * u));
+    let name_font = Face::new(font, NAME_PX * u);
+    let header_font = Face::new(font, HEADER_PX * u);
     let header = !scene.channel.is_empty();
 
     let text_left = PAD * u + DOT_RADIUS * 2.0 * u + GAP * u;
@@ -140,11 +183,10 @@ pub fn render(
     rounded_rect(&mut image, RADIUS * u, BACKGROUND, BACKGROUND_ALPHA);
     let mut y = PAD * u;
     if header {
-        let baseline = y + (HEADER_ROW * u + header_font.ascent() + header_font.descent()) / 2.0;
+        let baseline = y + (HEADER_ROW * u + header_font.ascent + header_font.descent) / 2.0;
         draw_text(
             &mut image,
-            font,
-            HEADER_PX * u,
+            &header_font,
             &channel,
             PAD * u,
             baseline,
@@ -172,17 +214,9 @@ pub fn render(
                 TALKING,
             );
         }
-        let baseline = center_y + (name_font.ascent() + name_font.descent()) / 2.0;
+        let baseline = center_y + (name_font.ascent + name_font.descent) / 2.0;
         let color = if person.talking { TEXT } else { DIM_TEXT };
-        draw_text(
-            &mut image,
-            font,
-            NAME_PX * u,
-            name,
-            text_left,
-            baseline,
-            color,
-        );
+        draw_text(&mut image, &name_font, name, text_left, baseline, color);
         y += ROW * u;
     }
 
@@ -205,22 +239,14 @@ fn dot_color(person: &Person) -> [u8; 3] {
     }
 }
 
-fn width<F: Font, S: ScaleFont<F>>(font: &S, text: &str) -> f32 {
-    let mut w = 0.0;
-    let mut previous = None;
-    for c in text.chars() {
-        let id = font.glyph_id(c);
-        if let Some(p) = previous {
-            w += font.kern(p, id);
-        }
-        w += font.h_advance(id);
-        previous = Some(id);
-    }
-    w
+// The bundled font has no kerning data (no `kern` or `GPOS` table), so glyphs simply follow
+// their advances; a test guards this.
+fn width(font: &Face<'_>, text: &str) -> f32 {
+    text.chars().map(|c| font.advance(font.glyph(c))).sum()
 }
 
 /// `text`, shortened with an ellipsis to fit `max` pixels.
-fn fit<F: Font, S: ScaleFont<F>>(font: &S, text: &str, max: f32) -> String {
+fn fit(font: &Face<'_>, text: &str, max: f32) -> String {
     // Control characters would draw as boxes; names are plain text anyway.
     let clean: String = text.chars().filter(|c| !c.is_control()).collect();
     if width(font, &clean) <= max {
@@ -237,39 +263,134 @@ fn fit<F: Font, S: ScaleFont<F>>(font: &S, text: &str, max: f32) -> String {
     String::from("…")
 }
 
-fn draw_text(
+fn draw_text(image: &mut Image, font: &Face<'_>, text: &str, x: f32, baseline: f32, rgb: [u8; 3]) {
+    let mut caret = x;
+    for c in text.chars() {
+        let id = font.glyph(c);
+        draw_glyph(image, font, id, caret, baseline, rgb);
+        caret += font.advance(id);
+    }
+}
+
+/// Rasterizes one glyph with its origin at (`x`, `baseline`). The pixel box is snapped exactly
+/// like `ab_glyph` did, so the text keeps its former look.
+fn draw_glyph(
     image: &mut Image,
-    font: &FontRef<'_>,
-    px: f32,
-    text: &str,
+    font: &Face<'_>,
+    id: GlyphId,
     x: f32,
     baseline: f32,
     rgb: [u8; 3],
 ) {
-    let scale = PxScale::from(px);
-    let scaled = font.as_scaled(scale);
-    let mut caret = x;
-    let mut previous = None;
-    for c in text.chars() {
-        let id = scaled.glyph_id(c);
-        if let Some(p) = previous {
-            caret += scaled.kern(p, id);
+    let Some(glyph) = font.outlines.get(id) else {
+        return;
+    };
+    let mut pen = Curves::default();
+    let settings = DrawSettings::unhinted(Size::unscaled(), LocationRef::default());
+    if glyph.draw(settings, &mut pen).is_err() {
+        return;
+    }
+    // In font units, y up; truncated like the font's own integer outline box.
+    let (x_min, y_min) = (pen.min.x.trunc(), pen.min.y.trunc());
+    let (x_max, y_max) = (pen.max.x.trunc(), pen.max.y.trunc());
+    // Blank glyphs such as the space have no box.
+    if x_min >= x_max || y_min >= y_max {
+        return;
+    }
+    let s = font.scale;
+    let (x_trunc, x_fract) = (x.trunc(), x.fract());
+    let (y_trunc, y_fract) = (baseline.trunc(), baseline.fract());
+    let left = (x_min * s + x_fract).floor() + x_trunc;
+    let top = (y_max * -s + y_fract).floor() + y_trunc;
+    let right = (x_max * s + x_fract).ceil() + x_trunc;
+    let bottom = (y_min * -s + y_fract).ceil() + y_trunc;
+    let to_px = |p: Point| point(p.x * s + (x - left), p.y * -s + (baseline - top));
+    // A glyph box is a few dozen pixels, positive by construction.
+    #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
+    let mut rasterizer = Rasterizer::new((right - left) as usize, (bottom - top) as usize);
+    for curve in &pen.curves {
+        match *curve {
+            Curve::Line(a, b) => rasterizer.draw_line(to_px(a), to_px(b)),
+            Curve::Quad(a, b, c) => rasterizer.draw_quad(to_px(a), to_px(b), to_px(c)),
+            Curve::Cubic(a, b, c, d) => {
+                rasterizer.draw_cubic(to_px(a), to_px(b), to_px(c), to_px(d));
+            }
         }
-        let glyph = id.with_scale_and_position(scale, point(caret, baseline));
-        caret += scaled.h_advance(id);
-        previous = Some(id);
-        if let Some(outline) = font.outline_glyph(glyph) {
-            let bounds = outline.px_bounds();
-            outline.draw(|gx, gy, coverage| {
-                // Glyph bounds are small and within the image size range.
-                #[allow(clippy::cast_possible_truncation)]
-                let (px, py) = (
-                    bounds.min.x as i64 + i64::from(gx),
-                    bounds.min.y as i64 + i64::from(gy),
-                );
-                image.blend(px, py, rgb, coverage);
-            });
+    }
+    // Glyph boxes lie within the image size range.
+    #[allow(clippy::cast_possible_truncation)]
+    let (left, top) = (left as i64, top as i64);
+    rasterizer.for_each_pixel_2d(|gx, gy, coverage| {
+        image.blend(left + i64::from(gx), top + i64::from(gy), rgb, coverage);
+    });
+}
+
+enum Curve {
+    Line(Point, Point),
+    Quad(Point, Point, Point),
+    Cubic(Point, Point, Point, Point),
+}
+
+/// A glyph outline in font units, with the box around all its points (control points too).
+struct Curves {
+    curves: Vec<Curve>,
+    start: Point,
+    last: Point,
+    min: Point,
+    max: Point,
+}
+
+impl Default for Curves {
+    fn default() -> Self {
+        Self {
+            curves: Vec::new(),
+            start: point(0.0, 0.0),
+            last: point(0.0, 0.0),
+            min: point(f32::INFINITY, f32::INFINITY),
+            max: point(f32::NEG_INFINITY, f32::NEG_INFINITY),
         }
+    }
+}
+
+impl Curves {
+    fn add(&mut self, x: f32, y: f32) -> Point {
+        self.min = point(self.min.x.min(x), self.min.y.min(y));
+        self.max = point(self.max.x.max(x), self.max.y.max(y));
+        point(x, y)
+    }
+}
+
+impl OutlinePen for Curves {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.start = self.add(x, y);
+        self.last = self.start;
+    }
+
+    fn line_to(&mut self, x: f32, y: f32) {
+        let p = self.add(x, y);
+        self.curves.push(Curve::Line(self.last, p));
+        self.last = p;
+    }
+
+    fn quad_to(&mut self, cx0: f32, cy0: f32, x: f32, y: f32) {
+        let c = self.add(cx0, cy0);
+        let p = self.add(x, y);
+        self.curves.push(Curve::Quad(self.last, c, p));
+        self.last = p;
+    }
+
+    fn curve_to(&mut self, cx0: f32, cy0: f32, cx1: f32, cy1: f32, x: f32, y: f32) {
+        let c0 = self.add(cx0, cy0);
+        let c1 = self.add(cx1, cy1);
+        let p = self.add(x, y);
+        self.curves.push(Curve::Cubic(self.last, c0, c1, p));
+        self.last = p;
+    }
+
+    fn close(&mut self) {
+        // The rasterizer needs closed contours.
+        self.curves.push(Curve::Line(self.last, self.start));
+        self.last = self.start;
     }
 }
 
@@ -334,7 +455,7 @@ fn ring(image: &mut Image, cx: f32, cy: f32, r: f32, thickness: f32, rgb: [u8; 3
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::wire::Corner;
+    use ingame_overlay::Corner;
 
     fn config() -> Config {
         Config {
@@ -361,7 +482,16 @@ mod tests {
     fn the_bundled_font_loads_and_covers_accents() {
         let font = font().expect("font");
         for c in ['A', 'ä', 'ß', 'Ж', 'λ', 'ő', '…'] {
-            assert_ne!(font.glyph_id(c).0, 0, "missing glyph for {c}");
+            assert!(font.charmap().map(c).is_some(), "missing glyph for {c}");
+        }
+    }
+
+    #[test]
+    fn the_bundled_font_has_no_kerning_to_apply() {
+        // The text layout uses plain advances; a font with kerning would need it applied.
+        let font = font().expect("font");
+        for tag in [*b"kern", *b"GPOS"] {
+            assert!(font.table_data(skrifa::Tag::new(&tag)).is_none());
         }
     }
 
@@ -445,7 +575,7 @@ mod tests {
     #[test]
     fn long_names_are_shortened() {
         let font = font().expect("font");
-        let scaled = font.as_scaled(PxScale::from(15.0));
+        let scaled = Face::new(&font, 15.0);
         let name = "A very long name that does not fit into the overlay at all";
         let short = fit(&scaled, name, 100.0);
         assert!(short.ends_with('…'));

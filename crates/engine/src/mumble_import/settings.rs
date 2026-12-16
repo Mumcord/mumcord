@@ -472,4 +472,18 @@ mod tests {
             Some(vec![Variant::Int(0x10002), Variant::Int(0x31)])
         );
     }
+
+    #[test]
+    fn the_certificate_never_shows_in_debug_output() {
+        let settings = MumbleSettings {
+            certificate: Some(b"SECRET-PKCS12".to_vec()),
+            transmit: Some(Transmit::PushToTalk),
+            ptt_buttons: Some(vec![Variant::UInt(37), Variant::UInt(65)]),
+            ..MumbleSettings::default()
+        };
+        let text = format!("{settings:?}");
+        assert!(!text.contains("SECRET") && !text.contains("83, 69"));
+        assert!(text.contains("has_certificate: true"));
+        assert!(text.contains("PushToTalk") && text.contains("ptt_buttons: Some(2)"));
+    }
 }

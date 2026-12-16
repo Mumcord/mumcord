@@ -655,3 +655,113 @@ async fn no_helper_runs_without_native_plugins_or_for_a_managed_id() {
     running_helper(&managed, "test_plugin").await;
     managed.shutdown().await;
 }
+
+/// FR-19.94 and the list: why an approved plugin does not run, until the user turns it on
+/// again.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_list_shows_why_an_approved_plugin_does_not_run() {
+    let bench = Bench::new();
+    bench.add_plugin("test_plugin", "normal");
+    let manager = bench.manager();
+    manager.open(&[], false).await.expect("open");
+    assert!(!manager.disabled_for_run());
+    let mut changes = manager.subscribe();
+    changes.mark_unchanged();
+    let candidate = manager.consent("test_plugin").await.expect("consent");
+    manager.approve(&candidate.token).await.expect("approve");
+    assert!(changes.has_changed().expect("watch"));
+    assert_eq!(
+        view(&manager, "test_plugin").await.state,
+        GamePluginState::Off
+    );
+    for (problem, state) in [
+        (
+            GamePluginProblem::Incompatible,
+            GamePluginState::Incompatible,
+        ),
+        (GamePluginProblem::CannotLoad, GamePluginState::CannotLoad),
+        (GamePluginProblem::Crash, GamePluginState::StoppedAfterCrash),
+        (
+            GamePluginProblem::NotResponding,
+            GamePluginState::NotResponding,
+        ),
+    ] {
+        lock(&bench.store)
+            .set_game_plugin_problem("test_plugin", Some(problem))
+            .expect("problem");
+        assert_eq!(view(&manager, "test_plugin").await.state, state);
+    }
+    // Turning it on again clears the problem.
+    manager
+        .prepare_enable("test_plugin")
+        .await
+        .expect("prepare");
+    assert_eq!(
+        view(&manager, "test_plugin").await.state,
+        GamePluginState::Off
+    );
+    assert!(matches!(
+        manager.prepare_enable("unknown").await,
+        Err(GamePluginError::Unknown)
+    ));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_dialog_keeps_four_files_waiting_and_none_of_a_managed_plugin() {
+    let bench = Bench::new();
+    bench.add_plugin("test_plugin", "normal");
+    let manager = bench.manager();
+    manager.open(&[], false).await.expect("open");
+    let mut tokens = Vec::new();
+    for _ in 0..=MAX_PENDING {
+        tokens.push(manager.consent("test_plugin").await.expect("consent").token);
+    }
+    // The oldest waiting file gave way to the newest.
+    assert!(matches!(
+        manager.approve(&tokens[0]).await,
+        Err(GamePluginError::UnknownToken)
+    ));
+    assert_eq!(
+        manager.approve(&tokens[1]).await.expect("approve"),
+        "test_plugin"
+    );
+    manager
+        .set_managed_elsewhere(&["test_plugin".to_owned()])
+        .await;
+    assert!(matches!(
+        manager.consent("test_plugin").await,
+        Err(GamePluginError::ManagedElsewhere)
+    ));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn without_the_helper_program_an_approved_plugin_cannot_load() {
+    let bench = Bench::new();
+    bench.add_plugin("test_plugin", "normal");
+    let config = GamePluginsConfig {
+        helper: None,
+        ..bench.config(FolderKind::Mumcord, Arc::new(SystemAccess))
+    };
+    let manager = bench.manager_with(config);
+    manager.open(&[], true).await.expect("open");
+    confirm(&manager, &bench, "test_plugin").await;
+    wait_for_state(&manager, "test_plugin", GamePluginState::CannotLoad).await;
+    assert!(
+        !bench.marker("test_plugin").exists(),
+        "the library was loaded"
+    );
+    assert!(no_helper(&manager));
+}
+
+#[test]
+fn the_app_looks_in_its_own_folder_first_and_logs_short_fingerprints() {
+    let dir = PathBuf::from("/data/mumcord/plugins");
+    let config = GamePluginsConfig::new(dir.clone(), true);
+    assert!(config.no_mumble_plugins);
+    assert_eq!(
+        (config.dirs[0].path.clone(), config.dirs[0].kind),
+        (dir, FolderKind::Mumcord)
+    );
+    assert_eq!(fingerprint_prefix("abc"), "abc");
+    assert_eq!(fingerprint_prefix(&"f".repeat(64)), "f".repeat(16));
+}

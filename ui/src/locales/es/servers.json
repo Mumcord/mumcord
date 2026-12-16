@@ -212,7 +212,7 @@
     "addressHint": "Por ejemplo mumble.example.org o mumble.example.org:64738.",
     "connect": "Añadir y conectar",
     "pasteLink": "Pegar un enlace mumble://",
-    "moreOptions": "Más opciones…",
+    "moreOptions": "Más opciones",
     "noLinkInClipboard": "El portapapeles no contiene un enlace mumble://. Pega o escribe la dirección arriba.",
     "pasteManually": "Mumcord no pudo leer el portapapeles. Haz clic en el campo de arriba y pulsa Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Usar la predeterminada ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Cambiar la identidad reconecta este servidor. El nombre registrado y los permisos de aquí pertenecen a la identidad elegida.",
-    "manage": "Gestionar identidades…",
+    "manage": "Gestionar identidades",
     "title": "Identidad para {{server}}",
     "intro": "Elige la identidad que Mumcord usa para conectarse aquí. «Usar la predeterminada» sigue la identidad predeterminada.",
     "save": "Guardar",

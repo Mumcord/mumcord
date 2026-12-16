@@ -44,6 +44,9 @@ mumcord-positional = { path = "crates/positional" }
 mumcord-speech = { path = "crates/speech" }
 mumcord-mumble-plugins = { path = "crates/mumble-plugins" }
 mumcord-overlay-ipc = { path = "crates/overlay-ipc" }
+# The generic in-game overlay (Vulkan layer, OpenGL hook, local IPC channel), maintained by the
+# Mumcord team in its own repository and published on crates.io.
+ingame-overlay = "0.1.0"
 mumcord-rpc = { path = "crates/rpc" }
 mumcord-p2p = { path = "crates/p2p" }
 # No default features: the engine switches the codecs on (its features `vp9`, `av1-decode` and
@@ -53,7 +56,7 @@ hwcodec = { version = "0.1", default-features = false }
 # and image backgrounds. ONNX Runtime is loaded at run time from the library that
 # crates/effects/build.rs fetches, so a missing or broken runtime disables the effects instead
 # of stopping Mumcord.
-bgmatte = "0.1"
+bgmatte = "0.4"
 mumcord-camera = { path = "crates/camera" }
 mumcord-effects = { path = "crates/effects" }
 mumcord-plugins = { path = "crates/plugins", version = "0.13" }
@@ -143,6 +146,8 @@ audio_thread_priority = { version = "0.35", default-features = false }
 opus = "0.4"
 # Ogg container for Opus call recordings; already in the tree through lewton.
 ogg = "0.9"
+# MP3 and FLAC files of sound packs (#1113); pure Rust, already in the tree through mumbot.
+symphonia = { version = "0.6", default-features = false, features = ["mp3", "flac"] }
 nnnoiseless = { version = "0.5", default-features = false }
 # rnnoise-rs is not published on crates.io, so Mumcord pins its own fork (BSD-3-Clause, no
 # dependencies). The library name is `rnnoise`, and the build needs network for it. It is used by
@@ -242,14 +247,19 @@ regex-syntax = "0.8"
 unicode-segmentation = "1.13"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
 
-# In-game overlay (FR-1.46b): glyph rasterizing in the game-side renderer, Vulkan bindings for
-# the Linux layer (no loader linking: the layer gets every function from the next layer).
-ab_glyph = "0.2"
+# In-game overlay (FR-1.46b): glyph outlines and rasterizing in the game-side renderer, Vulkan
+# bindings for the Linux layer (no loader linking: the layer gets every function from the next
+# layer).
+ab_glyph_rasterizer = "0.1"
 ash = { version = "0.38", default-features = false, features = ["std"] }
+skrifa = { version = "0.50", default-features = false, features = ["std"] }
 
 # Positional audio / plugin host
 libloading = "0.9"
 libc = "0.2"
+# Opt-in sandbox of the Mumble plugin helper on Linux (#981): file rules and a system call filter.
+landlock = "0.4"
+seccompiler = "0.5"
 # Crash reports: the native stack at a fatal signal and its symbols at the next start (#568).
 backtrace = "0.3"
 object = { version = "0.41", default-features = false, features = ["read", "std"] }
@@ -311,9 +321,9 @@ rfd = { version = "0.18", default-features = false, features = ["gtk3", "common-
 tauri-plugin-opener = "2.7"
 tauri-plugin-clipboard-manager = "2.5"
 tauri-plugin-updater = { version = "2.10", default-features = false, features = ["rustls-tls", "zip"] }
-tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
-specta = { version = "=2.0.0-rc.28", features = ["derive"] }
-specta-typescript = "0.0.15"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-typescript = "0.0.16"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "warn"

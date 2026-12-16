@@ -58,8 +58,8 @@
       "jam": "⚡ ジャム（低遅延）",
       "custom": "カスタム"
     },
-    "audioEdit": "編集…",
-    "audioSet": "設定…",
+    "audioEdit": "編集",
+    "audioSet": "設定",
     "cleared": "最後に履歴を消去した日時",
     "never": "なし",
     "copyLink": "リンクをコピー",
@@ -86,7 +86,6 @@
     "musicIncluded": "低遅延モードがオンの間は含まれます。",
     "lowLatency": "低遅延モード",
     "lowLatencyHint": "最小のパケット。帯域幅は増え、安定性は下がります。",
-    "beta": "ベータ",
     "on": "オン",
     "off": "オフ",
     "followsDefault": "デフォルト（{{value}}）",

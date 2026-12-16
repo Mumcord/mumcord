@@ -54,7 +54,6 @@ impl From<mumcord_engine::NowGamingView> for NowGaming {
 
 /// Platform support and the own shared game (for the settings).
 #[tauri::command]
-#[specta::specta]
 pub fn now_gaming_status(engine: State<'_, Engine>) -> ApiResult<NowGamingStatus> {
     Ok(NowGamingStatus {
         supported: crate::now_gaming::SUPPORTED,
@@ -66,7 +65,6 @@ pub fn now_gaming_status(engine: State<'_, Engine>) -> ApiResult<NowGamingStatus
 /// and re-encoded by the engine; `null` when link previews are off (nothing is fetched then)
 /// or there is none.
 #[tauri::command]
-#[specta::specta]
 pub async fn now_gaming_icon(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -81,7 +79,6 @@ pub async fn now_gaming_icon(
 /// engine validated are opened; ask the user to confirm first. `NotFound` when the person
 /// shares no join target (any more).
 #[tauri::command]
-#[specta::specta]
 pub fn now_gaming_join(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -92,4 +89,35 @@ pub fn now_gaming_join(
         .ok_or_else(|| ApiError::new(ErrorCode::NotFound, "no game to join"))?;
     tracing::info!("now gaming: opening a join link");
     crate::browser::open_url(&link).map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn a_game_played_too_long_for_a_u32_shows_the_maximum() {
+        let game = NowGaming::from(mumcord_engine::NowGamingView {
+            name: "Factorio".into(),
+            has_icon: true,
+            played_ms: u64::MAX,
+            can_join: true,
+        });
+        assert_eq!(game.name, "Factorio");
+        assert!(game.has_icon && game.can_join);
+        assert_eq!(game.played_ms, u32::MAX);
+    }
+
+    #[test]
+    fn nothing_is_played_or_joinable_without_a_connection() {
+        let t = TestApp::new();
+        let status = now_gaming_status(t.engine()).expect("status");
+        assert_eq!(status.supported, crate::now_gaming::SUPPORTED);
+        assert_eq!(status.game, None);
+        let icon = t.block_on(now_gaming_icon(t.engine(), 1, 5)).expect("icon");
+        assert_eq!(icon, None);
+        let join = now_gaming_join(t.engine(), 1, 5).expect_err("join");
+        assert_eq!(join.code, ErrorCode::NotFound);
+    }
 }

@@ -16,9 +16,10 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use crate::abi;
+use crate::sandbox::{SandboxLimits, SandboxRequest};
 
 /// Version of the message set; helper and Mumcord ship together and must agree.
-pub const PROTOCOL_VERSION: u32 = 3;
+pub const PROTOCOL_VERSION: u32 = 4;
 
 /// Largest frame Mumcord accepts from a helper. Helper messages carry at most a name to
 /// search for or a log line, so anything larger is hostile or broken.
@@ -264,6 +265,10 @@ pub enum PluginCall {
     /// (phase C, `crate::audio`); answered with [`CallResult::Audio`].
     StartAudio {
         path: PathBuf,
+        /// On Windows the handle of the file, already open in the helper: the supervisor
+        /// duplicates it into the helper and fills this in (#1095). Callers pass `None`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        file: Option<u64>,
     },
     /// Stop running the audio callbacks; no result.
     StopAudio,
@@ -586,6 +591,10 @@ pub enum HostMessage {
         /// `abi::FEATURE_*` bits to turn off right after `mumble_init`, as far as the plugin
         /// has them (FR-19.28).
         deactivate_features: u32,
+        /// Set: the helper restricts itself with the OS sandbox before it loads the library
+        /// (#981) and refuses to load it if it cannot.
+        #[serde(default)]
+        sandbox: Option<SandboxRequest>,
     },
     /// Call a plugin function on the plugin's main thread; answered with `Done { seq, .. }`.
     Call { seq: u64, call: PluginCall },
@@ -644,6 +653,8 @@ pub enum StartFailure {
     CannotLoad { detail: String },
     /// `mumble_init` returned this error code.
     InitFailed { code: i32 },
+    /// The sandbox the user switched on could not be set up; the library was not loaded.
+    Sandbox { detail: String },
 }
 
 /// Helper → Mumcord. Untrusted on the Mumcord side.
@@ -654,6 +665,9 @@ pub enum HelperMessage {
     Ready {
         protocol: u32,
         info: ReportedInfo,
+        /// What the sandbox blocks, if the plugin runs in one.
+        #[serde(default)]
+        sandbox: Option<SandboxLimits>,
     },
     /// The plugin did not start; the helper exits after this.
     Failed(StartFailure),
@@ -696,6 +710,7 @@ mod tests {
                 library: PathBuf::from("/plugins/a/libplugin.so"),
                 plugin_id: 7,
                 deactivate_features: abi::FEATURE_AUDIO,
+                sandbox: Some(SandboxRequest { game_memory: true }),
             },
             HostMessage::Call {
                 seq: 1,
@@ -746,6 +761,9 @@ mod tests {
                     description: None,
                     features: 0,
                 },
+                sandbox: Some(crate::sandbox::planned(SandboxRequest {
+                    game_memory: false,
+                })),
             },
             HelperMessage::Failed(StartFailure::Incompatible {
                 api_version: WireVersion {
@@ -1122,5 +1140,46 @@ mod tests {
         assert_eq!(ApiError::Generic.code(), -1);
         assert_eq!(TalkingState::TalkingMuted.to_abi(), 4);
         assert_eq!(TransmissionMode::PushToTalk.to_abi(), 2);
+    }
+
+    #[test]
+    fn upstream_values_round_trip_for_modes_and_talking_states() {
+        for mode in [
+            TransmissionMode::Continuous,
+            TransmissionMode::VoiceActivation,
+            TransmissionMode::PushToTalk,
+        ] {
+            assert_eq!(TransmissionMode::from_abi(mode.to_abi()), Some(mode));
+        }
+        assert_eq!(TransmissionMode::from_abi(99), None);
+        let values: Vec<_> = [
+            TalkingState::Passive,
+            TalkingState::Talking,
+            TalkingState::Whispering,
+            TalkingState::Shouting,
+            TalkingState::TalkingMuted,
+        ]
+        .map(TalkingState::to_abi)
+        .into();
+        assert_eq!(
+            values,
+            [
+                abi::TS_PASSIVE,
+                abi::TS_TALKING,
+                abi::TS_WHISPERING,
+                abi::TS_SHOUTING,
+                abi::TS_TALKING_MUTED
+            ]
+        );
+    }
+
+    #[test]
+    fn a_wire_version_prints_as_major_minor_patch() {
+        let version = WireVersion {
+            major: 1,
+            minor: 4,
+            patch: 230,
+        };
+        assert_eq!(version.to_string(), "1.4.230");
     }
 }

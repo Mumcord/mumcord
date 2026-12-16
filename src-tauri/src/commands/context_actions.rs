@@ -78,23 +78,91 @@ pub enum ContextActionResult {
 /// Sends a click on entry `key` of the server for `target`. Only the server's identifier for the
 /// entry and the one target are sent.
 #[tauri::command]
-#[specta::specta]
 pub fn trigger_context_action(
     engine: State<'_, Engine>,
     server_id: ServerId,
     key: u32,
     target: ContextActionTarget,
 ) -> ApiResult<ContextActionResult> {
-    let target = match target {
-        ContextActionTarget::Server => ContextTarget::Server,
-        ContextActionTarget::Channel { channel_id } => ContextTarget::Channel(channel_id),
-        ContextActionTarget::Person { session } => ContextTarget::Person(session),
-    };
-    let outcome = engine.trigger_context_action(to_engine_server_id(server_id), key, target)?;
-    Ok(match outcome {
-        TriggerOutcome::Sent => ContextActionResult::Sent,
-        TriggerOutcome::Gone => ContextActionResult::Gone,
-        TriggerOutcome::TooFast => ContextActionResult::TooFast,
-        TriggerOutcome::NotConnected => ContextActionResult::NotConnected,
-    })
+    Ok(engine
+        .trigger_context_action(to_engine_server_id(server_id), key, target.into())?
+        .into())
+}
+
+impl From<ContextActionTarget> for ContextTarget {
+    fn from(target: ContextActionTarget) -> Self {
+        match target {
+            ContextActionTarget::Server => Self::Server,
+            ContextActionTarget::Channel { channel_id } => Self::Channel(channel_id),
+            ContextActionTarget::Person { session } => Self::Person(session),
+        }
+    }
+}
+
+impl From<TriggerOutcome> for ContextActionResult {
+    fn from(outcome: TriggerOutcome) -> Self {
+        match outcome {
+            TriggerOutcome::Sent => Self::Sent,
+            TriggerOutcome::Gone => Self::Gone,
+            TriggerOutcome::TooFast => Self::TooFast,
+            TriggerOutcome::NotConnected => Self::NotConnected,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn targets_and_outcomes_map_one_to_one() {
+        assert_eq!(
+            ContextTarget::from(ContextActionTarget::Server),
+            ContextTarget::Server
+        );
+        assert_eq!(
+            ContextTarget::from(ContextActionTarget::Channel { channel_id: 3 }),
+            ContextTarget::Channel(3)
+        );
+        assert_eq!(
+            ContextTarget::from(ContextActionTarget::Person { session: 4 }),
+            ContextTarget::Person(4)
+        );
+        for (engine, result) in [
+            (TriggerOutcome::Sent, ContextActionResult::Sent),
+            (TriggerOutcome::Gone, ContextActionResult::Gone),
+            (TriggerOutcome::TooFast, ContextActionResult::TooFast),
+            (
+                TriggerOutcome::NotConnected,
+                ContextActionResult::NotConnected,
+            ),
+        ] {
+            assert_eq!(ContextActionResult::from(engine), result);
+        }
+        let action = ContextAction::from(ContextActionView {
+            key: 2,
+            label: "Poke".into(),
+            server: false,
+            channel: true,
+            user: true,
+        });
+        assert_eq!(
+            action,
+            ContextAction {
+                key: 2,
+                label: "Poke".into(),
+                server: false,
+                channel: true,
+                user: true,
+            }
+        );
+    }
+
+    #[test]
+    fn an_action_on_an_unknown_server_is_not_sent() {
+        let t = TestApp::new();
+        let result = trigger_context_action(t.engine(), 9, 1, ContextActionTarget::Server);
+        assert_ne!(result, Ok(ContextActionResult::Sent));
+    }
 }

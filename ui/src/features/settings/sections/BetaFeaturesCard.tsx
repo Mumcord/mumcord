@@ -23,33 +23,6 @@ export function BetaFeaturesCard({ settings, update }: SettingsSectionProps) {
           update({ positional: { ...settings.positional, enabled } });
         }}
       />
-      <Switch
-        label={t("fullImages.offer")}
-        badge={<BetaBadge />}
-        description={t("fullImages.offerHint")}
-        checked={settings.offerFullImages}
-        onChange={(offerFullImages) => {
-          update({ offerFullImages });
-        }}
-      />
-      <Switch
-        label={t("fullImages.load")}
-        badge={<BetaBadge />}
-        description={t("fullImages.loadHint")}
-        checked={settings.loadFullImages}
-        onChange={(loadFullImages) => {
-          update({ loadFullImages });
-        }}
-      />
-      <Switch
-        label={t("audio.lowLatency")}
-        badge={<BetaBadge />}
-        description={t("audio.lowLatencyHint")}
-        checked={settings.lowLatency}
-        onChange={(lowLatency) => {
-          update({ lowLatency });
-        }}
-      />
       <div className="settings-control-row">
         <span className="beta-features__label">
           {t("betaFeatures.gamePlugins")}

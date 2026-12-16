@@ -101,10 +101,16 @@ fn boot_id(text: &str) -> Option<String> {
 /// What ended `run`, as the value of the report's `ended by:` line. Never fails: whatever
 /// stands in the way becomes `unknown (…)`.
 pub(super) fn ended_by(run: Option<&Run>) -> String {
+    ended_by_from(&["journalctl"], run)
+}
+
+/// [`ended_by`] with the journal read by `journalctl`: a program and the arguments that come
+/// before the query.
+fn ended_by_from(journalctl: &[&str], run: Option<&Run>) -> String {
     let Some(run) = run else {
         return unknown("previous run not recorded");
     };
-    let journal = match query(run) {
+    let journal = match query(journalctl, run) {
         Ok(journal) => journal,
         Err(why) => return unknown(why),
     };
@@ -126,10 +132,12 @@ fn unknown(why: &str) -> String {
 /// Asks the journal for the entries that can be about `run`: those of its unit, the kernel's
 /// and systemd-oomd's, of that boot and since the run began. [`reason`] picks out the ones
 /// that really are about it.
-fn query(run: &Run) -> Result<String, &'static str> {
+fn query(journalctl: &[&str], run: &Run) -> Result<String, &'static str> {
     let boot = format!("_BOOT_ID={}", run.boot);
-    let mut command = Command::new("journalctl");
+    let (program, leading) = journalctl.split_first().ok_or("journalctl not available")?;
+    let mut command = Command::new(program);
     command
+        .args(leading)
         .args(["--no-pager", "--quiet", "--output=json"])
         .arg("--output-fields=MESSAGE,_TRANSPORT,SYSLOG_IDENTIFIER,USER_UNIT")
         .arg(format!("--since=@{}", run.started_unix));
@@ -577,5 +585,49 @@ mod tests {
     #[test]
     fn a_run_that_was_not_recorded_is_unknown() {
         assert_eq!(ended_by(None), "unknown (previous run not recorded)");
+    }
+
+    /// A stand-in for `journalctl` in `dir` that prints `journal` and exits with `status`. It is
+    /// run as `sh <script>`: the shell only reads it, so the script is never executed while
+    /// another test thread's fork still holds it open for writing ("text file busy").
+    fn fake_journalctl(dir: &Path, journal: &str, status: u8) -> String {
+        let path = dir.join(format!("journalctl-{}-{status}", journal.len()));
+        fs::write(
+            &path,
+            format!("cat <<'EOF'\n{journal}\nEOF\nexit {status}\n"),
+        )
+        .unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn the_journal_is_asked_and_whatever_stands_in_the_way_is_named() {
+        let dir = tempfile::tempdir().unwrap();
+        let killed = unit_line(1_794_618_749_672_973, UNIT, KILLED);
+        let journalctl = fake_journalctl(dir.path(), &killed, 0);
+        assert_eq!(
+            ended_by_from(&["sh", &journalctl], Some(&run())),
+            "SIGKILL (from outside the app)"
+        );
+        // Nothing about the run: the old run's boot is not this one.
+        let empty = fake_journalctl(dir.path(), "", 0);
+        assert_eq!(
+            ended_by_from(&["sh", &empty], Some(&run())),
+            "unknown (no journal entry; the computer was restarted since)"
+        );
+        assert_eq!(
+            ended_by_from(&["sh", &empty], Run::current().as_ref()),
+            "unknown (no journal entry)"
+        );
+        let failing = fake_journalctl(dir.path(), &killed, 1);
+        assert_eq!(
+            ended_by_from(&["sh", &failing], Some(&run())),
+            "unknown (journal not readable)"
+        );
+        let missing = dir.path().join("missing").to_string_lossy().into_owned();
+        assert_eq!(
+            ended_by_from(&[&missing], Some(&run())),
+            "unknown (journalctl not available)"
+        );
     }
 }

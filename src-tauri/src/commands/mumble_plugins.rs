@@ -17,8 +17,8 @@ use std::time::Instant;
 use mumcord_engine::Engine;
 use mumcord_engine::mumble_plugins::{
     InstalledMumblePlugin, MumblePluginAbilities, MumblePluginCandidate, MumblePluginError,
-    MumblePluginFileError, MumblePluginManager, MumblePluginPermission, MumblePluginState,
-    MumblePluginView,
+    MumblePluginFileError, MumblePluginFileLimit, MumblePluginManager, MumblePluginPermission,
+    MumblePluginSandboxLimits, MumblePluginSandboxNote, MumblePluginState, MumblePluginView,
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -297,6 +297,66 @@ pub struct MumblePlugin {
     /// The plugin says an update is available here (FR-19.57): an `https://` address of at
     /// most 500 characters. Untrusted plain text; Mumcord never opens or fetches it.
     pub update_url: Option<String>,
+    /// The user's sandbox switch (#981); off after install.
+    pub sandbox: bool,
+    /// What the sandbox blocks on this computer: reported by the running plugin's helper,
+    /// else what it will block with the current switches.
+    pub sandbox_limits: MumblePluginSandboxInfo,
+}
+
+/// How far the sandbox limits the user's files.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum MumblePluginFileAccess {
+    /// Neither read nor changed.
+    Blocked,
+    /// Readable, but not changed.
+    ChangesBlocked,
+    /// Not limited.
+    Open,
+}
+
+/// Why the sandbox blocks less than it could.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum MumblePluginSandboxReason {
+    /// The Linux kernel has no Landlock.
+    NoLandlock,
+    /// "Positional data" needs the sandbox to leave more open.
+    GameMemory,
+    /// This system has no sandbox for plugins.
+    Unsupported,
+}
+
+/// What the sandbox blocks.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MumblePluginSandboxInfo {
+    pub files: MumblePluginFileAccess,
+    /// Network connections are blocked.
+    pub network: bool,
+    /// Starting other programs is blocked.
+    pub programs: bool,
+    pub reason: Option<MumblePluginSandboxReason>,
+}
+
+impl From<MumblePluginSandboxLimits> for MumblePluginSandboxInfo {
+    fn from(limits: MumblePluginSandboxLimits) -> Self {
+        Self {
+            files: match limits.files {
+                MumblePluginFileLimit::Blocked => MumblePluginFileAccess::Blocked,
+                MumblePluginFileLimit::ChangesBlocked => MumblePluginFileAccess::ChangesBlocked,
+                MumblePluginFileLimit::Open => MumblePluginFileAccess::Open,
+            },
+            network: limits.network,
+            programs: limits.programs,
+            reason: limits.note.map(|note| match note {
+                MumblePluginSandboxNote::NoLandlock => MumblePluginSandboxReason::NoLandlock,
+                MumblePluginSandboxNote::GameMemory => MumblePluginSandboxReason::GameMemory,
+                MumblePluginSandboxNote::Unsupported => MumblePluginSandboxReason::Unsupported,
+            }),
+        }
+    }
 }
 
 /// The per-plugin switches of phases B and C (spec 19, section 3).
@@ -366,6 +426,8 @@ impl From<MumblePluginView> for MumblePlugin {
             audio_too_slow: v.audio_too_slow,
             delivering_positions: v.delivering_positions,
             update_url: v.update_url,
+            sandbox: v.sandbox,
+            sandbox_limits: v.sandbox_limits.into(),
         }
     }
 }
@@ -546,7 +608,6 @@ fn manager(engine: &Engine) -> ApiResult<MumblePluginManager> {
 
 /// The installed Mumble plugins with their states, and whether they may run at all.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_list(
     engine: State<'_, Engine>,
     run: State<'_, MumblePluginsRun>,
@@ -560,12 +621,11 @@ pub async fn mumble_plugins_list(
     })
 }
 
-/// Opens the system file picker for "Install from file…" (FR-19.6) and inspects the chosen
+/// Opens the system file picker for "Install from file" (FR-19.6) and inspects the chosen
 /// `.mumble_plugin` bundle or library without running it; `null` when the user cancelled.
 /// `title` and `filter_name` are the dialog's translated texts. Fails with `notAllowed` or
 /// `disabledForRun` before any dialog opens, else as `mumble_plugins_inspect`.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_pick(
     window: WebviewWindow,
     engine: State<'_, Engine>,
@@ -573,16 +633,30 @@ pub async fn mumble_plugins_pick(
     title: String,
     filter_name: String,
 ) -> ApiResult<Option<MumblePluginInstallCandidate>> {
-    let manager = manager(&engine)?;
+    let manager = pick_allowed(&engine, &run)?;
+    let extensions = [BUNDLE_EXTENSION, std::env::consts::DLL_EXTENSION];
+    let path = file_dialog::pick_file(&window, &title, &filter_name, &extensions).await?;
+    inspect_picked(&manager, path).await
+}
+
+/// The manager, when "Install from file…" may open its dialog at all.
+fn pick_allowed(engine: &Engine, run: &MumblePluginsRun) -> ApiResult<MumblePluginManager> {
+    let manager = manager(engine)?;
     if run.disabled_for_run {
         return Err(MumblePluginFailure::DisabledForRun.into());
     }
     if !manager.allowed() {
         return Err(MumblePluginFailure::NotAllowed.into());
     }
-    let extensions = [BUNDLE_EXTENSION, std::env::consts::DLL_EXTENSION];
-    let Some(path) = file_dialog::pick_file(&window, &title, &filter_name, &extensions).await?
-    else {
+    Ok(manager)
+}
+
+/// The file the dialog answered with, inspected without running it (`None`: cancelled).
+async fn inspect_picked(
+    manager: &MumblePluginManager,
+    path: Option<std::path::PathBuf>,
+) -> ApiResult<Option<MumblePluginInstallCandidate>> {
+    let Some(path) = path else {
         return Ok(None);
     };
     Ok(Some(manager.inspect(&path).await?.into()))
@@ -593,7 +667,6 @@ pub async fn mumble_plugins_pick(
 /// with the reason why the file is refused: `unsupportedFile`, `notAMumblePlugin`,
 /// `noVersionForThisComputer`, `invalidId`, `fileTooLarge` or one of the `bundle…` codes.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_inspect(
     engine: State<'_, Engine>,
     dropped: State<'_, DroppedFiles>,
@@ -610,7 +683,6 @@ pub async fn mumble_plugins_inspect(
 /// goes through the same consent dialog as an install; `mumble_plugins_install` then approves
 /// the new fingerprint.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_approve_changed(
     engine: State<'_, Engine>,
     id: String,
@@ -623,7 +695,6 @@ pub async fn mumble_plugins_approve_changed(
 /// and the user chose `keep_settings` (FR-19.56): then its switch and permission switches stay,
 /// except those for abilities the replaced file did not have.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_install(
     engine: State<'_, Engine>,
     token: String,
@@ -634,7 +705,6 @@ pub async fn mumble_plugins_install(
 
 /// Turns one permission switch of a plugin on or off, also while it runs (spec 19, section 3).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_set_permission(
     engine: State<'_, Engine>,
     id: String,
@@ -646,11 +716,20 @@ pub async fn mumble_plugins_set_permission(
         .await?)
 }
 
+/// Switches the OS sandbox of a plugin on or off (#981). A running plugin starts again.
+#[tauri::command]
+pub async fn mumble_plugins_set_sandbox(
+    engine: State<'_, Engine>,
+    id: String,
+    on: bool,
+) -> ApiResult<()> {
+    Ok(manager(&engine)?.set_sandbox(&id, on).await?)
+}
+
 /// A key of the main window was pressed or released outside its text fields (FR-19.104 …
 /// FR-19.106); `key` is the web's key name. Goes to the running plugins with "Keyboard" on and
 /// never waits for a plugin. The key is never logged (FR-19.110).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_key_event(
     engine: State<'_, Engine>,
     key: String,
@@ -665,7 +744,6 @@ pub async fn mumble_plugins_key_event(
 
 /// Forgets an inspected file the user declined.
 #[tauri::command]
-#[specta::specta]
 pub fn mumble_plugins_cancel(engine: State<'_, Engine>, token: String) -> ApiResult<()> {
     manager(&engine)?.cancel(&token);
     Ok(())
@@ -673,7 +751,6 @@ pub fn mumble_plugins_cancel(engine: State<'_, Engine>, token: String) -> ApiRes
 
 /// Stops the plugin and deletes its file, approval and switches (FR-19.16).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_remove(engine: State<'_, Engine>, id: String) -> ApiResult<()> {
     Ok(manager(&engine)?.remove(&id).await?)
 }
@@ -681,7 +758,6 @@ pub async fn mumble_plugins_remove(engine: State<'_, Engine>, id: String) -> Api
 /// The switch of one plugin. Turning it on returns once its start was tried; how that went
 /// shows in the plugin's `status` (`mumble-plugins://changed`).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_plugins_set_enabled(
     engine: State<'_, Engine>,
     id: String,
@@ -694,7 +770,6 @@ pub async fn mumble_plugins_set_enabled(
 /// connection" (FR-19.34). `null`, or a server that is not connected, lets the server
 /// connected for the longest time stand in.
 #[tauri::command]
-#[specta::specta]
 pub fn mumble_plugins_select_server(engine: State<'_, Engine>, server_id: Option<ServerId>) {
     engine.mumble_plugins_select_server(server_id.map(to_engine_server_id));
 }
@@ -870,11 +945,28 @@ mod tests {
             audio_too_slow: false,
             delivering_positions: false,
             update_url: Some("https://example.org/<b>new</b>".into()),
+            sandbox: true,
+            sandbox_limits: MumblePluginSandboxLimits {
+                files: MumblePluginFileLimit::ChangesBlocked,
+                network: true,
+                programs: true,
+                note: Some(MumblePluginSandboxNote::NoLandlock),
+            },
         };
         let plugin = MumblePlugin::from(view);
         assert!(plugin.permissions.act && plugin.permissions.keyboard);
         assert!(!plugin.permissions.messages && !plugin.permissions.positional);
         assert!(plugin.permissions.audio && plugin.audio_confirmed && !plugin.audio_too_slow);
+        assert!(plugin.sandbox);
+        assert_eq!(
+            plugin.sandbox_limits,
+            MumblePluginSandboxInfo {
+                files: MumblePluginFileAccess::ChangesBlocked,
+                network: true,
+                programs: true,
+                reason: Some(MumblePluginSandboxReason::NoLandlock),
+            }
+        );
         assert_eq!(
             plugin.update_url.as_deref(),
             Some("https://example.org/<b>new</b>")
@@ -945,5 +1037,209 @@ mod tests {
         let replaces = candidate.replaces.expect("replaces");
         assert_eq!(replaces.version.as_deref(), Some("0.9.1"));
         assert_eq!(replaces.sha256, "ef".repeat(32));
+    }
+
+    #[test]
+    fn sandbox_limits_and_permission_switches_keep_their_meaning() {
+        let info = MumblePluginSandboxInfo::from(MumblePluginSandboxLimits {
+            files: MumblePluginFileLimit::ChangesBlocked,
+            network: true,
+            programs: false,
+            note: Some(MumblePluginSandboxNote::GameMemory),
+        });
+        assert_eq!(info.files, MumblePluginFileAccess::ChangesBlocked);
+        assert!(info.network && !info.programs);
+        assert_eq!(info.reason, Some(MumblePluginSandboxReason::GameMemory));
+        let files: Vec<MumblePluginFileAccess> =
+            [MumblePluginFileLimit::Blocked, MumblePluginFileLimit::Open]
+                .into_iter()
+                .map(|files| {
+                    MumblePluginSandboxInfo::from(MumblePluginSandboxLimits {
+                        files,
+                        network: false,
+                        programs: false,
+                        note: None,
+                    })
+                    .files
+                })
+                .collect();
+        assert_eq!(
+            files,
+            [
+                MumblePluginFileAccess::Blocked,
+                MumblePluginFileAccess::Open
+            ]
+        );
+        for (note, reason) in [
+            (
+                MumblePluginSandboxNote::NoLandlock,
+                MumblePluginSandboxReason::NoLandlock,
+            ),
+            (
+                MumblePluginSandboxNote::Unsupported,
+                MumblePluginSandboxReason::Unsupported,
+            ),
+        ] {
+            let info = MumblePluginSandboxInfo::from(MumblePluginSandboxLimits {
+                files: MumblePluginFileLimit::Open,
+                network: false,
+                programs: false,
+                note: Some(note),
+            });
+            assert_eq!(info.reason, Some(reason));
+        }
+        let permissions: Vec<MumblePluginPermission> = [
+            MumblePluginPermissionKind::Act,
+            MumblePluginPermissionKind::Messages,
+            MumblePluginPermissionKind::Keyboard,
+            MumblePluginPermissionKind::Positional,
+            MumblePluginPermissionKind::Audio,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            permissions,
+            [
+                MumblePluginPermission::Act,
+                MumblePluginPermission::Messages,
+                MumblePluginPermission::Keyboard,
+                MumblePluginPermission::Positional,
+                MumblePluginPermission::Audio,
+            ]
+        );
+    }
+
+    fn reason(error: ApiError) -> String {
+        assert_eq!(error.code, ErrorCode::MumblePlugin);
+        error.message
+    }
+
+    #[test]
+    fn every_request_is_unavailable_before_the_plugins_are_open() {
+        let t = crate::test_support::TestApp::new();
+        t.app.manage(MumblePluginsRun {
+            disabled_for_run: false,
+        });
+        let unavailable = [
+            t.block_on(mumble_plugins_list(
+                t.engine(),
+                t.app.state::<MumblePluginsRun>(),
+            ))
+            .expect_err("list"),
+            t.block_on(mumble_plugins_approve_changed(t.engine(), "x".into()))
+                .expect_err("approve"),
+            t.block_on(mumble_plugins_install(t.engine(), "t".into(), false))
+                .expect_err("install"),
+            mumble_plugins_cancel(t.engine(), "t".into()).expect_err("cancel"),
+        ];
+        for error in unavailable {
+            assert_eq!(reason(error), "unavailable");
+        }
+        // Keys and the shown server go nowhere while nothing runs.
+        t.block_on(mumble_plugins_key_event(t.engine(), "a".into(), true))
+            .expect("key");
+        mumble_plugins_select_server(t.engine(), Some(1));
+        assert!(installed_ids(&t.engine()).is_empty());
+    }
+
+    #[test]
+    fn a_run_without_mumble_plugins_refuses_changes_once_open() {
+        let t = crate::test_support::TestApp::new();
+        t.block_on(t.engine().open_mumble_plugins(true))
+            .expect("open");
+        t.app.manage(MumblePluginsRun {
+            disabled_for_run: true,
+        });
+        t.app.manage(DroppedFiles::default());
+        let overview = t
+            .block_on(mumble_plugins_list(
+                t.engine(),
+                t.app.state::<MumblePluginsRun>(),
+            ))
+            .expect("list");
+        assert!(overview.disabled_for_run);
+        assert!(overview.plugins.is_empty());
+
+        let not_dropped = t
+            .block_on(mumble_plugins_inspect(
+                t.engine(),
+                t.app.state::<DroppedFiles>(),
+                "/tmp/never-dropped.mumble_plugin".into(),
+            ))
+            .expect_err("inspect");
+        assert_eq!(reason(not_dropped), "notDropped");
+
+        // This run was started without Mumble plugins: nothing may be switched on, checked
+        // or installed.
+        let gated = [
+            t.block_on(mumble_plugins_set_enabled(t.engine(), "x".into(), true))
+                .expect_err("enable"),
+            t.block_on(mumble_plugins_approve_changed(t.engine(), "x".into()))
+                .expect_err("approve"),
+            t.block_on(mumble_plugins_install(t.engine(), "t".into(), true))
+                .expect_err("install"),
+        ];
+        for error in gated {
+            assert_eq!(reason(error), "disabledForRun");
+        }
+        let unknown_plugin = [
+            t.block_on(mumble_plugins_set_permission(
+                t.engine(),
+                "x".into(),
+                MumblePluginPermissionKind::Audio,
+                true,
+            ))
+            .expect_err("permission"),
+            t.block_on(mumble_plugins_set_sandbox(t.engine(), "x".into(), false))
+                .expect_err("sandbox"),
+        ];
+        for error in unknown_plugin {
+            assert_eq!(reason(error), "unknownPlugin");
+        }
+        mumble_plugins_cancel(t.engine(), "t".into()).expect("cancel");
+        // Removing what is not installed leaves nothing behind either.
+        t.block_on(mumble_plugins_remove(t.engine(), "x".into()))
+            .expect("remove");
+        t.block_on(mumble_plugins_key_event(t.engine(), "a".into(), false))
+            .expect("key");
+
+        let mut managed = vec!["gone".to_owned()];
+        t.block_on(release_or_claim_game_plugins(&t.engine(), &mut managed));
+        assert!(
+            managed.is_empty(),
+            "the removed plugin is no longer managed"
+        );
+    }
+
+    #[test]
+    fn install_from_file_opens_its_dialog_only_when_plugins_may_run() {
+        let t = crate::test_support::TestApp::new();
+        let run = |disabled_for_run| MumblePluginsRun { disabled_for_run };
+        let refused =
+            |run: &MumblePluginsRun| reason(pick_allowed(&t.engine(), run).err().expect("refused"));
+        assert_eq!(refused(&run(false)), "unavailable");
+
+        t.block_on(t.engine().open_mumble_plugins(false))
+            .expect("open");
+        let opened = manager(&t.engine()).expect("open");
+        t.block_on(opened.set_allowed(false));
+        assert_eq!(refused(&run(true)), "disabledForRun");
+        assert_eq!(refused(&run(false)), "notAllowed");
+
+        t.block_on(opened.set_allowed(true));
+        let manager = pick_allowed(&t.engine(), &run(false)).expect("allowed");
+        assert_eq!(
+            t.block_on(inspect_picked(&manager, None))
+                .expect("cancelled"),
+            None
+        );
+        let dir = tempfile::tempdir().expect("dir");
+        let text = dir.path().join("notes.txt");
+        std::fs::write(&text, "no plugin").expect("write");
+        let error = t
+            .block_on(inspect_picked(&manager, Some(text)))
+            .expect_err("not a plugin");
+        assert_eq!(reason(error), "unsupportedFile");
     }
 }

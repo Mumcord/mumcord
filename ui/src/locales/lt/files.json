@@ -143,7 +143,6 @@
   },
   "settings": {
     "title": "Failų bendrinimas",
-    "new": "Nauja",
     "receive": "Gauti failus iš kitų Mumcord naudotojų",
     "receiveHint": "Failai ateina iš siuntėjo, kol jis prisijungęs. Užblokuoti žmonės negali siųsti tau failų.",
     "maxSize": "Didžiausias failo dydis",
@@ -153,7 +152,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Failus išsaugoti aplanke",
-    "change": "Keisti…",
+    "change": "Keisti",
     "relayNote": "Failai visada keliauja per serverio perdavimo mazgą, todėl niekas nemato tavo IP adreso. Serveriai be perdavimo mazgo negali bendrinti failų. Niekas neatsisiunčiama be tavo paspaudimo ir patvirtinimo.",
     "encryptionNote": "Failai visapusiškai šifruojami ir po atsisiuntimo patikrinami."
   }

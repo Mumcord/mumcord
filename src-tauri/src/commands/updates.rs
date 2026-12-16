@@ -141,7 +141,6 @@ pub struct UpdateStatusChanged {
 
 /// The updater's current state.
 #[tauri::command]
-#[specta::specta]
 pub fn update_status(updater: State<'_, Updater>) -> UpdateStatus {
     updater.status()
 }
@@ -149,7 +148,6 @@ pub fn update_status(updater: State<'_, Updater>) -> UpdateStatus {
 /// "Check now": asks GitHub right away, unless updates are off or this is a development build
 /// (then nothing is contacted). Failures show in the returned status.
 #[tauri::command]
-#[specta::specta]
 pub async fn update_check_now(updater: State<'_, Updater>) -> ApiResult<UpdateStatus> {
     Ok(updater.check(true).await?)
 }
@@ -157,7 +155,6 @@ pub async fn update_check_now(updater: State<'_, Updater>) -> ApiResult<UpdateSt
 /// "Download and install": downloads, verifies and installs the offered version in the
 /// background. Progress arrives as `UpdateStatusChanged`.
 #[tauri::command]
-#[specta::specta]
 pub fn update_download(updater: State<'_, Updater>) -> ApiResult<()> {
     if updater.download() {
         Ok(())
@@ -168,7 +165,6 @@ pub fn update_download(updater: State<'_, Updater>) -> ApiResult<()> {
 
 /// "Cancel": stops the download; nothing is kept.
 #[tauri::command]
-#[specta::specta]
 pub fn update_cancel(updater: State<'_, Updater>) {
     updater.cancel();
 }
@@ -176,7 +172,6 @@ pub fn update_cancel(updater: State<'_, Updater>) {
 /// "Restart to update": the user agreed to restart. Disconnects cleanly (the next start
 /// reconnects and rejoins), finishes the install where it waits for the restart, and restarts.
 #[tauri::command]
-#[specta::specta]
 pub fn update_restart(app: tauri::AppHandle, updater: State<'_, Updater>) -> ApiResult<()> {
     if updater.restart(&app) {
         Ok(())
@@ -189,7 +184,6 @@ pub fn update_restart(app: tauri::AppHandle, updater: State<'_, Updater>) -> Api
 /// after the user said yes and then stores the choice in `appimageMenuEntry`.
 #[cfg(target_os = "linux")]
 #[tauri::command]
-#[specta::specta]
 pub fn appimage_menu_entry_add(app: tauri::AppHandle) -> ApiResult<()> {
     crate::desktop_entry::add_for_appimage(&app)
         .map_err(|e| ApiError::new(ErrorCode::Io, format!("adding the menu entry failed: {e}")))
@@ -198,7 +192,6 @@ pub fn appimage_menu_entry_add(app: tauri::AppHandle) -> ApiResult<()> {
 /// Only the Linux AppImage has a menu entry to add.
 #[cfg(not(target_os = "linux"))]
 #[tauri::command]
-#[specta::specta]
 pub fn appimage_menu_entry_add() -> ApiResult<()> {
     Err(not_implemented("appimage_menu_entry_add"))
 }

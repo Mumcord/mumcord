@@ -22,7 +22,7 @@ import {
   volumeCommand,
   type BridgeCommand,
 } from "./playerBridge";
-import type { LiveParty } from "./watchPartyStore";
+import { partyClock, type LiveParty } from "./watchPartyStore";
 import { BUFFERING, ENDED, PLAYING } from "./youtube";
 
 /** How long the page may stay silent before the view says it cannot play (FR-2.41a). */
@@ -140,7 +140,7 @@ export function useWatchPlayer(
     };
     postRef.current = post;
     const control = new PartySync({
-      now: () => Date.now(),
+      now: partyClock,
       player: {
         play: () => {
           post({ type: "play" });

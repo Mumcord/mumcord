@@ -18,6 +18,9 @@
 pub mod detect;
 pub mod payload;
 
+#[cfg(test)]
+mod engine_tests;
+
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -430,24 +433,9 @@ impl Engine {
             }
             app_id
         };
-        let icon = match self.link_previews().fetcher() {
-            Ok(fetcher) => match fetcher.image(&icon_url(app_id)).await {
-                Ok(image) => tokio::task::spawn_blocking(move || {
-                    crate::web::thumbnail_data_url(&image, ICON_SIZE)
-                })
-                .await
-                .ok()
-                .flatten(),
-                Err(e) => {
-                    tracing::debug!(error = %e, "loading a game icon failed");
-                    None
-                }
-            },
-            Err(e) => {
-                tracing::warn!(error = %e, "the web fetcher is unavailable");
-                None
-            }
-        };
+        let icon = self
+            .status_thumbnail(&icon_url(app_id), ICON_SIZE, "game icon")
+            .await;
         let mut state = lock(self.now_gaming_state());
         if state.icons.len() >= ICON_CACHE_ENTRIES {
             state.icons.clear();

@@ -164,9 +164,37 @@
     addEventListener(type, reportGesture, true);
   });
 
+  // #691: Mumcord's theme tokens as CSS variables on the page's root (`--mumcord-*`) and the mode
+  // in `data-mumcord-theme`, first from the data element Mumcord put right before this script,
+  // then on every theme change. They change no look on their own: the UI kit stylesheet and the
+  // page's own CSS use them. `mumcordthemechange` tells page code (a canvas) to redraw.
+  var root = document.documentElement;
+  var TOKEN = /^--mumcord-[a-z0-9-]+$/;
+  function applyTheme(theme) {
+    var tokens = theme.tokens;
+    if (typeof theme.mode !== "string" || typeof tokens !== "object" || tokens === null) return;
+    Object.keys(tokens).forEach(function (name) {
+      if (TOKEN.test(name) && typeof tokens[name] === "string") {
+        root.style.setProperty(name, tokens[name]);
+      }
+    });
+    root.setAttribute("data-mumcord-theme", theme.mode);
+    dispatchEvent(new CustomEvent("mumcordthemechange", { detail: { mode: theme.mode } }));
+  }
+  var initial = document.currentScript && document.currentScript.previousElementSibling;
+  if (initial && initial.id === "mumcord-page-theme") {
+    // Written by Mumcord as JSON (PageTheme::data_element), so it always parses.
+    applyTheme(JSON.parse(initial.textContent));
+    initial.remove();
+  }
+
   addEventListener("message", function (event) {
     var data = event.data;
     if (event.source !== host || typeof data !== "object" || data === null) return;
+    if (data.mumcordWebview === "theme") {
+      applyTheme(data);
+      return;
+    }
     if (data.mumcordWebview !== "mute") return;
     hostMuted = data.muted === true;
     playing.forEach(applyMute);

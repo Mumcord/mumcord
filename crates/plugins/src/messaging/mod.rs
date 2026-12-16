@@ -453,6 +453,54 @@ mod tests {
     }
 
     #[test]
+    fn host_frames_follow_the_same_rules_and_are_counted() {
+        let t0 = Instant::now();
+        let entries = peers();
+        let member = Member {
+            session: 5,
+            is_friend: false,
+            plugins: &entries,
+        };
+        let everyone = plugin(Visibility::Everyone);
+        let mut m = Messenger::new(t0);
+
+        assert!(m.admit_host(&everyone, 5, Some(&member), t0));
+        assert!(!m.admit_host(&everyone, 6, None, t0));
+        assert!(!m.admit_host(&plugin(Visibility::Nobody), 5, Some(&member), t0));
+        let mut admitted = 1;
+        for i in 0..10 {
+            if m.admit_host(&everyone, 5, Some(&member), t0 + Duration::from_millis(i)) {
+                admitted += 1;
+            }
+        }
+        let c = m.counters(ID);
+        assert_eq!(c.received, admitted);
+        assert_eq!(c.incoming_refused, 2);
+        assert_eq!(c.incoming_rate_dropped, 11 - admitted);
+        assert!(c.incoming_rate_dropped > 0);
+
+        let mut sent = 0;
+        let mut refused = None;
+        for _ in 0..200 {
+            match m.send_host(&everyone, Target::Channel, &[member], vec![1], t0) {
+                Ok(out) => {
+                    sent += 1;
+                    assert_eq!(out.receivers, vec![5]);
+                    assert!(!out.direct);
+                }
+                Err(error) => {
+                    refused = Some(error);
+                    break;
+                }
+            }
+        }
+        assert!(refused.is_some(), "the rate limit must kick in");
+        let c = m.counters(ID);
+        assert_eq!(c.sent, sent);
+        assert_eq!(c.rate_limited, 1);
+    }
+
+    #[test]
     fn receive_reports_the_direct_flag() {
         let t0 = Instant::now();
         let entries = peers();

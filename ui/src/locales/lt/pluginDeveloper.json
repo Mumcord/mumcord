@@ -1,6 +1,6 @@
 {
   "hint": "Įkelk išpakuotą papildinio aplanką, kad jį išbandytum. Kūrėjo papildiniai nėra pasirašyti, niekada nėra oficialūs ir negali gauti net.http, secrets ar ui.webview. Jie iškeliami, kai išjungi kūrėjo režimą.",
-  "load": "Įkelti papildinio aplanką…",
+  "load": "Įkelti papildinio aplanką",
   "pickFolder": "Pasirink papildinio aplanką",
   "empty": "Neįkeltas joks kūrėjo papildinys.",
   "listLabel": "Kūrėjo papildiniai",

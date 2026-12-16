@@ -32,9 +32,7 @@ pub(super) struct SendStart {
 /// to Blur).
 #[cfg(feature = "camera-effects")]
 fn fallback_background(blur_strength: u8) -> Background {
-    Background::Blur {
-        strength: blur_strength.min(100),
-    }
+    mumcord_effects::blur(blur_strength)
 }
 
 /// The running pipeline: the preview dialog's or on-air camera, else the Settings preview.

@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Spustit nahrávání",
-    "startWithKey": "Spustit nahrávání ({{key}})"
-  },
   "menu": {
-    "start": "Spustit nahrávání…",
+    "start": "Spustit nahrávání",
     "startHint": "Smíšený soubor nebo jeden soubor na osobu",
     "stop": "Zastavit nahrávání"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Složka",
-    "browse": "Procházet…",
+    "browse": "Procházet",
     "choose": "Vyber složku pro nahrávky",
     "useDefault": "Použít výchozí složku"
   },

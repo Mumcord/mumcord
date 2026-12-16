@@ -65,7 +65,7 @@ export function PermissionExplanation({ onContinue, onCancel }: PermissionExplan
 }
 
 /**
- * The row itself: the switch with its Beta badge, the always visible hint and the status line.
+ * The row itself: the switch, the always visible hint and the status line.
  * The status line stays in the page while empty, so a screen reader announces every change once.
  */
 export function EchoReferenceRow({
@@ -82,7 +82,6 @@ export function EchoReferenceRow({
     <div className="settings-suboption" data-testid="echo-reference">
       <Switch
         label={t("voice.echoReference")}
-        badge={t("voice.noiseChoiceBeta")}
         checked={checked}
         disabled={view.disabled}
         describedBy={`${hintId} ${statusId}`}

@@ -75,5 +75,24 @@
   "suppressionFallback": {
     "title": "소음 억제가 너무 느림",
     "text": "지금 이 컴퓨터에서는 너무 느립니다. 따라잡을 때까지 “{{standard}}”을(를) 사용합니다."
+  },
+  "event": {
+    "someone": "누군가",
+    "userJoined": "{{name}}님이 내 채널에 참가했습니다",
+    "userLeft": "{{name}}님이 내 채널에서 나갔습니다",
+    "voiceJoin": "{{channel}}에 참가했습니다",
+    "channelSwitch": "{{channel}}(으)로 이동했습니다",
+    "hangUp": "연결을 끊었습니다",
+    "partyJoined": "{{name}}님이 내 같이 보기에 참가했습니다",
+    "partyLeft": "{{name}}님이 내 같이 보기에서 나갔습니다",
+    "shareStopped": "{{name}}님이 화면 공유를 중단했습니다",
+    "viewerStarted": "{{name}}님이 내 화면 공유를 보기 시작했습니다",
+    "viewerStopped": "{{name}}님이 내 화면 공유 보기를 중단했습니다",
+    "cameraStarted": "{{name}}님이 카메라를 켰습니다",
+    "cameraStopped": "{{name}}님이 카메라를 껐습니다",
+    "ownCameraStarted": "카메라 공유를 시작했습니다",
+    "ownCameraStopped": "카메라 공유를 중단했습니다",
+    "kicked": "서버에서 추방되었습니다",
+    "banned": "서버에서 접속이 금지되었습니다"
   }
 }

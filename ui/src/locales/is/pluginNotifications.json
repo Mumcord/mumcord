@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Þessi netþjónn notar {{name}}",
     "noReason": "Lagt til af netþjóninum",
-    "install": "Setja upp…",
+    "install": "Setja upp",
     "installLabel": "Setja upp {{name}}",
     "addRepositoryLabel": "Bæta við safni fyrir {{name}}",
     "details": "Skoða nánar",

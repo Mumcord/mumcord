@@ -212,7 +212,7 @@
     "addressHint": "chovnatlh: mumble.example.org pagh mumble.example.org:64738.",
     "connect": "yIchel 'ej yIrar",
     "pasteLink": "mumble:// rarwI' yIlan",
-    "moreOptions": "latlh DuHmey…",
+    "moreOptions": "latlh DuHmey",
     "noLinkInClipboard": "lIngmeH DaqDaq mumble:// rarwI' tu'lu'be'. Dung Daq yIlan pagh yIghItlh.",
     "pasteManually": "lIngmeH Daq laDlaHbe' Mumcord. Dung naQ yI'uy 'ej Ctrl+V yI'uy.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "motlh yIlo' ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "ngu'meH De' DachoHDI', jabwI'vam rarlu'qa'. naDev pong qonlu'pu'bogh chaw'mey je: ngu'meH De' DawIvbogh ghaj.",
-    "manage": "ngu'meH De'mey yI'aD…",
+    "manage": "ngu'meH De'mey yI'aD",
     "title": "{{server}} ngu'meH De'",
     "intro": "naDev rarmeH ngu'meH De' lo'bogh Mumcord yIwIv. “motlh yIlo'”: motlh ngu'meH De' tlha'.",
     "save": "yIpol",

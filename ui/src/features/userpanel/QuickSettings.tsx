@@ -22,6 +22,9 @@ import { useSettings } from "../settings/useSettings";
 import { useReadAloudOnNotice } from "../readAloud/useOnNotice";
 import { useReadAloudRow } from "../readAloud/useReadAloudRow";
 import { openPositionalViewer } from "../positional/viewerStore";
+import { openSettingsAt, openSettingsSection } from "../settings/settingsOpener";
+import { SubmenuGroup } from "./QuickSettingsSubmenu";
+import { useSubmenus } from "./useSubmenus";
 import "./quicksettings.css";
 
 /** Gap kept between the menu and the window edge. */
@@ -38,11 +41,12 @@ const PM_RULES: readonly PmRule[] = ["everyone", "friendsOnly", "nobody"];
 
 const TALK_MODES: readonly TalkMode[] = ["voiceActivation", "pushToTalk", "continuous"];
 
-/** The rows inside the collapsible Beta group. */
-const BETA_COUNT = 4;
-
 const ICON = {
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  file: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6",
+  history: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",
+  share:
+    "M18 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6M6 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M18 16a3 3 0 1 0 0 6a3 3 0 1 0 0-6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
   music: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
   game: "M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-3.9 3.2l-1.5 7A2.5 2.5 0 0 0 5.9 17l1.4-2h9.4l1.4 2a2.5 2.5 0 0 0 4.6-1.8l-1.5-7A4 4 0 0 0 17.3 5z",
   system: "M3 5h18v11H3zM8 20h8M12 16v4",
@@ -57,6 +61,8 @@ const ICON = {
   radar: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 12l5-7",
   chevron: "M9 6l6 6l-6 6",
   image: "M3 5h18v14H3zM3 16l5-5l4 4l3-3l6 6M9 9.5a1 1 0 1 0 0 .01",
+  lowLatency: "M13 2L3 14h9l-1 8l10-12h-9l1-8z",
+  plugin: "M9 3v4M15 3v4M7 7h10v5a5 5 0 0 1-10 0zM12 17v4",
 } as const;
 
 function Glyph({ d }: { d: string }) {
@@ -142,11 +148,19 @@ export function QuickSettings({
   const showReadAloudOnNotice = useReadAloudOnNotice();
   const [supported, setSupported] = useState(true);
   const [gamingSupported, setGamingSupported] = useState(true);
-  // The Beta group starts collapsed on every open; the state lives only while the menu is open.
-  const [betaOpen, setBetaOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  // The groups start closed on every open; the state lives only while the menu is open.
+  const submenus = useSubmenus(ref);
+  const group = (key: string) => ({
+    id: key,
+    open: submenus.open?.key === key,
+    focusFirst: submenus.open?.key === key && submenus.open.focus,
+    onOpen: () => {
+      if (submenus.open?.key !== key) submenus.setOpen({ key, focus: false });
+    },
+    icon: <Glyph d={ICON.chevron} />,
+  });
   const titleId = useId();
-  const betaId = useId();
   const ready = settings !== null && dnd.state !== null;
 
   const close = (returnFocus: boolean) => {
@@ -207,7 +221,7 @@ export function QuickSettings({
     const top = Math.max(EDGE, Math.min(menu.y, window.innerHeight - element.offsetHeight - EDGE));
     element.style.left = `${String(left)}px`;
     element.style.top = `${String(top)}px`;
-  }, [menu, ready, supported, betaOpen, account.connected, account.canRegister]);
+  }, [menu, ready, supported, account.connected, account.canRegister]);
 
   // Focus the first item once the settings have loaded and the items are enabled.
   useEffect(() => {
@@ -217,16 +231,22 @@ export function QuickSettings({
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const root = ref.current;
     if (root === null) return;
-    const rows = [...root.querySelectorAll<HTMLElement>(ROW)];
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // The arrows move through the menu the focus is in: the main menu or an open submenu.
+    const current = active?.closest<HTMLElement>('[role="menu"]') ?? root;
+    const inSubmenu = current !== root;
+    const rows = [...current.querySelectorAll<HTMLElement>(ROW)].filter(
+      (candidate) => candidate.closest('[role="menu"]') === current,
+    );
     const itemOf = (row: HTMLElement | null) =>
       row === null ? null : row.matches(ITEM) ? row : row.querySelector<HTMLElement>(ITEM);
-    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const row = active?.closest<HTMLElement>(ROW) ?? null;
     const index = row === null ? -1 : rows.indexOf(row);
     const focusRow = (next: number) => {
       itemOf(rows[(next + rows.length) % rows.length] ?? null)?.focus();
     };
     const onTip = active?.matches(TIP) === true;
+    const groupKey = active?.dataset.submenu;
     switch (event.key) {
       case "ArrowDown":
         focusRow(index + 1);
@@ -240,8 +260,18 @@ export function QuickSettings({
       case "End":
         focusRow(rows.length - 1);
         break;
+      case "Enter":
+      case " ":
+        // A group opens its submenu and hands it the focus; other rows act as buttons.
+        if (groupKey === undefined) return;
+        submenus.setOpen({ key: groupKey, focus: true });
+        break;
       case "ArrowRight":
       case "ArrowLeft": {
+        if (groupKey !== undefined && event.key === "ArrowRight") {
+          submenus.setOpen({ key: groupKey, focus: true });
+          break;
+        }
         if (onTip) {
           // Left returns to the row; there is nothing further right than a tip.
           if (event.key === "ArrowLeft") itemOf(row)?.focus();
@@ -259,15 +289,18 @@ export function QuickSettings({
           radios[(at + step + radios.length) % radios.length]?.focus();
           break;
         }
-        // Right moves from a row to its "?" button.
+        // Right moves from a row to its "?" button; left leaves a submenu for its group row.
         if (event.key === "ArrowRight") row?.querySelector<HTMLElement>(TIP)?.focus();
+        else if (inSubmenu) submenus.setOpen(null);
         else return;
         break;
       }
       case "Escape":
-        // The shared tooltip closes first (TooltipLayer); Escape again closes the popover.
+        // The shared tooltip closes first (TooltipLayer); Escape then closes the submenu, and
+        // again the whole popover.
         if (document.querySelector('[role="tooltip"]') !== null) return;
-        close(true);
+        if (inSubmenu) submenus.setOpen(null);
+        else close(true);
         break;
       case "Tab":
         close(true);
@@ -382,6 +415,8 @@ export function QuickSettings({
       aria-labelledby={titleId}
       tabIndex={-1}
       onKeyDown={onKeyDown}
+      onPointerMove={submenus.onPointerMove}
+      onPointerLeave={submenus.onPointerLeave}
     >
       <div id={titleId} className="quick-settings__title">
         {t("quickSettings.label")}
@@ -426,37 +461,6 @@ export function QuickSettings({
               })),
             )}
           </Section>
-          <Section title={t("quickSettings.sharing")}>
-            {switchRow(
-              ICON.link,
-              t("quickSettings.linkPreviews"),
-              t("quickSettings.linkPreviewsHint"),
-              settings.linkPreviews,
-              () => {
-                update({ linkPreviews: !settings.linkPreviews });
-              },
-            )}
-            {switchRow(
-              ICON.music,
-              t("quickSettings.nowPlaying"),
-              supported ? t("quickSettings.nowPlayingHint") : t("quickSettings.unsupported"),
-              supported && settings.nowPlaying,
-              () => {
-                update({ nowPlaying: !settings.nowPlaying });
-              },
-              !supported,
-            )}
-            {switchRow(
-              ICON.game,
-              t("quickSettings.nowGaming"),
-              gamingSupported ? t("quickSettings.nowGamingHint") : t("quickSettings.unavailable"),
-              gamingSupported && settings.nowGaming,
-              () => {
-                update({ nowGaming: !settings.nowGaming });
-              },
-              !gamingSupported,
-            )}
-          </Section>
           <Section title={t("quickSettings.voice")}>
             {choiceRow(
               t("quickSettings.talkMode"),
@@ -469,6 +473,15 @@ export function QuickSettings({
                   update({ talkMode });
                 },
               })),
+            )}
+            {switchRow(
+              ICON.lowLatency,
+              t("audio.lowLatency", { ns: "settings" }),
+              t("audio.lowLatencyHint", { ns: "settings" }),
+              settings.lowLatency,
+              () => {
+                update({ lowLatency: !settings.lowLatency });
+              },
             )}
           </Section>
           <Section title={t("quickSettings.appearance")}>
@@ -512,68 +525,122 @@ export function QuickSettings({
                 : null}
             </Section>
           ) : null}
-          <button
-            type="button"
-            role="menuitem"
-            aria-expanded={betaOpen}
-            aria-controls={betaId}
-            tabIndex={-1}
-            className="quick-settings__row quick-settings__group"
-            onClick={() => {
-              setBetaOpen(!betaOpen);
-            }}
+          {/* The same settings as the Sharing page, in its order. */}
+          <SubmenuGroup
+            {...group("sharing")}
+            label={t("quickSettings.sharing")}
+            link={
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                className="quick-settings__row quick-settings__link"
+                onClick={() => {
+                  onClose();
+                  openSettingsSection("sharing");
+                }}
+              >
+                <Glyph d={ICON.share} />
+                <span className="quick-settings__label">{t("quickSettings.sharingSettings")}</span>
+              </button>
+            }
           >
-            <span className="quick-settings__chevron" aria-hidden="true">
-              <Glyph d={ICON.chevron} />
-            </span>
-            <span className="quick-settings__label">{t("beta", { ns: "common" })}</span>
-            <span className="quick-settings__count" aria-hidden="true">
-              {BETA_COUNT}
-            </span>
-          </button>
-          {betaOpen && (
-            <div id={betaId} role="group" aria-label={t("beta", { ns: "common" })}>
-              <div className="quick-settings__beta">
-                {switchRow(
-                  ICON.positional,
-                  t("quickSettings.positional"),
-                  t("quickSettings.positionalHint"),
-                  settings.positional.enabled,
-                  () => {
-                    update({
-                      positional: { ...settings.positional, enabled: !settings.positional.enabled },
-                    });
-                  },
-                )}
-                {actionRow(
-                  ICON.radar,
-                  t("quickSettings.positionalViewer"),
-                  t("quickSettings.positionalViewerHint"),
-                  () => {
-                    openPositionalViewer(menu.opener);
-                  },
-                )}
-                {switchRow(
-                  ICON.image,
-                  t("quickSettings.offerImages"),
-                  t("quickSettings.offerImagesHint"),
-                  settings.offerFullImages,
-                  () => {
-                    update({ offerFullImages: !settings.offerFullImages });
-                  },
-                )}
-                {switchRow(
-                  ICON.image,
-                  t("quickSettings.loadImages"),
-                  t("quickSettings.loadImagesHint"),
-                  settings.loadFullImages,
-                  () => {
-                    update({ loadFullImages: !settings.loadFullImages });
-                  },
-                )}
-              </div>
-            </div>
-          )}
+            {switchRow(
+              ICON.music,
+              t("quickSettings.nowPlaying"),
+              supported ? t("quickSettings.nowPlayingHint") : t("quickSettings.unsupported"),
+              supported && settings.nowPlaying,
+              () => {
+                update({ nowPlaying: !settings.nowPlaying });
+              },
+              !supported,
+            )}
+            {switchRow(
+              ICON.game,
+              t("quickSettings.nowGaming"),
+              gamingSupported ? t("quickSettings.nowGamingHint") : t("quickSettings.unavailable"),
+              gamingSupported && settings.nowGaming,
+              () => {
+                update({ nowGaming: !settings.nowGaming });
+              },
+              !gamingSupported,
+            )}
+            {switchRow(
+              ICON.file,
+              t("quickSettings.receiveFiles"),
+              t("quickSettings.receiveFilesHint"),
+              settings.filesReceive,
+              () => {
+                update({ filesReceive: !settings.filesReceive });
+              },
+            )}
+            {switchRow(
+              ICON.history,
+              t("quickSettings.historySharing"),
+              t("quickSettings.historySharingHint"),
+              settings.historySharing,
+              () => {
+                update({ historySharing: !settings.historySharing });
+              },
+            )}
+            {switchRow(
+              ICON.link,
+              t("quickSettings.linkPreviews"),
+              t("quickSettings.linkPreviewsHint"),
+              settings.linkPreviews,
+              () => {
+                update({ linkPreviews: !settings.linkPreviews });
+              },
+            )}
+            {switchRow(
+              ICON.image,
+              t("quickSettings.offerImages"),
+              t("quickSettings.offerImagesHint"),
+              settings.offerFullImages,
+              () => {
+                update({ offerFullImages: !settings.offerFullImages });
+              },
+            )}
+            {switchRow(
+              ICON.image,
+              t("quickSettings.loadImages"),
+              t("quickSettings.loadImagesHint"),
+              settings.loadFullImages,
+              () => {
+                update({ loadFullImages: !settings.loadFullImages });
+              },
+            )}
+          </SubmenuGroup>
+          {/* The same features as the Beta features card in Settings → Advanced & Developer. */}
+          <SubmenuGroup {...group("beta")} label={t("beta", { ns: "common" })}>
+            {switchRow(
+              ICON.positional,
+              t("quickSettings.positional"),
+              t("quickSettings.positionalHint"),
+              settings.positional.enabled,
+              () => {
+                update({
+                  positional: { ...settings.positional, enabled: !settings.positional.enabled },
+                });
+              },
+            )}
+            {actionRow(
+              ICON.radar,
+              t("quickSettings.positionalViewer"),
+              t("quickSettings.positionalViewerHint"),
+              () => {
+                openPositionalViewer(menu.opener);
+              },
+            )}
+            {actionRow(
+              ICON.plugin,
+              t("betaFeatures.gamePlugins", { ns: "settings" }),
+              t("quickSettings.gamePluginsHint"),
+              () => {
+                openSettingsAt({ section: "gaming", group: "gamePlugins.title" });
+              },
+            )}
+          </SubmenuGroup>
           <button
             type="button"
             role="menuitem"

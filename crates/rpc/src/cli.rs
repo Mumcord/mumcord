@@ -120,6 +120,16 @@ fn strings(args: Vec<OsString>) -> Vec<String> {
 /// `app_folder`: the app's own fallback folder for the control socket, see
 /// [`crate::private_dir::socket_path`]; Windows needs none.
 fn execute(invocation: Invocation, version: &str, program: &str, app_folder: Option<&Path>) -> i32 {
+    execute_with(invocation, version, program, &|call| send(call, app_folder))
+}
+
+/// [`execute`] with the way to reach the running Mumcord passed in.
+fn execute_with(
+    invocation: Invocation,
+    version: &str,
+    program: &str,
+    send: &dyn Fn(&Call) -> Result<Response, Exit>,
+) -> i32 {
     match invocation {
         Invocation::Help => {
             print!("{}", app_help(version));
@@ -139,7 +149,7 @@ fn execute(invocation: Invocation, version: &str, program: &str, app_folder: Opt
             Exit::Usage.code()
         }
         Invocation::Rpc(call) => {
-            let exit = send(&call, app_folder).map_or_else(|exit| exit, Exit::from_response);
+            let exit = send(&call).map_or_else(|exit| exit, Exit::from_response);
             if let Some(message) = exit.message() {
                 eprintln!("mumcord: {message}");
             } else if exit == Exit::Usage {
@@ -151,9 +161,7 @@ fn execute(invocation: Invocation, version: &str, program: &str, app_folder: Opt
             exit.code()
         }
         Invocation::Status { field, json } => {
-            match send(&Call::new(Command::Status), app_folder)
-                .map(|r| (Exit::from_response(r), r.status))
-            {
+            match send(&Call::new(Command::Status)).map(|r| (Exit::from_response(r), r.status)) {
                 Ok((Exit::Done, Some(status))) => {
                     print!("{}", format_status(&status, field.as_deref(), json));
                     Exit::Done.code()
@@ -215,9 +223,104 @@ fn app_help(version: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::protocol::Failure;
 
     fn args(list: &[&str]) -> Vec<String> {
         list.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    fn answer(response: Response) -> impl Fn(&Call) -> Result<Response, Exit> {
+        move |_| Ok(response)
+    }
+
+    fn rpc(command: Command) -> Invocation {
+        Invocation::Rpc(Call::new(command))
+    }
+
+    fn status_call() -> Invocation {
+        Invocation::Status {
+            field: None,
+            json: false,
+        }
+    }
+
+    fn exec(invocation: Invocation, send: &dyn Fn(&Call) -> Result<Response, Exit>) -> i32 {
+        execute_with(invocation, "1.0.0", "mumcord rpc", send)
+    }
+
+    #[test]
+    fn the_exit_code_follows_the_answer() {
+        assert_eq!(exec(rpc(Command::Mute), &answer(Response::OK)), 0);
+        assert_eq!(
+            exec(rpc(Command::Mute), &answer(Response::failed(Failure::Busy))),
+            Exit::Busy.code()
+        );
+        assert_eq!(
+            exec(
+                rpc(Command::Mute),
+                &answer(Response::failed(Failure::UnknownCommand))
+            ),
+            Exit::Usage.code()
+        );
+        assert_eq!(
+            exec(rpc(Command::Mute), &|_| Err(Exit::NotRunning)),
+            Exit::NotRunning.code()
+        );
+        assert_eq!(
+            exec(rpc(Command::Mute), &|_| Err(Exit::NoAnswer)),
+            Exit::NoAnswer.code()
+        );
+    }
+
+    #[test]
+    fn status_prints_on_success_and_fails_otherwise() {
+        let with_status = Response {
+            status: Some(Status::default()),
+            ..Response::OK
+        };
+        assert_eq!(exec(status_call(), &answer(with_status)), 0);
+        assert_eq!(
+            exec(status_call(), &answer(Response::OK)),
+            Exit::Usage.code(),
+            "an answer without status comes from an older Mumcord"
+        );
+        assert_eq!(
+            exec(
+                status_call(),
+                &answer(Response::failed(Failure::UnknownCommand))
+            ),
+            Exit::Usage.code()
+        );
+        assert_eq!(
+            exec(
+                status_call(),
+                &answer(Response::failed(Failure::NotAllowed))
+            ),
+            Exit::NotAllowed.code()
+        );
+        assert_eq!(
+            exec(status_call(), &|_| Err(Exit::NotRunning)),
+            Exit::NotRunning.code()
+        );
+    }
+
+    #[test]
+    fn help_and_usage_are_printed_without_asking_mumcord() {
+        let never = |_: &Call| -> Result<Response, Exit> { panic!("must not connect") };
+        assert_eq!(exec(Invocation::Help, &never), 0);
+        assert_eq!(exec(Invocation::Version, &never), 0);
+        assert_eq!(exec(Invocation::RpcHelp, &never), 0);
+        assert_eq!(
+            exec(Invocation::Usage("bad".to_owned()), &never),
+            Exit::Usage.code()
+        );
+    }
+
+    #[test]
+    fn app_help_names_the_version() {
+        let help = app_help("9.9.9");
+        assert!(help.starts_with("Mumcord 9.9.9\n"));
+        assert!(help.contains("mumcord rpc <command>"));
     }
 
     fn run_app(args: Vec<OsString>) -> Option<i32> {

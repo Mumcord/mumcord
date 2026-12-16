@@ -18,7 +18,7 @@ mod sync;
 #[cfg(test)]
 mod flow_tests;
 #[cfg(test)]
-mod test_server;
+pub(crate) mod test_server;
 
 pub use fetch::{Client, Download, UrlPolicy};
 pub use index::{

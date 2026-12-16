@@ -333,11 +333,18 @@ impl SystemCapture {
         producer: EchoRefProducer,
         output: Option<&str>,
     ) -> Result<Self, (EchoRefProducer, CaptureError)> {
+        Self::start(producer, |framer| open_platform(framer, output))
+    }
+
+    /// Starts the capture `open` makes of the framer.
+    fn start(
+        producer: EchoRefProducer,
+        open: impl FnOnce(Box<Framer>) -> Result<Box<dyn Running>, (Box<Framer>, CaptureError)>,
+    ) -> Result<Self, (EchoRefProducer, CaptureError)> {
         let shared = Arc::new(Shared::default());
         let dropped = producer.dropped_counter();
         let framer = Box::new(Framer::new(producer, shared.clone()));
-        let running = open_platform(framer, output)
-            .map_err(|(framer, error)| (framer.into_producer(), error))?;
+        let running = open(framer).map_err(|(framer, error)| (framer.into_producer(), error))?;
         Ok(Self {
             running,
             shared,
@@ -542,5 +549,114 @@ mod tests {
                     .all(|c| c.is_ascii_lowercase() || c == '_')
             );
         }
+    }
+
+    fn silent_wav(name: &str) -> std::path::PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("mumcord-capture-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("temp dir");
+        let path = dir.join("reference.wav");
+        let spec = hound::WavSpec {
+            channels: 1,
+            sample_rate: mumcord_codec::SAMPLE_RATE,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let mut writer = hound::WavWriter::create(&path, spec).expect("create wav");
+        for _ in 0..mumcord_codec::SAMPLE_RATE {
+            writer.write_sample(0i16).expect("sample");
+        }
+        writer.finalize().expect("finalize");
+        path
+    }
+
+    #[test]
+    fn a_started_capture_reports_no_failure_and_gives_the_ring_end_back() {
+        let path = silent_wav("start");
+        let (producer, _consumer) = echo_reference();
+        let capture = SystemCapture::start(producer, |framer| {
+            file::open_following(framer, &path, || None)
+        })
+        .map_err(|(_, e)| e)
+        .expect("capture starts");
+        assert_eq!(capture.failure(), None);
+        assert!(
+            !capture.holding_silence(),
+            "nothing held back before the first frame"
+        );
+        assert_eq!(capture.stats().frames_dropped, 0);
+        assert!(capture.close().is_some());
+        let _ = std::fs::remove_dir_all(path.parent().expect("dir"));
+    }
+
+    #[test]
+    fn a_failed_start_returns_the_ring_end_with_the_reason() {
+        let (producer, _consumer) = echo_reference();
+        let missing = std::path::Path::new("/nonexistent/reference.wav");
+        let Err((producer, error)) = SystemCapture::start(producer, |framer| {
+            file::open_following(framer, missing, || None)
+        }) else {
+            panic!("a missing file does not open");
+        };
+        assert_eq!(error, CaptureError::OpenFailed);
+        // The ring end is usable for the next try.
+        assert_eq!(producer.dropped_counter().load(Ordering::Relaxed), 0);
+    }
+
+    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
+    #[test]
+    fn a_capture_that_lost_its_ring_end_closes_empty() {
+        assert!(Box::new(Lost).close().is_none());
+    }
+
+    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
+    #[test]
+    fn availability_is_a_plain_yes_or_the_missing_daemon() {
+        assert!(matches!(
+            availability(),
+            Ok(()) | Err(CaptureUnavailable::NoPipeWire)
+        ));
+    }
+
+    /// The platform capture either runs, or fails with a reason and hands the ring end back;
+    /// a ring end is never lost, whether or not this machine has the sound server.
+    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
+    #[test]
+    fn the_platform_capture_gives_the_ring_end_back() {
+        let (producer, _consumer) = echo_reference();
+        match SystemCapture::open(producer, Some("alsa:default")) {
+            Ok(capture) => {
+                let _ = capture.holding_silence();
+                assert!(capture.close().is_some());
+            }
+            Err((producer, error)) => {
+                assert!(matches!(
+                    error,
+                    CaptureError::Unavailable(CaptureUnavailable::NoPipeWire)
+                        | CaptureError::OpenFailed
+                ));
+                assert_eq!(producer.dropped_counter().load(Ordering::Relaxed), 0);
+            }
+        }
+    }
+
+    /// Other systems (FreeBSD) have no system sound capture: it says so and the ring end comes
+    /// back for the next try.
+    #[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
+    #[test]
+    fn other_platforms_have_no_capture_and_get_the_ring_end_back() {
+        assert!(matches!(
+            availability(),
+            Err(CaptureUnavailable::UnsupportedPlatform)
+        ));
+        let (producer, _consumer) = echo_reference();
+        let Err((producer, error)) = SystemCapture::open(producer, None) else {
+            panic!("no capture on this platform");
+        };
+        assert!(matches!(
+            error,
+            CaptureError::Unavailable(CaptureUnavailable::UnsupportedPlatform)
+        ));
+        assert_eq!(producer.dropped_counter().load(Ordering::Relaxed), 0);
     }
 }

@@ -46,7 +46,7 @@ pub fn start_hidden(launched_at_login: bool, settings: &store::Settings) -> bool
 /// The program the OS should start: the AppImage file (its mount path changes on every run),
 /// else the running binary.
 #[cfg(target_os = "linux")]
-pub fn program(app: &AppHandle) -> io::Result<PathBuf> {
+pub fn program<R: tauri::Runtime>(app: &AppHandle<R>) -> io::Result<PathBuf> {
     use tauri::Manager;
     match app.env().appimage {
         Some(appimage) => Ok(PathBuf::from(appimage)),
@@ -55,7 +55,7 @@ pub fn program(app: &AppHandle) -> io::Result<PathBuf> {
 }
 
 #[cfg(not(target_os = "linux"))]
-pub fn program(_app: &AppHandle) -> io::Result<PathBuf> {
+pub fn program<R: tauri::Runtime>(_app: &AppHandle<R>) -> io::Result<PathBuf> {
     tauri::utils::platform::current_exe()
 }
 
@@ -357,6 +357,34 @@ mod tests {
         moved.apply(false).expect("disable");
         assert!(!moved.path.exists());
         moved.apply(false).expect("disabling twice is fine");
+    }
+
+    #[test]
+    fn outside_an_appimage_the_running_binary_starts() {
+        let app = tauri::test::mock_app();
+        assert_eq!(
+            program(app.handle()).expect("program"),
+            tauri::utils::platform::current_exe().expect("binary")
+        );
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn an_unreadable_entry_is_an_error_and_an_unchanged_one_stays() {
+        let dir = TempDir::new("unreadable");
+        let entry = os::entry(&dir.0, APP_ID, "/opt/Mumcord".as_ref());
+        std::fs::create_dir_all(&entry.path).expect("a folder in its place");
+        assert!(entry.apply(true).is_err());
+        std::fs::remove_dir(&entry.path).expect("cleanup");
+
+        entry.apply(true).expect("enable");
+        // Read-only: a rewrite would fail, so success means the entry was left alone.
+        let mut permissions = std::fs::metadata(&entry.path).expect("entry").permissions();
+        permissions.set_readonly(true);
+        std::fs::set_permissions(&entry.path, permissions).expect("read-only");
+        entry
+            .apply(true)
+            .expect("an unchanged entry is not rewritten");
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]

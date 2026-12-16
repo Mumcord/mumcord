@@ -150,7 +150,10 @@ pub struct MediaPopouts(Mutex<MediaPopoutState>);
 impl MediaPopouts {
     /// Starts docked, with always on top as remembered.
     pub fn load<R: Runtime>(app: &AppHandle<R>) -> Self {
-        let on_top = on_top_path(app).and_then(|path| read_on_top(&path));
+        Self::with_on_top(on_top_path(app).and_then(|path| read_on_top(&path)))
+    }
+
+    fn with_on_top(on_top: Option<OnTop>) -> Self {
         let mut state = MediaPopoutState::default();
         if let Some(on_top) = on_top {
             state.watch.on_top = on_top.watch;
@@ -179,7 +182,6 @@ pub struct MediaPopoutChanged {
 /// the front (and switches it to `target`). `title` is the localised window title; `onTop`
 /// replaces the remembered always-on-top flag when given (picture-in-picture opens with `true`).
 #[tauri::command]
-#[specta::specta]
 pub async fn media_popout_open(
     app: AppHandle,
     popouts: State<'_, MediaPopouts>,
@@ -219,7 +221,6 @@ pub async fn media_popout_open(
 /// Closes the pop-out of `kind` ("Pop back in", Ctrl+W); the view docks once the window is gone
 /// and `mediaPopoutChanged` follows. Nothing happens when it is not open.
 #[tauri::command]
-#[specta::specta]
 pub fn media_popout_close(app: AppHandle, kind: MediaPopoutKind) -> ApiResult<()> {
     crate::aux_window::close(&app, kind.spec());
     Ok(())
@@ -228,7 +229,6 @@ pub fn media_popout_close(app: AppHandle, kind: MediaPopoutKind) -> ApiResult<()
 /// Turns always on top of the pop-out of `kind` on or off, applied at once when it is open and
 /// remembered for the next time.
 #[tauri::command]
-#[specta::specta]
 pub fn media_popout_set_on_top(
     app: AppHandle,
     popouts: State<'_, MediaPopouts>,
@@ -250,7 +250,6 @@ pub fn media_popout_set_on_top(
 
 /// Renames the open pop-out of `kind`, e.g. when the video or the channel changes.
 #[tauri::command]
-#[specta::specta]
 pub fn media_popout_set_title(
     app: AppHandle,
     kind: MediaPopoutKind,
@@ -267,7 +266,6 @@ pub fn media_popout_set_title(
 
 /// Which views are popped out right now, for a window that opens later.
 #[tauri::command]
-#[specta::specta]
 pub fn media_popout_state(popouts: State<'_, MediaPopouts>) -> ApiResult<MediaPopoutState> {
     Ok(popouts.lock().clone())
 }
@@ -330,12 +328,14 @@ fn save_on_top(app: &AppHandle, popouts: &MediaPopouts) {
         return;
     };
     let on_top = popouts.lock().on_top();
-    let result = serde_json::to_string(&on_top)
-        .map_err(std::io::Error::other)
-        .and_then(|text| std::fs::write(&path, text));
-    if let Err(e) = result {
+    if let Err(e) = write_on_top(&path, on_top) {
         tracing::warn!(error = %e, "saving the pop-out settings failed");
     }
+}
+
+fn write_on_top(path: &std::path::Path, on_top: OnTop) -> std::io::Result<()> {
+    let text = serde_json::to_string(&on_top).map_err(std::io::Error::other)?;
+    std::fs::write(path, text)
 }
 
 #[cfg(test)]
@@ -492,5 +492,48 @@ mod tests {
                 camera: false,
             }
         );
+    }
+
+    #[test]
+    fn on_top_is_remembered_in_a_file_per_kind() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join(ON_TOP_FILE);
+        assert_eq!(read_on_top(&path), None, "no file yet");
+        let on_top = OnTop {
+            watch: false,
+            share: true,
+            stage: false,
+            camera: true,
+        };
+        write_on_top(&path, on_top).expect("write");
+        assert_eq!(read_on_top(&path), Some(on_top));
+
+        let popouts = MediaPopouts::with_on_top(read_on_top(&path));
+        let state = popouts.lock().clone();
+        assert!(state.share.on_top && state.camera.on_top);
+        assert!(!state.watch.on_top && !state.stage.on_top);
+        assert_eq!(state.share.target, None, "everything starts docked");
+
+        std::fs::write(&path, "not json").expect("write");
+        assert_eq!(read_on_top(&path), None, "an invalid file is ignored");
+        assert_eq!(read_on_top(dir.path()), None, "a folder cannot be read");
+        assert_eq!(
+            MediaPopouts::with_on_top(None).lock().clone(),
+            MediaPopoutState::default()
+        );
+    }
+
+    #[test]
+    fn a_window_that_opens_later_reads_the_current_state() {
+        let app = tauri::test::mock_app();
+        app.manage(MediaPopouts::default());
+        let popouts = app.state::<MediaPopouts>();
+        popouts
+            .lock()
+            .opened(MediaPopoutKind::Camera, SHARE, Some(true));
+        let state = media_popout_state(app.state::<MediaPopouts>()).expect("state");
+        assert_eq!(state.camera.target, Some(SHARE));
+        assert!(state.camera.on_top);
+        assert_eq!(state.watch, MediaPopoutSlot::default());
     }
 }

@@ -34,7 +34,8 @@
   "rating": {
     "good": "Dober",
     "fair": "Srednji",
-    "poor": "Slab"
+    "poor": "Slab",
+    "measuring": "Merjenje…"
   },
   "reason": {
     "good_one": "Brez težav v zadnji {{count}} minuti",
@@ -42,15 +43,16 @@
     "good_few": "Brez težav v zadnjih {{count}} minutah",
     "good_other": "Brez težav v zadnjih {{count}} minutah",
     "network": "Del glasu drugih je bil prikrit: izguba v omrežju",
-    "cpu": "Obdelava tvojega zvoka zamuja: visoka obremenitev procesorja",
-    "device": "Tvoja zvočna naprava je imela izpade"
+    "cpu": "Obdelava tvojega zvoka včasih zamuja",
+    "device": "Tvoja zvočna naprava je imela izpade",
+    "measuring": "Podatkov še ni dovolj. Ocena se prikaže po prvi minuti."
   },
   "details": "Podrobnosti",
   "sinceConnected": "Števci od povezave. Grafi: zadnjih {{minutes}} min.",
   "about": "O postavki {{label}}",
   "help": {
     "dropouts": "Vrzeli, ko zvočna naprava ni dohajala (prekoračitev, podkoračitev ali ponovni zagon). Običajno: 0.",
-    "late": "Zvočni okvirji, ki jih je računalnik obdelal prepozno, običajno zaradi visoke obremenitve procesorja. Običajno: 0 ali skoraj 0.",
+    "late": "Zvočni okvirji, ki jih je računalnik obdelal prepozno ali je obdelava trajala več kot 10 ms. Pogosti vzroki: varčevanje z energijo procesorja, zvočne niti brez prednosti v realnem času ali odpravljanje šuma »Napredno (UI)«. Običajno: 0 ali skoraj 0.",
     "concealed": "Glasovni okvirji drugih, ki niso prispeli pravočasno, zato je odjemalec zapolnil vrzel. Vzrok: izguba v omrežju. Običajno: skoraj 0.",
     "jitter": "Zakasnitev, ki izravna neenakomerno prihajajoče glasovne pakete drugih. Običajno: 20–60 ms.",
     "processing": "Čas za obdelavo enega 10-milisekundnega okvirja s tvojega mikrofona. Običajno: precej pod 10 ms.",
@@ -64,10 +66,10 @@
   "quick": {
     "open": "Kakovost glasu",
     "title": "Kakovost glasu",
-    "status": "Ping {{latency}}, izguba {{loss}}",
+    "status": "Ping {{latency}} · Izguba {{loss}}",
     "lowLatency": "Način nizke zakasnitve",
     "lowLatencyHint": "Za skupno igranje glasbe v realnem času. Najbolje deluje Push-to-talk.",
-    "voiceSettings": "Nastavitve glasu…",
+    "voiceSettings": "Nastavitve glasu",
     "applies": "Velja takoj, shranjeno kot v razdelku Nastavitve → Zvok",
     "keys": "Esc zapre · ↑↓ premika · ← → prilagodi",
     "bandwidthLabel": "Ocenjena pasovna širina",
@@ -78,7 +80,6 @@
     "bandwidthHintWithin": "Z načinom nizke zakasnitve: ≈ {{value}} kbit/s (paketi po 10 ms), še znotraj omejitve.",
     "bandwidthHintOver": "Z načinom nizke zakasnitve: ≈ {{value}} kbit/s (paketi po 10 ms), nad omejitvijo.",
     "bandwidthHintNoLimit": "Z načinom nizke zakasnitve: ≈ {{value}} kbit/s (paketi po 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Več informacij: {{topic}}",
     "effectiveShort": "Trenutno se pošilja",
     "effectiveTip": "Bitna hitrost, ki se trenutno pošilja, po prilagoditvi izgubi paketov.",

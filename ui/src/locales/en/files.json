@@ -139,7 +139,6 @@
   },
   "settings": {
     "title": "File sharing",
-    "new": "New",
     "receive": "Receive files from other Mumcord users",
     "receiveHint": "Files come from the sender while they are online. Blocked people can't send you files.",
     "maxSize": "Maximum file size",
@@ -149,7 +148,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Save files to",
-    "change": "Change…",
+    "change": "Change",
     "relayNote": "Files always travel through the server's relay, so nobody sees your IP address. Servers without a relay can't share files. Nothing downloads without your click and confirmation.",
     "encryptionNote": "Files are end-to-end encrypted and checked after download."
   }

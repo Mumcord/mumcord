@@ -212,7 +212,7 @@
     "addressHint": "Piemēram, mumble.example.org vai mumble.example.org:64738.",
     "connect": "Pievienot un savienoties",
     "pasteLink": "Ielīmēt mumble:// saiti",
-    "moreOptions": "Papildu opcijas…",
+    "moreOptions": "Papildu opcijas",
     "noLinkInClipboard": "Starpliktuvē nav mumble:// saites. Ielīmē vai ieraksti adresi augstāk.",
     "pasteManually": "Mumcord nevarēja nolasīt starpliktuvi. Noklikšķini uz lauka augstāk un nospied Ctrl+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Izmantot noklusējuma ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Mainot identitāti, šis serveris tiek savienots no jauna. Reģistrētais vārds un tiesības šeit pieder izvēlētajai identitātei.",
-    "manage": "Pārvaldīt identitātes…",
+    "manage": "Pārvaldīt identitātes",
     "title": "Identitāte serverim {{server}}",
     "intro": "Izvēlies, kuru identitāti Mumcord izmanto savienojumam šeit. „Izmantot noklusējuma” seko noklusējuma identitātei.",
     "save": "Saglabāt",

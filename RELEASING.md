@@ -10,6 +10,7 @@ Builds are unsigned until code signing is set up (Windows via a Certum code sign
 - Bug fixes, security and crash fixes, CI and dependency updates target `main` and ship as patch releases (`0.7.2`, `0.7.3`, …) tagged on `main`.
 - After a fix lands on `main`, `main` is merged into the milestone branch (pull request "chore: sync main into milestone/0.8.0"; a merge, not a rebase).
 - Releasing the milestone: merge `milestone/0.8.0` into `main` with a pull request, wait for green CI/E2E on `main`, then tag `v0.8.0` on `main` as below. Delete the milestone branch and create the next one from `main`.
+- Milestone branches are protected like `main` (ruleset "Protect main": no deletion, no force-push, changes only through pull requests). To delete a released milestone branch, an organisation owner removes `refs/heads/milestone/*` from the ruleset's branches for a moment, deletes the branch and adds the pattern back. Check before deleting that the branch has nothing `main` lacks (`git log origin/main..origin/milestone/0.8.0` shows only merge commits).
 - Every release tag points to a commit on `main` (the Release workflow checks it). The only tags on a milestone branch are release candidates (`v0.8.0-rc.1`), which become GitHub pre-releases for testing, never final releases (see [Release candidates](#release-candidates)).
 
 ## Versions

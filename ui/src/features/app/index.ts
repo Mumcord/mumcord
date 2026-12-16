@@ -4,3 +4,4 @@ export { AudioDeviceNotice, type AudioDeviceNoticeApi } from "./AudioDeviceNotic
 export { AppImageMenuPrompt, type AppImageMenuPromptApi } from "./AppImageMenuPrompt";
 export { UpdateCheckPrompt, type UpdateCheckPromptApi } from "./UpdateCheckPrompt";
 export { DirectConsentPrompt, type DirectConsentPromptApi } from "./DirectConsentPrompt";
+export { HelpImprovePrompt, type HelpImprovePromptApi } from "./HelpImprovePrompt";

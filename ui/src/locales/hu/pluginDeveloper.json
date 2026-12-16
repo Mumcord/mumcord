@@ -1,6 +1,6 @@
 {
   "hint": "Tölts be egy kicsomagolt bővítménymappát a teszteléshez. A fejlesztői bővítmények nincsenek aláírva, soha nem hivatalosak, és nem kaphatják meg a net.http, secrets vagy ui.webview jogosultságot. A fejlesztői mód kikapcsolásakor a Mumcord kiüríti őket.",
-  "load": "Bővítménymappa betöltése…",
+  "load": "Bővítménymappa betöltése",
   "pickFolder": "Válaszd ki a bővítmény mappáját",
   "empty": "Nincs betöltött fejlesztői bővítmény.",
   "listLabel": "Fejlesztői bővítmények",

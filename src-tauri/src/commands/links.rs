@@ -132,7 +132,6 @@ pub struct AudioInfo {
 /// Opens a link from a message in the system browser after the user clicked it. Only
 /// http(s) and mailto links open.
 #[tauri::command]
-#[specta::specta]
 pub fn open_link(url: String) -> ApiResult<()> {
     if !crate::browser::is_openable(&url) {
         return Err(ApiError::new(
@@ -147,7 +146,6 @@ pub fn open_link(url: String) -> ApiResult<()> {
 /// Preview of an http(s) link in a message; `null` when previews are switched off in the
 /// settings (then nothing is fetched) or there is nothing to show.
 #[tauri::command]
-#[specta::specta]
 pub async fn link_preview(
     engine: State<'_, Engine>,
     url: String,
@@ -178,32 +176,37 @@ pub enum MumbleLinkStats {
 /// Live figures for the card of a `mumble://` link. Only the engine contacts the network, the
 /// query never connects, and nothing is asked while the link-preview switch is off (issue #175).
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_link_stats(
     engine: State<'_, Engine>,
     url: String,
     refresh: bool,
 ) -> ApiResult<MumbleLinkStats> {
     let link = parse_link(&url)?;
-    Ok(
-        match engine.server_query(&link.address, link.port, refresh).await {
-            QueryOutcome::Answered(query) => MumbleLinkStats::Answered {
+    Ok(engine
+        .server_query(&link.address, link.port, refresh)
+        .await
+        .into())
+}
+
+impl From<QueryOutcome> for MumbleLinkStats {
+    fn from(outcome: QueryOutcome) -> Self {
+        match outcome {
+            QueryOutcome::Answered(query) => Self::Answered {
                 ping_ms: query.ping_ms,
                 users: query.users,
                 max_users: query.max_users,
                 version: query.version.to_string(),
             },
-            QueryOutcome::NotAllowed => MumbleLinkStats::PrivacyOff,
-            QueryOutcome::Unreachable => MumbleLinkStats::Unreachable,
-        },
-    )
+            QueryOutcome::NotAllowed => Self::PrivacyOff,
+            QueryOutcome::Unreachable => Self::Unreachable,
+        }
+    }
 }
 
 /// A card's Join: the same handling as a `mumble://` link that came from outside (FR-2.13), so the
 /// server bar shows the server, a running connection joins the channel and an unknown server is
 /// offered for saving. Only a click on the card gets here.
 #[tauri::command]
-#[specta::specta]
 pub async fn mumble_link_join(app: AppHandle, url: String) -> ApiResult<LinkOutcome> {
     let link = parse_link(&url)?;
     let engine = app.state::<Engine>();
@@ -222,38 +225,47 @@ pub async fn mumble_link_join(app: AppHandle, url: String) -> ApiResult<LinkOutc
 /// `null` when previews are switched off in the settings (then nothing is fetched) or the
 /// image cannot be shown (blocked address, too large, unsupported format).
 #[tauri::command]
-#[specta::specta]
 pub async fn inline_image(
     engine: State<'_, Engine>,
     url: String,
 ) -> ApiResult<Option<InlineImage>> {
-    Ok(engine.inline_image(&url).await.map(|i| InlineImage {
-        url: i.url,
-        src: i.data_url,
-        width: i.width,
-        height: i.height,
-        animated: i.animated,
-    }))
+    Ok(engine.inline_image(&url).await.map(Into::into))
+}
+
+impl From<mumcord_engine::InlineImage> for InlineImage {
+    fn from(i: mumcord_engine::InlineImage) -> Self {
+        Self {
+            url: i.url,
+            src: i.data_url,
+            width: i.width,
+            height: i.height,
+            animated: i.animated,
+        }
+    }
 }
 
 /// Format and size of a direct audio link (issue #260), read from the start of the file;
 /// `null` when previews are switched off in the settings (then nothing is fetched) or the link
 /// is not a playable audio file (blocked address, too large, unsupported format).
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_info(engine: State<'_, Engine>, url: String) -> ApiResult<Option<AudioInfo>> {
-    Ok(engine.audio_info(&url).await.map(|i| AudioInfo {
-        url: i.url,
-        format: i.format.into(),
-        size: i.size.map(|n| u32::try_from(n).unwrap_or(u32::MAX)),
-    }))
+    Ok(engine.audio_info(&url).await.map(Into::into))
+}
+
+impl From<mumcord_engine::AudioInfo> for AudioInfo {
+    fn from(i: mumcord_engine::AudioInfo) -> Self {
+        Self {
+            url: i.url,
+            format: i.format.into(),
+            size: i.size.map(|n| u32::try_from(n).unwrap_or(u32::MAX)),
+        }
+    }
 }
 
 /// The audio file of a direct audio link as a `data:` URL of its sniffed type, fetched by the
 /// engine after the user clicked play (issue #260); `null` when previews are switched off or
 /// the file cannot be played.
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_file(engine: State<'_, Engine>, url: String) -> ApiResult<Option<String>> {
     Ok(engine.audio_file(&url).await.map(|f| f.data_url()))
 }
@@ -262,18 +274,27 @@ pub async fn audio_file(engine: State<'_, Engine>, url: String) -> ApiResult<Opt
 /// The engine fetches it again with the same checks as for playing. Returns false when the user
 /// cancelled the save dialog.
 #[tauri::command]
-#[specta::specta]
 pub async fn audio_save(
     window: WebviewWindow,
     engine: State<'_, Engine>,
     url: String,
     dialog: SaveDialog,
 ) -> ApiResult<bool> {
-    let Some(path) = pick_save_path(&window, dialog).await? else {
+    let path = pick_save_path(&window, dialog).await?;
+    save_audio(&engine, &url, path).await
+}
+
+/// Saves the audio file of `url` to `path`, the save dialog's answer (`None`: cancelled).
+async fn save_audio(
+    engine: &Engine,
+    url: &str,
+    path: Option<std::path::PathBuf>,
+) -> ApiResult<bool> {
+    let Some(path) = path else {
         return Ok(false);
     };
     let file = engine
-        .audio_file(&url)
+        .audio_file(url)
         .await
         .ok_or_else(|| ApiError::new(ErrorCode::InvalidInput, "not a playable audio file"))?;
     std::fs::write(&path, file.bytes)
@@ -284,7 +305,6 @@ pub async fn audio_save(
 /// Hides the preview card of `url` under a message for good (QA.42). Messages that were not
 /// stored (history saving off) keep nothing; the UI hides the card for the session.
 #[tauri::command]
-#[specta::specta]
 pub fn preview_dismiss(
     engine: State<'_, Engine>,
     message_id: String,
@@ -296,7 +316,6 @@ pub fn preview_dismiss(
 /// "Clear now": deletes all cached link previews, thumbnails and images. Returns the freed
 /// size in bytes (capped at 4 GB; the cache is far smaller).
 #[tauri::command]
-#[specta::specta]
 pub async fn preview_cache_clear(engine: State<'_, Engine>) -> ApiResult<u32> {
     let freed = engine.preview_cache_clear().await?;
     Ok(u32::try_from(freed).unwrap_or(u32::MAX))
@@ -384,7 +403,6 @@ pub struct EmojiUsage {
 
 /// The emoji the person used, most recently used first. Local only, never synced.
 #[tauri::command]
-#[specta::specta]
 pub fn emoji_usage(engine: State<'_, Engine>) -> ApiResult<Vec<EmojiUsage>> {
     Ok(engine
         .emoji_usage()?
@@ -400,7 +418,6 @@ pub fn emoji_usage(engine: State<'_, Engine>) -> ApiResult<Vec<EmojiUsage>> {
 
 /// Counts one use of an emoji (base form without skin tone) in text or as a reaction.
 #[tauri::command]
-#[specta::specta]
 pub fn emoji_use(engine: State<'_, Engine>, emoji: String, reaction: bool) -> ApiResult<()> {
     let kind = if reaction {
         mumcord_engine::store::EmojiUse::Reaction
@@ -412,27 +429,23 @@ pub fn emoji_use(engine: State<'_, Engine>, emoji: String, reaction: bool) -> Ap
 
 /// Links of the saved GIF favorites, most recently used first.
 #[tauri::command]
-#[specta::specta]
 pub fn gif_favorites(engine: State<'_, Engine>) -> ApiResult<Vec<String>> {
     Ok(engine.gif_favorites()?.into_iter().map(|f| f.url).collect())
 }
 
 /// Saves an http(s) image link as a favorite (at most 200; the least recently used go first).
 #[tauri::command]
-#[specta::specta]
 pub fn gif_favorite_add(engine: State<'_, Engine>, url: String) -> ApiResult<()> {
     Ok(engine.gif_favorite_add(&url)?)
 }
 
 #[tauri::command]
-#[specta::specta]
 pub fn gif_favorite_remove(engine: State<'_, Engine>, url: String) -> ApiResult<()> {
     Ok(engine.gif_favorite_remove(&url)?)
 }
 
 /// Moves a favorite to the front of the list after it was sent.
 #[tauri::command]
-#[specta::specta]
 pub fn gif_favorite_use(engine: State<'_, Engine>, url: String) -> ApiResult<()> {
     Ok(engine.gif_favorite_use(&url)?)
 }
@@ -440,7 +453,6 @@ pub fn gif_favorite_use(engine: State<'_, Engine>, url: String) -> ApiResult<()>
 /// URL of the loopback page that plays a YouTube or Twitch card inline (FR-2.41a); starts its
 /// server on first use. Every call needs a later `embed_player_close`.
 #[tauri::command]
-#[specta::specta]
 pub async fn embed_player_open(player: State<'_, PlayerServer>) -> ApiResult<String> {
     player
         .open_embed()
@@ -449,8 +461,309 @@ pub async fn embed_player_open(player: State<'_, PlayerServer>) -> ApiResult<Str
 
 /// The inline player of a chat card closed; the server stops once nothing plays.
 #[tauri::command]
-#[specta::specta]
 pub fn embed_player_close(player: State<'_, PlayerServer>) -> ApiResult<()> {
     player.close_embed();
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn only_web_and_mail_links_open() {
+        let refused = open_link("file:///etc/passwd".into()).expect_err("file link");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+        let refused = open_link("javascript:alert(1)".into()).expect_err("script link");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+    }
+
+    #[test]
+    fn a_preview_with_a_video_and_music_card_keeps_both() {
+        let preview = LinkPreview::from(mumcord_engine::LinkPreview {
+            url: "https://example.org/v".into(),
+            site_name: Some("Example".into()),
+            title: Some("Title".into()),
+            description: None,
+            image: Some("data:image/png;base64,AA==".into()),
+            video: Some(mumcord_engine::VideoEmbed {
+                provider: VideoProvider::Twitch,
+                player_url: "https://player.twitch.tv/?channel=x".into(),
+                channel: Some("x".into()),
+            }),
+            music: Some(mumcord_engine::MusicEmbed {
+                service: EngineMusicService::Bandcamp,
+                kind: EngineMusicKind::Album,
+                player_url: None,
+                artist: Some("Band".into()),
+            }),
+            image_link: false,
+            audio_link: true,
+        });
+        assert_eq!(preview.site_name.as_deref(), Some("Example"));
+        assert_eq!(
+            preview.video,
+            Some(VideoEmbed {
+                site: VideoSite::Twitch,
+                player_url: "https://player.twitch.tv/?channel=x".into(),
+                channel: Some("x".into()),
+            })
+        );
+        assert_eq!(
+            preview.music,
+            Some(MusicEmbed {
+                service: MusicService::Bandcamp,
+                kind: MusicKind::Album,
+                player_url: None,
+                artist: Some("Band".into()),
+            })
+        );
+        assert!(!preview.is_image);
+        assert!(preview.is_audio);
+    }
+
+    #[test]
+    fn every_music_service_kind_and_audio_format_has_its_own_name() {
+        let services: Vec<MusicService> = [
+            EngineMusicService::Spotify,
+            EngineMusicService::Soundcloud,
+            EngineMusicService::YoutubeMusic,
+            EngineMusicService::AppleMusic,
+            EngineMusicService::Tidal,
+            EngineMusicService::Deezer,
+            EngineMusicService::Bandcamp,
+            EngineMusicService::Other,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            services,
+            [
+                MusicService::Spotify,
+                MusicService::Soundcloud,
+                MusicService::YoutubeMusic,
+                MusicService::AppleMusic,
+                MusicService::Tidal,
+                MusicService::Deezer,
+                MusicService::Bandcamp,
+                MusicService::Other,
+            ]
+        );
+        let kinds: Vec<MusicKind> = [
+            EngineMusicKind::Track,
+            EngineMusicKind::Album,
+            EngineMusicKind::Playlist,
+            EngineMusicKind::Artist,
+            EngineMusicKind::Episode,
+            EngineMusicKind::Show,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            kinds,
+            [
+                MusicKind::Track,
+                MusicKind::Album,
+                MusicKind::Playlist,
+                MusicKind::Artist,
+                MusicKind::Episode,
+                MusicKind::Show,
+            ]
+        );
+        let formats: Vec<AudioFormat> = [
+            EngineAudioFormat::Mp3,
+            EngineAudioFormat::Ogg,
+            EngineAudioFormat::Aac,
+            EngineAudioFormat::Mp4,
+            EngineAudioFormat::Wav,
+            EngineAudioFormat::Flac,
+            EngineAudioFormat::Webm,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            formats,
+            [
+                AudioFormat::Mp3,
+                AudioFormat::Ogg,
+                AudioFormat::Aac,
+                AudioFormat::Mp4,
+                AudioFormat::Wav,
+                AudioFormat::Flac,
+                AudioFormat::Webm,
+            ]
+        );
+    }
+
+    #[test]
+    fn inline_images_and_audio_files_keep_their_details() {
+        let image = InlineImage::from(mumcord_engine::InlineImage {
+            url: "https://example.org/a.gif".into(),
+            data_url: "data:image/gif;base64,AA==".into(),
+            width: 10,
+            height: 20,
+            animated: true,
+        });
+        assert_eq!(image.src, "data:image/gif;base64,AA==");
+        assert_eq!((image.width, image.height), (10, 20));
+        assert!(image.animated);
+        let audio = AudioInfo::from(mumcord_engine::AudioInfo {
+            url: "https://example.org/a.ogg".into(),
+            format: EngineAudioFormat::Ogg,
+            size: Some(u64::MAX),
+        });
+        assert_eq!(audio.format, AudioFormat::Ogg);
+        assert_eq!(audio.size, Some(u32::MAX));
+    }
+
+    #[test]
+    fn a_server_that_was_not_asked_or_did_not_answer_has_no_numbers() {
+        assert_eq!(
+            MumbleLinkStats::from(QueryOutcome::NotAllowed),
+            MumbleLinkStats::PrivacyOff
+        );
+        assert_eq!(
+            MumbleLinkStats::from(QueryOutcome::Unreachable),
+            MumbleLinkStats::Unreachable
+        );
+    }
+
+    #[test]
+    fn an_answering_server_shows_its_numbers_and_a_query_waits_for_the_privacy_switch() {
+        let version = mumble_client_protocol::MumbleVersion::new(1, 5, 735);
+        let answered = QueryOutcome::Answered(mumcord_engine::server_query::ServerQuery {
+            ping_ms: 12,
+            users: 3,
+            max_users: 50,
+            version,
+        });
+        assert_eq!(
+            MumbleLinkStats::from(answered),
+            MumbleLinkStats::Answered {
+                ping_ms: 12,
+                users: 3,
+                max_users: 50,
+                version: version.to_string(),
+            }
+        );
+
+        let t = TestApp::new();
+        let mut settings = t.engine().settings().expect("settings");
+        settings.link_previews = false;
+        t.block_on(t.engine().update_settings(settings))
+            .expect("saved");
+        let stats = t
+            .block_on(mumble_link_stats(
+                t.engine(),
+                "mumble://127.0.0.1:9".into(),
+                false,
+            ))
+            .expect("stats");
+        assert_eq!(stats, MumbleLinkStats::PrivacyOff, "nothing was asked");
+    }
+
+    #[test]
+    fn a_cancelled_or_unplayable_audio_save_writes_nothing() {
+        let t = TestApp::new();
+        let url = "http://127.0.0.1:9/song.mp3";
+        assert!(
+            !t.block_on(save_audio(&t.engine(), url, None))
+                .expect("cancel")
+        );
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join("song.mp3");
+        let refused = t
+            .block_on(save_audio(&t.engine(), url, Some(path.clone())))
+            .expect_err("nothing to save");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn a_link_that_is_no_mumble_link_has_no_stats() {
+        let t = TestApp::new();
+        let refused = t
+            .block_on(mumble_link_stats(
+                t.engine(),
+                "https://example.org".into(),
+                false,
+            ))
+            .expect_err("not a mumble link");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+    }
+
+    #[test]
+    fn links_that_serve_nothing_show_nothing() {
+        let t = TestApp::new();
+        let url = || "http://127.0.0.1:9/nothing".to_owned();
+        assert_eq!(
+            t.block_on(link_preview(t.engine(), url()))
+                .expect("preview"),
+            None
+        );
+        assert_eq!(
+            t.block_on(inline_image(t.engine(), url())).expect("image"),
+            None
+        );
+        assert_eq!(
+            t.block_on(audio_info(t.engine(), url())).expect("audio"),
+            None
+        );
+        assert_eq!(
+            t.block_on(audio_file(t.engine(), url())).expect("file"),
+            None
+        );
+        preview_dismiss(t.engine(), "12".into(), url()).expect("dismiss");
+        let freed = t
+            .block_on(preview_cache_clear(t.engine()))
+            .expect("clear cache");
+        assert_eq!(freed, 0);
+    }
+
+    #[test]
+    fn emoji_use_is_counted_per_kind() {
+        let t = TestApp::new();
+        assert!(emoji_usage(t.engine()).expect("usage").is_empty());
+        emoji_use(t.engine(), "🎉".into(), false).expect("text");
+        emoji_use(t.engine(), "🎉".into(), true).expect("reaction");
+        emoji_use(t.engine(), "🎉".into(), true).expect("reaction");
+        let usage = emoji_usage(t.engine()).expect("usage");
+        assert_eq!(usage.len(), 1);
+        assert_eq!(usage[0].emoji, "🎉");
+        assert_eq!((usage[0].text_uses, usage[0].reaction_uses), (1, 2));
+        assert!(usage[0].last_used_at > 0.0);
+    }
+
+    #[test]
+    fn gif_favorites_are_added_used_and_removed() {
+        let t = TestApp::new();
+        let a = "https://example.org/a.gif".to_owned();
+        let b = "https://example.org/b.gif".to_owned();
+        gif_favorite_add(t.engine(), a.clone()).expect("add a");
+        gif_favorite_add(t.engine(), b.clone()).expect("add b");
+        gif_favorite_use(t.engine(), a.clone()).expect("use a");
+        let favorites = gif_favorites(t.engine()).expect("list");
+        assert_eq!(favorites.len(), 2);
+        assert!(favorites.contains(&a) && favorites.contains(&b));
+        gif_favorite_remove(t.engine(), a).expect("remove a");
+        assert_eq!(gif_favorites(t.engine()).expect("list"), [b]);
+        let refused = gif_favorite_add(t.engine(), "ftp://x".into()).expect_err("not http");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+    }
+
+    #[test]
+    fn the_embed_player_page_is_served_on_localhost() {
+        let t = TestApp::new();
+        t.app.manage(PlayerServer::default());
+        let url = t
+            .block_on(embed_player_open(t.app.state::<PlayerServer>()))
+            .expect("open");
+        assert!(url.ends_with("/embed.html"), "{url}");
+        t.block_on(async { embed_player_close(t.app.state::<PlayerServer>()) })
+            .expect("close");
+    }
 }

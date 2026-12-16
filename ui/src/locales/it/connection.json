@@ -34,22 +34,24 @@
   "rating": {
     "good": "Buono",
     "fair": "Discreto",
-    "poor": "Scarso"
+    "poor": "Scarso",
+    "measuring": "Misurazione…"
   },
   "reason": {
     "good_one": "Nessun problema nell'ultimo minuto",
     "good_many": "Nessun problema negli ultimi {{count}} di minuti",
     "good_other": "Nessun problema negli ultimi {{count}} minuti",
     "network": "Parte della voce degli altri è stata mascherata: perdita di rete",
-    "cpu": "L'elaborazione del tuo audio è in ritardo: carico CPU elevato",
-    "device": "Il tuo dispositivo audio ha avuto interruzioni"
+    "cpu": "L'elaborazione del tuo audio a volte è in ritardo",
+    "device": "Il tuo dispositivo audio ha avuto interruzioni",
+    "measuring": "Dati ancora insufficienti. La valutazione compare dopo il primo minuto."
   },
   "details": "Dettagli",
   "sinceConnected": "Contatori dalla connessione. Grafici: ultimi {{minutes}} min.",
   "about": "Informazioni su {{label}}",
   "help": {
     "dropouts": "Vuoti quando il dispositivo audio non è riuscito a stare al passo (overrun, underrun o riavvii). Normale: 0.",
-    "late": "Frame audio elaborati in ritardo dal computer, di solito per un carico CPU elevato. Normale: 0 o quasi.",
+    "late": "Frame audio elaborati in ritardo dal computer o che hanno richiesto più di 10 ms. Cause frequenti: risparmio energetico del processore, thread audio senza priorità in tempo reale o la soppressione del rumore «Avanzata (IA)». Normale: 0 o quasi.",
     "concealed": "Frame vocali degli altri non arrivati in tempo, quindi il client ha riempito il vuoto. Causa: perdita di rete. Normale: quasi 0.",
     "jitter": "Ritardo che compensa i pacchetti vocali degli altri che arrivano in modo irregolare. Normale: 20–60 ms.",
     "processing": "Tempo per elaborare un frame di 10 ms del tuo microfono. Normale: ben sotto i 10 ms.",
@@ -63,10 +65,10 @@
   "quick": {
     "open": "Qualità vocale",
     "title": "Qualità vocale",
-    "status": "Ping {{latency}}, perdita {{loss}}",
+    "status": "Ping {{latency}} · Perdita {{loss}}",
     "lowLatency": "Modalità bassa latenza",
     "lowLatencyHint": "Per suonare insieme in tempo reale. Funziona meglio con il Push-to-talk.",
-    "voiceSettings": "Impostazioni vocali…",
+    "voiceSettings": "Impostazioni vocali",
     "applies": "Si applica subito e viene salvato come in Impostazioni → Audio",
     "keys": "Esc chiude · ↑↓ sposta · ← → regola",
     "bandwidthLabel": "Banda stimata",
@@ -77,7 +79,6 @@
     "bandwidthHintWithin": "Con la modalità bassa latenza: ≈ {{value}} kbit/s (pacchetti da 10 ms), ancora entro il limite.",
     "bandwidthHintOver": "Con la modalità bassa latenza: ≈ {{value}} kbit/s (pacchetti da 10 ms), oltre il limite.",
     "bandwidthHintNoLimit": "Con la modalità bassa latenza: ≈ {{value}} kbit/s (pacchetti da 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Maggiori informazioni: {{topic}}",
     "effectiveShort": "Invio attuale",
     "effectiveTip": "Il bitrate inviato in questo momento, dopo l'adattamento alla perdita di pacchetti.",

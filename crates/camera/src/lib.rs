@@ -29,6 +29,7 @@
 //! [`TestCamera`] is the debug-build `MUMCORD_TEST_CAMERA` fixture (FR-8.31); it implements the
 //! same trait, so all later pipeline stages run unchanged.
 
+mod color;
 // Format choice, 16:9 crop, conversion to NV12 and MJPEG decoding for the backends that
 // negotiate camera formats themselves. AVFoundation converts and scales on its own, so macOS
 // only uses the crop geometry and the NV12 path.
@@ -65,6 +66,7 @@ mod windows;
 use std::sync::Arc;
 use std::time::Duration;
 
+pub use color::{ColorEncoding, ColorMatrix, ColorRange};
 pub use device::{CameraDevice, DeviceEvent, DeviceId, DeviceList};
 #[cfg(target_os = "macos")]
 pub use macos::{MacCamera, PRIVACY_SETTINGS_URL};
@@ -109,6 +111,15 @@ pub fn nv12_len(width: u32, height: u32) -> usize {
     w * h + w * h / 2
 }
 
+/// Pixel formats Mumcord reads from a camera.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PixelFormat {
+    Nv12,
+    /// Packed 4:2:2, `Y0 U Y1 V`.
+    Yuy2,
+    Mjpeg,
+}
+
 /// One captured picture in NV12 without row padding: `width × height` luma bytes, then
 /// `width × height / 2` bytes of interleaved U and V.
 pub struct CameraFrame {
@@ -116,8 +127,27 @@ pub struct CameraFrame {
     pub height: u32,
     /// Time since the session started.
     pub timestamp: Duration,
+    /// How the YUV values encode colours: the negotiated format's, BT.601 limited range when
+    /// the camera reports nothing.
+    pub encoding: ColorEncoding,
+    /// The pixel format the camera delivers; frames are converted to NV12 whatever it is.
+    pub format: PixelFormat,
     /// Holds [`nv12_len`] bytes; dropping the frame returns the buffer to its pool.
     pub data: PooledBuffer,
+}
+
+impl CameraFrame {
+    /// Rewrites a full-range picture in limited range, in place, and marks it so; a
+    /// limited-range picture stays as it is. The video encoders and every viewer work in
+    /// limited range (issue #1147). Real-time path: no allocation.
+    pub fn limit_range(&mut self) {
+        if self.encoding.range == ColorRange::Full {
+            let luma = (self.width as usize * self.height as usize).min(self.data.len());
+            let (y, uv) = self.data.split_at_mut(luma);
+            color::full_to_limited(y, uv);
+            self.encoding.range = ColorRange::Limited;
+        }
+    }
 }
 
 /// Why a session ended or could not start. The UI turns these into the texts of FR-8.25/8.26.
@@ -191,6 +221,33 @@ mod tests {
 
     use super::*;
 
+    #[test]
+    fn a_full_range_frame_is_rewritten_in_limited_range_and_marked_so() {
+        let pool = FramePool::new(1, nv12_len(2, 2));
+        let mut data = pool.acquire().expect("buffer");
+        data.copy_from_slice(&[0, 255, 128, 32, 0, 255]);
+        let mut frame = CameraFrame {
+            width: 2,
+            height: 2,
+            timestamp: Duration::ZERO,
+            encoding: ColorEncoding::JPEG,
+            format: PixelFormat::Mjpeg,
+            data,
+        };
+        frame.limit_range();
+        assert_eq!(&*frame.data, &[16, 235, 126, 43, 16, 240]);
+        assert_eq!(
+            frame.encoding,
+            ColorEncoding {
+                matrix: ColorMatrix::Bt601,
+                range: ColorRange::Limited,
+            }
+        );
+        // Limited range already: nothing changes, also when called again.
+        frame.limit_range();
+        assert_eq!(&*frame.data, &[16, 235, 126, 43, 16, 240]);
+    }
+
     struct ChannelSink(mpsc::Sender<(u32, u32, Duration, Vec<u8>)>);
 
     impl FrameSink for ChannelSink {
@@ -204,6 +261,28 @@ mod tests {
         }
 
         fn ended(&mut self, _reason: CameraError) {}
+    }
+
+    struct Polled;
+
+    impl CameraBackend for Polled {
+        fn devices(&self) -> Result<Vec<CameraDevice>, CameraError> {
+            Ok(Vec::new())
+        }
+
+        fn open(
+            &self,
+            _device: &DeviceId,
+            _request: CaptureRequest,
+            _sink: Box<dyn FrameSink>,
+        ) -> Result<Box<dyn CaptureSession>, CameraError> {
+            Err(CameraError::NoCamera)
+        }
+    }
+
+    #[test]
+    fn a_backend_without_notifications_is_polled() {
+        assert!(Polled.watch(Arc::new(|| {})).expect("no error").is_none());
     }
 
     /// What a mobile app does: render pictures itself and push them into the sink through the
@@ -222,6 +301,8 @@ mod tests {
                 width,
                 height,
                 timestamp: Duration::from_millis(33 * index),
+                encoding: ColorEncoding::default(),
+                format: PixelFormat::Nv12,
                 data,
             });
         }

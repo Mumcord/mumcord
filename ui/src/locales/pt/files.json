@@ -141,7 +141,6 @@
   },
   "settings": {
     "title": "Partilha de ficheiros",
-    "new": "Novo",
     "receive": "Receber ficheiros de outros utilizadores do Mumcord",
     "receiveHint": "Os ficheiros vêm do remetente enquanto este estiver online. As pessoas bloqueadas não te podem enviar ficheiros.",
     "maxSize": "Tamanho máximo dos ficheiros",
@@ -151,7 +150,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Guardar ficheiros em",
-    "change": "Alterar…",
+    "change": "Alterar",
     "relayNote": "Os ficheiros passam sempre pelo retransmissor do servidor, por isso ninguém vê o teu endereço IP. Os servidores sem retransmissor não podem partilhar ficheiros. Nada é descarregado sem o teu clique e confirmação.",
     "encryptionNote": "Os ficheiros são cifrados de ponta a ponta e verificados após a transferência."
   }

@@ -39,12 +39,12 @@ describe("FileSharingSettings", () => {
     await waitFor(() => {
       expect(
         screen.getByRole("button", {
-          name: "Save files to Change…",
+          name: "Save files to Change",
           description: "~/Downloads/Mumcord",
         }),
       ).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save files to Change…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save files to Change" }));
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith({ filesSaveFolder: "/data/in" });
     });

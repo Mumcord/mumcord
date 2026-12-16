@@ -79,5 +79,24 @@
   "suppressionFallback": {
     "title": "Kohinanvaimennus on liian hidas",
     "text": "Liian hidas tällä tietokoneella juuri nyt. Käytössä on ”{{standard}}”, kunnes se pysyy mukana."
+  },
+  "event": {
+    "someone": "Joku",
+    "userJoined": "{{name}} liittyi kanavallesi",
+    "userLeft": "{{name}} poistui kanavaltasi",
+    "voiceJoin": "Liityit kanavalle {{channel}}",
+    "channelSwitch": "Vaihdoit kanavalle {{channel}}",
+    "hangUp": "Katkaisit yhteyden",
+    "partyJoined": "{{name}} liittyi yhteiskatseluusi",
+    "partyLeft": "{{name}} poistui yhteiskatselustasi",
+    "shareStopped": "{{name}} lopetti näytön jakamisen",
+    "viewerStarted": "{{name}} alkoi katsoa näytönjakoasi",
+    "viewerStopped": "{{name}} lopetti näytönjakosi katsomisen",
+    "cameraStarted": "{{name}} laittoi kameransa päälle",
+    "cameraStopped": "{{name}} sammutti kameransa",
+    "ownCameraStarted": "Aloitit kamerasi jakamisen",
+    "ownCameraStopped": "Lopetit kamerasi jakamisen",
+    "kicked": "Sinut potkittiin palvelimelta",
+    "banned": "Sinulle annettiin porttikielto palvelimelle"
   }
 }

@@ -55,20 +55,27 @@ impl<S: GameSource> GameSource for LinkJoinSource<S> {
         let join = fetch
             .as_ref()
             .and_then(|f| join_from_context(&f.data.context));
-        match found {
-            Some(game) => Some(LocalGame {
-                join: game.join.or(join),
-                ..game
-            }),
-            None => {
-                let name = fetch?.game?;
-                Some(LocalGame {
-                    name,
-                    steam_app_id: None,
-                    join,
-                })
-            }
-        }
+        with_link(found, fetch.and_then(|f| f.game), join)
+    }
+}
+
+/// The game `found` with the Link `join` target where it has none of its own; without one,
+/// the game Link names (`link_game`).
+fn with_link(
+    found: Option<LocalGame>,
+    link_game: Option<String>,
+    join: Option<String>,
+) -> Option<LocalGame> {
+    match found {
+        Some(game) => Some(LocalGame {
+            join: game.join.or(join),
+            ..game
+        }),
+        None => Some(LocalGame {
+            name: link_game?,
+            steam_app_id: None,
+            join,
+        }),
     }
 }
 
@@ -127,5 +134,41 @@ mod tests {
         long.extend_from_slice(b":27015");
         assert_eq!(join_from_context(&wire(&long)), None);
         assert_eq!(join_from_context(&vec![b'1'; 100_000]), None);
+    }
+
+    fn game(name: &str, join: Option<&str>) -> LocalGame {
+        LocalGame {
+            name: name.into(),
+            steam_app_id: Some(730),
+            join: join.map(Into::into),
+        }
+    }
+
+    #[test]
+    fn the_link_join_target_completes_a_found_game() {
+        let link_join = Some("steam://connect/10.0.0.2:27015".to_owned());
+        let found = with_link(
+            Some(game("CS2", None)),
+            Some("Link".into()),
+            link_join.clone(),
+        );
+        assert_eq!(
+            found,
+            Some(game("CS2", Some("steam://connect/10.0.0.2:27015")))
+        );
+
+        let own = with_link(
+            Some(game("CS2", Some("steam://connect/1.2.3.4:1"))),
+            None,
+            link_join.clone(),
+        );
+        assert_eq!(own, Some(game("CS2", Some("steam://connect/1.2.3.4:1"))));
+
+        let named = with_link(None, Some("Source game".into()), link_join).expect("game");
+        assert_eq!(named.name, "Source game");
+        assert_eq!(named.steam_app_id, None);
+        assert!(named.join.is_some());
+
+        assert_eq!(with_link(None, None, None), None);
     }
 }

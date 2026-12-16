@@ -118,6 +118,13 @@ static STATE: Mutex<State> = Mutex::new(State {
 /// Serialises (re)binding so concurrent settings changes and captures cannot interleave.
 static OPERATION: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
+/// Serialises the tests that share this module's state, the mouse backend's and the handler.
+#[cfg(test)]
+pub(crate) fn test_lock() -> MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    LOCK.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 fn state() -> MutexGuard<'static, State> {
     // The state stays consistent even if a handler panicked while it was locked.
     STATE.lock().unwrap_or_else(PoisonError::into_inner)
@@ -191,6 +198,15 @@ pub async fn configure<R: Runtime>(
     app: &AppHandle<R>,
     key: Option<&str>,
 ) -> Result<(), PttUnavailableReason> {
+    configure_on(app, key, current_backend()).await
+}
+
+/// [`configure`] in a session whose keyboard keys arrive through `backend`.
+async fn configure_on<R: Runtime>(
+    app: &AppHandle<R>,
+    key: Option<&str>,
+    backend: Backend,
+) -> Result<(), PttUnavailableReason> {
     let _guard = OPERATION.lock().await;
     let Some(key) = key else {
         deactivate(app);
@@ -204,10 +220,10 @@ pub async fn configure<R: Runtime>(
         // Only one trigger at a time: drop the keyboard shortcut first.
         unregister_global(app);
         close_portal();
-        mouse::start(button)
+        mouse::start(backend, button)
     } else {
         mouse::stop();
-        match current_backend() {
+        match backend {
             Backend::GlobalShortcut => register_global(app, key),
             Backend::Portal => activate_portal(key).await,
         }
@@ -240,14 +256,22 @@ pub fn mouse_status() -> PttMouseStatus {
 
 /// Current availability for the UI (FR-1.5).
 pub async fn availability() -> PttAvailability {
-    let backend = current_backend();
+    availability_on(current_backend(), portal_reachable()).await
+}
+
+/// [`availability`] with keyboard keys arriving through `backend`; `portal_reachable` is only
+/// awaited when the portal is needed.
+async fn availability_on(
+    backend: Backend,
+    portal_reachable: impl std::future::Future<Output = bool>,
+) -> PttAvailability {
     let (mouse_key, last_failure) = {
         let state = state();
         (state.mouse_key, state.last_failure)
     };
     // A mouse button does not need the portal.
     let uses_portal = backend == Backend::Portal && !mouse_key;
-    let portal_reachable = uses_portal && portal_reachable().await;
+    let portal_reachable = uses_portal && portal_reachable.await;
     availability_from(uses_portal, portal_reachable, last_failure)
 }
 
@@ -274,14 +298,25 @@ fn availability_from(
 /// desktop already knows the shortcut but has no key for it, its shortcut settings open
 /// instead. Desktop failures are `shortcutNotConfirmed`, never `invalidInput`.
 pub async fn capture<R: Runtime>(app: &AppHandle<R>, key: &str) -> ApiResult<String> {
+    capture_with(app, key, current_backend(), mouse::capturable()).await
+}
+
+/// [`capture`] with keyboard keys arriving through `backend`; `mouse_capturable` tells
+/// whether mouse buttons can be used in this session.
+async fn capture_with<R: Runtime>(
+    app: &AppHandle<R>,
+    key: &str,
+    backend: Backend,
+    mouse_capturable: bool,
+) -> ApiResult<String> {
     let invalid = |err: KeyError| ApiError::new(ErrorCode::InvalidInput, err.to_string());
     match parse_key(key).map_err(invalid)? {
-        PttKey::Mouse(button) if mouse::capturable() => Ok(button.name().to_owned()),
+        PttKey::Mouse(button) if mouse_capturable => Ok(button.name().to_owned()),
         PttKey::Mouse(_) => Err(ApiError::new(
             ErrorCode::InvalidInput,
             "mouse buttons are not enabled for push-to-talk",
         )),
-        PttKey::Keyboard(normalized) => match current_backend() {
+        PttKey::Keyboard(normalized) => match backend {
             Backend::GlobalShortcut => Ok(normalized),
             Backend::Portal => capture_portal(app, &normalized).await,
         },
@@ -649,14 +684,19 @@ async fn activate_portal(key: &str) -> Result<(), PttUnavailableReason> {
             replace_portal_binding(binding.with_key(key.to_owned()));
             Ok(())
         }
-        Err(portal::BindError::Unavailable(err)) => {
-            tracing::warn!("global shortcuts portal unavailable: {err}");
-            Err(PttUnavailableReason::WaylandNoPortal)
-        }
-        Err(err) => {
-            tracing::warn!("binding the push-to-talk shortcut via the portal failed: {err}");
-            Err(PttUnavailableReason::RegistrationFailed)
-        }
+        Err(err) => Err(activation_failure(&err)),
+    }
+}
+
+/// Why binding push-to-talk through the portal failed, for the UI.
+#[cfg(target_os = "linux")]
+fn activation_failure(err: &portal::BindError) -> PttUnavailableReason {
+    if let portal::BindError::Unavailable(err) = err {
+        tracing::warn!("global shortcuts portal unavailable: {err}");
+        PttUnavailableReason::WaylandNoPortal
+    } else {
+        tracing::warn!("binding the push-to-talk shortcut via the portal failed: {err}");
+        PttUnavailableReason::RegistrationFailed
     }
 }
 
@@ -676,13 +716,18 @@ async fn bind_ptt(
         description: PTT_SHORTCUT_DESCRIPTION,
         preferred_trigger: preferred,
     };
-    let sink: portal::Sink = Arc::new(|id, pressed| {
+    let (binding, shortcuts) = portal::bind(&[request], ptt_sink()).await?;
+    Ok((binding, portal::trigger_of(&shortcuts, PTT_SHORTCUT_ID)))
+}
+
+/// Forwards the push-to-talk shortcut's events; the portal also reports other sessions' ids.
+#[cfg(target_os = "linux")]
+fn ptt_sink() -> portal::Sink {
+    Arc::new(|id, pressed| {
         if id == PTT_SHORTCUT_ID {
             emit(pressed);
         }
-    });
-    let (binding, shortcuts) = portal::bind(&[request], sink).await?;
-    Ok((binding, portal::trigger_of(&shortcuts, PTT_SHORTCUT_ID)))
+    })
 }
 
 /// How long the desktop's shortcut settings stay open for the user to assign a key.
@@ -703,28 +748,28 @@ async fn capture_portal<R: Runtime>(app: &AppHandle<R>, normalized: &str) -> Api
         _ = cancel_rx => None,
     };
     state().capture_cancel = None;
-    let not_confirmed = |detail: String| {
-        tracing::warn!("the desktop did not confirm the push-to-talk shortcut: {detail}");
-        Err(ApiError::new(ErrorCode::ShortcutNotConfirmed, detail))
-    };
     match result {
-        None => Err(ApiError::new(
-            ErrorCode::InvalidInput,
-            "key capture cancelled",
-        )),
         Some(Ok((binding, trigger))) => {
             tracing::info!("push-to-talk shortcut bound to {trigger:?}");
             replace_portal_binding(binding.with_key(trigger.clone()));
             Ok(trigger)
         }
-        Some(Err(portal::BindError::Cancelled)) => {
-            not_confirmed("the shortcut dialog was dismissed".to_owned())
-        }
-        Some(Err(portal::BindError::NoTrigger)) => {
-            not_confirmed("no key was assigned to the shortcut".to_owned())
-        }
-        Some(Err(err)) => not_confirmed(err.to_string()),
+        Some(Err(err)) => Err(capture_failure(Some(err))),
+        None => Err(capture_failure(None)),
     }
+}
+
+/// The error of a portal capture that failed with `err`, or was cancelled (`None`).
+#[cfg(target_os = "linux")]
+fn capture_failure(err: Option<portal::BindError>) -> ApiError {
+    let detail = match err {
+        None => return ApiError::new(ErrorCode::InvalidInput, "key capture cancelled"),
+        Some(portal::BindError::Cancelled) => "the shortcut dialog was dismissed".to_owned(),
+        Some(portal::BindError::NoTrigger) => "no key was assigned to the shortcut".to_owned(),
+        Some(err) => err.to_string(),
+    };
+    tracing::warn!("the desktop did not confirm the push-to-talk shortcut: {detail}");
+    ApiError::new(ErrorCode::ShortcutNotConfirmed, detail)
 }
 
 /// Binds the shortcut; if the desktop returns it without a key (KDE does this, without any
@@ -1288,6 +1333,7 @@ mod tests {
 
     #[test]
     fn mouse_capture_returns_the_stored_name_without_the_portal() {
+        let _guard = test_lock();
         let app = tauri::test::mock_app();
         let runtime = tokio::runtime::Builder::new_current_thread()
             .build()
@@ -1318,6 +1364,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn wayland_mouse_capture_needs_the_opt_in() {
+        let _guard = test_lock();
         if current_backend() != Backend::Portal {
             return;
         }
@@ -1348,6 +1395,7 @@ mod tests {
         use std::sync::atomic::{AtomicUsize, Ordering};
 
         static CALLS: AtomicUsize = AtomicUsize::new(0);
+        let _guard = test_lock();
         set_handler(|_| {
             CALLS.fetch_add(1, Ordering::SeqCst);
         });
@@ -1367,6 +1415,286 @@ mod tests {
         );
     }
 
+    static EMITTED: Mutex<Vec<bool>> = Mutex::new(Vec::new());
+
+    /// Records what reaches the engine; push-to-talk starts switched on with the key up.
+    fn record_emitted() {
+        EMITTED
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+        set_handler(|pressed| {
+            EMITTED
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(pressed);
+        });
+        let mut state = state();
+        state.forwarding = true;
+        state.pressed = false;
+    }
+
+    fn emitted() -> Vec<bool> {
+        EMITTED
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    fn block_on<F: std::future::Future>(future: F) -> F::Output {
+        tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("runtime")
+            .block_on(future)
+    }
+
+    #[test]
+    fn key_errors_explain_themselves() {
+        assert_eq!(KeyError::Empty.to_string(), "empty key");
+        assert_eq!(
+            KeyError::ModifierOnly.to_string(),
+            "a key other than a modifier is required"
+        );
+        assert_eq!(
+            KeyError::UnknownKey("Hyper".into()).to_string(),
+            "unsupported key: Hyper"
+        );
+        assert_eq!(
+            KeyError::InvalidFormat.to_string(),
+            "expected modifiers followed by one key"
+        );
+        assert_eq!(
+            KeyError::PrimaryMouseButton.to_string(),
+            "left and right click cannot be used for push-to-talk"
+        );
+    }
+
+    #[test]
+    fn switching_off_releases_a_held_key() {
+        let _guard = test_lock();
+        let app = tauri::test::mock_app();
+        record_emitted();
+        emit(true);
+        assert_eq!(block_on(configure(app.handle(), None)), Ok(()));
+        assert_eq!(emitted(), [true, false]);
+        assert!(!state().forwarding);
+        emit(true);
+        assert_eq!(
+            emitted(),
+            [true, false],
+            "presses are dropped while switched off"
+        );
+    }
+
+    #[test]
+    fn an_unusable_keyboard_key_is_reported_as_failed_registration() {
+        let _guard = test_lock();
+        let app = tauri::test::mock_app();
+        record_emitted();
+        assert_eq!(
+            block_on(configure_on(
+                app.handle(),
+                Some("Ctrl"),
+                Backend::GlobalShortcut
+            )),
+            Err(PttUnavailableReason::RegistrationFailed)
+        );
+        let state = state();
+        assert!(!state.forwarding);
+        assert!(!state.mouse_key);
+        assert_eq!(
+            state.last_failure,
+            Some(PttUnavailableReason::RegistrationFailed)
+        );
+    }
+
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "freebsd",
+        target_os = "windows",
+        target_os = "macos"
+    ))]
+    #[test]
+    fn the_registered_key_is_kept_when_configured_again() {
+        let _guard = test_lock();
+        let app = tauri::test::mock_app();
+        record_emitted();
+        state().registered = Some("Ctrl+F9".to_owned());
+        state().last_failure = Some(PttUnavailableReason::RegistrationFailed);
+        // Without the plugin in the mock app, any (un)registration would panic.
+        assert_eq!(
+            block_on(configure_on(
+                app.handle(),
+                Some("control+F9"),
+                Backend::GlobalShortcut
+            )),
+            Ok(())
+        );
+        let mut state = state();
+        assert!(state.forwarding);
+        assert_eq!(state.last_failure, None);
+        state.registered = None;
+        state.forwarding = false;
+    }
+
+    async fn portal_not_asked() -> bool {
+        panic!("the portal must not be asked here")
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[test]
+    fn a_mouse_key_replaces_the_keyboard_shortcut() {
+        let _guard = test_lock();
+        let app = tauri::test::mock_app();
+        record_emitted();
+        // Wayland without the opt-in: refused before any device is opened.
+        set_evdev_mouse_allowed(false);
+        let backend = Backend::Portal;
+        assert_eq!(
+            block_on(configure_on(app.handle(), Some("Mouse4"), backend)),
+            Err(PttUnavailableReason::MouseDisabled)
+        );
+        {
+            let state = state();
+            assert!(state.mouse_key);
+            assert!(!state.forwarding);
+        }
+        assert_eq!(
+            block_on(availability_on(backend, portal_not_asked())),
+            PttAvailability::Unavailable {
+                reason: PttUnavailableReason::MouseDisabled
+            }
+        );
+        state().mouse_key = false;
+        state().last_failure = None;
+    }
+
+    #[test]
+    fn availability_asks_the_portal_only_for_keyboard_keys_on_wayland() {
+        let _guard = test_lock();
+        {
+            let mut state = state();
+            state.mouse_key = false;
+            state.last_failure = None;
+        }
+        assert_eq!(
+            block_on(availability_on(Backend::GlobalShortcut, portal_not_asked())),
+            PttAvailability::Available
+        );
+        assert_eq!(
+            block_on(availability_on(Backend::Portal, async { false })),
+            PttAvailability::Unavailable {
+                reason: PttUnavailableReason::WaylandNoPortal
+            }
+        );
+        assert_eq!(
+            block_on(availability_on(Backend::Portal, async { true })),
+            PttAvailability::Available
+        );
+    }
+
+    #[test]
+    fn capture_validates_keys_per_session() {
+        let app = tauri::test::mock_app();
+        let capture =
+            |key, backend, mouse| block_on(capture_with(app.handle(), key, backend, mouse));
+        assert_eq!(
+            capture("control+KeyA", Backend::GlobalShortcut, false)
+                .ok()
+                .as_deref(),
+            Some("Ctrl+A")
+        );
+        assert_eq!(
+            capture("mouse5", Backend::Portal, true).ok().as_deref(),
+            Some("Mouse5")
+        );
+        let disabled = capture("Mouse4", Backend::Portal, false).err();
+        assert_eq!(
+            disabled.map(|e| (e.code, e.message)),
+            Some((
+                ErrorCode::InvalidInput,
+                "mouse buttons are not enabled for push-to-talk".to_owned()
+            ))
+        );
+        let modifier = capture("ShiftLeft", Backend::GlobalShortcut, true).err();
+        assert_eq!(
+            modifier.map(|e| (e.code, e.message)),
+            Some((ErrorCode::InvalidInput, KeyError::ModifierOnly.to_string()))
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn cancel_capture_stops_a_pending_capture_once() {
+        let _guard = test_lock();
+        let (tx, mut rx) = tokio::sync::oneshot::channel();
+        state().capture_cancel = Some(tx);
+        cancel_capture();
+        assert_eq!(rx.try_recv(), Ok(()));
+        assert!(state().capture_cancel.is_none());
+        // Nothing pending: a no-op.
+        cancel_capture();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn portal_failures_map_to_reasons_and_errors() {
+        use portal::BindError;
+
+        assert_eq!(
+            activation_failure(&BindError::Unavailable(ashpd::Error::NoResponse)),
+            PttUnavailableReason::WaylandNoPortal
+        );
+        for err in [
+            BindError::Cancelled,
+            BindError::NoTrigger,
+            BindError::Failed(ashpd::Error::NoResponse),
+        ] {
+            assert_eq!(
+                activation_failure(&err),
+                PttUnavailableReason::RegistrationFailed
+            );
+        }
+
+        let cancelled = capture_failure(None);
+        assert_eq!(cancelled.code, ErrorCode::InvalidInput);
+        let not_confirmed = |err| {
+            let error = capture_failure(Some(err));
+            assert_eq!(error.code, ErrorCode::ShortcutNotConfirmed);
+            error.message
+        };
+        assert_eq!(
+            not_confirmed(BindError::Cancelled),
+            "the shortcut dialog was dismissed"
+        );
+        assert_eq!(
+            not_confirmed(BindError::NoTrigger),
+            "no key was assigned to the shortcut"
+        );
+        assert!(
+            not_confirmed(BindError::Unavailable(ashpd::Error::NoResponse))
+                .starts_with("portal unavailable: ")
+        );
+        assert_eq!(
+            not_confirmed(BindError::Failed(ashpd::Error::NoResponse)),
+            ashpd::Error::NoResponse.to_string()
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_portal_sink_only_forwards_push_to_talk() {
+        let _guard = test_lock();
+        record_emitted();
+        let sink = ptt_sink();
+        sink("hotkey-mute", true);
+        assert!(emitted().is_empty(), "other shortcuts of the app");
+        sink(PTT_SHORTCUT_ID, true);
+        sink(PTT_SHORTCUT_ID, false);
+        assert_eq!(emitted(), [true, false]);
+        state().forwarding = false;
+    }
+
     /// X11 end-to-end: needs an X server on `DISPLAY` and `xdotool`. Use a private server
     /// (Xvfb, or `Xwayland :57` inside a Wayland session): the session's own XWayland forwards
     /// synthetic input to the compositor, so xdotool presses never reach the grab there. Run with
@@ -1375,6 +1703,7 @@ mod tests {
     #[test]
     #[ignore = "needs an X11 display and xdotool"]
     fn x11_press_and_release() {
+        let _guard = test_lock();
         use std::sync::mpsc;
         use std::time::Duration;
 

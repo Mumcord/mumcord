@@ -19,7 +19,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, DragDropEvent, Manager, State, Window, WindowEvent};
+use tauri::{AppHandle, DragDropEvent, Manager, Runtime, State, Window, WindowEvent};
 
 use super::types::{ApiError, ApiResult, ErrorCode};
 use crate::window::MAIN;
@@ -94,7 +94,7 @@ impl DroppedFiles {
 }
 
 /// Records the paths of a drop onto the main window so the UI may read them.
-pub fn on_window_event(window: &Window, event: &WindowEvent) {
+pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
     if window.label() != MAIN {
         return;
     }
@@ -194,7 +194,6 @@ fn ensure_dropped(dropped: &DroppedFiles, path: &Path, now: Instant) -> ApiResul
 /// `notFound` for any other path, `messageTooLarge` above 25 MB and `invalidInput` when the
 /// file is not a PNG, JPEG, GIF or WebP image.
 #[tauri::command]
-#[specta::specta]
 pub async fn read_dropped_image(
     dropped: State<'_, DroppedFiles>,
     path: String,
@@ -247,7 +246,6 @@ async fn copied_files(_app: &AppHandle) -> ApiResult<Vec<PathBuf>> {
 /// (issue #50). Each may then be read once with `read_dropped_image`. Paths that are not
 /// valid UTF-8 are skipped: the UI could not hand them back unchanged.
 #[tauri::command]
-#[specta::specta]
 pub async fn clipboard_files(
     app: AppHandle,
     dropped: State<'_, DroppedFiles>,
@@ -255,11 +253,16 @@ pub async fn clipboard_files(
     let paths = copied_files(&app).await.inspect_err(|e| {
         tracing::warn!(code = ?e.code, "reading the copied files from the clipboard failed");
     })?;
-    dropped.allow(&paths, Instant::now());
-    Ok(paths
+    Ok(allow_copied(&dropped, paths, Instant::now()))
+}
+
+/// Lets the UI read each copied file once and hands back the paths it can pass back unchanged.
+fn allow_copied(dropped: &DroppedFiles, paths: Vec<PathBuf>, now: Instant) -> Vec<String> {
+    dropped.allow(&paths, now);
+    paths
         .into_iter()
         .filter_map(|path| path.into_os_string().into_string().ok())
-        .collect())
+        .collect()
 }
 
 /// Reads PNG data from the clipboard, empty when it holds none. The WebKitGTK bundled in the
@@ -311,7 +314,6 @@ fn clipboard_png(bytes: Vec<u8>) -> ApiResult<Option<DroppedImage>> {
 /// #110); `null` when the clipboard holds none. Fails with `messageTooLarge` above 25 MB and
 /// `invalidInput` when the data is not a PNG image.
 #[tauri::command]
-#[specta::specta]
 pub async fn clipboard_image(app: AppHandle) -> ApiResult<Option<DroppedImage>> {
     let bytes = copied_png(&app).await.inspect_err(|e| {
         tracing::warn!(code = ?e.code, "reading the copied image from the clipboard failed");
@@ -386,6 +388,20 @@ mod tests {
         assert_eq!(STANDARD.decode(image.data).expect("base64"), PNG);
         let again = read_allowed(&dropped, &path, now).expect_err("second read is refused");
         assert_eq!(again.code, ErrorCode::NotFound);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn copied_files_are_readable_once_and_listed_when_utf8() {
+        use std::os::unix::ffi::OsStringExt;
+        let (_dir, path) = temp_file(PNG);
+        let odd = PathBuf::from(std::ffi::OsString::from_vec(b"/tmp/\xFF.png".to_vec()));
+        let dropped = DroppedFiles::default();
+        let now = Instant::now();
+        let listed = allow_copied(&dropped, vec![path.clone(), odd], now);
+        assert_eq!(listed, vec![path.display().to_string()]);
+        assert!(read_allowed(&dropped, &path, now).is_ok());
+        assert!(read_allowed(&dropped, &path, now).is_err());
     }
 
     #[test]
@@ -519,5 +535,48 @@ mod tests {
         let now = Instant::now();
         dropped.allow(&[dir.path().to_path_buf()], now);
         assert!(read_allowed(&dropped, dir.path(), now).is_err());
+    }
+
+    #[test]
+    fn the_command_reads_a_dropped_image_through_the_app_state() {
+        let app = tauri::test::mock_app();
+        app.manage(DroppedFiles::default());
+        let (_dir, path) = temp_file(PNG);
+        let text = path.display().to_string();
+        let read =
+            |text: String| tauri::async_runtime::block_on(read_dropped_image(app.state(), text));
+        assert_eq!(
+            read(text.clone()).err().map(|e| e.code),
+            Some(ErrorCode::NotFound)
+        );
+        app.state::<DroppedFiles>()
+            .allow(std::slice::from_ref(&path), Instant::now());
+        let image = read(text).expect("dropped image");
+        assert_eq!(image.mime, "image/png");
+    }
+
+    fn drop_onto(label: &str, path: &Path) -> bool {
+        let app = tauri::test::mock_app();
+        app.manage(DroppedFiles::default());
+        let window = tauri::WebviewWindowBuilder::new(&app, label, Default::default())
+            .build()
+            .expect("test setup");
+        let event = WindowEvent::DragDrop(DragDropEvent::Drop {
+            paths: vec![path.to_path_buf()],
+            position: tauri::PhysicalPosition::new(0.0, 0.0),
+        });
+        on_window_event(&window.as_ref().window(), &event);
+        let dropped = app.state::<DroppedFiles>();
+        let now = Instant::now();
+        let readable = dropped.take(path, now);
+        assert_eq!(dropped.take_attachable(path, now), readable);
+        readable
+    }
+
+    #[test]
+    fn only_a_drop_onto_the_main_window_counts() {
+        let path = PathBuf::from("/home/me/picture.png");
+        assert!(drop_onto(MAIN, &path));
+        assert!(!drop_onto("settings", &path));
     }
 }

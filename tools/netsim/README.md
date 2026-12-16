@@ -1,8 +1,8 @@
 # netsim
 
 Local TCP+UDP forwarding proxy for tests. Simulates UDP packet loss, latency/jitter, a UDP
-blackout and TCP connection kills, adjustable at runtime. Pure userspace: no root, no iptables,
-identical in CI.
+blackout, TCP connection kills and a whole server outage, adjustable at runtime. Pure userspace:
+no root, no iptables, identical in CI.
 
 ## Start
 
@@ -20,7 +20,8 @@ Line-based TCP socket on `--control`; use `netsim ctl` or e.g. `echo status | nc
     netsim ctl jitter <ms>                 # extra random delay 0..=ms (can reorder packets)
     netsim ctl block-udp on|off            # drop all UDP
     netsim ctl kill-tcp                    # cut all open TCP connections (new ones still accepted)
-    netsim ctl reset                       # clear loss, latency, jitter, block
+    netsim ctl down on|off                 # server outage: cut TCP, close new TCP at once, drop UDP
+    netsim ctl reset                       # clear loss, latency, jitter, block, down
     netsim ctl status
 
 Use `--control <addr>` on `ctl` if the proxy runs on another control address. Replies are

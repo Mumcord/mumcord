@@ -158,13 +158,13 @@ describe("ban list window", () => {
       fireEvent.click(rowOf(dialog, "Mallory"));
     });
     act(() => {
-      fireEvent.click(rows.getByRole("button", { name: "Edit…" }));
+      fireEvent.click(rows.getByRole("button", { name: "Edit" }));
     });
     const form = await screen.findByRole("dialog", {
       name: "Edit ban · Local test server",
     });
     // Both forms offer the same durations (FR-10.12).
-    for (const chip of ["1 hour", "1 day", "7 days", "30 days", "Permanent", "Custom date…"]) {
+    for (const chip of ["1 hour", "1 day", "7 days", "30 days", "Permanent", "Custom date"]) {
       expect(within(form).getByRole("button", { name: chip })).toBeTruthy();
     }
     const reason = within(form).getByRole("textbox");
@@ -187,7 +187,7 @@ describe("ban list window", () => {
     const dialog = await openWindow();
     const rows = within(dialog);
     act(() => {
-      fireEvent.click(rows.getByRole("button", { name: "+ Add ban…" }));
+      fireEvent.click(rows.getByRole("button", { name: "+ Add ban" }));
     });
     const form = await screen.findByRole("dialog", { name: "Add ban · Local test server" });
     const boxes = within(form).getAllByRole("textbox");
@@ -211,7 +211,7 @@ describe("ban list window", () => {
       fireEvent.click(rowOf(dialog, "Mallory"));
     });
     act(() => {
-      fireEvent.click(rows.getByRole("button", { name: "Remove…" }));
+      fireEvent.click(rows.getByRole("button", { name: "Remove" }));
     });
     const confirm = await screen.findByRole("dialog", { name: "Unban Mallory?" });
     expect(within(confirm).getByText(/Reason: spam links · until/)).toBeTruthy();

@@ -62,8 +62,8 @@
       "jam": "⚡ Jam (niska latencija)",
       "custom": "Prilagođeno"
     },
-    "audioEdit": "Uredi…",
-    "audioSet": "Postavi…",
+    "audioEdit": "Uredi",
+    "audioSet": "Postavi",
     "cleared": "Povijest zadnji put očišćena",
     "never": "Nikad",
     "copyLink": "Kopiraj poveznicu",
@@ -90,7 +90,6 @@
     "musicIncluded": "Uključeno dok je način niske latencije uključen.",
     "lowLatency": "Način niske latencije",
     "lowLatencyHint": "Najmanji paketi. Više propusnosti, manja otpornost.",
-    "beta": "Beta",
     "on": "uključeno",
     "off": "isključeno",
     "followsDefault": "Zadano ({{value}})",

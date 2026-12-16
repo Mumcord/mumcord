@@ -82,7 +82,7 @@ describe("DeveloperTab", () => {
     vi.spyOn(window, "prompt").mockReturnValue("/home/me/new-plugin");
     const load = vi.spyOn(api, "pluginDevLoad").mockResolvedValue("new-plugin");
     render(<DeveloperTab />);
-    fireEvent.click(await screen.findByRole("button", { name: "Load plugin folder…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Load plugin folder" }));
     await waitFor(() => {
       expect(load).toHaveBeenCalledWith("/home/me/new-plugin");
     });
@@ -93,7 +93,7 @@ describe("DeveloperTab", () => {
     vi.spyOn(api, "pluginDevLoad").mockRejectedValue(new Error("boom"));
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     render(<DeveloperTab />);
-    fireEvent.click(await screen.findByRole("button", { name: "Load plugin folder…" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Load plugin folder" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("could not be loaded");
   });
 });

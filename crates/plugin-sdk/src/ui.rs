@@ -429,6 +429,16 @@ pub fn copy_button(label: &str, text: &str) -> El {
 mod tests {
     use super::*;
 
+    /// Unwraps the payload of the expected component variant.
+    macro_rules! inner {
+        ($el:expr, $variant:ident) => {
+            match $el.component {
+                Component::$variant(c) => c,
+                _ => panic!("unexpected component"),
+            }
+        };
+    }
+
     fn label(node: &Node) -> &str {
         match &node.component {
             Component::Text(t) => &t.text,
@@ -441,15 +451,10 @@ mod tests {
 
     #[test]
     fn copy_button_is_secondary_and_takes_a_kind() {
-        let Component::CopyButton(b) = copy_button("Copy fitting", "x").component else {
-            panic!("not a copy button")
-        };
+        let b = inner!(copy_button("Copy fitting", "x"), CopyButton);
         assert_eq!((b.label.as_str(), b.text.as_str()), ("Copy fitting", "x"));
         assert_eq!(b.kind, ButtonKind::Secondary);
-        let Component::CopyButton(b) = copy_button("c", "x").kind(ButtonKind::Danger).component
-        else {
-            panic!("not a copy button")
-        };
+        let b = inner!(copy_button("c", "x").kind(ButtonKind::Danger), CopyButton);
         assert_eq!(b.kind, ButtonKind::Danger);
     }
 
@@ -495,9 +500,7 @@ mod tests {
     #[test]
     fn modifiers_change_only_matching_components() {
         let b = button("a", "A").kind(ButtonKind::Danger).disabled(true);
-        let Component::Button(b) = b.component else {
-            panic!("not a button")
-        };
+        let b = inner!(b, Button);
         assert_eq!(b.kind, ButtonKind::Danger);
         assert!(b.disabled);
 
@@ -505,9 +508,7 @@ mod tests {
             .color("accent")
             .disabled(true)
             .kind(ButtonKind::Danger);
-        let Component::Text(t) = t.component else {
-            panic!("not a text")
-        };
+        let t = inner!(t, Text);
         assert_eq!(t.color.as_deref(), Some("accent"));
     }
 
@@ -519,9 +520,7 @@ mod tests {
             &[("a", "Apple"), ("b", "Banana")],
             Some("b"),
         );
-        let Component::Select(s) = s.component else {
-            panic!("not a select")
-        };
+        let s = inner!(s, Select);
         assert_eq!(s.options.len(), 2);
         assert_eq!(s.options[1].value, "b");
         assert_eq!(s.options[1].label, "Banana");
@@ -534,47 +533,161 @@ mod tests {
             .help("Reachable.")
             .help_tone(Tone::Success)
             .error("Not reachable.");
-        let Component::TextInput(t) = input.component else {
-            panic!("not a text input")
-        };
+        let t = inner!(input, TextInput);
         assert_eq!(t.help.as_deref(), Some("Reachable."));
         assert_eq!(t.help_tone, Some(Tone::Success));
         assert_eq!(t.error.as_deref(), Some("Not reachable."));
 
-        let Component::Password(p) = password("key", "API key", "api-key").error("401").component
-        else {
-            panic!("not a password")
-        };
+        let p = inner!(password("key", "API key", "api-key").error("401"), Password);
         assert_eq!(p.error.as_deref(), Some("401"));
 
-        let Component::Chip(c) = chip("Connected").tone(Tone::Success).component else {
-            panic!("not a chip")
-        };
+        let c = inner!(chip("Connected").tone(Tone::Success), Chip);
         assert_eq!(c.tone, Some(Tone::Success));
 
-        let Component::Stack(s) = row().justify(Justify::End).help("x").component else {
-            panic!("not a stack")
-        };
+        let s = inner!(row().justify(Justify::End).help("x"), Stack);
         assert_eq!(s.justify, Some(Justify::End));
     }
 
     #[test]
     fn fill_first_rows_and_button_details() {
-        let Component::Stack(s) = row().justify(Justify::FillFirst).component else {
-            panic!("not a stack")
-        };
+        let s = inner!(row().justify(Justify::FillFirst), Stack);
         assert_eq!(s.justify, Some(Justify::FillFirst));
 
-        let Component::Button(b) = button("open:1", "Rifter")
-            .detail("Tobias · 20:09")
-            .component
-        else {
-            panic!("not a button")
-        };
+        let b = inner!(button("open:1", "Rifter").detail("Tobias · 20:09"), Button);
         assert_eq!(b.detail.as_deref(), Some("Tobias · 20:09"));
-        let Component::Button(b) = button("a", "Plain").component else {
-            panic!("not a button")
-        };
+        let b = inner!(button("a", "Plain"), Button);
         assert_eq!(b.detail, None);
+    }
+
+    #[test]
+    fn disabled_applies_to_every_interactive_component_only() {
+        let interactive = [
+            button("a", "l"),
+            icon_button("a", "i", "l"),
+            toggle("a", "l", false),
+            select("a", "l", &[("v", "V")], None),
+            slider("a", "l", 0.0, 1.0, 0.1, 0.5),
+            text_input("a", "l", "", 10),
+            password("a", "l", "s"),
+            file_picker("a", "l", &["png"]),
+        ];
+        for el in interactive {
+            let disabled = match el.disabled(true).component {
+                Component::Button(c) => c.disabled,
+                Component::IconButton(c) => c.disabled,
+                Component::Toggle(c) => c.disabled,
+                Component::Select(c) => c.disabled,
+                Component::Slider(c) => c.disabled,
+                Component::TextInput(c) => c.disabled,
+                Component::Password(c) => c.disabled,
+                Component::FilePicker(c) => c.disabled,
+                _ => panic!("unexpected component"),
+            };
+            assert!(disabled);
+        }
+        assert!(matches!(
+            text("t").disabled(true).component,
+            Component::Text(_)
+        ));
+    }
+
+    #[test]
+    fn color_applies_to_text_meter_and_chip() {
+        let t = inner!(text("t").color("accent"), Text);
+        assert_eq!(t.color.as_deref(), Some("accent"));
+        let m = inner!(meter("m", 0.5).color("ok"), Meter);
+        assert_eq!((m.color.as_deref(), m.value), (Some("ok"), 0.5));
+        let c = inner!(chip("c").color("warn"), Chip);
+        assert_eq!(c.color.as_deref(), Some("warn"));
+        assert!(matches!(divider().color("x").component, Component::Divider));
+    }
+
+    #[test]
+    fn expanded_only_marks_buttons() {
+        let b = inner!(button("a", "l").expanded(true), Button);
+        assert_eq!(b.expanded, Some(true));
+        assert!(matches!(
+            text("t").expanded(true).component,
+            Component::Text(_)
+        ));
+    }
+
+    #[test]
+    fn help_tone_and_error_apply_to_text_input_and_password() {
+        let t = inner!(
+            text_input("a", "l", "v", 5)
+                .help("h")
+                .help_tone(Tone::Success)
+                .error("e"),
+            TextInput
+        );
+        assert_eq!((t.value.as_str(), t.max_bytes), ("v", 5));
+        assert_eq!(t.help.as_deref(), Some("h"));
+        assert_eq!(t.help_tone, Some(Tone::Success));
+        assert_eq!(t.error.as_deref(), Some("e"));
+        let p = inner!(
+            password("a", "l", "sec")
+                .help("h")
+                .help_tone(Tone::Success)
+                .error("e"),
+            Password
+        );
+        assert_eq!(p.secret, "sec");
+        assert_eq!(p.help.as_deref(), Some("h"));
+        assert_eq!(p.help_tone, Some(Tone::Success));
+        assert_eq!(p.error.as_deref(), Some("e"));
+        assert!(matches!(
+            text("t")
+                .help("h")
+                .help_tone(Tone::Success)
+                .error("e")
+                .component,
+            Component::Text(_)
+        ));
+    }
+
+    #[test]
+    fn builders_fill_their_fields() {
+        let i = inner!(image("a.png", "alt", 3, 4), Image);
+        assert_eq!(
+            (i.asset.as_str(), i.alt.as_str(), i.width, i.height),
+            ("a.png", "alt", 3, 4)
+        );
+        let p = inner!(progress("p", None), Progress);
+        assert_eq!((p.label.as_str(), p.value), ("p", None));
+        let t = inner!(toggle("act", "l", true), Toggle);
+        assert_eq!((t.action.as_str(), t.value), ("act", true));
+        let Component::Select(s) =
+            select("a", "l", &[("v1", "One"), ("v2", "Two")], Some("v2")).component
+        else {
+            panic!("not a select")
+        };
+        assert_eq!(s.options.len(), 2);
+        assert_eq!(s.options[1].label, "Two");
+        assert_eq!(s.selected.as_deref(), Some("v2"));
+        let s = inner!(slider("a", "l", 1.0, 9.0, 2.0, 3.0), Slider);
+        assert_eq!((s.min, s.max, s.step, s.value), (1.0, 9.0, 2.0, 3.0));
+        let f = inner!(file_picker("a", "l", &["png", "jpg"]), FilePicker);
+        assert_eq!(f.accept, ["png", "jpg"]);
+        let c = inner!(countdown("c", 99), Countdown);
+        assert_eq!((c.label.as_str(), c.until), ("c", 99));
+        let l = inner!(list("items"), List);
+        assert_eq!(l.label, "items");
+    }
+
+    #[test]
+    fn caption_and_sprite_builders() {
+        let c = inner!(caption("c"), Text);
+        assert_eq!((c.text.as_str(), c.style), ("c", TextStyle::Caption));
+        let sp = Sprite {
+            asset: "s.png".into(),
+            alt: "alt".into(),
+            frame_width: 8,
+            frame_height: 8,
+            frames: 4,
+            fps: 12,
+            still_frame: 1,
+        };
+        assert_eq!(inner!(super::sprite(sp), Sprite).frames, 4);
     }
 }

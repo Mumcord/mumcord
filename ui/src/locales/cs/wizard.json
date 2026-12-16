@@ -38,7 +38,8 @@
     "features": "Funkce",
     "appearance": "Vzhled",
     "startup": "Spuštění a aktualizace",
-    "summary": "Vše hotovo"
+    "summary": "Vše hotovo",
+    "helpImprove": "Pomoz nám"
   },
   "welcome": {
     "title": "Hlasový chat, který působí jako",
@@ -66,7 +67,7 @@
     "import": "Importovat existující identitu",
     "name": "Výchozí zobrazované jméno",
     "nameHint": "Používá se na serverech, které tě ještě neznají. Pro každý server ho můžeš změnit zvlášť.",
-    "chooseFile": "Vybrat soubor…",
+    "chooseFile": "Vybrat soubor",
     "noFile": "Není vybrán žádný soubor",
     "chosenFile": "Vybraný soubor: {{file}}",
     "password": "Heslo souboru",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Mikrofon se otevře, když mluvíš. Nic nedržíš ani nemačkáš.",
     "pushToTalkDesc": "Nejlepší do hlučných místností. Klávesu si vybereš.",
     "sensitivity": "Citlivost",
-    "changeLater": "Vše můžeš později změnit v Nastavení → Hlas a zvuk."
+    "changeLater": "Vše můžeš později změnit v Nastavení → Mikrofon."
   },
   "style": {
     "title": "Kolik chceš sdílet?",
@@ -247,7 +248,8 @@
       "features": "Vyber si funkce navíc",
       "appearance": "Vyber si vzhled",
       "startup": "Spouštění Mumcordu",
-      "summary": "Zkontroluj své volby"
+      "summary": "Zkontroluj své volby",
+      "helpImprove": "Pomoz nám"
     },
     "hints": {
       "welcome": "Ahoj, já jsem Aaron! Provedu tě nastavením. Zabere to jen minutu.",
@@ -261,7 +263,46 @@
       "features": "Zapni jen funkce navíc, které se ti líbí. U každé karty je napsáno, kdo ji vidí.",
       "appearance": "Světlý, tmavý, nebo podle systému: tady si vyber vzhled.",
       "startup": "Vyber, jak se Mumcord spustí, když se přihlásíš k počítači.",
-      "summary": "Hotovo! Tady zkontroluj své volby; tlačítkem Upravit se vrátíš k libovolnému kroku."
+      "summary": "Hotovo! Tady zkontroluj své volby; tlačítkem Upravit se vrátíš k libovolnému kroku.",
+      "helpImprove": "Je to na tobě: sdílej s týmem pár jednoduchých čísel, nebo nech obojí vypnuté."
     }
+  },
+  "helpImprove": {
+    "title": "Pomoz vylepšit Mumcord",
+    "subtitle": "Mumcord dělá malý tým. Pár jednoduchých čísel z tvé aplikace nám řekne, které systémy máme dál podporovat a kde selhává hlas nebo připojení. Je to na tobě: obojí je vypnuté, dokud to nezapneš.",
+    "canShare": "Co můžeš sdílet",
+    "installWhen": "Odešle se jednou, když Mumcord nainstaluješ nebo aktualizuješ.",
+    "installItems": {
+      "version": "Verze Mumcordu",
+      "system": "Operační systém a typ procesoru",
+      "kind": "Nová instalace, nebo aktualizace z které verze"
+    },
+    "installKept": "Uchováváme 1 rok",
+    "noId": "Žádné ID instalace",
+    "installWhy": "Ukáže nám, které verze a systémy máme podporovat.",
+    "metricsWhen": "Odesílá se čas od času za běhu Mumcordu.",
+    "metricsItems": {
+      "system": "Systém: verze, edice nebo distribuce operačního systému, procesor, RAM, grafická karta",
+      "voice": "Zpoždění hlasu, ztráta paketů a vyrovnávací paměť jitteru jako čísla",
+      "connections": "Připojení: délka, opakovaná připojení, kódy chyb, verze mumpeer a mumbot serveru",
+      "shares": "Sdílení obrazovky a kamery: kodek, rozlišení, snímková frekvence, kodér, zahozené snímky"
+    },
+    "metricsKept": "Uchováváme 3 měsíce",
+    "hardware": "Model procesoru a grafické karty, zaokrouhlená RAM",
+    "metricsWhy": "Pomáhá nám najít a opravit problémy se zvukem a připojením.",
+    "neverSent": "Nikdy se neodesílá",
+    "never": {
+      "names": "Tvé jméno ani jméno někoho jiného",
+      "servers": "Adresy serverů",
+      "chat": "Zprávy v chatu",
+      "media": "Zvuk, obrázky nebo video",
+      "certificates": "Otisky certifikátů (tvá identita)",
+      "plugins": "Cokoli o pluginech"
+    },
+    "goodToKnow": "Dobré vědět",
+    "noSlowdown": "Odesílání Mumcord nikdy nezpomaluje. Pokud naše služba není dostupná, data se prostě zahodí.",
+    "changeLater": "Kdykoli to můžeš změnit v Nastavení → Soukromí a připojení.",
+    "turnOn": "Zapnout a pokračovat",
+    "continueWithout": "Pokračovat bez toho"
   }
 }

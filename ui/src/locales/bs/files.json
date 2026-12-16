@@ -141,7 +141,6 @@
   },
   "settings": {
     "title": "Dijeljenje datoteka",
-    "new": "Novo",
     "receive": "Primaj datoteke od drugih Mumcord korisnika",
     "receiveHint": "Datoteke dolaze od pošiljaoca dok je na mreži. Blokirane osobe ti ne mogu slati datoteke.",
     "maxSize": "Najveća veličina datoteke",
@@ -151,7 +150,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Sačuvaj datoteke u",
-    "change": "Promijeni…",
+    "change": "Promijeni",
     "relayNote": "Datoteke uvijek putuju preko releja servera, pa niko ne vidi tvoju IP adresu. Serveri bez releja ne mogu dijeliti datoteke. Ništa se ne preuzima bez tvog klika i potvrde.",
     "encryptionNote": "Datoteke su šifrovane s kraja na kraj i provjeravaju se nakon preuzimanja."
   }

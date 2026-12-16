@@ -236,3 +236,77 @@ describe("running a command from the box (FR-10.33 … FR-10.35)", () => {
     });
   });
 });
+
+describe("moving through and running plugin commands", () => {
+  /** The box only knows a command once the plugin list has loaded: wait for it to be offered. */
+  async function commandsLoaded(input: HTMLTextAreaElement): Promise<void> {
+    type(input, "/");
+    await screen.findByRole("option");
+  }
+
+  const SECOND: PluginCommand = { ...ROLL, name: "rock", description: "Rock paper", usage: null };
+
+  it("moves the highlight with the arrow keys, wrapping around, and Tab completes the row", async () => {
+    api.pluginCommands = () => Promise.resolve([ROLL, SECOND]);
+    const input = renderComposer();
+    type(input, "/r");
+    await screen.findAllByRole("option");
+    expect(rows()[0]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(rows()[1]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(rows()[0]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "Tab" });
+    expect(input.value).toBe("/rock ");
+  });
+
+  it("Enter on a half-typed command completes it instead of sending", async () => {
+    const send = vi.spyOn(api, "sendChannelMessage");
+    const input = renderComposer();
+    type(input, "/ro");
+    await screen.findByRole("option");
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(input.value).toBe("/roll ");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("runs a plugin command for the shown server and clears the box", async () => {
+    const run = vi.spyOn(api, "pluginRunCommand").mockResolvedValue("plugin");
+    const send = vi.spyOn(api, "sendChannelMessage");
+    const input = renderComposer();
+    await commandsLoaded(input);
+    type(input, "/roll 2d6");
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => {
+      expect(run).toHaveBeenCalledWith("/roll 2d6", expect.anything());
+    });
+    expect(input.value).toBe("");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("gives the line back when the plugin has stopped", async () => {
+    vi.spyOn(api, "pluginRunCommand").mockResolvedValue("unknown");
+    const input = renderComposer();
+    await commandsLoaded(input);
+    type(input, "/roll 2d6");
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This command is not available right now.",
+    );
+    expect(input.value).toBe("/roll 2d6");
+  });
+
+  it("gives the line back and says so when running fails", async () => {
+    vi.spyOn(api, "pluginRunCommand").mockRejectedValue(new Error("boom"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const input = renderComposer();
+    await commandsLoaded(input);
+    type(input, "/roll 2d6");
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The command could not be run. Please try again.",
+    );
+    expect(input.value).toBe("/roll 2d6");
+  });
+});

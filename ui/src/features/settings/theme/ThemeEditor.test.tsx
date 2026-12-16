@@ -60,7 +60,7 @@ async function renderEditor(patch: Partial<Settings> = {}) {
   const view = render(<Harness initial={initial} />);
   // The version for Share and Import arrives from the backend.
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Import…" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Import" })).toBeEnabled();
   });
   return view;
 }
@@ -367,7 +367,7 @@ describe("ThemeEditor (FR-2.14 – FR-2.16, FR-2.63)", () => {
     const shared = { name: "Sunset", dark: { ...DARK, accent: "#ff8844" }, light: LIGHT };
 
     function importText(text: string) {
-      fireEvent.click(screen.getByRole("button", { name: "Import…" }));
+      fireEvent.click(screen.getByRole("button", { name: "Import" }));
       const dialog = screen.getByRole("dialog", { name: "Import a theme" });
       fireEvent.change(within(dialog).getByRole("textbox", { name: "Theme message or code" }), {
         target: { value: text },

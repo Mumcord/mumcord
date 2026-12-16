@@ -134,5 +134,14 @@
       "restart": "Riavvia",
       "later": "Più tardi"
     }
+  },
+  "helpImprove": {
+    "title": "Vuoi aiutare a migliorare Mumcord?",
+    "description": "Novità di questa versione: puoi condividere qualche semplice numero con il team di Mumcord. Ci mostrano quali versioni e sistemi supportare e ci aiutano a trovare problemi di audio e di connessione. Restano entrambi disattivati finché non li attivi.",
+    "askOnce": "Lo chiediamo una sola volta. Puoi cambiare questa scelta in qualsiasi momento in Impostazioni → Privacy e connessioni.",
+    "turnBothOn": "Attiva entrambi",
+    "keepOff": "Lasciali disattivati",
+    "save": "Salva la scelta",
+    "failed": "Non ha funzionato. Riprova."
   }
 }

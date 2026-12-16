@@ -13,6 +13,7 @@ mod probe;
 pub(crate) mod select;
 mod selftest;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex, Once};
 use std::thread;
@@ -107,6 +108,10 @@ struct State {
 pub(crate) struct Encoders {
     state: Mutex<State>,
     jobs: Mutex<Option<mpsc::Sender<Job>>>,
+    /// The worker thread, joined by [`Encoders::shut_down`].
+    worker: Mutex<Option<thread::JoinHandle<()>>>,
+    /// Set by [`Encoders::shut_down`]: the worker starts no further probe or self-test.
+    stopping: AtomicBool,
 }
 
 impl Encoders {
@@ -124,15 +129,42 @@ impl Encoders {
                     events: &events,
                 };
                 for job in rx {
+                    if worker.stopping() {
+                        break;
+                    }
                     worker.run(job);
                 }
             });
-        if let Err(e) = spawned {
-            tracing::error!(error = %e, "encoder probe thread did not start");
-            *lock(&self.jobs) = None;
-            return;
+        match spawned {
+            Ok(handle) => *lock(&self.worker) = Some(handle),
+            Err(e) => {
+                tracing::error!(error = %e, "encoder probe thread did not start");
+                *lock(&self.jobs) = None;
+                return;
+            }
         }
         self.send(Job::Probe { fresh: false });
+    }
+
+    /// Stops the worker and waits until the encoder call it is in returns. The probe and the
+    /// self-tests run native encoder libraries (VA-API and NVENC drivers, VideoToolbox,
+    /// SVT-AV1); if one still runs while the process exits, the exit tears those libraries
+    /// down under it and the process dies with "pure virtual method called" or SIGSEGV
+    /// instead of exiting cleanly.
+    pub(crate) fn shut_down(&self) {
+        self.stopping.store(true, Ordering::Relaxed);
+        // Dropping the sender ends the worker's job loop.
+        lock(&self.jobs).take();
+        let Some(worker) = lock(&self.worker).take() else {
+            return;
+        };
+        // The worker cannot wait for itself.
+        if worker.thread().id() == thread::current().id() {
+            return;
+        }
+        if worker.join().is_err() {
+            tracing::warn!("encoder probe thread panicked");
+        }
     }
 
     fn send(&self, job: Job) {
@@ -326,6 +358,10 @@ struct Worker<'a> {
 }
 
 impl Worker<'_> {
+    fn stopping(&self) -> bool {
+        self.encoders.stopping.load(Ordering::Relaxed)
+    }
+
     fn run(&self, job: Job) {
         self.emit();
         match job {
@@ -386,6 +422,9 @@ impl Worker<'_> {
             });
         }
         for key in startup_tests(&self.settings()) {
+            if self.stopping() {
+                break;
+            }
             self.selftest(key);
         }
         if fresh {
@@ -532,6 +571,12 @@ impl Engine {
     pub fn screen_encoder_prepare(&self, prefs: QualityPrefs) {
         self.screen_encoders()
             .prepare(&self.encoder_settings(), prefs);
+    }
+
+    /// Stops the encoder probe and self-tests and waits for the running one to end; call it
+    /// before the process exits. Dropping the last engine handle does the same.
+    pub fn stop_screen_encoder_checks(&self) {
+        self.screen_encoders().shut_down();
     }
 
     pub(crate) fn encoder_settings(&self) -> Settings {
@@ -726,6 +771,33 @@ mod tests {
     }
 
     #[test]
+    fn shut_down_waits_for_the_running_job_and_takes_no_more() {
+        use std::sync::atomic::AtomicBool;
+        use std::time::Duration;
+
+        let encoders = Encoders::default();
+        let (tx, rx) = mpsc::channel::<Job>();
+        *lock(&encoders.jobs) = Some(tx);
+        let finished = Arc::new(AtomicBool::new(false));
+        let done = finished.clone();
+        // Stands in for the worker inside a native encoder call: busy until the job ends.
+        *lock(&encoders.worker) = Some(thread::spawn(move || {
+            thread::sleep(Duration::from_millis(200));
+            done.store(true, Ordering::Relaxed);
+            for _job in rx {}
+        }));
+
+        encoders.shut_down();
+        assert!(
+            finished.load(Ordering::Relaxed),
+            "returned before the job ended"
+        );
+        assert!(encoders.stopping.load(Ordering::Relaxed));
+        encoders.check_again();
+        assert_eq!(lock(&encoders.state).busy, 0, "no job after shut down");
+    }
+
+    #[test]
     fn check_again_while_a_recheck_is_pending_queues_no_second_probe() {
         let encoders = Encoders::default();
         let (tx, rx) = mpsc::channel();
@@ -763,5 +835,75 @@ mod tests {
             startup_tests(&motion),
             [(1080, 30, ScreenOptimize::Motion), CAMERA_SELFTEST]
         );
+    }
+
+    #[test]
+    fn a_missing_selftest_is_queued_once_and_a_preview_queues_nothing() {
+        let encoders = Encoders::default();
+        let settings = Settings::default();
+        let prefs = QualityPrefs::from_settings(&settings);
+        encoders.select(&settings, prefs);
+        assert_eq!(lock(&encoders.state).busy, 0, "no worker, no job");
+
+        let (tx, rx) = mpsc::channel();
+        *lock(&encoders.jobs) = Some(tx);
+        encoders.preview(&settings, prefs);
+        assert!(rx.try_recv().is_err(), "the start dialog's preview");
+        encoders.select(&settings, prefs);
+        encoders.prepare(&settings, prefs);
+        let tests: Vec<TestKey> = rx
+            .try_iter()
+            .filter_map(|job| match job {
+                Job::Selftest(key) => Some(key),
+                Job::Probe { .. } => None,
+            })
+            .collect();
+        assert_eq!(tests, [(1080, 30, prefs.optimize)]);
+        assert_eq!(lock(&encoders.state).busy, 1);
+    }
+
+    #[test]
+    fn a_job_for_a_worker_that_is_gone_is_not_counted() {
+        let encoders = Encoders::default();
+        let (tx, rx) = mpsc::channel();
+        drop(rx);
+        *lock(&encoders.jobs) = Some(tx);
+        encoders.check_again();
+        let state = lock(&encoders.state);
+        assert_eq!((state.busy, state.rechecking), (0, false));
+    }
+
+    #[test]
+    fn manual_vp9_never_asks_for_a_software_av1_selftest() {
+        let encoders = Encoders::default();
+        let settings = Settings {
+            screen_codec: ScreenCodec::Vp9,
+            ..Settings::default()
+        };
+        let (selection, missing) =
+            encoders.select_quietly(&settings, QualityPrefs::from_settings(&settings));
+        assert_eq!(missing, None);
+        assert!(selection.candidates.iter().all(|c| c.codec == Codec::Vp9));
+    }
+
+    #[tokio::test]
+    async fn the_engine_reports_the_encoders_for_its_settings() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (engine, _rx) = crate::Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        assert_eq!(engine.encoder_settings(), Settings::default());
+        let status = engine.screen_encoder_status();
+        // Unit tests run no probe: no graphics card and no self-test, so VP9 in software.
+        assert_eq!(
+            (status.checking, status.av1_hardware, status.active.codec),
+            (false, None, Codec::Vp9)
+        );
+        engine.screen_encoder_check_again();
+        engine.screen_encoder_prepare(QualityPrefs::default());
+        assert_eq!(engine.screen_encoder_status(), status, "nothing ran");
     }
 }

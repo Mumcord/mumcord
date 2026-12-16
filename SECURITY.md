@@ -103,6 +103,10 @@ Remote control trusts exactly one party: programs running as the same user on th
 
 Usually not a vulnerability: problems that need an attacker who already controls the user's computer or account, missing hardening without a way to exploit it, and reports from automated scanners without a working example. Ordinary bugs and crashes without a security impact belong in the public issue tracker.
 
+## How Mumcord protects its users
+
+What Mumcord protects and what it cannot (for example: the server can always hear voice and read chat, as in Mumble), how the client certificate serves as the user's identity, and how server certificates are pinned with a warning on every change, is explained in [docs/security.md](https://github.com/Mumcord/mumcord/blob/main/docs/security.md). The [assurance case](https://github.com/Mumcord/mumcord/blob/main/docs/assurance-case.md) lists the threats Mumcord is designed against, its trust boundaries and the code and tests that back each argument, and it names the known weakness of Mumble's OCB2 voice encryption.
+
 ## How we protect releases
 
 - Dependencies are checked for known advisories in CI, and updates are proposed automatically.

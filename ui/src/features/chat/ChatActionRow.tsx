@@ -1,14 +1,15 @@
 /**
  * "Apps" button left of the image picker (FR-2.65) with a menu of start actions: "Share your screen"
- * (or pause, stop and viewers while sharing), "Watch together" (paste a YouTube link) and "Turn on
- * camera" (FR-8.9), then the plugins' items (FR-9.53). Shown
+ * (or pause, stop and viewers while sharing), "Watch together" (paste a YouTube link), "Turn on
+ * camera" (FR-8.9) and "Start recording" / "Stop recording" (spec 26), then the plugins' items
+ * (FR-9.53). Shown
  * only in the chat of the channel the user is in by voice; disabled entries show their reason.
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSelectedConversation, useServerState, useShownServerId } from "../channels";
 import { useEmbedsAllowed } from "../../app/preferences";
-import { useOpenPrivacySettings } from "../../app/view";
+import { useOpenSharingSettings } from "../../app/view";
 import { getApi } from "../../api";
 import { ComposerIcon } from "../../components/ComposerIcon";
 import {
@@ -22,6 +23,7 @@ import { WatchLinkDialog, useWatchParty } from "../watchparty";
 import { AppsMenuIcon } from "./appsMenuIcons";
 import { PluginMenuItems } from "../plugins/appmenu";
 import { CameraMenuItem } from "../camera/CameraMenuItem";
+import { RecordingMenuItem } from "../recording/RecordingMenuItem";
 import "./chatActionRow.css";
 
 const APPS_ICON = "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z";
@@ -36,7 +38,7 @@ export function ChatActionRow() {
   const { users, channels, selfSession, connected } = useServerState();
   const party = useWatchParty(serverId);
   const embeds = useEmbedsAllowed();
-  const openPrivacy = useOpenPrivacySettings();
+  const openSharing = useOpenSharingSettings();
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
@@ -211,10 +213,16 @@ export function ChatActionRow() {
             },
             { icon: "watch" },
           )}
-          {embedsOff && openPrivacy !== null && item(tParty("openPrivacy"), null, openPrivacy)}
+          {embedsOff && openSharing !== null && item(tParty("openSharing"), null, openSharing)}
           <CameraMenuItem
             serverId={serverId}
             channelName={channels.get(ownChannel)?.name ?? ""}
+            onChosen={() => {
+              closeMenu(true);
+            }}
+          />
+          <RecordingMenuItem
+            serverId={serverId}
             onChosen={() => {
               closeMenu(true);
             }}

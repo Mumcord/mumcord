@@ -17,7 +17,7 @@
   "suggestion": {
     "title": "Šis serveris izmanto {{name}}",
     "noReason": "Servera ieteikums",
-    "install": "Instalēt…",
+    "install": "Instalēt",
     "installLabel": "Instalēt {{name}}",
     "addRepositoryLabel": "Pievienot krātuvi: {{name}}",
     "details": "Skatīt informāciju",

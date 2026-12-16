@@ -34,22 +34,24 @@
   "rating": {
     "good": "Labs",
     "fair": "Vidējs",
-    "poor": "Slikts"
+    "poor": "Slikts",
+    "measuring": "Mēra…"
   },
   "reason": {
     "good_zero": "Pēdējās {{count}} minūtēs problēmu nebija",
     "good_one": "Pēdējā {{count}} minūtē problēmu nebija",
     "good_other": "Pēdējās {{count}} minūtēs problēmu nebija",
     "network": "Daļa citu dalībnieku balss tika maskēta: tīkla zudumi",
-    "cpu": "Tava audio apstrāde kavējas: liela procesora slodze",
-    "device": "Tavai audio ierīcei bija pārtraukumi"
+    "cpu": "Tava audio apstrāde dažreiz kavējas",
+    "device": "Tavai audio ierīcei bija pārtraukumi",
+    "measuring": "Vēl nav pietiekami daudz datu. Vērtējums parādīsies pēc pirmās minūtes."
   },
   "details": "Detaļas",
   "sinceConnected": "Skaitītāji kopš savienojuma. Grafiki: pēdējās {{minutes}} min.",
   "about": "Par: {{label}}",
   "help": {
     "dropouts": "Pārtraukumi, kad audio ierīce netika līdzi (pārpilde, nepietiekama aizpilde vai restartēšana). Normāli: 0.",
-    "late": "Audio kadri, ko dators apstrādāja par vēlu, parasti lielas procesora slodzes dēļ. Normāli: 0 vai gandrīz 0.",
+    "late": "Audio kadri, ko dators apstrādāja par vēlu vai kuru apstrāde ilga vairāk nekā 10 ms. Biežākie iemesli: procesora enerģijas taupīšana, audio pavedieni bez reāllaika prioritātes vai trokšņu slāpēšana “Paplašināta (MI)”. Normāli: 0 vai gandrīz 0.",
     "concealed": "Citu balss kadri, kas neienāca laikā, tāpēc klients aizpildīja robu. Cēlonis: tīkla zudumi. Normāli: gandrīz 0.",
     "jitter": "Aizkave, kas izlīdzina nevienmērīgi pienākošās citu balss paketes. Normāli: 20–60 ms.",
     "processing": "Laiks viena 10 ms mikrofona kadra apstrādei. Normāli: krietni zem 10 ms.",
@@ -63,10 +65,10 @@
   "quick": {
     "open": "Balss kvalitāte",
     "title": "Balss kvalitāte",
-    "status": "Ping {{latency}}, zudumi {{loss}}",
+    "status": "Ping {{latency}} · Zudumi {{loss}}",
     "lowLatency": "Zemas aizkaves režīms",
     "lowLatencyHint": "Lai kopā mūzicētu reāllaikā. Vislabāk darbojas ar Push-to-talk.",
-    "voiceSettings": "Balss iestatījumi…",
+    "voiceSettings": "Balss iestatījumi",
     "applies": "Stājas spēkā uzreiz, tiek saglabāts kā sadaļā Iestatījumi → Audio",
     "keys": "Esc aizver · ↑↓ pārvieto · ← → pielāgo",
     "bandwidthLabel": "Paredzamais joslas platums",
@@ -77,7 +79,6 @@
     "bandwidthHintWithin": "Ar zemas aizkaves režīmu: ≈ {{value}} kbit/s (10 ms paketes), joprojām robežās.",
     "bandwidthHintOver": "Ar zemas aizkaves režīmu: ≈ {{value}} kbit/s (10 ms paketes), pāri robežai.",
     "bandwidthHintNoLimit": "Ar zemas aizkaves režīmu: ≈ {{value}} kbit/s (10 ms paketes).",
-    "beta": "Beta",
     "moreInfo": "Vairāk informācijas: {{topic}}",
     "effectiveShort": "Pašlaik tiek sūtīts",
     "effectiveTip": "Pašlaik sūtītais bitu pārraides ātrums pēc pielāgošanas pakešu zudumiem.",

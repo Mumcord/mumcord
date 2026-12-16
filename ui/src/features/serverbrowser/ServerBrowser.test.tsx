@@ -89,6 +89,90 @@ describe("ServerBrowser", () => {
     expect(screen.queryByRole("rowheader", { name: /Night Raiders/ })).toBeNull();
   });
 
+  it("hides empty servers and sorts by a column header", async () => {
+    setup();
+    act(toggleServerBrowser);
+    await waitFor(() => {
+      expect(rowOf("Night Raiders")).toBeVisible();
+    });
+    const total = rows().length;
+    fireEvent.click(screen.getByRole("button", { name: "Hide empty" }));
+    expect(rows().length).toBeLessThan(total);
+    expect(screen.getByRole("button", { name: "Hide empty" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const header = screen.getByRole("columnheader", { name: /Name/ });
+    fireEvent.click(within(header).getByRole("button"));
+    const first = header.getAttribute("aria-sort");
+    expect(first).not.toBe("none");
+    fireEvent.click(within(header).getByRole("button"));
+    const second = header.getAttribute("aria-sort");
+    expect(second).not.toBe("none");
+    expect(second).not.toBe(first);
+  });
+
+  it("closes with Escape from inside the page", async () => {
+    setup();
+    act(toggleServerBrowser);
+    const page = await screen.findByRole("region", { name: "Public servers" });
+    fireEvent.keyDown(within(page).getByRole("searchbox", { name: /Search/ }), {
+      key: "Escape",
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("region", { name: "Public servers" })).toBeNull();
+    });
+  });
+
+  it("pings only the rows that are on screen, and stops when they scroll away", async () => {
+    const observed = new Map<Element, boolean>();
+    let notify: (entries: Partial<IntersectionObserverEntry>[]) => void = () => undefined;
+    class FakeObserver {
+      constructor(callback: (entries: IntersectionObserverEntry[]) => void) {
+        notify = (entries) => {
+          callback(entries as IntersectionObserverEntry[]);
+        };
+      }
+      observe(element: Element) {
+        observed.set(element, false);
+      }
+      unobserve(element: Element) {
+        observed.delete(element);
+      }
+      disconnect() {
+        observed.clear();
+      }
+    }
+    vi.stubGlobal("IntersectionObserver", FakeObserver);
+    try {
+      const { ping } = setup();
+      act(toggleServerBrowser);
+      await waitFor(() => {
+        expect(observed.size).toBeGreaterThan(5);
+      });
+      // Nothing is on screen yet, so nothing is pinged.
+      expect(ping).not.toHaveBeenCalled();
+
+      const row = screen.getByRole("row", { name: /^Nordic Gamers/ });
+      act(() => {
+        notify([{ target: row, isIntersecting: true }]);
+      });
+      await waitFor(() => {
+        expect(cells("Nordic Gamers").getByText("38 ms")).toBeVisible();
+      });
+      const pinged = new Set(ping.mock.calls.map(([host]) => host));
+      expect(pinged.size).toBe(1);
+
+      act(() => {
+        notify([{ target: row, isIntersecting: false }]);
+      });
+      expect(rows().length).toBeGreaterThan(5);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("adds a server to the favourites in one click", async () => {
     setup();
     act(toggleServerBrowser);

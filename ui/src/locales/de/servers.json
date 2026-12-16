@@ -212,7 +212,7 @@
     "addressHint": "Zum Beispiel mumble.example.org oder mumble.example.org:64738.",
     "connect": "Hinzufügen und verbinden",
     "pasteLink": "mumble://-Link einfügen",
-    "moreOptions": "Weitere Optionen…",
+    "moreOptions": "Weitere Optionen",
     "noLinkInClipboard": "Die Zwischenablage enthält keinen mumble://-Link. Füge die Adresse oben ein oder tippe sie.",
     "pasteManually": "Mumcord konnte die Zwischenablage nicht lesen. Klicke in das Feld oben und drücke Strg+V.",
     "errors": {
@@ -322,7 +322,7 @@
     "useDefault": "Standard verwenden ({{identity}})",
     "option": "{{label}} ({{name}})",
     "hint": "Beim Ändern der Identität verbindet sich dieser Server neu. Der registrierte Name und die Berechtigungen hier gehören zu der gewählten Identität.",
-    "manage": "Identitäten verwalten…",
+    "manage": "Identitäten verwalten",
     "title": "Identität für {{server}}",
     "intro": "Wähle, welche Identität Mumcord hier zum Verbinden nutzt. „Standard verwenden“ folgt der Standardidentität.",
     "save": "Speichern",

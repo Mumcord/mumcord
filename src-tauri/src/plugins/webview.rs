@@ -12,6 +12,7 @@
 
 use std::sync::Arc;
 
+use mumcord_plugins::api::page_theme;
 use mumcord_plugins::api::webview::{self, PERMISSIONS_POLICY, SCHEME};
 use mumcord_plugins::manifest::is_valid_id;
 use mumcord_plugins::origins::Origin;
@@ -69,6 +70,9 @@ pub fn handle<R: Runtime>(
 }
 
 fn respond(plugins: Option<&Plugins>, method: &Method, path: &str) -> Response<Vec<u8>> {
+    if path == page_theme::UI_KIT_PATH && method == Method::GET {
+        return ui_kit();
+    }
     let Some((plugin, file)) = path.strip_prefix('/').and_then(|p| p.split_once('/')) else {
         return not_found(None);
     };
@@ -104,12 +108,33 @@ fn respond(plugins: Option<&Plugins>, method: &Method, path: &str) -> Response<V
         return not_found(Some(plugin));
     };
     let body = if mime.starts_with("text/html") {
-        webview::with_bootstrap(&body)
+        let theme = plugins.webviews().page_theme_element();
+        webview::with_bootstrap(&body, theme.as_deref())
     } else {
         body
     };
     let origins = plugins.webviews().origins(plugin);
     response(StatusCode::OK, Some((plugin, &origins)), Some(mime), body)
+}
+
+/// Mumcord's UI kit stylesheet (#691), part of the app and the same for every plugin. The frame's
+/// origin is opaque, so the kit's CSS masks need the CORS header.
+fn ui_kit() -> Response<Vec<u8>> {
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "text/css; charset=utf-8")
+        .header(
+            header::CONTENT_SECURITY_POLICY,
+            "default-src 'none'; sandbox",
+        )
+        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+        .header(header::CACHE_CONTROL, "no-store")
+        .body(page_theme::UI_KIT.as_bytes().to_vec())
+        .unwrap_or_else(|error| {
+            tracing::warn!(%error, "a web view response could not be built");
+            Response::new(Vec::new())
+        })
 }
 
 /// The answer to a frame's page message: empty, readable by the frame's opaque origin.
@@ -463,6 +488,24 @@ mod tests {
     }
 
     #[test]
+    fn the_ui_kit_is_served_to_every_page() {
+        let answer = respond(None, &Method::GET, page_theme::UI_KIT_PATH);
+        assert_eq!(answer.status(), StatusCode::OK);
+        assert_eq!(answer.body(), page_theme::UI_KIT.as_bytes());
+        assert_eq!(
+            answer.headers()[header::CONTENT_TYPE],
+            "text/css; charset=utf-8"
+        );
+        assert_eq!(answer.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN], "*");
+        for path in ["/.mumcord/ui-kit-2.css", "/.mumcord/"] {
+            let answer = respond(None, &Method::GET, path);
+            assert_eq!(answer.status(), StatusCode::NOT_FOUND, "{path}");
+        }
+        let post = respond(None, &Method::POST, page_theme::UI_KIT_PATH);
+        assert_eq!(post.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[test]
     fn unknown_requests_get_an_empty_locked_down_answer() {
         for path in ["/", "/x", "/Bad/index.html", "/snacks/../index.html"] {
             let answer = respond(None, &Method::GET, path);
@@ -527,5 +570,66 @@ mod tests {
     fn every_answer_denies_device_and_feature_access() {
         let answer = respond(None, &Method::GET, "/x");
         assert_eq!(answer.headers()["Permissions-Policy"], PERMISSIONS_POLICY);
+    }
+
+    #[test]
+    fn an_open_plugin_page_is_served_with_its_theme_and_other_files_are_not() {
+        use mumcord_plugins::api::webview::WebviewPlace;
+        let t = crate::test_support::TestApp::new();
+        let fx = super::super::testing::TestPlugins::new(&t.app, &t.engine());
+        let web = tempfile::tempdir().unwrap();
+        std::fs::write(web.path().join("index.html"), "<p>hi</p>").unwrap();
+        std::fs::write(web.path().join("app.css"), "p{}").unwrap();
+        std::fs::write(web.path().join("notes.xyz"), "?").unwrap();
+        std::fs::File::create(web.path().join("big.html"))
+            .and_then(|f| f.set_len(MAX_OFFICIAL_WEB_FILE_BYTES + 1))
+            .unwrap();
+        let webviews = fx.plugins.webviews();
+        let get = |path: &str| respond(Some(&fx.plugins), &Method::GET, path);
+        webviews.set_root(
+            "poll",
+            Some(web.path().to_owned()),
+            vec![WebviewPlace::SidePanel],
+        );
+        assert_eq!(
+            get("/poll/index.html").status(),
+            StatusCode::NOT_FOUND,
+            "no frame is open"
+        );
+
+        webviews
+            .show(
+                "poll",
+                WebviewPlace::SidePanel,
+                "index.html",
+                std::time::Instant::now(),
+            )
+            .unwrap();
+        let page = get("/poll/index.html");
+        assert_eq!(page.status(), StatusCode::OK);
+        assert!(
+            page.headers()[header::CONTENT_TYPE]
+                .to_str()
+                .unwrap()
+                .starts_with("text/html")
+        );
+        let body = String::from_utf8(page.body().clone()).unwrap();
+        assert!(body.contains("<p>hi</p>"));
+        assert!(body.len() > "<p>hi</p>".len(), "the bootstrap is added");
+        let css = get("/poll/app.css");
+        assert_eq!(css.status(), StatusCode::OK);
+        assert_eq!(css.body(), b"p{}");
+        for path in ["/poll/notes.xyz", "/poll/big.html", "/poll/gone.html"] {
+            assert_eq!(get(path).status(), StatusCode::NOT_FOUND, "{path}");
+        }
+        assert_eq!(
+            respond(Some(&fx.plugins), &Method::POST, "/poll/index.html").status(),
+            StatusCode::NOT_FOUND
+        );
+        assert_eq!(
+            respond(None, &Method::GET, "/poll/index.html").status(),
+            StatusCode::NOT_FOUND,
+            "no plugin service"
+        );
     }
 }

@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use crate::{
     CameraBackend, CameraDevice, CameraError, CameraFrame, CaptureRequest, CaptureSession,
-    DeviceId, FramePool, FrameSink, MAX_FPS, POOL_BUFFERS, nv12_len,
+    ColorEncoding, DeviceId, FramePool, FrameSink, MAX_FPS, POOL_BUFFERS, nv12_len,
 };
 
 /// Name of the virtual camera in the pickers.
@@ -40,7 +40,11 @@ impl TestCameraMode {
         if !cfg!(debug_assertions) {
             return None;
         }
-        let value = std::env::var("MUMCORD_TEST_CAMERA").ok()?;
+        Self::from_var(std::env::var("MUMCORD_TEST_CAMERA").ok())
+    }
+
+    fn from_var(value: Option<String>) -> Option<Self> {
+        let value = value?;
         if value.is_empty() || value == "0" {
             return None;
         }
@@ -237,6 +241,8 @@ impl CameraBackend for TestCamera {
                             width: WIDTH,
                             height: HEIGHT,
                             timestamp: start.elapsed(),
+                            encoding: ColorEncoding::default(),
+                            format: crate::PixelFormat::Nv12,
                             data,
                         });
                     }
@@ -461,5 +467,17 @@ mod tests {
         };
         assert_eq!(reason, CameraError::DeviceGone);
         assert!(camera.devices().expect("devices").is_empty());
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn the_hook_value_picks_the_mode_and_unknown_values_leave_it_off() {
+        let var = |value: &str| TestCameraMode::from_var(Some(value.to_owned()));
+        assert_eq!(var("1"), Some(TestCameraMode::Present));
+        assert_eq!(var("absent"), Some(TestCameraMode::Absent));
+        assert_eq!(var("0"), None);
+        assert_eq!(var(""), None);
+        assert_eq!(var("nonsense"), None);
+        assert_eq!(TestCameraMode::from_var(None), None);
     }
 }

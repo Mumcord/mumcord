@@ -34,10 +34,15 @@ pub struct PublicServerPing {
 /// Downloads the public server list. The UI calls this only when the user opens the browser or
 /// presses Refresh (FR-3.92); nothing is fetched in the background.
 #[tauri::command]
-#[specta::specta]
 pub async fn public_servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<PublicServer>> {
     let agent = format!("Mumcord/{}", crate::version::PACKAGE);
-    match engine.public_servers(&agent).await {
+    listed(engine.public_servers(&agent).await)
+}
+
+fn listed(
+    result: Result<Vec<mumcord_engine::public_servers::PublicServer>, PublicListError>,
+) -> ApiResult<Vec<PublicServer>> {
+    match result {
         Ok(servers) => Ok(servers
             .into_iter()
             .map(|s| PublicServer {
@@ -62,7 +67,6 @@ pub async fn public_servers_list(engine: State<'_, Engine>) -> ApiResult<Vec<Pub
 /// Pings one listed server; `null` when it did not answer. The engine paces all pings (one every
 /// 50 ms, a few in flight), whatever the UI asks for.
 #[tauri::command]
-#[specta::specta]
 pub async fn public_server_ping(
     engine: State<'_, Engine>,
     host: String,
@@ -76,4 +80,56 @@ pub async fn public_server_ping(
             users: answer.users,
             max_users: answer.max_users,
         }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_list_keeps_every_column_and_names_why_it_failed() {
+        let listed_server = mumcord_engine::public_servers::PublicServer {
+            name: "Night Owls".into(),
+            host: "owls.example".into(),
+            port: 64738,
+            country: "Germany".into(),
+            country_code: "DE".into(),
+        };
+        assert_eq!(
+            listed(Ok(vec![listed_server])).expect("list"),
+            [PublicServer {
+                name: "Night Owls".into(),
+                host: "owls.example".into(),
+                port: 64738,
+                country: "Germany".into(),
+                country_code: "DE".into(),
+            }]
+        );
+        let code = |e: PublicListError| listed(Err(e)).expect_err("failed").code;
+        assert_eq!(
+            code(PublicListError::Fetch(
+                mumcord_engine::web::fetch::FetchError::InvalidUrl
+            )),
+            ErrorCode::ServerUnreachable
+        );
+        assert_eq!(
+            code(PublicListError::Malformed("no XML".into())),
+            ErrorCode::Internal
+        );
+    }
+
+    #[test]
+    fn a_listed_server_on_a_private_address_is_never_pinged() {
+        let t = crate::test_support::TestApp::new();
+        // Something answers there, but the list must not reach into the user's own network.
+        let socket = std::net::UdpSocket::bind("127.0.0.1:0").expect("socket");
+        let port = socket.local_addr().expect("address").port();
+        let answer = t
+            .block_on(public_server_ping(t.engine(), "127.0.0.1".into(), port))
+            .expect("ping");
+        assert_eq!(answer, None);
+        socket.set_nonblocking(true).expect("non-blocking");
+        let mut buffer = [0; 64];
+        assert!(socket.recv(&mut buffer).is_err(), "nothing was sent");
+    }
 }

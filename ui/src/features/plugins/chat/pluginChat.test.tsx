@@ -225,6 +225,10 @@ describe("plugin chat UI", () => {
     const list = await screen.findByRole("listbox", { name: "Slash commands" });
     expect(list.textContent).toContain("/roll");
     expect(list.textContent).toContain("Dice roller");
+    // The keys are read with the list but not shown (issue #1106).
+    const keys = "↑↓ choose · Tab complete · Enter run · Esc close";
+    expect(list).toHaveAccessibleDescription(keys);
+    expect(screen.getByText(keys)).toHaveClass("visually-hidden");
     expect(input.getAttribute("aria-controls")).toBe(list.id);
     expect(input.getAttribute("aria-activedescendant")).toBe(
       within(list).getAllByRole("option")[0]?.id,

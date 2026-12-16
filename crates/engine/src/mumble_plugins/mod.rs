@@ -37,6 +37,7 @@ use std::time::Duration;
 use mumcord_mumble_plugins::abi;
 use mumcord_mumble_plugins::audio::{AudioBridge, AudioHub};
 use mumcord_mumble_plugins::install::{Candidate, InstallStore, PluginId, Verification};
+use mumcord_mumble_plugins::sandbox::{self, SandboxLimits, SandboxRequest};
 use mumcord_mumble_plugins::spawn::helper_path;
 use mumcord_mumble_plugins::supervisor::{
     HelperConfig, Outcome, PluginHandler, PluginInfo, PluginProcess,
@@ -53,6 +54,10 @@ use crate::session::lock;
 pub use mumcord_mumble_plugins::Error as MumblePluginFileError;
 pub use mumcord_mumble_plugins::inspect::Abilities as MumblePluginAbilities;
 pub use mumcord_mumble_plugins::protocol::{ApiError, ApiRequest, ApiResponse, PluginEvent};
+pub use mumcord_mumble_plugins::sandbox::{
+    FileLimit as MumblePluginFileLimit, SandboxLimits as MumblePluginSandboxLimits,
+    SandboxNote as MumblePluginSandboxNote,
+};
 pub use mumcord_mumble_plugins::supervisor::Timings;
 
 mod actions;
@@ -160,6 +165,11 @@ pub struct MumblePluginView {
     pub state: MumblePluginState,
     /// The user's switch. It stays on while the global switch keeps the plugin stopped.
     pub enabled: bool,
+    /// The user's sandbox switch (#981), off by default.
+    pub sandbox: bool,
+    /// What the sandbox blocks: what the running helper reported, else what it will block on
+    /// this computer with the current switches. Only meaningful while `sandbox` is on.
+    pub sandbox_limits: SandboxLimits,
 }
 
 /// The plugin a candidate would replace.
@@ -284,6 +294,8 @@ struct Slot {
     delivering_positions: bool,
     /// Its shared audio file while its audio callbacks run (phase C).
     audio: Option<Arc<AudioBridge>>,
+    /// What its sandbox blocks, as the helper reported at the start.
+    sandbox: Option<SandboxLimits>,
 }
 
 /// An inspected file waiting for the user's decision.
@@ -461,7 +473,13 @@ impl MumblePluginManager {
                     .filter(|(sha256, _)| *sha256 == record.sha256)
                     .map(|(_, abilities)| *abilities);
                 let slot = state.slots.get(&record.id);
+                let request = sandbox_request(&record);
                 MumblePluginView {
+                    sandbox: record.sandbox,
+                    sandbox_limits: slot
+                        .filter(|slot| slot.phase == Phase::Running)
+                        .and_then(|slot| slot.sandbox)
+                        .unwrap_or_else(|| sandbox::planned(request)),
                     permissions: record.permissions(),
                     audio_confirmed: record.audio_confirmed,
                     audio_too_slow: record.last_problem == Some(MumblePluginProblem::AudioTooSlow),
@@ -763,6 +781,7 @@ impl MumblePluginManager {
                     update_url: None,
                     delivering_positions: false,
                     audio: None,
+                    sandbox: None,
                 },
             );
             (generation, number)
@@ -970,6 +989,7 @@ impl Inner {
         }
         let mut config = HelperConfig::new(helper, library, number);
         config.timings = self.timings;
+        config.sandbox = record.sandbox.then(|| sandbox_request(record));
         // A switch that is off is told to the plugin right after its start (FR-19.28).
         let switches = record.permissions();
         config.deactivate_features = [
@@ -1052,6 +1072,7 @@ impl Inner {
                 && slot.phase == Phase::Starting
             {
                 slot.phase = Phase::Running;
+                slot.sandbox = info.sandbox;
             }
         }
         // Before anyone learns that it runs: from then on events are expected to reach it.
@@ -1073,9 +1094,10 @@ impl Inner {
             Outcome::Crashed | Outcome::ProtocolError { .. } => Some(MumblePluginProblem::Crash),
             Outcome::NotResponding => Some(MumblePluginProblem::NotResponding),
             Outcome::Incompatible { .. } => Some(MumblePluginProblem::Incompatible),
-            Outcome::CannotLoad { .. } | Outcome::InitFailed { .. } => {
-                Some(MumblePluginProblem::CannotLoad)
-            }
+            // The settings page says that the sandbox may be the cause (#981).
+            Outcome::CannotLoad { .. }
+            | Outcome::InitFailed { .. }
+            | Outcome::SandboxFailed { .. } => Some(MumblePluginProblem::CannotLoad),
         };
         let (process, helper_crashes) = {
             let mut state = lock(&self.state);
@@ -1197,6 +1219,13 @@ fn view_state(slot: Option<&Slot>, problem: Option<MumblePluginProblem>) -> Mumb
             // The plugin kept running when its audio was switched off; see `audio_too_slow`.
             Some(P::AudioTooSlow) | None => S::Off,
         },
+    }
+}
+
+/// The sandbox a plugin gets: reading game memory only with "Positional data" on.
+fn sandbox_request(record: &MumblePluginRecord) -> SandboxRequest {
+    SandboxRequest {
+        game_memory: record.allow_positional,
     }
 }
 

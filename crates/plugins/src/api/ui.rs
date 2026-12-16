@@ -903,4 +903,511 @@ mod tests {
         limiter.allow(&Slot::Panel, start + WINDOW);
         assert!(limiter.windows.len() <= MAX_TRACKED_SLOTS);
     }
+
+    mod components {
+        use super::*;
+        use crate::runtime::bindings::mumcord::plugin::ui::{
+            Chip, Countdown, FilePicker, IconButton, Image, Meter, Password, Progress, Select,
+            SelectOption, Slider, Toggle,
+        };
+
+        fn one(component: Component) -> Vec<Node> {
+            vec![node(component, vec![])]
+        }
+
+        fn reason(nodes: &[Node]) -> String {
+            validate(nodes, all).expect_err("refused").reason
+        }
+
+        fn slider(min: f32, max: f32, step: f32, value: f32) -> Component {
+            Component::Slider(Slider {
+                label: "Vol".into(),
+                min,
+                max,
+                step,
+                value,
+                action: "vol".into(),
+                disabled: false,
+            })
+        }
+
+        fn text_input(max_bytes: u8, value: &str) -> Component {
+            Component::TextInput(TextInput {
+                label: "Name".into(),
+                value: value.into(),
+                placeholder: String::new(),
+                max_bytes,
+                purpose: InputPurpose::Plain,
+                action: "name".into(),
+                disabled: false,
+                help: Some("h".into()),
+                help_tone: None,
+                error: Some("e".into()),
+            })
+        }
+
+        fn sprite(frames: u8, fps: u8, still: u8, w: u16, h: u16) -> Component {
+            Component::Sprite(Sprite {
+                asset: "assets/s.png".into(),
+                alt: "s".into(),
+                frame_width: w,
+                frame_height: h,
+                frames,
+                fps,
+                still_frame: still,
+            })
+        }
+
+        #[test]
+        fn value_rules_name_the_broken_component() {
+            let cases = [
+                (
+                    Component::Stack(Stack {
+                        direction: Direction::Row,
+                        gap: MAX_GAP + 1,
+                        align: Align::Start,
+                        justify: None,
+                    }),
+                    "gap above 32",
+                ),
+                (sprite(0, 4, 0, 8, 8), "sprite needs"),
+                (sprite(4, 13, 0, 8, 8), "sprite needs"),
+                (sprite(4, 4, 4, 8, 8), "still frame"),
+                (sprite(4, 4, 0, 0, 8), "frame size"),
+                (
+                    Component::Meter(Meter {
+                        label: "m".into(),
+                        value: 1.5,
+                        color: None,
+                    }),
+                    "meter value",
+                ),
+                (
+                    Component::Progress(Progress {
+                        label: "p".into(),
+                        value: Some(-0.1),
+                    }),
+                    "progress value",
+                ),
+                (slider(0.0, 1.0, 0.0, 0.5), "slider range"),
+                (slider(1.0, 0.0, 0.1, 0.5), "slider range"),
+                (slider(0.0, 1.0, 0.1, 2.0), "slider range"),
+                (slider(0.0, f32::NAN, 0.1, 0.5), "slider range"),
+                (text_input(0, ""), "text input size"),
+                (text_input(MAX_INPUT_BYTES + 1, ""), "text input size"),
+                (text_input(3, "abcd"), "text input size"),
+                (
+                    Component::Select(Select {
+                        label: "s".into(),
+                        options: vec![SelectOption {
+                            value: "a".into(),
+                            label: "A".into(),
+                        }],
+                        selected: Some("b".into()),
+                        action: "pick".into(),
+                        refresh_action: None,
+                        disabled: false,
+                    }),
+                    "not an option",
+                ),
+            ];
+            for (component, expected) in cases {
+                let reason = reason(&one(component));
+                assert!(
+                    reason.contains(expected),
+                    "{reason} should mention {expected}"
+                );
+            }
+            assert_eq!(validate(&one(slider(0.0, 1.0, 0.1, 0.5)), all), Ok(()));
+            assert_eq!(validate(&one(text_input(3, "abc")), all), Ok(()));
+        }
+
+        #[test]
+        fn every_interactive_component_needs_a_label_and_an_action() {
+            let blank =
+                |c: Component| assert_eq!(reason(&one(c)), "node 0: missing accessible label");
+            blank(Component::IconButton(IconButton {
+                icon: "assets/i.svg".into(),
+                label: " ".into(),
+                action: "a".into(),
+                disabled: false,
+            }));
+            blank(Component::CopyButton(CopyButton {
+                label: "".into(),
+                text: "t".into(),
+                kind: ButtonKind::Primary,
+            }));
+            blank(Component::Toggle(Toggle {
+                label: "".into(),
+                value: false,
+                action: "a".into(),
+                disabled: false,
+            }));
+            blank(Component::Select(Select {
+                label: "".into(),
+                options: vec![],
+                selected: None,
+                action: "a".into(),
+                refresh_action: Some("r".into()),
+                disabled: false,
+            }));
+            blank(slider_labelled(""));
+            blank(Component::Password(Password {
+                label: "".into(),
+                secret: "s".into(),
+                action: "a".into(),
+                disabled: false,
+                help: None,
+                help_tone: None,
+                error: None,
+            }));
+            blank(Component::FilePicker(FilePicker {
+                label: "".into(),
+                accept: vec!["png".into()],
+                action: "a".into(),
+                disabled: false,
+            }));
+
+            let empty_action = |c: Component| assert_eq!(reason(&one(c)), "node 0: empty action");
+            empty_action(Component::Toggle(Toggle {
+                label: "L".into(),
+                value: false,
+                action: "".into(),
+                disabled: false,
+            }));
+            empty_action(Component::Select(Select {
+                label: "L".into(),
+                options: vec![],
+                selected: None,
+                action: "a".into(),
+                refresh_action: Some("".into()),
+                disabled: false,
+            }));
+            empty_action(Component::FilePicker(FilePicker {
+                label: "L".into(),
+                accept: vec![],
+                action: "".into(),
+                disabled: false,
+            }));
+            empty_action(Component::IconButton(IconButton {
+                icon: "assets/i.svg".into(),
+                label: "L".into(),
+                action: "".into(),
+                disabled: false,
+            }));
+        }
+
+        fn slider_labelled(label: &str) -> Component {
+            Component::Slider(Slider {
+                label: label.into(),
+                min: 0.0,
+                max: 1.0,
+                step: 0.1,
+                value: 0.5,
+                action: "a".into(),
+                disabled: false,
+            })
+        }
+
+        #[test]
+        fn tokens_assets_and_copy_text_are_checked_per_component() {
+            let chip = |color: &str| {
+                Component::Chip(Chip {
+                    text: "c".into(),
+                    color: Some(color.into()),
+                    tone: None,
+                })
+            };
+            assert_eq!(
+                reason(&one(chip("hotpink"))),
+                "node 0: unknown colour token"
+            );
+            assert_eq!(
+                reason(&one(Component::Meter(Meter {
+                    label: "m".into(),
+                    value: 0.5,
+                    color: Some("#fff".into()),
+                }))),
+                "node 0: unknown colour token"
+            );
+            let image = |asset: &str| {
+                Component::Image(Image {
+                    asset: asset.into(),
+                    alt: "a".into(),
+                    width: 8,
+                    height: 8,
+                })
+            };
+            assert_eq!(validate(&one(image("assets/a/b.png")), all), Ok(()));
+            for bad in [
+                "a.png",
+                "assets/",
+                "assets/../x",
+                "assets/a//b",
+                "assets/a\\b",
+                "assets/c:d",
+            ] {
+                assert_eq!(
+                    reason(&one(image(bad))),
+                    "node 0: asset path outside assets/",
+                    "{bad}"
+                );
+            }
+            let copy = |text: String| {
+                Component::CopyButton(CopyButton {
+                    label: "Copy".into(),
+                    text,
+                    kind: ButtonKind::Primary,
+                })
+            };
+            assert_eq!(reason(&one(copy(String::new()))), "node 0: empty copy text");
+            let big = validate(&one(copy("x".repeat(MAX_COPY_BYTES + 1))), all).expect_err("big");
+            assert_eq!(big.error, Error::TooLarge);
+            assert_eq!(
+                validate(&one(copy("x".repeat(MAX_COPY_BYTES))), all),
+                Ok(())
+            );
+        }
+
+        #[test]
+        fn every_long_string_is_refused_whatever_the_component() {
+            let long = "x".repeat(MAX_TEXT_CHARS + 1);
+            let components = [
+                Component::Countdown(Countdown {
+                    label: long.clone(),
+                    until: 1,
+                }),
+                Component::Progress(Progress {
+                    label: long.clone(),
+                    value: None,
+                }),
+                Component::Chip(Chip {
+                    text: long.clone(),
+                    color: None,
+                    tone: None,
+                }),
+                Component::Toggle(Toggle {
+                    label: long.clone(),
+                    value: true,
+                    action: "a".into(),
+                    disabled: false,
+                }),
+                Component::Password(Password {
+                    label: "L".into(),
+                    secret: long.clone(),
+                    action: "a".into(),
+                    disabled: false,
+                    help: None,
+                    help_tone: None,
+                    error: None,
+                }),
+                Component::FilePicker(FilePicker {
+                    label: "L".into(),
+                    accept: vec![long.clone()],
+                    action: "a".into(),
+                    disabled: false,
+                }),
+                Component::Select(Select {
+                    label: "L".into(),
+                    options: vec![SelectOption {
+                        value: "v".into(),
+                        label: long.clone(),
+                    }],
+                    selected: None,
+                    action: "a".into(),
+                    refresh_action: None,
+                    disabled: false,
+                }),
+                text_input(3, &long),
+                Component::Meter(Meter {
+                    label: long.clone(),
+                    value: 0.1,
+                    color: None,
+                }),
+                Component::Sprite(Sprite {
+                    asset: "assets/s.png".into(),
+                    alt: long.clone(),
+                    frame_width: 1,
+                    frame_height: 1,
+                    frames: 1,
+                    fps: 1,
+                    still_frame: 0,
+                }),
+                Component::IconButton(IconButton {
+                    icon: "assets/i.svg".into(),
+                    label: long.clone(),
+                    action: "a".into(),
+                    disabled: false,
+                }),
+                Component::Slider(Slider {
+                    label: long.clone(),
+                    min: 0.0,
+                    max: 1.0,
+                    step: 0.1,
+                    value: 0.5,
+                    action: "a".into(),
+                    disabled: false,
+                }),
+                Component::CopyButton(CopyButton {
+                    label: long.clone(),
+                    text: "t".into(),
+                    kind: ButtonKind::Primary,
+                }),
+                Component::List(ListProps {
+                    label: long.clone(),
+                    reorder_action: None,
+                }),
+            ];
+            for component in components {
+                let refused = validate(&one(component), all);
+                let refused = refused.expect_err("refused");
+                assert_eq!(refused.error, Error::TooLarge, "{}", refused.reason);
+            }
+        }
+
+        #[test]
+        fn the_dialog_and_menu_texts_are_limited() {
+            assert_eq!(check_dialog_text("Title", Some("Sub")), Ok(()));
+            let long = "x".repeat(MAX_DIALOG_TITLE_CHARS + 1);
+            assert_eq!(check_dialog_text(&long, None), Err(Error::TooLarge));
+            assert_eq!(check_dialog_text("T", Some(&long)), Err(Error::TooLarge));
+            assert_eq!(check_menu_label("Poke"), Ok(()));
+            assert_eq!(check_menu_label("  "), Err(Error::Invalid));
+            assert_eq!(
+                check_menu_label(&"x".repeat(MAX_MENU_LABEL_CHARS + 1)),
+                Err(Error::TooLarge)
+            );
+        }
+
+        #[test]
+        fn slots_have_stable_keys_and_names() {
+            let slots = [
+                (Slot::Panel, "panel", "panel"),
+                (Slot::MemberBadge(3), "member-badge:3", "member-badge"),
+                (Slot::ProfileCard(4), "profile-card:4", "profile-card"),
+                (Slot::ChatCard("c".into()), "chat-card:c", "chat-card"),
+                (
+                    Slot::ChatDecoration(5),
+                    "chat-decoration:5",
+                    "chat-decoration",
+                ),
+                (Slot::Settings, "settings", "settings"),
+                (Slot::Dialog, "dialog", "dialog"),
+            ];
+            for (slot, key, name) in slots {
+                assert_eq!(slot_key(&slot), key);
+                assert_eq!(slot_name(&slot), name);
+            }
+        }
+    }
+
+    mod host_calls {
+        use super::*;
+        use crate::api::io::recording::{BareIo, fixture};
+
+        #[test]
+        fn set_tree_checks_permission_rate_and_tree_before_the_host() {
+            let (mut st, io, _rx) = fixture("p", &["ui.panel"]);
+            assert_eq!(
+                Host::set_tree(&mut st, Slot::MemberBadge(1), vec![text("x")]),
+                Err(Error::NotPermitted)
+            );
+            assert_eq!(
+                Host::set_tree(&mut st, Slot::Panel, vec![button("")]),
+                Err(Error::Invalid)
+            );
+            let logged: Vec<_> = st
+                .log
+                .lock()
+                .expect("log")
+                .lines()
+                .map(|(_, l)| l.to_owned())
+                .collect();
+            assert_eq!(
+                logged,
+                ["UI tree for panel not shown: node 0: missing accessible label"]
+            );
+            assert!(io.take().is_empty());
+            Host::set_tree(&mut st, Slot::Panel, vec![text("x")]).expect("shown");
+            assert_eq!(io.take(), ["set_tree 1"]);
+            // 20 updates fit into one second; the one before already passed.
+            for _ in 1..MAX_UPDATES_PER_SECOND {
+                let _ = Host::set_tree(&mut st, Slot::Panel, vec![text("x")]);
+            }
+            assert_eq!(
+                Host::set_tree(&mut st, Slot::Panel, vec![text("x")]),
+                Err(Error::RateLimited)
+            );
+        }
+
+        #[test]
+        fn dialogs_menu_entries_and_popovers_are_permission_gated() {
+            let (mut st, io, _rx) = fixture("p", &[]);
+            assert_eq!(
+                Host::open_dialog(&mut st, "T".into()),
+                Err(Error::NotPermitted)
+            );
+            assert_eq!(
+                Host::set_user_menu_entry(&mut st, Some("x".into())),
+                Err(Error::NotPermitted)
+            );
+            assert_eq!(Host::open_panel_popover(&mut st), Err(Error::NotPermitted));
+            Host::close_dialog(&mut st);
+            Host::close_panel_popover(&mut st);
+            Host::clear(&mut st, Slot::Panel);
+            assert!(io.take().is_empty());
+
+            let (mut st, io, _rx) = fixture("p", &["ui.dialog", "ui.user-menu", "ui.panel"]);
+            assert_eq!(
+                Host::open_dialog_with(&mut st, "x".repeat(65), None),
+                Err(Error::TooLarge)
+            );
+            Host::open_dialog_with(&mut st, "T".into(), Some("S".into())).expect("dialog");
+            Host::close_dialog(&mut st);
+            assert_eq!(
+                Host::set_user_menu_entry(&mut st, Some(" ".into())),
+                Err(Error::Invalid)
+            );
+            Host::set_user_menu_entry(&mut st, None).expect("remove entry");
+            let filter = |sessions: usize| UserMenuFilter {
+                bot_name: Some("bot".into()),
+                bot_module: None,
+                sessions: vec![1; sessions],
+            };
+            assert_eq!(
+                Host::set_user_menu_entry_for(&mut st, "L".into(), filter(MAX_MENU_SESSIONS + 1)),
+                Err(Error::TooLarge)
+            );
+            Host::set_user_menu_entry_for(&mut st, "L".into(), filter(2)).expect("entry for");
+            Host::open_panel_popover(&mut st).expect("popover");
+            Host::close_panel_popover(&mut st);
+            Host::clear(&mut st, Slot::Panel);
+            assert_eq!(
+                io.take(),
+                [
+                    "open_dialog T Some(\"S\")",
+                    "close_dialog",
+                    "set_user_menu_entry None",
+                    "set_user_menu_entry_for L",
+                    "open_panel_popover",
+                    "close_panel_popover",
+                    "clear"
+                ]
+            );
+        }
+
+        #[test]
+        fn without_a_host_io_the_calls_are_refused() {
+            let ctx = std::sync::Arc::new(crate::HostContext::default());
+            ctx.grants.set("p", ["ui.panel", "ui.dialog"]);
+            let (mut st, _rx) = PluginState::for_test("p", ctx);
+            assert_eq!(
+                Host::set_tree(&mut st, Slot::Panel, vec![text("x")]),
+                Err(Error::NotPermitted)
+            );
+            assert_eq!(Host::open_permissions(&mut st), Err(Error::NotPermitted));
+            Host::clear(&mut st, Slot::Panel);
+            let _ = BareIo;
+        }
+    }
 }

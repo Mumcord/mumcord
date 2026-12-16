@@ -34,7 +34,8 @@
   "rating": {
     "good": "Maith",
     "fair": "Measartha",
-    "poor": "Lag"
+    "poor": "Lag",
+    "measuring": "Á thomhas…"
   },
   "reason": {
     "good_one": "Gan fadhb ar bith le nóiméad anuas",
@@ -43,15 +44,16 @@
     "good_many": "Gan fadhb ar bith le {{count}} nóiméad anuas",
     "good_other": "Gan fadhb ar bith le {{count}} nóiméad anuas",
     "network": "Ceileadh cuid de ghlór daoine eile: caillteanas líonra",
-    "cpu": "Tá próiseáil do chuid fuaime ag titim siar: ualach ard LAP",
-    "device": "Bhí bearnaí i do ghléas fuaime"
+    "cpu": "Bíonn próiseáil do chuid fuaime déanach uaireanta",
+    "device": "Bhí bearnaí i do ghléas fuaime",
+    "measuring": "Níl go leor sonraí ann fós. Taispeántar an rátáil tar éis an chéad nóiméid."
   },
   "details": "Sonraí",
   "sinceConnected": "Áirimh ón gceangal. Graif: na {{minutes}} nóim. is déanaí.",
   "about": "Maidir le {{label}}",
   "help": {
     "dropouts": "Bearnaí nuair nach raibh do ghléas fuaime in ann coinneáil suas (róshreabhadh, tearcshreabhadh nó atosú). Gnáth: 0.",
-    "late": "Frámaí fuaime a phróiseáil do ríomhaire ródhéanach, de ghnáth faoi ualach ard LAP. Gnáth: 0 nó gar dó.",
+    "late": "Frámaí fuaime a phróiseáil do ríomhaire ródhéanach nó a thóg níos mó ná 10 ms. Cúiseanna coitianta: coigilt fuinnimh ar an bpróiseálaí, snáitheanna fuaime gan tosaíocht fíor-ama, nó an laghdú torainn “Ardleibhéal (IS)”. Gnáth: 0 nó gar dó.",
     "concealed": "Frámaí gutha ó dhaoine eile nár tháinig in am, agus mar sin líon an cliant an bhearna. Cúis: caillteanas líonra. Gnáth: gar do 0.",
     "jitter": "Moill a chothromaíonn paicéid ghutha ó dhaoine eile a thagann go míchothrom. Gnáth: 20–60 ms.",
     "processing": "An t-am chun fráma 10 ms amháin ó do mhicreafón a phróiseáil. Gnáth: i bhfad faoi 10 ms.",
@@ -65,10 +67,10 @@
   "quick": {
     "open": "Cáilíocht gutha",
     "title": "Cáilíocht gutha",
-    "status": "Ping {{latency}}, caillteanas {{loss}}",
+    "status": "Ping {{latency}} · Caillteanas {{loss}}",
     "lowLatency": "Mód moille ísle",
     "lowLatencyHint": "Chun ceol a sheinm le chéile i bhfíor-am. Is fearr Push-to-talk a úsáid leis.",
-    "voiceSettings": "Socruithe gutha…",
+    "voiceSettings": "Socruithe gutha",
     "applies": "Feidhmíonn sé láithreach, sábháilte mar a bhíonn i Socruithe → Fuaim",
     "keys": "Esc: dún · ↑↓: bog · ← →: coigeartaigh",
     "bandwidthLabel": "Leithead banda measta",
@@ -79,7 +81,6 @@
     "bandwidthHintWithin": "Leis an mód moille ísle: ≈ {{value}} kbit/s (paicéid 10 ms), laistigh den teorainn fós.",
     "bandwidthHintOver": "Leis an mód moille ísle: ≈ {{value}} kbit/s (paicéid 10 ms), os cionn na teorann.",
     "bandwidthHintNoLimit": "Leis an mód moille ísle: ≈ {{value}} kbit/s (paicéid 10 ms).",
-    "beta": "Beta",
     "moreInfo": "Tuilleadh eolais: {{topic}}",
     "effectiveShort": "Á sheoladh anois",
     "effectiveTip": "An ráta giotán atá á sheoladh anois, tar éis oiriúnú do chaillteanas paicéad.",

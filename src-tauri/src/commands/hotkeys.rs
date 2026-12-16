@@ -213,7 +213,6 @@ pub struct HotkeyPressed {
 /// Checks a captured key for `slot`: returns it in the stored form and what already uses it.
 /// `invalidInput` for keys that cannot be a global shortcut (modifiers only, mouse buttons).
 #[tauri::command]
-#[specta::specta]
 pub fn hotkey_check(
     engine: State<'_, Engine>,
     key: String,
@@ -247,19 +246,25 @@ pub fn hotkey_check(
 
 /// How hotkeys work in this session and which of them could not be registered.
 #[tauri::command]
-#[specta::specta]
 pub async fn hotkeys_status(engine: State<'_, Engine>) -> ApiResult<HotkeysStatus> {
     let hotkeys = engine.settings()?.hotkeys;
-    let mode = match current_backend() {
-        Backend::GlobalShortcut => HotkeysMode::Global,
-        Backend::Portal if crate::ptt::portal_reachable().await => HotkeysMode::Portal,
-        Backend::Portal => HotkeysMode::Unavailable,
-    };
     Ok(HotkeysStatus {
-        mode,
+        mode: mode(current_backend(), crate::ptt::portal_reachable()).await,
         failed: crate::hotkeys::failed(&hotkeys),
         camera_failed: crate::hotkeys::camera_failed(),
     })
+}
+
+/// How hotkeys work with `backend`; `portal_reachable` is only awaited on the portal path.
+async fn mode(
+    backend: Backend,
+    portal_reachable: impl std::future::Future<Output = bool>,
+) -> HotkeysMode {
+    match backend {
+        Backend::GlobalShortcut => HotkeysMode::Global,
+        Backend::Portal if portal_reachable.await => HotkeysMode::Portal,
+        Backend::Portal => HotkeysMode::Unavailable,
+    }
 }
 
 /// (Re)binds the hotkeys in the background after a settings change or at start-up.
@@ -305,5 +310,108 @@ mod tests {
         );
         let json = serde_json::to_value(HotkeyAction::ToggleDnd).expect("serialise");
         assert_eq!(json, serde_json::json!({"kind": "toggleDnd"}));
+    }
+
+    #[test]
+    fn every_action_round_trips_through_the_store() {
+        let actions = [
+            HotkeyAction::ToggleMute,
+            HotkeyAction::ToggleDeafen,
+            HotkeyAction::ToggleDnd,
+            HotkeyAction::JoinLeaveVoice,
+            HotkeyAction::SwitchVoiceServer,
+            HotkeyAction::SwitchChannel {
+                server_id: 2,
+                path: vec!["A".into(), "B".into()],
+            },
+            HotkeyAction::PreviousChannel,
+            HotkeyAction::ToggleMemberColumn,
+            HotkeyAction::TogglePositional,
+            HotkeyAction::OpenPositionalViewer,
+            HotkeyAction::OpenQuickSettings,
+            HotkeyAction::OpenMumcord,
+            HotkeyAction::ToggleRecording,
+            HotkeyAction::StopReading,
+        ];
+        for action in actions {
+            let hotkey = Hotkey {
+                key: "F9".into(),
+                action: action.clone(),
+            };
+            let stored: store::Hotkey = hotkey.clone().into();
+            assert_eq!(Hotkey::from(stored), hotkey);
+        }
+    }
+
+    #[test]
+    fn a_checked_key_names_what_already_uses_it() {
+        let t = crate::test_support::TestApp::new();
+        let mut settings = t.engine().settings().expect("settings");
+        settings.hotkeys = vec![store::Hotkey {
+            key: "F9".into(),
+            action: store::HotkeyAction::ToggleMute,
+        }];
+        settings.ptt_key = Some("F13".into());
+        settings.camera_hotkey = Some("F10".into());
+        t.block_on(t.engine().update_settings(settings))
+            .expect("save");
+        let check = |key: &str, slot: HotkeySlot| hotkey_check(t.engine(), key.into(), slot);
+
+        let taken = check("F9", HotkeySlot::New).expect("valid");
+        assert_eq!(taken.key, "F9");
+        assert_eq!(taken.conflict, Some(HotkeyConflict::Hotkey { index: 0 }));
+        let own = check("F9", HotkeySlot::Hotkey { index: 0 }).expect("valid");
+        assert_eq!(own.conflict, None);
+        assert_eq!(
+            check("F13", HotkeySlot::New).expect("valid").conflict,
+            Some(HotkeyConflict::PushToTalk)
+        );
+        assert_eq!(
+            check(
+                "F10",
+                HotkeySlot::Whisper {
+                    target_id: "t1".into()
+                }
+            )
+            .expect("valid")
+            .conflict,
+            Some(HotkeyConflict::Camera)
+        );
+        assert_eq!(
+            check("F10", HotkeySlot::Camera).expect("valid").conflict,
+            None
+        );
+        assert_eq!(
+            check("Ctrl+Shift+U", HotkeySlot::New)
+                .expect("valid")
+                .conflict,
+            Some(HotkeyConflict::InApp {
+                shortcut: InAppShortcut::MemberColumn
+            })
+        );
+        let refused = check("Shift", HotkeySlot::New).expect_err("modifier only");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+    }
+
+    #[test]
+    fn mode_follows_the_backend_and_the_portal() {
+        async fn never() -> bool {
+            panic!("the portal is not asked for the global-shortcut path")
+        }
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("runtime");
+        assert_eq!(
+            rt.block_on(mode(Backend::GlobalShortcut, never())),
+            HotkeysMode::Global
+        );
+        assert_eq!(
+            rt.block_on(mode(Backend::Portal, async { true })),
+            HotkeysMode::Portal
+        );
+        assert_eq!(
+            rt.block_on(mode(Backend::Portal, async { false })),
+            HotkeysMode::Unavailable
+        );
     }
 }

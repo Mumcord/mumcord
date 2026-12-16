@@ -64,7 +64,6 @@ impl From<PrivateConversationView> for PrivateConversation {
 
 /// The newest stored message of every private conversation on a connected server, newest first.
 #[tauri::command]
-#[specta::specta]
 pub fn private_conversations(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -78,14 +77,12 @@ pub fn private_conversations(
 
 /// Pin and mute state of every private conversation that has any.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_conversation_prefs(engine: State<'_, Engine>) -> ApiResult<Vec<PmConversationPrefs>> {
     Ok(to_api_prefs(engine.pm_conversation_prefs()?))
 }
 
 /// Pins a private conversation to the top of the overview, or unpins it.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_conversation_set_pinned(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -97,7 +94,6 @@ pub fn pm_conversation_set_pinned(
 
 /// Mutes a private conversation for `minutes`, or until turned back on (`null`).
 #[tauri::command]
-#[specta::specta]
 pub fn pm_conversation_mute(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -109,11 +105,66 @@ pub fn pm_conversation_mute(
 
 /// Turns notifications of a muted private conversation back on.
 #[tauri::command]
-#[specta::specta]
 pub fn pm_conversation_unmute(
     engine: State<'_, Engine>,
     server_id: ServerId,
     cert_hash: String,
 ) -> ApiResult<()> {
     Ok(engine.pm_conversation_unmute(to_engine_server_id(server_id), &cert_hash)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::servers::{PasswordUpdate, ServerInput, server_add};
+    use super::super::types::ErrorCode;
+    use super::*;
+
+    #[test]
+    fn pins_and_mutes_round_trip_through_the_commands() {
+        let t = crate::test_support::TestApp::new();
+        let server = t
+            .block_on(server_add(
+                t.engine(),
+                ServerInput {
+                    label: "Home".into(),
+                    address: "127.0.0.1".into(),
+                    port: 64738,
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                },
+            ))
+            .expect("add server");
+        let id = server.id;
+        assert!(pm_conversation_prefs(t.engine()).expect("prefs").is_empty());
+
+        pm_conversation_set_pinned(t.engine(), id, "aa".into(), true).expect("pin");
+        pm_conversation_mute(t.engine(), id, "bb".into(), None).expect("mute forever");
+        pm_conversation_mute(t.engine(), id, "cc".into(), Some(60)).expect("mute an hour");
+        let mut prefs = pm_conversation_prefs(t.engine()).expect("prefs");
+        prefs.sort_by(|a, b| a.cert_hash.cmp(&b.cert_hash));
+        let pinned = &prefs[0];
+        assert!(pinned.pinned && !pinned.muted_forever && pinned.muted_until.is_none());
+        let forever = &prefs[1];
+        assert!(forever.muted_forever);
+        assert_eq!(forever.muted_until, None, "forever has no end date");
+        let hour = &prefs[2];
+        assert!(!hour.muted_forever);
+        assert!(hour.muted_until.is_some());
+        assert_eq!(hour.server_id, id);
+
+        pm_conversation_unmute(t.engine(), id, "cc".into()).expect("unmute");
+        let prefs = pm_conversation_prefs(t.engine()).expect("prefs");
+        assert!(
+            prefs
+                .iter()
+                .all(|p| p.cert_hash != "cc" || p.muted_until.is_none())
+        );
+
+        assert_eq!(
+            private_conversations(t.engine(), id)
+                .expect_err("needs a connection")
+                .code,
+            ErrorCode::NotConnected
+        );
+    }
 }

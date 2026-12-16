@@ -97,10 +97,13 @@
   margin-inline-start: var(--space-1);
 }
 
-.connection-quick__bandwidth-row strong {
-  flex: none;
+/* The value gives way by wrapping between its words, never by being cut off (issue #1106). */
+.connection-quick__bandwidth .connection-quick__bandwidth-row strong {
+  flex: 0 1 auto;
+  min-width: 0;
   margin-inline-start: auto;
   text-align: end;
+  white-space: normal;
 }
 
 .connection-quick__meter {
@@ -160,11 +163,11 @@
   gap: var(--space-1);
 }
 
+/* Title and "?" on the left, the rating pill on the right; the details go on one muted line below. */
 .connection-quick__headline {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  align-items: baseline;
+  gap: var(--space-3);
+  align-items: center;
   justify-content: space-between;
 }
 
@@ -173,11 +176,27 @@
   font-weight: var(--font-weight-bold);
 }
 
-.connection-quick__summary {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: baseline;
+.connection-quick__details {
+  display: flex;
+  min-width: 0;
   color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* A long server name gives way with "…"; the full name is in its tooltip. */
+.connection-quick__server {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A flex item drops its edge spaces; keep them so the dot does not touch the name. */
+.connection-quick__separator {
+  white-space: pre;
+}
+
+.connection-quick__status {
+  flex: none;
 }
 
 .connection-quick__header p {

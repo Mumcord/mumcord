@@ -694,4 +694,36 @@ mod tests {
         rig.playback.pull_f32(&mut out);
         assert!(out.iter().all(|&s| s == 0.0));
     }
+
+    #[test]
+    fn external_handles_compare_by_identity_and_debug_the_formats() {
+        let (a, _c, _p) = external(MONO_48K, STEREO_48K).expect("external");
+        let (b, _c2, _p2) = external(MONO_48K, STEREO_48K).expect("external");
+        assert_eq!(a, a.clone());
+        assert_ne!(a, b);
+        let text = format!("{a:?}");
+        assert!(
+            text.contains("ExternalAudio") && text.contains("channels: 2"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn the_external_backend_lists_one_default_device_and_does_not_poll() {
+        let (audio, _c, _p) = external(MONO_48K, MONO_48K).expect("external");
+        assert!(!audio.polls_devices());
+        for (direction, name) in [
+            (Direction::Input, "System microphone"),
+            (Direction::Output, "System audio output"),
+        ] {
+            let devices = audio.devices(direction).expect("devices");
+            assert_eq!(devices.len(), 1);
+            assert_eq!(devices[0].name, name);
+            assert!(devices[0].is_default);
+        }
+        let guard = Guard {
+            open: Arc::new(AtomicBool::new(true)),
+        };
+        assert!(!guard.failed());
+    }
 }

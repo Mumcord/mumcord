@@ -38,7 +38,8 @@
     "features": "Fonctionnalités",
     "appearance": "Apparence",
     "startup": "Démarrage et mises à jour",
-    "summary": "Tout est prêt"
+    "summary": "Tout est prêt",
+    "helpImprove": "Aider à améliorer"
   },
   "welcome": {
     "title": "Un chat vocal qui ressemble à",
@@ -66,7 +67,7 @@
     "import": "Importer une identité existante",
     "name": "Nom d’affichage par défaut",
     "nameHint": "Utilisé sur les serveurs qui ne te connaissent pas encore. Tu peux le modifier pour chaque serveur.",
-    "chooseFile": "Choisir un fichier…",
+    "chooseFile": "Choisir un fichier",
     "noFile": "Aucun fichier choisi",
     "chosenFile": "Fichier choisi : {{file}}",
     "password": "Mot de passe du fichier",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Ton micro s’ouvre quand tu parles. Rien à maintenir ni à appuyer.",
     "pushToTalkDesc": "Idéal dans les pièces bruyantes. Tu choisis la touche.",
     "sensitivity": "Sensibilité",
-    "changeLater": "Tu peux tout modifier plus tard dans Paramètres → Voix et audio."
+    "changeLater": "Tu peux tout modifier plus tard dans Paramètres → Microphone."
   },
   "style": {
     "title": "Que veux-tu partager ?",
@@ -247,7 +248,8 @@
       "features": "Choisis tes extras",
       "appearance": "Choisis ton apparence",
       "startup": "Démarrage de Mumcord",
-      "summary": "Vérifie tes choix"
+      "summary": "Vérifie tes choix",
+      "helpImprove": "Aider à améliorer"
     },
     "hints": {
       "welcome": "Salut, moi c’est Aaron ! Je te guide pendant la configuration. Ça ne prend qu’une minute.",
@@ -261,7 +263,46 @@
       "features": "N’active que les extras qui te plaisent. Chaque carte indique qui peut les voir.",
       "appearance": "Clair, sombre ou comme ton système : choisis ton apparence ici.",
       "startup": "Choisis comment Mumcord démarre quand tu ouvres ta session.",
-      "summary": "Tout est prêt ! Vérifie tes choix ici ; Modifier te ramène à n’importe quelle étape."
+      "summary": "Tout est prêt ! Vérifie tes choix ici ; Modifier te ramène à n’importe quelle étape.",
+      "helpImprove": "Ton choix : partager quelques chiffres simples avec l’équipe, ou laisser les deux désactivés."
     }
+  },
+  "helpImprove": {
+    "title": "Aider à améliorer Mumcord",
+    "subtitle": "Mumcord est fait par une petite équipe. Quelques chiffres simples de ton appli nous disent quels systèmes continuer à prendre en charge et où la voix ou les connexions posent problème. C’est ton choix : les deux restent désactivés tant que tu ne les actives pas.",
+    "canShare": "Ce que tu peux partager",
+    "installWhen": "Envoyé une fois quand tu installes ou mets à jour Mumcord.",
+    "installItems": {
+      "version": "Version de Mumcord",
+      "system": "Système d’exploitation et type de processeur",
+      "kind": "Nouvelle installation, ou mise à jour depuis quelle version"
+    },
+    "installKept": "Conservé 1 an",
+    "noId": "Aucun identifiant par installation",
+    "installWhy": "Nous montre quelles versions et quels systèmes prendre en charge.",
+    "metricsWhen": "Envoyé de temps en temps pendant que Mumcord tourne.",
+    "metricsItems": {
+      "system": "Système : version, édition ou distribution du système d’exploitation, processeur, RAM, carte graphique",
+      "voice": "Délai vocal, perte de paquets et tampon de gigue, sous forme de chiffres",
+      "connections": "Connexions : durée, reconnexions, codes d’erreur, versions de mumpeer et de mumbot du serveur",
+      "shares": "Partage d’écran et caméras : codec, résolution, fréquence d’images, encodeur, trames perdues"
+    },
+    "metricsKept": "Conservé 3 mois",
+    "hardware": "Modèle de processeur et de carte graphique, RAM arrondie",
+    "metricsWhy": "Nous aide à trouver et corriger les problèmes audio et de connexion.",
+    "neverSent": "Jamais envoyé",
+    "never": {
+      "names": "Ton nom ou celui de quelqu’un d’autre",
+      "servers": "Adresses de serveurs",
+      "chat": "Messages du chat",
+      "media": "Audio, images ou vidéo",
+      "certificates": "Empreintes de certificats (ton identité)",
+      "plugins": "Quoi que ce soit sur les plugins"
+    },
+    "goodToKnow": "Bon à savoir",
+    "noSlowdown": "L’envoi ne ralentit jamais Mumcord. Si notre service est injoignable, les données sont simplement abandonnées.",
+    "changeLater": "Tu peux le modifier à tout moment dans Paramètres → Confidentialité et connexions.",
+    "turnOn": "Activer et continuer",
+    "continueWithout": "Continuer sans"
   }
 }

@@ -9,6 +9,12 @@ mod change_commands;
 pub mod changes;
 mod sanitize;
 
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod engine_tests;
+#[cfg(test)]
+pub(crate) mod test_support;
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
@@ -806,7 +812,7 @@ impl Engine {
             ConversationRef::Channel { channel_id } => Route::Channel(*channel_id),
             _ => Route::Private { session: 0 },
         };
-        let ping_enabled = self.settings()?.sounds.mention;
+        let ping_enabled = self.settings()?.events.mention.sound();
         let sound = ctx
             .handle
             .with_state(|s| sound_for(s, route, mention, ping_enabled));

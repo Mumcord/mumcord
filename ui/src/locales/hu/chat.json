@@ -456,14 +456,14 @@
     "output": "A kimeneti eszközön szól, nem a mikrofonba"
   },
   "embedHint": {
-    "image": "Kép elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Adatvédelem</settings>.",
-    "gif": "GIF elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Adatvédelem</settings>.",
-    "video": "Videólejátszó elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Adatvédelem</settings>.",
-    "audio": "Hanglejátszó elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Adatvédelem</settings>.",
-    "music": "Zenelejátszó elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Adatvédelem</settings>.",
-    "link": "Linkelőnézet elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Adatvédelem</settings>.",
-    "several_one": "{{count}} előnézet elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Adatvédelem</settings>.",
-    "several_other": "{{count}} előnézet elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Adatvédelem</settings>."
+    "image": "Kép elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Megosztás</settings>.",
+    "gif": "GIF elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Megosztás</settings>.",
+    "video": "Videólejátszó elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Megosztás</settings>.",
+    "audio": "Hanglejátszó elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Megosztás</settings>.",
+    "music": "Zenelejátszó elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Megosztás</settings>.",
+    "link": "Linkelőnézet elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Megosztás</settings>.",
+    "several_one": "{{count}} előnézet elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Megosztás</settings>.",
+    "several_other": "{{count}} előnézet elrejtve, mert a linkelőnézetek és beágyazások ki vannak kapcsolva itt: <settings>Beállítások > Megosztás</settings>."
   },
   "historyImage": {
     "loading": "Kép betöltése…",

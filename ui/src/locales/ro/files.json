@@ -141,7 +141,6 @@
   },
   "settings": {
     "title": "Partajarea fișierelor",
-    "new": "Nou",
     "receive": "Primește fișiere de la alți utilizatori Mumcord",
     "receiveHint": "Fișierele vin de la expeditor cât timp acesta este online. Persoanele blocate nu îți pot trimite fișiere.",
     "maxSize": "Dimensiunea maximă a fișierelor",
@@ -151,7 +150,7 @@
     "size1gb": "1 GB",
     "size2gb": "2 GB",
     "saveTo": "Salvează fișierele în",
-    "change": "Schimbă…",
+    "change": "Schimbă",
     "relayNote": "Fișierele trec întotdeauna prin releul serverului, așa că nimeni nu îți vede adresa IP. Serverele fără releu nu pot partaja fișiere. Nimic nu se descarcă fără clicul și confirmarea ta.",
     "encryptionNote": "Fișierele sunt criptate integral și verificate după descărcare."
   }

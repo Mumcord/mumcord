@@ -11,45 +11,28 @@ use super::menu::{Action, Dot, Entry};
 use super::{DOT_SIZE, View, icon, perform};
 use crate::window;
 
-/// What the StatusNotifierItem shows; replaced from the app via [`KsniTray::show`].
+/// The StatusNotifierItem; its content is replaced from the app via [`KsniTray::show`].
 pub struct KsniTray {
     app: AppHandle,
+    content: Content,
+}
+
+/// What the StatusNotifierItem shows.
+#[derive(Default)]
+struct Content {
     icon: Option<Image<'static>>,
     tooltip: String,
     menu: Vec<Entry>,
 }
 
-/// Registers the tray with the desktop's StatusNotifierWatcher. Fails when none is running
-/// (e.g. GNOME without the AppIndicator extension).
-pub async fn spawn(app: &AppHandle) -> Result<ksni::Handle<KsniTray>, ksni::Error> {
-    KsniTray {
-        app: app.clone(),
-        icon: None,
-        tooltip: String::new(),
-        menu: Vec::new(),
-    }
-    .spawn()
-    .await
-}
-
-impl KsniTray {
+impl Content {
     /// Takes a new view; the menu stays when the view carries none.
-    pub fn show(&mut self, view: View) {
+    fn show(&mut self, view: View) {
         self.icon = Some(view.icon);
         self.tooltip = view.tooltip;
         if let Some(menu) = view.menu {
             self.menu = menu;
         }
-    }
-}
-
-impl ksni::Tray for KsniTray {
-    fn id(&self) -> String {
-        "mumcord".into()
-    }
-
-    fn title(&self) -> String {
-        "Mumcord".into()
     }
 
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
@@ -65,13 +48,49 @@ impl ksni::Tray for KsniTray {
             ..ToolTip::default()
         }
     }
+}
+
+/// Registers the tray with the desktop's StatusNotifierWatcher. Fails when none is running
+/// (e.g. GNOME without the AppIndicator extension).
+pub async fn spawn(app: &AppHandle) -> Result<ksni::Handle<KsniTray>, ksni::Error> {
+    KsniTray {
+        app: app.clone(),
+        content: Content::default(),
+    }
+    .spawn()
+    .await
+}
+
+impl KsniTray {
+    /// Takes a new view; the menu stays when the view carries none.
+    pub fn show(&mut self, view: View) {
+        self.content.show(view);
+    }
+}
+
+impl ksni::Tray for KsniTray {
+    fn id(&self) -> String {
+        "mumcord".into()
+    }
+
+    fn title(&self) -> String {
+        "Mumcord".into()
+    }
+
+    fn icon_pixmap(&self) -> Vec<ksni::Icon> {
+        self.content.icon_pixmap()
+    }
+
+    fn tool_tip(&self) -> ToolTip {
+        self.content.tool_tip()
+    }
 
     fn activate(&mut self, _x: i32, _y: i32) {
         window::show(&self.app);
     }
 
     fn menu(&self) -> Vec<MenuItem<Self>> {
-        self.menu.iter().map(menu_item).collect()
+        self.content.menu.iter().map(menu_item).collect()
     }
 
     fn watcher_offline(&self, reason: ksni::OfflineReason) -> bool {
@@ -197,5 +216,27 @@ mod tests {
     fn menu_dots_are_png() {
         assert!(dot_png(Some(Dot::Connected)).starts_with(b"\x89PNG"));
         assert!(dot_png(None).is_empty());
+    }
+
+    #[test]
+    fn a_view_replaces_icon_and_tooltip_and_keeps_the_menu_without_one() {
+        let mut content = Content::default();
+        assert!(content.icon_pixmap().is_empty());
+        let menu = vec![Entry::Separator];
+        content.show(View {
+            icon: Image::new_owned(vec![1, 2, 3, 4], 1, 1),
+            tooltip: "Mumcord – Connected".into(),
+            menu: Some(menu.clone()),
+        });
+        content.show(View {
+            icon: Image::new_owned(vec![5, 6, 7, 8], 1, 1),
+            tooltip: "Mumcord – Talking".into(),
+            menu: None,
+        });
+        assert_eq!(content.menu, menu);
+        assert_eq!(content.tool_tip().title, "Mumcord – Talking");
+        let pixmap = content.icon_pixmap();
+        assert_eq!(pixmap.len(), 1);
+        assert_eq!(pixmap[0].data, vec![8, 5, 6, 7]);
     }
 }

@@ -63,7 +63,6 @@ impl From<mumcord_engine::NowPlayingView> for NowPlaying {
 
 /// Platform support and the own shared track (for the settings).
 #[tauri::command]
-#[specta::specta]
 pub fn now_playing_status(engine: State<'_, Engine>) -> ApiResult<NowPlayingStatus> {
     Ok(NowPlayingStatus {
         supported: crate::now_playing::supported(),
@@ -74,7 +73,6 @@ pub fn now_playing_status(engine: State<'_, Engine>) -> ApiResult<NowPlayingStat
 /// Cover of a person's track on the server (or the own one) as a small `data:` URL, fetched and re-encoded
 /// by the engine; `null` when link previews are off (nothing is fetched then) or there is none.
 #[tauri::command]
-#[specta::specta]
 pub async fn now_playing_cover(
     engine: State<'_, Engine>,
     server_id: ServerId,
@@ -83,4 +81,46 @@ pub async fn now_playing_cover(
     Ok(engine
         .now_playing_cover(to_engine_server_id(server_id), session)
         .await)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn a_track_keeps_its_details_and_caps_long_times() {
+        let track = NowPlaying::from(mumcord_engine::NowPlayingView {
+            title: "Song".into(),
+            artist: "Band".into(),
+            album: Some("Album".into()),
+            has_cover: true,
+            position_ms: 61_000,
+            duration_ms: Some(u64::MAX),
+            playing: true,
+        });
+        assert_eq!(
+            track,
+            NowPlaying {
+                title: "Song".into(),
+                artist: "Band".into(),
+                album: Some("Album".into()),
+                has_cover: true,
+                position_ms: 61_000,
+                duration_ms: Some(u32::MAX),
+                playing: true,
+            }
+        );
+    }
+
+    #[test]
+    fn nothing_plays_and_no_cover_comes_without_a_connection() {
+        let t = TestApp::new();
+        let status = now_playing_status(t.engine()).expect("status");
+        assert_eq!(status.supported, crate::now_playing::supported());
+        let cover = t
+            .block_on(now_playing_cover(t.engine(), 1, 5))
+            .expect("cover");
+        assert_eq!(cover, None);
+    }
 }

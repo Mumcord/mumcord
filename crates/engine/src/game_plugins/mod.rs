@@ -907,9 +907,10 @@ impl Inner {
             Outcome::Crashed | Outcome::ProtocolError { .. } => Some(GamePluginProblem::Crash),
             Outcome::NotResponding => Some(GamePluginProblem::NotResponding),
             Outcome::Incompatible { .. } => Some(GamePluginProblem::Incompatible),
-            Outcome::CannotLoad { .. } | Outcome::InitFailed { .. } => {
-                Some(GamePluginProblem::CannotLoad)
-            }
+            // Game plugins never ask for a sandbox; a failed one is a file that cannot load.
+            Outcome::CannotLoad { .. }
+            | Outcome::InitFailed { .. }
+            | Outcome::SandboxFailed { .. } => Some(GamePluginProblem::CannotLoad),
         };
         let (process, helper_crashes) = {
             let mut state = lock(&self.state);

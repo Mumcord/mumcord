@@ -38,7 +38,8 @@
     "features": "Funksjoner",
     "appearance": "Utseende",
     "startup": "Oppstart og oppdateringer",
-    "summary": "Alt klart"
+    "summary": "Alt klart",
+    "helpImprove": "Hjelp til"
   },
   "welcome": {
     "title": "Talechat som føles som",
@@ -66,7 +67,7 @@
     "import": "Importer en eksisterende identitet",
     "name": "Standard visningsnavn",
     "nameHint": "Brukes på servere som ikke kjenner deg ennå. Du kan endre det per server.",
-    "chooseFile": "Velg fil …",
+    "chooseFile": "Velg fil",
     "noFile": "Ingen fil valgt",
     "chosenFile": "Valgt fil: {{file}}",
     "password": "Filpassord",
@@ -103,7 +104,7 @@
     "voiceActivationDesc": "Mikrofonen åpnes når du snakker. Ingenting å holde inne eller trykke på.",
     "pushToTalkDesc": "Best i støyende rom. Du velger tasten.",
     "sensitivity": "Følsomhet",
-    "changeLater": "Du kan endre alt dette senere under Innstillinger → Tale og lyd."
+    "changeLater": "Du kan endre alt dette senere under Innstillinger → Mikrofon."
   },
   "style": {
     "title": "Hvor mye vil du dele?",
@@ -247,7 +248,8 @@
       "features": "Velg ekstrafunksjoner",
       "appearance": "Velg utseende",
       "startup": "Oppstart av Mumcord",
-      "summary": "Sjekk valgene dine"
+      "summary": "Sjekk valgene dine",
+      "helpImprove": "Hjelp til"
     },
     "hints": {
       "welcome": "Hei, jeg er Aaron! Jeg tar deg gjennom oppsettet. Det tar bare et minutt.",
@@ -261,7 +263,46 @@
       "features": "Slå bare på ekstrafunksjonene du liker. Hvert kort sier hvem som kan se det.",
       "appearance": "Lyst, mørkt eller som systemet ditt: velg utseende her.",
       "startup": "Velg hvordan Mumcord starter når du logger på datamaskinen.",
-      "summary": "Alt klart! Sjekk valgene dine her; Rediger tar deg tilbake til et hvilket som helst trinn."
+      "summary": "Alt klart! Sjekk valgene dine her; Rediger tar deg tilbake til et hvilket som helst trinn.",
+      "helpImprove": "Ditt valg: del noen få enkle tall med teamet, eller la begge være av."
     }
+  },
+  "helpImprove": {
+    "title": "Hjelp til å forbedre Mumcord",
+    "subtitle": "Mumcord lages av et lite team. Noen få enkle tall fra appen din forteller oss hvilke systemer vi bør fortsette å støtte, og hvor tale eller tilkoblinger går galt. Det er ditt valg: begge er av til du slår dem på.",
+    "canShare": "Hva du kan dele",
+    "installWhen": "Sendes én gang når du installerer eller oppdaterer Mumcord.",
+    "installItems": {
+      "version": "Mumcord-versjon",
+      "system": "Operativsystem og prosessortype",
+      "kind": "Ny installasjon, eller oppdatering fra hvilken versjon"
+    },
+    "installKept": "Lagres i 1 år",
+    "noId": "Ingen ID per installasjon",
+    "installWhy": "Viser oss hvilke versjoner og systemer vi bør støtte.",
+    "metricsWhen": "Sendes av og til mens Mumcord kjører.",
+    "metricsItems": {
+      "system": "System: versjon, utgave eller distribusjon av operativsystemet, prosessor, RAM, skjermkort",
+      "voice": "Stemmeforsinkelse, pakketap og jitterbuffer, som tall",
+      "connections": "Tilkoblinger: lengde, gjentilkoblinger, feilkoder, serverens mumpeer- og mumbot-versjoner",
+      "shares": "Skjermdeling og kameraer: kodek, oppløsning, bildefrekvens, koder, mistede bilder"
+    },
+    "metricsKept": "Lagres i 3 måneder",
+    "hardware": "Modell av prosessor og skjermkort, avrundet RAM",
+    "metricsWhy": "Hjelper oss å finne og fikse lyd- og tilkoblingsproblemer.",
+    "neverSent": "Sendes aldri",
+    "never": {
+      "names": "Navnet ditt eller andres",
+      "servers": "Serveradresser",
+      "chat": "Chatmeldinger",
+      "media": "Lyd, bilder eller video",
+      "certificates": "Sertifikat-hasher (identiteten din)",
+      "plugins": "Noe om tillegg"
+    },
+    "goodToKnow": "Greit å vite",
+    "noSlowdown": "Sending gjør aldri Mumcord tregere. Hvis tjenesten vår ikke kan nås, forkastes dataene rett og slett.",
+    "changeLater": "Du kan endre dette når som helst i Innstillinger → Personvern og forbindelser.",
+    "turnOn": "Slå på og fortsett",
+    "continueWithout": "Fortsett uten"
   }
 }

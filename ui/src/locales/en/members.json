@@ -70,14 +70,14 @@
     "moveTo": "Move to"
   },
   "nowPlaying": {
-    "label": "Now playing",
+    "label": "Now listening",
     "listening": "Listening to",
     "paused": "Paused",
     "progress": "Playback progress",
     "position": "{{position}} of {{duration}}"
   },
   "nowGaming": {
-    "label": "Now gaming",
+    "label": "Now playing",
     "playing": "Playing",
     "playedFor": "for {{time}}",
     "hoursMinutes": "{{hours}} h {{minutes}} min",

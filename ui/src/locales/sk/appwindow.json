@@ -137,5 +137,14 @@
       "restart": "Reštartovať",
       "later": "Neskôr"
     }
+  },
+  "helpImprove": {
+    "title": "Pomôcť zlepšiť Mumcord?",
+    "description": "Novinka v tejto verzii: môžeš sa podeliť o niekoľko jednoduchých čísel s tímom Mumcord. Ukazujú nám, ktoré verzie a systémy podporovať, a pomáhajú nám nájsť problémy so zvukom a pripojením. Oba zostávajú vypnuté, kým ich nezapneš.",
+    "askOnce": "Pýtame sa len raz. Môžeš to kedykoľvek zmeniť v Nastavenia → Súkromie a pripojenia.",
+    "turnBothOn": "Zapnúť oba",
+    "keepOff": "Nechať vypnuté",
+    "save": "Uložiť voľbu",
+    "failed": "Nepodarilo sa. Skús to znova."
   }
 }

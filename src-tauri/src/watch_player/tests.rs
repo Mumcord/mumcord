@@ -214,3 +214,30 @@ fn party_player_reads_the_length_youtube_reports() {
         assert!(PAGE.contains(field), "player page lacks {field}");
     }
 }
+
+/// The head ends at the blank line, at the peer's close, or with an error past the limit.
+#[tokio::test]
+async fn request_heads_are_limited() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
+        .await
+        .expect("listener");
+    let addr = listener.local_addr().expect("address");
+    let read = |data: Vec<u8>| {
+        let listener = &listener;
+        async move {
+            let mut client = TcpStream::connect(addr).await.expect("connect");
+            let (mut server, _) = listener.accept().await.expect("accept");
+            client.write_all(&data).await.expect("send");
+            client.shutdown().await.expect("close");
+            read_head(&mut server).await
+        }
+    };
+
+    let closed = read(b"GET / HTTP/1.1\r\nHost: x".to_vec()).await;
+    assert_eq!(closed.expect("head"), "GET / HTTP/1.1\r\nHost: x");
+
+    let mut huge = b"GET / HTTP/1.1\r\nX: ".to_vec();
+    huge.resize(MAX_REQUEST + 2048, b'a');
+    let error = read(huge).await.expect_err("too large");
+    assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+}

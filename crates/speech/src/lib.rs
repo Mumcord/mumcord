@@ -351,4 +351,33 @@ mod tests {
         let names: Vec<_> = got.iter().map(|v| v.name.as_str()).collect();
         assert_eq!(names, ["Z", "A", "B"]);
     }
+
+    #[test]
+    fn a_gone_worker_reports_not_responding() {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("runtime");
+        let speech = Speech::fake(
+            rt.handle(),
+            fake::Fake::new("unused".into(), std::time::Duration::ZERO, None),
+        );
+        // The worker task dies with its runtime, closing the command channel.
+        drop(rt);
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("runtime");
+        rt.block_on(async {
+            assert_eq!(speech.check().await, Err(Unavailable::NotResponding));
+            let utterance = Utterance {
+                text: "x".into(),
+                voice: None,
+                speed_percent: 100,
+                volume_percent: 50,
+            };
+            assert_eq!(
+                speech.speak(utterance).await,
+                Outcome::Failed(Unavailable::NotResponding)
+            );
+        });
+    }
 }

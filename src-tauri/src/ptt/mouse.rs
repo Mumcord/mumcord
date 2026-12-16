@@ -123,15 +123,21 @@ enum Kind {
 }
 
 fn kind() -> Kind {
+    kind_for(super::current_backend())
+}
+
+/// How mouse buttons are read where keyboard keys arrive through `backend`.
+fn kind_for(backend: super::Backend) -> Kind {
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     {
-        match super::current_backend() {
+        match backend {
             super::Backend::Portal => Kind::Evdev,
             super::Backend::GlobalShortcut => Kind::Native,
         }
     }
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     {
+        let _ = backend;
         Kind::Native
     }
     #[cfg(not(any(
@@ -141,6 +147,7 @@ fn kind() -> Kind {
         target_os = "macos"
     )))]
     {
+        let _ = backend;
         Kind::Unsupported
     }
 }
@@ -167,16 +174,42 @@ pub fn set_evdev_allowed(allowed: bool) {
 
 /// Whether a mouse button may be captured as the push-to-talk key right now.
 pub fn capturable() -> bool {
-    match kind() {
+    capturable_in(kind())
+}
+
+fn capturable_in(kind: Kind) -> bool {
+    match kind {
         Kind::Native => true,
         Kind::Evdev => EVDEV_ALLOWED.load(Ordering::SeqCst),
         Kind::Unsupported => false,
     }
 }
 
-/// Starts listening for `button` (keeps an already running listener for the same button).
-pub fn start(button: MouseButton) -> Result<(), PttUnavailableReason> {
-    let kind = kind();
+/// Starts listening for `button` (keeps an already running listener for the same button) in
+/// a session whose keyboard keys arrive through `backend`.
+pub fn start(backend: super::Backend, button: MouseButton) -> Result<(), PttUnavailableReason> {
+    start_with(kind_for(backend), button, launch)
+}
+
+/// Starts the backend of `kind`; the listener it returns stops it when dropped.
+type Launch = fn(Kind, MouseButton, OnChange) -> Result<Box<dyn Send>, StartError>;
+
+fn launch(
+    kind: Kind,
+    button: MouseButton,
+    on_change: OnChange,
+) -> Result<Box<dyn Send>, StartError> {
+    match kind {
+        Kind::Native => start_native(button, on_change),
+        Kind::Evdev => start_evdev(button, on_change),
+        Kind::Unsupported => Err(StartError::Failed(
+            "mouse buttons are not supported on this platform".to_owned(),
+        )),
+    }
+}
+
+/// [`start`] for a session of `kind`, with `launch` starting the backend.
+fn start_with(kind: Kind, button: MouseButton, launch: Launch) -> Result<(), PttUnavailableReason> {
     if kind == Kind::Evdev && !EVDEV_ALLOWED.load(Ordering::SeqCst) {
         stop();
         return Err(PttUnavailableReason::MouseDisabled);
@@ -189,14 +222,7 @@ pub fn start(button: MouseButton) -> Result<(), PttUnavailableReason> {
         super::emit(false);
     }
     let on_change: OnChange = Arc::new(super::emit);
-    let result = match kind {
-        Kind::Native => start_native(button, on_change),
-        Kind::Evdev => start_evdev(button, on_change),
-        Kind::Unsupported => Err(StartError::Failed(
-            "mouse buttons are not supported on this platform".to_owned(),
-        )),
-    };
-    match result {
+    match launch(kind, button, on_change) {
         Ok(listener) => {
             *active = Some(Active {
                 button,
@@ -226,8 +252,12 @@ pub fn stop() {
 /// Mouse-button support and its current state for the UI (AC-1.37). On Wayland the UI
 /// combines it with the `allowMouseButtons` setting.
 pub fn status() -> PttMouseStatus {
+    status_for(kind(), evdev_state)
+}
+
+fn status_for(kind: Kind, evdev_state: fn() -> PttMouseState) -> PttMouseStatus {
     let last_failure = *lock(&LAST_FAILURE);
-    match kind() {
+    match kind {
         Kind::Native => PttMouseStatus {
             support: PttMouseSupport::Native,
             state: native_state(last_failure),
@@ -299,6 +329,8 @@ fn evdev_state() -> PttMouseState {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::AtomicUsize;
+
     use super::*;
 
     #[test]
@@ -344,6 +376,162 @@ mod tests {
         assert!(parse("KeyM").is_none());
         assert!(parse("Ctrl+F13").is_none());
         assert!(parse("").is_none());
+    }
+
+    static LAUNCHES: AtomicUsize = AtomicUsize::new(0);
+    static ON_CHANGE: Mutex<Option<OnChange>> = Mutex::new(None);
+    static EMITTED: Mutex<Vec<bool>> = Mutex::new(Vec::new());
+
+    fn listening(
+        _kind: Kind,
+        _button: MouseButton,
+        on_change: OnChange,
+    ) -> Result<Box<dyn Send>, StartError> {
+        LAUNCHES.fetch_add(1, Ordering::SeqCst);
+        *lock(&ON_CHANGE) = Some(on_change);
+        Ok(Box::new(()))
+    }
+
+    fn needs_accessibility(
+        _kind: Kind,
+        _button: MouseButton,
+        _on_change: OnChange,
+    ) -> Result<Box<dyn Send>, StartError> {
+        Err(StartError::NeedsAccessibility)
+    }
+
+    fn needs_input_group(
+        _kind: Kind,
+        _button: MouseButton,
+        _on_change: OnChange,
+    ) -> Result<Box<dyn Send>, StartError> {
+        Err(StartError::NeedsInputGroup)
+    }
+
+    fn no_device() -> PttMouseState {
+        PttMouseState::NoDevice
+    }
+
+    #[test]
+    fn keeps_the_listener_of_the_same_button_and_releases_on_a_switch() {
+        let _guard = super::super::test_lock();
+        stop();
+        lock(&EMITTED).clear();
+        super::super::set_handler(|pressed| lock(&EMITTED).push(pressed));
+        super::super::state().forwarding = true;
+        super::super::state().pressed = false;
+
+        assert_eq!(
+            start_with(Kind::Native, MouseButton::Back, listening),
+            Ok(())
+        );
+        assert_eq!(
+            start_with(Kind::Native, MouseButton::Back, listening),
+            Ok(())
+        );
+        assert_eq!(
+            LAUNCHES.load(Ordering::SeqCst),
+            1,
+            "same button keeps its listener"
+        );
+        let on_change = lock(&ON_CHANGE).clone().expect("listener started");
+        on_change(true);
+        assert_eq!(
+            start_with(Kind::Native, MouseButton::Forward, listening),
+            Ok(())
+        );
+        assert_eq!(LAUNCHES.load(Ordering::SeqCst), 2);
+        assert_eq!(
+            *lock(&EMITTED),
+            [true, false],
+            "switching buttons releases the held one"
+        );
+        lock(&ON_CHANGE).clone().expect("listener started")(true);
+        stop();
+        assert_eq!(*lock(&EMITTED), [true, false, true, false], "stop releases");
+
+        super::super::state().forwarding = false;
+    }
+
+    #[test]
+    fn reports_why_a_backend_cannot_start() {
+        let _guard = super::super::test_lock();
+        stop();
+        assert_eq!(
+            start_with(Kind::Native, MouseButton::Middle, needs_accessibility),
+            Err(PttUnavailableReason::MouseNeedsAccessibility)
+        );
+        assert_eq!(
+            status_for(Kind::Native, no_device),
+            PttMouseStatus {
+                support: PttMouseSupport::Native,
+                state: PttMouseState::AccessibilityMissing,
+            }
+        );
+        stop();
+        assert_eq!(
+            status_for(Kind::Native, no_device).state,
+            PttMouseState::Ready,
+            "stop forgets the failure"
+        );
+
+        set_evdev_allowed(false);
+        assert!(!capturable_in(Kind::Evdev));
+        assert_eq!(
+            start_with(Kind::Evdev, MouseButton::Middle, listening),
+            Err(PttUnavailableReason::MouseDisabled)
+        );
+        set_evdev_allowed(true);
+        assert!(capturable_in(Kind::Evdev));
+        assert_eq!(
+            start_with(Kind::Evdev, MouseButton::Middle, needs_input_group),
+            Err(PttUnavailableReason::MouseNeedsInputGroup)
+        );
+        set_evdev_allowed(false);
+
+        assert!(capturable_in(Kind::Native));
+        assert!(!capturable_in(Kind::Unsupported));
+        assert_eq!(
+            start_with(Kind::Unsupported, MouseButton::Middle, launch),
+            Err(PttUnavailableReason::RegistrationFailed)
+        );
+        stop();
+    }
+
+    #[test]
+    fn status_names_the_backend() {
+        let _guard = super::super::test_lock();
+        stop();
+        assert_eq!(
+            status_for(Kind::Evdev, no_device),
+            PttMouseStatus {
+                support: PttMouseSupport::Evdev,
+                state: PttMouseState::NoDevice,
+            }
+        );
+        assert_eq!(
+            status_for(Kind::Unsupported, no_device),
+            PttMouseStatus {
+                support: PttMouseSupport::None,
+                state: PttMouseState::Unsupported,
+            }
+        );
+    }
+
+    #[test]
+    fn start_errors_explain_themselves() {
+        assert_eq!(
+            StartError::NeedsInputGroup.to_string(),
+            "mice cannot be read (not in the input group)"
+        );
+        assert_eq!(
+            StartError::NeedsAccessibility.to_string(),
+            "the Accessibility permission is missing"
+        );
+        assert_eq!(
+            StartError::Failed("X11: gone".into()).to_string(),
+            "X11: gone"
+        );
     }
 
     #[test]

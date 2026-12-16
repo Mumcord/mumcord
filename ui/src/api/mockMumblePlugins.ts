@@ -1,7 +1,7 @@
 /**
  * Third-party Mumble plugins of the mock engine (spec 19): a small in-memory list, so the
  * "Mumble plugins" group of the settings and its dialogs can be tried, tested and photographed
- * without a helper process. Nothing is read from disk; "Install from file…" finds a fictional
+ * without a helper process. Nothing is read from disk; "Install from file" finds a fictional
  * bundle.
  *
  * `?mockMumblePlugins=<variant>` in the address turns the global switch on and picks the list:
@@ -15,6 +15,7 @@ import type {
   MumblePluginInstallCandidate,
   MumblePluginPermissionKind,
   MumblePluginPermissionSet,
+  MumblePluginSandboxInfo,
   MumblePluginsOverview,
   MumblePluginStatus,
 } from "../bindings/commands";
@@ -85,8 +86,17 @@ function plugin(
     audioTooSlow: false,
     deliveringPositions: false,
     updateUrl: null,
+    sandbox: false,
+    sandboxLimits: sandboxLimits(more.permissions?.positional ?? false),
     ...more,
   };
+}
+
+/** What the mock's sandbox blocks: like Linux with Landlock. */
+function sandboxLimits(positional: boolean): MumblePluginSandboxInfo {
+  return positional
+    ? { files: "changesBlocked", network: true, programs: true, reason: "gameMemory" }
+    : { files: "blocked", network: true, programs: true, reason: null };
 }
 
 const AFK_MOVER = plugin("afkmover", "AFK mover", "1.2.0", "running", {
@@ -112,7 +122,8 @@ function seed(variant: MockMumblePluginsVariant): MumblePlugin[] {
   if (variant === "empty") return [];
   if (variant !== "states") return [{ ...AFK_MOVER }, { ...RADIO_SIM }];
   return [
-    { ...AFK_MOVER },
+    // Its sandbox is on (#981).
+    { ...AFK_MOVER, sandbox: true },
     plugin("chatlog", "Chat logger", "2.0.3", "off", {
       description: "Writes a text file per channel.",
     }),
@@ -132,7 +143,8 @@ function seed(variant: MockMumblePluginsVariant): MumblePlugin[] {
       bundleName: "Overlay X",
       bundleVersion: "3.1.0",
     }),
-    { ...RADIO_SIM },
+    // It crashed with its sandbox on: the row says the sandbox may be the cause (#981).
+    { ...RADIO_SIM, sandbox: true },
     plugin("soundboard", "Soundboard", "1.0.0", "notResponding", {
       abilities: { ...NO_ABILITIES, audio: true, keyboard: true },
     }),
@@ -166,6 +178,7 @@ export interface MockMumblePlugins {
   approveChanged(id: string): MumblePluginInstallCandidate;
   install(token: string, keepSettings: boolean): string;
   setPermission(id: string, permission: MumblePluginPermissionKind, on: boolean): void;
+  setSandbox(id: string, on: boolean): void;
   cancel(token: string): void;
   remove(id: string): void;
   setEnabled(id: string, enabled: boolean): void;
@@ -309,6 +322,9 @@ export function createMockMumblePlugins(options: {
         audioTooSlow: false,
         deliveringPositions: false,
         updateUrl: null,
+        // A new file of the plugin keeps the sandbox choice (#981).
+        sandbox: previous?.sandbox ?? false,
+        sandboxLimits: sandboxLimits(kept.positional && had("positional")),
       };
       plugins = [...plugins.filter((p) => p.id !== candidate.id), installed].sort((a, b) =>
         a.id.localeCompare(b.id),
@@ -353,9 +369,15 @@ export function createMockMumblePlugins(options: {
               permissions: { ...p.permissions, [permission]: on },
               audioConfirmed: p.audioConfirmed || audioOn,
               audioTooSlow: p.audioTooSlow && !audioOn,
+              sandboxLimits: permission === "positional" ? sandboxLimits(on) : p.sandboxLimits,
             }
           : p,
       );
+      options.changed();
+    },
+    setSandbox: (id, on) => {
+      find(id);
+      plugins = plugins.map((p) => (p.id === id ? { ...p, sandbox: on } : p));
       options.changed();
     },
     allowedChanged: () => {

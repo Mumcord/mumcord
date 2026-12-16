@@ -3,7 +3,7 @@
 
 use mumcord_engine::now_gaming::detect::{self, Os, Process};
 use mumcord_engine::store::{GameKey, InGameOverlaySettings};
-use mumcord_overlay_ipc::wire::Corner;
+use mumcord_overlay_ipc::Corner;
 
 /// Distance of the panel from the game's edges at 1080p, in pixels (same as the Linux layer).
 const MARGIN: f32 = 16.0;
@@ -203,6 +203,14 @@ mod tests {
         assert_eq!(
             panel_position(Corner::BottomRight, size, AREA),
             Some((2020 - 200 - 16, 1130 - 100 - 16))
+        );
+        assert_eq!(
+            panel_position(Corner::TopRight, size, AREA),
+            Some((2020 - 200 - 16, 66))
+        );
+        assert_eq!(
+            panel_position(Corner::BottomLeft, size, AREA),
+            Some((116, 1130 - 100 - 16))
         );
         assert_eq!(panel_position(Corner::TopLeft, (3000, 100), AREA), None);
     }

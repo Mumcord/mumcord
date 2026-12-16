@@ -86,7 +86,7 @@
   "settings": {
     "title": "Impordi Mumble'ist",
     "hint": "Kopeeri ametlikust Mumble'i kliendist lemmikserverid, salvestatud paroolid, oma sertifikaat ja heliseaded.",
-    "button": "Impordi Mumble'ist…",
+    "button": "Impordi Mumble'ist",
     "searching": "Mumble'it otsitakse…",
     "notFound": "Ametlikku Mumble'i klienti ei leitud sellest arvutist.",
     "breadcrumb": "Seaded · Serverid · Impordi Mumble'ist"

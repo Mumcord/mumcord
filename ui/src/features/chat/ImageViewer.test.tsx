@@ -236,6 +236,176 @@ describe("ImageViewer", () => {
   });
 });
 
+describe("resizing the viewer (issue #1122)", () => {
+  let box = { width: 800, height: 600 };
+  const observers: (() => void)[] = [];
+
+  beforeEach(() => {
+    box = { width: 800, height: 600 };
+    observers.length = 0;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const { width, height } = this.classList.contains("image-viewer__stage")
+        ? box
+        : { width: 0, height: 0 };
+      return DOMRect.fromRect({ x: 0, y: 0, width, height });
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observers.push(() => {
+            callback([], this);
+          });
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** Shows a 1600 × 1200 image on the 800 × 600 stage, which fits at half size. */
+  function showLargeImage() {
+    render(<Harness />);
+    const img = screen.getByRole("img");
+    Object.defineProperty(img, "naturalWidth", { value: 1600 });
+    Object.defineProperty(img, "naturalHeight", { value: 1200 });
+    fireEvent.load(img);
+    expect(transform()).toBe("translate(0px) scale(0.5)");
+  }
+
+  function resizeStage(width: number, height: number) {
+    box = { width, height };
+    act(() => {
+      for (const notify of observers) notify();
+      window.dispatchEvent(new Event("resize"));
+    });
+  }
+
+  it("re-fits an image in fit-to-window mode when the viewer gets smaller or larger", () => {
+    showLargeImage();
+    resizeStage(400, 300);
+    expect(transform()).toBe("translate(0px) scale(0.25)");
+    resizeStage(1200, 1000);
+    expect(transform()).toBe("translate(0px) scale(0.75)");
+    expect(screen.getByText("75 %")).toBeInTheDocument();
+  });
+
+  it("keeps a manual zoom and its centre point when the viewer is resized", () => {
+    showLargeImage();
+    const stage = document.querySelector(".image-viewer__stage") as HTMLElement;
+    fireEvent.wheel(stage, { deltaY: -100, clientX: 600, clientY: 200 });
+    const zoomed = transform();
+    expect(zoomed).not.toContain("translate(0px)");
+    resizeStage(1000, 700);
+    expect(transform()).toBe(zoomed);
+    resizeStage(700, 500);
+    expect(transform()).toBe(zoomed);
+  });
+});
+
+describe("panning, pinching and favourites", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const stage = () => document.querySelector(".image-viewer__stage") as HTMLElement;
+  const translation = () => {
+    const match = /translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\)/.exec(transform());
+    // jsdom drops a zero second value from the serialised transform.
+    return { x: Number(match?.[1]), y: Number(match?.[2] ?? 0) };
+  };
+
+  /** jsdom has no layout: give the stage and the picture sizes so that panning has room. */
+  function lay() {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 800, 600),
+    );
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(400);
+    vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(300);
+    render(<Harness />);
+    fireEvent.load(screen.getByRole("img"));
+    runFrames();
+  }
+
+  it("fits the picture once it has loaded and zoomed state follows", () => {
+    lay();
+    expect(transform()).toContain("scale(2)");
+    expect(stage()).toHaveAttribute("data-zoomed", "false");
+    fireEvent.keyDown(dialog(), { key: "+" });
+    runFrames();
+    expect(stage()).toHaveAttribute("data-zoomed", "true");
+  });
+
+  it("drags the zoomed picture and stops when the pointer is released", () => {
+    lay();
+    fireEvent.keyDown(dialog(), { key: "+" });
+    fireEvent.pointerDown(stage(), { pointerId: 1, clientX: 100, clientY: 100 });
+    expect(stage()).toHaveClass("image-viewer__stage--panning");
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 130, clientY: 90 });
+    expect(translation()).toEqual({ x: 30, y: -10 });
+    fireEvent.pointerUp(stage(), { pointerId: 1 });
+    expect(stage()).not.toHaveClass("image-viewer__stage--panning");
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 200, clientY: 200 });
+    expect(translation()).toEqual({ x: 30, y: -10 });
+  });
+
+  it("does not close after a drag that ended on the backdrop", () => {
+    const onClose = vi.fn();
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 800, 600),
+    );
+    render(<Harness onClose={onClose} />);
+    fireEvent.pointerDown(stage(), { pointerId: 1, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 20, clientY: 20 });
+    fireEvent.pointerUp(stage(), { pointerId: 1 });
+    fireEvent.click(stage());
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("zooms with two fingers moving apart", () => {
+    lay();
+    fireEvent.pointerDown(stage(), { pointerId: 1, clientX: 380, clientY: 300 });
+    fireEvent.pointerDown(stage(), { pointerId: 2, clientX: 420, clientY: 300 });
+    fireEvent.pointerMove(stage(), { pointerId: 2, clientX: 460, clientY: 300 });
+    expect(Number(/scale\(([\d.]+)\)/.exec(transform())?.[1])).toBeGreaterThan(2);
+    // Lifting one finger leaves the other ready to drag.
+    fireEvent.pointerUp(stage(), { pointerId: 2 });
+    expect(stage()).toHaveClass("image-viewer__stage--panning");
+    fireEvent.pointerUp(stage(), { pointerId: 1 });
+    expect(stage()).not.toHaveClass("image-viewer__stage--panning");
+  });
+
+  it("pulls a panned picture back into a smaller window when it is resized", () => {
+    lay();
+    fireEvent.keyDown(dialog(), { key: "+" });
+    fireEvent.pointerDown(stage(), { pointerId: 1, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 800, clientY: 0 });
+    fireEvent.pointerUp(stage(), { pointerId: 1 });
+    expect(translation().x).toBe(800);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 100, 100),
+    );
+    fireEvent(window, new Event("resize"));
+    expect(translation().x).toBe(502);
+    expect(transform()).toContain("scale(2.5)");
+  });
+
+  it("saves and removes an external image as a favourite", () => {
+    render(<Harness />);
+    fireEvent.keyDown(dialog(), { key: "ArrowRight" });
+    fireEvent.click(screen.getByRole("button", { name: "Save as favorite" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove from favorites" }));
+    expect(screen.getByRole("button", { name: "Save as favorite" })).toBeInTheDocument();
+  });
+});
+
 describe("full images", () => {
   const REFERENCE = `${"cd".repeat(32)}:2048`;
   const FULL = "data:image/png;base64,RlVMTA==";
@@ -279,7 +449,8 @@ describe("full images", () => {
     });
     expect(shownSrc()).toBe(PNG);
     expect(screen.getByRole("status")).toHaveTextContent("Loading full size…");
-    expect(screen.getByText("Beta")).toBeInTheDocument();
+    // Full-size images left Beta (#1068).
+    expect(screen.queryByText("Beta")).toBeNull();
     act(() => {
       api.mock.emit("fullImageProgress", {
         serverId: 1,

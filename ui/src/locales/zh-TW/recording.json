@@ -1,7 +1,6 @@
 {
   "rec": "REC",
-  "button": { "start": "開始錄製", "startWithKey": "開始錄製（{{key}}）" },
-  "menu": { "start": "開始錄製…", "startHint": "混音檔案或每人一個檔案", "stop": "停止錄製" },
+  "menu": { "start": "開始錄製", "startHint": "混音檔案或每人一個檔案", "stop": "停止錄製" },
   "notInVoice": "請加入語音頻道才能錄製。",
   "notAllowed": "此伺服器不允許錄製。",
   "lowSpace": "錄音資料夾的可用空間不足。",
@@ -33,7 +32,7 @@
   "size": { "mixed": "每小時約 {{mb}} MB。", "perPerson": "每人每小時約 {{mb}} MB。" },
   "folder": {
     "label": "資料夾",
-    "browse": "瀏覽…",
+    "browse": "瀏覽",
     "choose": "選擇錄音資料夾",
     "useDefault": "使用預設資料夾"
   },

@@ -57,11 +57,15 @@ pub mod registered;
 pub mod screen_share;
 pub mod server_query;
 pub mod session;
+pub mod sound_packs;
 pub mod sounds;
 pub mod srv;
 pub mod stats;
 pub mod sysinfo;
+pub mod telemetry;
 pub mod test_hooks;
+#[cfg(any(test, feature = "test-util"))]
+pub mod test_server;
 pub mod voice;
 pub mod watch_party;
 pub mod web;

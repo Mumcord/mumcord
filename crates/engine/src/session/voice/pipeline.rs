@@ -79,6 +79,7 @@ impl Core {
             capture_time_max_us: voice.capture_time.max_us(),
             mix_time_avg_us: playback.mix_time_avg_us,
             mix_time_max_us: playback.mix_time_max_us,
+            slow_frames: voice.capture_time.slow_frames() + playback.mix_slow_frames,
             realtime_threads: voice.realtime_threads.load(Ordering::Relaxed),
             received_frames: playback.received_frames,
             rating: AudioRatingView::default(),
@@ -132,9 +133,19 @@ impl Core {
             .capture_time
             .take_recent_max_us()
             .max(pipeline.take_recent_mix_max_us());
-        pipeline
-            .health_mut()
-            .sample(Instant::now(), totals, processing_max_us);
+        let now = Instant::now();
+        pipeline.health_mut().sample(now, totals, processing_max_us);
+        if pipeline.processing_log_due(now) {
+            let mix = pipeline.playback_stats();
+            tracing::info!(
+                capture_frame_count = voice.capture_time.frames(),
+                capture_p99_us = voice.capture_time.p99_us(),
+                capture_max_us = voice.capture_time.max_us(),
+                mix_p99_us = mix.mix_time_p99_us,
+                mix_max_us = mix.mix_time_max_us,
+                "audio processing times"
+            );
+        }
     }
 }
 
@@ -267,7 +278,7 @@ impl Inner {
     }
 
     /// Starts the audio devices on first use.
-    pub(super) async fn ensure_audio(self: &Arc<Self>) -> EngineResult<()> {
+    pub(in crate::session) async fn ensure_audio(self: &Arc<Self>) -> EngineResult<()> {
         let _starting = self.audio_start.lock().await;
         if lock(&self.core).audio.is_some() {
             return Ok(());

@@ -1,11 +1,7 @@
 {
   "rec": "REC",
-  "button": {
-    "start": "Hefja upptöku",
-    "startWithKey": "Hefja upptöku ({{key}})"
-  },
   "menu": {
-    "start": "Hefja upptöku…",
+    "start": "Hefja upptöku",
     "startHint": "Blönduð skrá eða ein skrá á hverja manneskju",
     "stop": "Stöðva upptöku"
   },
@@ -47,7 +43,7 @@
   },
   "folder": {
     "label": "Mappa",
-    "browse": "Skoða…",
+    "browse": "Skoða",
     "choose": "Veldu upptökumöppuna",
     "useDefault": "Nota sjálfgefnu möppuna"
   },

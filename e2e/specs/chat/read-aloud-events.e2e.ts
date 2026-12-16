@@ -18,7 +18,7 @@ import {
   waitMessage,
 } from "../../helpers/chat-ui.ts";
 import { run } from "../../helpers/run.ts";
-import { openSettingsGroup } from "../../helpers/settings-ui.ts";
+import { openSettingsAdvanced, openSettingsGroup } from "../../helpers/settings-ui.ts";
 import {
   FakeSpeech,
   openReadAloudCard,
@@ -192,7 +192,8 @@ describe("read aloud: events, pill and hotkey (spec 22, AC-22.14, 18, 19, 23)", 
   });
 
   it("stops all with an own key while another window has the focus (AC-22.18)", async () => {
-    await openSettingsGroup("Voice & Audio");
+    await openSettingsGroup("Microphone");
+    await openSettingsAdvanced();
     const field = $(
       "//div[contains(concat(' ', normalize-space(@class), ' '), ' hotkey-row ')][.//span[normalize-space(.)='Stop reading aloud']]//button[contains(@class,'hotkey-row__field')]",
     );

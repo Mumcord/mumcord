@@ -2,9 +2,7 @@
 
 use std::time::Duration;
 
-use super::capture::CaptureSource;
-#[cfg(feature = "test-backend")]
-use super::capture::TestPattern;
+use super::capture::{CaptureSource, TestPattern};
 use crate::session::{EngineError, EngineResult, ErrorKind};
 
 /// How often the running share is checked for having ended on its own.
@@ -110,16 +108,24 @@ fn failed(message: impl std::fmt::Display) -> OpenError {
     OpenError::Failed(EngineError::new(ErrorKind::Internal, message.to_string()))
 }
 
-/// Opens the capture for this system. Tests (`test-backend`) always get a [`TestPattern`].
+/// Opens the capture for this system. Tests (`test-backend`, or the
+/// [`share_test_pattern`](crate::test_hooks::share_test_pattern) hook) get a [`TestPattern`].
 pub(super) async fn open_source() -> Result<Box<dyn CaptureSource>, OpenError> {
     #[cfg(feature = "test-backend")]
     {
-        Ok(Box::new(TestPattern::with_pick(
-            crate::test_hooks::share_pick(),
-        )))
+        Ok(test_pattern())
     }
     #[cfg(not(feature = "test-backend"))]
-    open_backend(current_backend()).await
+    {
+        if crate::test_hooks::share_test_pattern() {
+            return Ok(test_pattern());
+        }
+        open_backend(current_backend()).await
+    }
+}
+
+fn test_pattern() -> Box<dyn CaptureSource> {
+    Box::new(TestPattern::with_pick(crate::test_hooks::share_pick()))
 }
 
 #[cfg(not(feature = "test-backend"))]
@@ -218,6 +224,16 @@ mod tests {
     #[test]
     fn without_the_capture_feature_nothing_is_supported() {
         assert_eq!(current_backend(), Backend::Unsupported);
+    }
+
+    #[cfg(not(feature = "test-backend"))]
+    #[tokio::test]
+    async fn an_unsupported_system_opens_no_capture() {
+        let opened = open_backend(Backend::Unsupported).await;
+        assert!(
+            matches!(&opened, Err(OpenError::Failed(e)) if e.kind == ErrorKind::Internal),
+            "no capture on an unsupported system"
+        );
     }
 
     struct Fake;

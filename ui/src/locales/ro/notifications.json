@@ -83,5 +83,24 @@
   "suppressionFallback": {
     "title": "Suprimarea zgomotului este prea lentă",
     "text": "Prea lentă pe acest computer în acest moment. Se folosește „{{standard}}” până când ține pasul."
+  },
+  "event": {
+    "someone": "Cineva",
+    "userJoined": "{{name}} a intrat în canalul tău",
+    "userLeft": "{{name}} a ieșit din canalul tău",
+    "voiceJoin": "Ai intrat în {{channel}}",
+    "channelSwitch": "Ai trecut în {{channel}}",
+    "hangUp": "Te-ai deconectat",
+    "partyJoined": "{{name}} s-a alăturat vizionării tale comune",
+    "partyLeft": "{{name}} a părăsit vizionarea ta comună",
+    "shareStopped": "{{name}} a oprit partajarea ecranului",
+    "viewerStarted": "{{name}} a început să se uite la partajarea ecranului tău",
+    "viewerStopped": "{{name}} a încetat să se uite la partajarea ecranului tău",
+    "cameraStarted": "{{name}} a pornit camera",
+    "cameraStopped": "{{name}} a oprit camera",
+    "ownCameraStarted": "Ai început să îți partajezi camera",
+    "ownCameraStopped": "Ai încetat să îți partajezi camera",
+    "kicked": "Ai fost dat afară de pe server",
+    "banned": "Ai primit interdicție pe server"
   }
 }

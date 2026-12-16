@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getApi } from "../../api";
+import { useFirstStartPrompt } from "./firstStartPrompts";
+import { updateCheckPending } from "./promptsDue";
 import "./app.css";
 
 /**
@@ -12,24 +14,12 @@ export interface UpdateCheckPromptApi {
   answer: (check: boolean) => Promise<void>;
 }
 
-/**
- * Whether the one-time question is still open. A package install whose package manager owns it
- * (FreeBSD: `pkg upgrade`, see src-tauri/src/updater_freebsd.rs) never checks for new versions,
- * so nothing is asked there.
- */
-export function isPending(
-  settings: { wizardCompleted: boolean; updateCheck: string },
-  install: string,
-): boolean {
-  return settings.wizardCompleted && settings.updateCheck === "unset" && install !== "pkg";
-}
-
 const engineApi: UpdateCheckPromptApi = {
   async pending() {
     const settings = await getApi().settingsGet();
     if (!settings.wizardCompleted || settings.updateCheck !== "unset") return false;
     const status = await getApi().updateStatus();
-    return isPending(settings, status.install);
+    return updateCheckPending(settings, status.install);
   },
   async answer(check) {
     const api = getApi();
@@ -45,6 +35,7 @@ const engineApi: UpdateCheckPromptApi = {
 export function UpdateCheckPrompt({ api = engineApi }: { api?: UpdateCheckPromptApi }) {
   const { t } = useTranslation("appwindow");
   const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const titleId = useId();
@@ -56,9 +47,12 @@ export function UpdateCheckPrompt({ api = engineApi }: { api?: UpdateCheckPrompt
     let active = true;
     api.pending().then(
       (pending) => {
-        if (active) setOpen(pending);
+        if (!active) return;
+        setOpen(pending);
+        setChecked(true);
       },
       (error: unknown) => {
+        if (active) setChecked(true);
         console.error("Reading the update check question failed", error);
       },
     );
@@ -66,6 +60,8 @@ export function UpdateCheckPrompt({ api = engineApi }: { api?: UpdateCheckPrompt
       active = false;
     };
   }, [api]);
+
+  useFirstStartPrompt("updateCheck", !checked ? "checking" : open ? "open" : "closed");
 
   useEffect(() => {
     const dialog = ref.current;

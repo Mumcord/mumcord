@@ -163,7 +163,41 @@ impl MumblePluginManager {
         }
         tracing::info!(plugin = %id, ?permission, on, "Mumble plugin switch changed");
         self.inner.notify();
+        // A sandbox is set up once, before the plugin loads: reading game memory is only
+        // allowed or forbidden by a new start.
+        if record.sandbox && permission == MumblePluginPermission::Positional {
+            self.restart(id).await;
+        }
         Ok(())
+    }
+
+    /// Switches the OS sandbox of a plugin on or off (#981). A running plugin is started
+    /// again, because the sandbox is set up before its library is loaded.
+    pub async fn set_sandbox(&self, id: &str, on: bool) -> MumblePluginResult<()> {
+        let _op = self.inner.ops.lock().await;
+        if !self.inner.store().set_mumble_plugin_sandbox(id, on)? {
+            return Err(MumblePluginError::UnknownPlugin);
+        }
+        tracing::info!(plugin = %id, on, "Mumble plugin sandbox changed");
+        self.inner.notify();
+        self.restart(id).await;
+        Ok(())
+    }
+
+    /// Stops a plugin that runs or starts and starts it again with its stored settings.
+    async fn restart(&self, id: &str) {
+        if !lock(&self.inner.state).slots.contains_key(id) {
+            return;
+        }
+        self.end(&[id.to_owned()]).await;
+        match self.record(id) {
+            Ok(record) if record.enabled && self.gate().is_ok() => self.launch(record).await,
+            Ok(_) => {}
+            Err(error) => {
+                tracing::error!(plugin = %id, %error, "restarting a Mumble plugin failed")
+            }
+        }
+        self.inner.notify();
     }
 
     /// A key was pressed or released (FR-19.47): `code` is upstream's key code. Goes to the
@@ -382,6 +416,7 @@ mod tests {
             allow_audio: permissions.audio,
             audio_confirmed: false,
             last_problem: None,
+            sandbox: false,
         }
     }
 
