@@ -223,34 +223,40 @@ impl PluginSounds {
     }
 
     fn send_if_running(&self, command: Command) {
-        let tx = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(tx) = tx.as_ref() {
-            // The worker only ends when this sender is dropped.
-            let _ = tx.send(command);
+        let mut tx = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
+        if tx
+            .as_ref()
+            .is_some_and(|sender| sender.send(command).is_err())
+        {
+            // The worker ended unexpectedly; the next sound starts a new one.
+            *tx = None;
         }
     }
 
     fn send(&self, command: Command) {
         let mut tx = self.tx.lock().unwrap_or_else(PoisonError::into_inner);
-        if tx.is_none() {
-            let (sender, rx) = mpsc::channel();
-            let shared = Arc::clone(&self.shared);
-            let push = Arc::clone(&self.push);
-            let spawned = std::thread::Builder::new()
-                .name(WORKER_NAME.into())
-                .spawn(move || Worker::new(shared, push, rx).run());
-            match spawned {
-                Ok(_) => *tx = Some(sender),
-                Err(error) => {
-                    tracing::error!(%error, "plugin sounds: worker thread did not start");
-                    self.shared.active.store(false, Ordering::Release);
-                    return;
-                }
-            }
+        let command = match tx.as_ref() {
+            Some(sender) => match sender.send(command) {
+                Ok(()) => return,
+                // The worker ended unexpectedly: start a new one for this command.
+                Err(mpsc::SendError(command)) => command,
+            },
+            None => command,
+        };
+        let (sender, rx) = mpsc::channel();
+        let shared = Arc::clone(&self.shared);
+        let push = Arc::clone(&self.push);
+        let spawned = std::thread::Builder::new()
+            .name(WORKER_NAME.into())
+            .spawn(move || Worker::new(shared, push, rx).run());
+        if let Err(error) = spawned {
+            tracing::error!(%error, "plugin sounds: worker thread did not start");
+            self.shared.active.store(false, Ordering::Release);
+            return;
         }
-        if let Some(tx) = tx.as_ref() {
-            let _ = tx.send(command);
-        }
+        // The worker holds the receiver until this sender is dropped, so this cannot fail.
+        let _ = sender.send(command);
+        *tx = Some(sender);
     }
 }
 
@@ -264,6 +270,22 @@ fn target_gain(shared: &Shared) -> f32 {
         volume * DUCK_GAIN
     } else {
         volume
+    }
+}
+
+/// Clears the mixing state when the worker ends, also when it ends by a panic, so notification
+/// sounds go straight to the mixer again instead of to a worker that is gone.
+struct Ended(Arc<Shared>);
+
+impl Drop for Ended {
+    fn drop(&mut self) {
+        self.0.peak.store(0, Ordering::Relaxed);
+        self.0.active.store(false, Ordering::Release);
+        if std::thread::panicking() {
+            tracing::error!(
+                "plugin sounds: worker thread ended unexpectedly; the next sound restarts it"
+            );
+        }
     }
 }
 
@@ -290,6 +312,7 @@ impl Worker {
     }
 
     fn run(mut self) {
+        let _ended = Ended(Arc::clone(&self.shared));
         loop {
             // Idle: wait for the next command without spinning.
             self.shared.peak.store(0, Ordering::Relaxed);
@@ -892,12 +915,25 @@ mod tests {
         assert!(!sounds.mixing(), "mixing is cleared when the worker ends");
         assert!(sounds.meter().abs() < f32::EPSILON);
 
-        sounds.play("p", file, 1.0);
-        let level = pushed
+        // Commands for a running worker notice it is gone; the next sound starts a new one.
+        sounds.stop_all("p");
+        sounds.play("p", file.clone(), 1.0);
+        pushed
             .recv_timeout(Duration::from_secs(5))
             .expect("a new worker mixes the next sound");
-        assert!(level >= 0.0);
         assert!(sounds.mixing(), "the new worker mixes");
-        assert!(!fail.load(Ordering::SeqCst));
+
+        // The new worker fails too: the next sound itself notices and starts another one.
+        fail.store(true, Ordering::SeqCst);
+        ended
+            .recv_timeout(Duration::from_secs(5))
+            .expect("the second worker ended");
+        assert!(!sounds.mixing());
+        while pushed.try_recv().is_ok() {}
+        sounds.play("p", file, 1.0);
+        pushed
+            .recv_timeout(Duration::from_secs(5))
+            .expect("a third worker mixes the next sound");
+        assert!(sounds.mixing());
     }
 }
