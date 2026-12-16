@@ -2087,7 +2087,11 @@ mod tests {
 
     #[test]
     fn notices_follow_the_notification_part_of_the_choice() {
-        let (observe, notices) = noticing(SoundPrefs::default());
+        // People coming and going start on Sound only (#1144); these two notify here.
+        let mut prefs = SoundPrefs::default();
+        prefs.events.channel_joins.with = mumcord_store::NotifyWith::Both;
+        prefs.events.camera_started.with = mumcord_store::NotifyWith::Both;
+        let (observe, notices) = noticing(prefs);
         observe(&EngineEvent::UserUpserted(user(4, 10, false, false)));
         observe(&room(&[]));
         observe(&room(&[2]));
@@ -2126,6 +2130,7 @@ mod tests {
     fn a_notification_only_event_notifies_without_a_sound() {
         let mut prefs = SoundPrefs::default();
         prefs.events.channel_joins.with = mumcord_store::NotifyWith::Notification;
+        prefs.events.hang_up.with = mumcord_store::NotifyWith::Both;
         let (hub, log) = activity_hub(prefs.clone());
         let notices = Arc::new(Mutex::new(Vec::new()));
         let n = notices.clone();
