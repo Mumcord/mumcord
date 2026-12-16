@@ -2,8 +2,8 @@
 //!
 //! The capture backend pushes NV12 frames from its own thread to the background effects thread
 //! (`mumcord_effects`, FR-8.38), which hands them on into a small lock-free queue; one encode
-//! thread takes them, offers them to the preview ([`PreviewTap`]), scales to the size the viewers
-//! want and encodes natural video in L1T3 with the screen-sharing encoder selection. Encoded
+//! thread takes them, brings full-range pictures (MJPEG webcams) into limited range, offers them
+//! to the preview ([`PreviewTap`]), scales to the size the viewers want and encodes natural video in L1T3 with the screen-sharing encoder selection. Encoded
 //! frames go to the relay publisher ([`CameraFrames`], a [`FrameSource`]).
 //!
 //! The engine steers the thread only through atomics in [`Control`]: on air or not, how many
@@ -696,10 +696,13 @@ impl EncodeLoop {
             if control.ended.load(Ordering::Relaxed) != 0 {
                 return;
             }
-            let Some(frame) = self.queue.pop() else {
+            let Some(mut frame) = self.queue.pop() else {
                 thread::park_timeout(IDLE_WAIT);
                 continue;
             };
+            // After the effects, which work in the camera's own range: the encoder and the
+            // preview take limited range, so viewers of any version see the right contrast.
+            frame.limit_range();
             if let Some(preview) = &self.preview {
                 preview.offer(&frame);
             }
@@ -1177,3 +1180,7 @@ mod tests {
         assert_eq!(opened.err(), Some(CameraError::PermissionDenied));
     }
 }
+
+#[cfg(all(test, feature = "vp9"))]
+#[path = "send_range_tests.rs"]
+mod range_tests;

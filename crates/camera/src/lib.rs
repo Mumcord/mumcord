@@ -125,6 +125,20 @@ pub struct CameraFrame {
     pub data: PooledBuffer,
 }
 
+impl CameraFrame {
+    /// Rewrites a full-range picture in limited range, in place, and marks it so; a
+    /// limited-range picture stays as it is. The video encoders and every viewer work in
+    /// limited range (issue #1147). Real-time path: no allocation.
+    pub fn limit_range(&mut self) {
+        if self.encoding.range == ColorRange::Full {
+            let luma = (self.width as usize * self.height as usize).min(self.data.len());
+            let (y, uv) = self.data.split_at_mut(luma);
+            color::full_to_limited(y, uv);
+            self.encoding.range = ColorRange::Limited;
+        }
+    }
+}
+
 /// Why a session ended or could not start. The UI turns these into the texts of FR-8.25/8.26.
 ///
 /// `Backend` details must never contain device names or ids (FR-8.28).
@@ -195,6 +209,32 @@ mod tests {
     use std::sync::mpsc;
 
     use super::*;
+
+    #[test]
+    fn a_full_range_frame_is_rewritten_in_limited_range_and_marked_so() {
+        let pool = FramePool::new(1, nv12_len(2, 2));
+        let mut data = pool.acquire().expect("buffer");
+        data.copy_from_slice(&[0, 255, 128, 32, 0, 255]);
+        let mut frame = CameraFrame {
+            width: 2,
+            height: 2,
+            timestamp: Duration::ZERO,
+            encoding: ColorEncoding::JPEG,
+            data,
+        };
+        frame.limit_range();
+        assert_eq!(&*frame.data, &[16, 235, 126, 43, 16, 240]);
+        assert_eq!(
+            frame.encoding,
+            ColorEncoding {
+                matrix: ColorMatrix::Bt601,
+                range: ColorRange::Limited,
+            }
+        );
+        // Limited range already: nothing changes, also when called again.
+        frame.limit_range();
+        assert_eq!(&*frame.data, &[16, 235, 126, 43, 16, 240]);
+    }
 
     struct ChannelSink(mpsc::Sender<(u32, u32, Duration, Vec<u8>)>);
 
