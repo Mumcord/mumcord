@@ -2,7 +2,7 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use anyhow::Result;
-use tokio::io::AsyncReadExt;
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::time::timeout;
 
@@ -56,15 +56,18 @@ async fn send_command_reports_a_missing_reply_and_a_missing_proxy() -> Result<()
     let addr = silent.local_addr()?;
     tokio::spawn(async move {
         while let Ok((stream, _)) = silent.accept().await {
-            drop(stream);
+            // Read the command before closing: closing with it unread resets the connection on
+            // Windows instead of ending it.
+            let mut command = String::new();
+            let mut stream = BufReader::new(stream);
+            let _ = stream.read_line(&mut command).await;
         }
     });
     let err = netsim::send_command(addr, "status")
         .await
         .expect_err("must fail");
     assert!(
-        format!("{err:#}").contains("closed without a reply")
-            || format!("{err:#}").contains("reset"),
+        format!("{err:#}").contains("closed without a reply"),
         "{err:#}"
     );
 
