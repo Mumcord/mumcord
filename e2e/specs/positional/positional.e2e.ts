@@ -8,7 +8,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { browser, expect, $ } from "@wdio/globals";
+import { browser, expect, $, $$ } from "@wdio/globals";
 import {
   app,
   artifactsDir,
@@ -240,7 +240,12 @@ describe("positional audio (AC-1.31, AC-1.32, AC-1.55)", () => {
     expect(await row.getText()).toContain("Needs your confirmation");
     expect(existsSync(loadMarker)).toBe(false);
 
-    // Turning it on asks once for this file (AC-19.51).
+    // Turning it on asks once for this file (AC-19.51). The bots of the earlier tests joined the
+    // channel, which notifies now (#1115); their toasts must not cover the switch.
+    await browser.waitUntil(async () => (await $$(".toast")).length === 0, {
+      timeout: 20_000,
+      timeoutMsg: "toasts still cover the settings",
+    });
     await listed.click();
     // The innermost dialog: the settings around it are a dialog as well.
     const dialog = $(
