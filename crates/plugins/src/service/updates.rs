@@ -1114,6 +1114,176 @@ mod tests {
         );
     }
 
+    use minisign::KeyPair;
+    use mumcord_store::{NewPluginRepository, Store};
+
+    use crate::registry::test_server::{TestServer, dead_base};
+    use crate::service::ServiceConfig;
+
+    struct Fixture {
+        _root: tempfile::TempDir,
+        store: Arc<Mutex<Store>>,
+        service: Arc<Mutex<PluginService>>,
+        cache: tempfile::TempDir,
+    }
+
+    impl Fixture {
+        fn new() -> Self {
+            let root = tempfile::tempdir().expect("temp dir");
+            let store = Arc::new(Mutex::new(Store::open(root.path()).expect("store")));
+            let config = ServiceConfig {
+                plugins_dir: root.path().join("plugins"),
+                cache_dir: None,
+                app_version: Version::new(0, 7, 0),
+                no_plugins: false,
+            };
+            let (mut service, _host_events, _events) =
+                PluginService::new(config, Arc::clone(&store), None).expect("service");
+            service.start().expect("start");
+            Self {
+                _root: root,
+                store,
+                service: Arc::new(Mutex::new(service)),
+                cache: tempfile::tempdir().expect("cache dir"),
+            }
+        }
+
+        fn add_repository(&self, url: &str, key: &KeyPair) -> PluginRepository {
+            let store = self.store.lock().expect("lock");
+            store
+                .add_plugin_repository(
+                    &NewPluginRepository {
+                        url: url.to_owned(),
+                        name: "Foo Repo".into(),
+                        public_key: key.pk.to_base64(),
+                    },
+                    1,
+                )
+                .expect("add");
+            store.plugin_repositories().expect("list").remove(0)
+        }
+
+        fn repository(&self) -> PluginRepository {
+            self.store
+                .lock()
+                .expect("lock")
+                .plugin_repositories()
+                .expect("list")
+                .remove(0)
+        }
+    }
+
+    fn publish(server: &TestServer, keys: &KeyPair, sequence: u64) {
+        let body = serde_json::to_vec(&serde_json::json!({
+            "format": 1, "sequence": sequence,
+            "repository": {"name": "Foo Repo", "homepage": "https://foo.example",
+                           "contact": "foo@example.org", "public_key": keys.pk.to_base64()},
+            "plugins": []
+        }))
+        .expect("json");
+        let signature = minisign::sign(Some(&keys.pk), &keys.sk, &body[..], None, None)
+            .expect("sign")
+            .into_string();
+        server.files.put("/repo/index.json", body);
+        server.files.put("/repo/index.json.minisig", signature);
+    }
+
+    fn client() -> Client {
+        Client::new(crate::registry::UrlPolicy::new(true)).expect("client")
+    }
+
+    #[tokio::test]
+    async fn a_loaded_repository_records_its_sequence_and_check_time() {
+        let keys = KeyPair::generate_unencrypted_keypair().expect("keys");
+        let server = TestServer::start();
+        publish(&server, &keys, 7);
+        let fx = Fixture::new();
+        let repository = fx.add_repository(&format!("{}repo/index.json", server.base), &keys);
+
+        let index = load_repository(
+            &client(),
+            &fx.service,
+            fx.cache.path(),
+            &repository,
+            &|_| false,
+            true,
+        )
+        .await
+        .expect("loads")
+        .expect("an index");
+        assert_eq!(index.sequence, 7);
+        let stored = fx.repository();
+        assert_eq!(stored.last_sequence, 7);
+        assert!(stored.last_checked.is_some());
+        assert_eq!(stored.paused_reason, None);
+    }
+
+    #[tokio::test]
+    async fn a_repository_with_a_changed_key_is_paused_and_an_unreachable_one_is_skipped() {
+        let old = KeyPair::generate_unencrypted_keypair().expect("keys");
+        let new = KeyPair::generate_unencrypted_keypair().expect("keys");
+        let server = TestServer::start();
+        publish(&server, &new, 3);
+        let fx = Fixture::new();
+        let repository = fx.add_repository(&format!("{}repo/index.json", server.base), &old);
+
+        let result = load_repository(
+            &client(),
+            &fx.service,
+            fx.cache.path(),
+            &repository,
+            &|_| false,
+            true,
+        )
+        .await
+        .expect("answers");
+        assert!(result.is_none());
+        let stored = fx.repository();
+        assert_eq!(stored.paused_reason.as_deref(), Some(KEY_CHANGED));
+        assert_eq!(stored.last_sequence, 0, "nothing of the new index is taken");
+
+        let offline = PluginRepository {
+            url: format!("{}repo/index.json", dead_base()),
+            ..repository
+        };
+        let result = load_repository(
+            &client(),
+            &fx.service,
+            fx.cache.path(),
+            &offline,
+            &|_| false,
+            true,
+        )
+        .await
+        .expect("answers");
+        assert!(result.is_none());
+    }
+
+    #[tokio::test]
+    async fn a_check_loads_switched_on_repositories_even_when_the_registry_is_offline() {
+        let keys = KeyPair::generate_unencrypted_keypair().expect("keys");
+        let server = TestServer::start();
+        publish(&server, &keys, 4);
+        let fx = Fixture::new();
+        fx.add_repository(&format!("{}repo/index.json", server.base), &keys);
+        {
+            let store = fx.store.lock().expect("lock");
+            let mut settings = store.settings().expect("settings");
+            settings.plugins_updates = PluginUpdates::Notify;
+            settings.plugins_mirror_url = Some(dead_base());
+            store.save_settings(&settings).expect("save");
+        }
+        let mut schedule = Schedule::new();
+        run_check(&client(), &fx.service, &mut schedule, fx.cache.path())
+            .await
+            .expect("check runs");
+        assert_eq!(fx.repository().last_sequence, 4);
+        assert!(
+            !schedule.due(now_millis(), &Settings::default()).updates,
+            "the check counts as done until the interval has passed"
+        );
+    }
+
     fn schedule() -> Schedule {
         Schedule {
             updates_checked_at: None,

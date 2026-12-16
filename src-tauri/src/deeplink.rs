@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, Url};
+use tauri::{AppHandle, Manager, Runtime, Url};
 use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_specta::Event;
 
@@ -164,17 +164,38 @@ fn open_plugin_details(app: &AppHandle, id: String) {
 
 fn open_urls(app: &AppHandle, urls: &[Url]) {
     for url in urls {
-        if url.scheme() == "mumcord" {
-            match parse_plugin_link(url) {
-                Some(id) => open_plugin_details(app, id),
-                None => tracing::info!("ignoring an unsupported mumcord:// link"),
-            }
-            continue;
+        match classify(url) {
+            Opened::PluginDetails(id) => open_plugin_details(app, id),
+            Opened::Server(link) => open(app, link),
+            Opened::Ignored => {}
         }
-        match parse_link(url.as_str()) {
-            Ok(link) => open(app, link),
-            // The link itself may hold a password, so it is not logged.
-            Err(e) => tracing::warn!(code = ?e.code, "ignoring a malformed mumble:// link"),
+    }
+}
+
+/// What a link sent to Mumcord opens.
+#[derive(Debug, PartialEq)]
+enum Opened {
+    PluginDetails(String),
+    Server(MumbleLink),
+    Ignored,
+}
+
+fn classify(url: &Url) -> Opened {
+    if url.scheme() == "mumcord" {
+        return match parse_plugin_link(url) {
+            Some(id) => Opened::PluginDetails(id),
+            None => {
+                tracing::info!("ignoring an unsupported mumcord:// link");
+                Opened::Ignored
+            }
+        };
+    }
+    match parse_link(url.as_str()) {
+        Ok(link) => Opened::Server(link),
+        // The link itself may hold a password, so it is not logged.
+        Err(e) => {
+            tracing::warn!(code = ?e.code, "ignoring a malformed mumble:// link");
+            Opened::Ignored
         }
     }
 }
@@ -260,7 +281,7 @@ pub(crate) async fn resolve(engine: &Engine, link: &MumbleLink) -> LinkOutcome {
     }
 }
 
-pub(crate) fn deliver(app: &AppHandle, opened: DeepLinkOpened) {
+pub(crate) fn deliver<R: Runtime>(app: &AppHandle<R>, opened: DeepLinkOpened) {
     let state = app.state::<PendingLinks>();
     let ready = state
         .0
@@ -275,7 +296,7 @@ pub(crate) fn deliver(app: &AppHandle, opened: DeepLinkOpened) {
 }
 
 /// Returns the link kept for the UI (if any); from now on links are emitted directly.
-pub fn take_pending(app: &AppHandle) -> Option<DeepLinkOpened> {
+pub fn take_pending<R: Runtime>(app: &AppHandle<R>) -> Option<DeepLinkOpened> {
     let link = app
         .try_state::<PendingLinks>()?
         .0
@@ -287,7 +308,7 @@ pub fn take_pending(app: &AppHandle) -> Option<DeepLinkOpened> {
 }
 
 /// Returns the plugin id of a `mumcord://plugins/<id>` link not yet taken by the UI, once.
-pub fn take_pending_plugin_link(app: &AppHandle) -> Option<String> {
+pub fn take_pending_plugin_link<R: Runtime>(app: &AppHandle<R>) -> Option<String> {
     app.try_state::<PendingPluginLinks>()?
         .0
         .lock()
@@ -370,6 +391,21 @@ mod tests {
     }
 
     #[test]
+    fn links_open_plugin_details_or_a_server_and_others_are_ignored() {
+        let classified = |link: &str| classify(&Url::parse(link).expect("url"));
+        assert_eq!(
+            classified("mumcord://plugins/dice-roller"),
+            Opened::PluginDetails("dice-roller".into())
+        );
+        assert_eq!(classified("mumcord://settings/audio"), Opened::Ignored);
+        assert_eq!(
+            classified("mumble://localhost:64738/Lobby"),
+            Opened::Server(link("Lobby"))
+        );
+        assert_eq!(classified("https://example.org/"), Opened::Ignored);
+    }
+
+    #[test]
     fn plugin_id_rules() {
         assert!(is_plugin_id("a-1"));
         assert!(is_plugin_id(&format!("a{}", "b".repeat(31))));
@@ -409,5 +445,74 @@ mod tests {
     #[test]
     fn link_at_the_limit_is_refused() {
         assert_eq!(plan(Some(3), &[1, 2], 2), LinkPlan::LimitReached(3));
+    }
+
+    #[test]
+    fn links_name_a_saved_server_by_address_and_port() {
+        let t = crate::test_support::TestApp::new();
+        // Nothing listens on port 9: the connection that starts fails without leaving the host.
+        let to =
+            |address: &str| parse_link(&format!("mumble://{address}:9/Lobby")).expect("valid link");
+        let outcome = t.block_on(resolve(&t.engine(), &to("127.0.0.1")));
+        assert_eq!(outcome, LinkOutcome::UnknownServer);
+
+        let saved = t
+            .block_on(crate::commands::servers::server_add(
+                t.engine(),
+                crate::commands::servers::ServerInput {
+                    label: "Local".into(),
+                    address: "127.0.0.1".into(),
+                    port: 9,
+                    username: "Anna".into(),
+                    password: crate::commands::servers::PasswordUpdate::Keep,
+                },
+            ))
+            .expect("add server");
+        let other_port = parse_link("mumble://127.0.0.1:10/").expect("valid link");
+        assert_eq!(
+            t.block_on(resolve(&t.engine(), &other_port)),
+            LinkOutcome::UnknownServer
+        );
+        assert_eq!(
+            t.block_on(resolve(&t.engine(), &to("127.0.0.1"))),
+            LinkOutcome::Connecting {
+                server_id: saved.id
+            }
+        );
+    }
+
+    #[test]
+    fn delivered_links_wait_for_the_ui_and_are_then_emitted() {
+        let t = crate::test_support::TestApp::new();
+        let handle = t.app.handle().clone();
+        assert_eq!(take_pending(&handle), None, "before init nothing is kept");
+        assert_eq!(take_pending_plugin_link(&handle), None);
+        t.app.manage(PendingLinks::default());
+        t.app.manage(PendingPluginLinks::default());
+        tauri_specta::Builder::<tauri::test::MockRuntime>::new()
+            .events(tauri_specta::collect_events![DeepLinkOpened])
+            .mount_events(&handle)
+            .expect("mount events");
+        let (tx, emitted) = std::sync::mpsc::channel();
+        // The listener lives as long as the app; its id is not needed.
+        let _ = DeepLinkOpened::listen_any(&handle, move |event| {
+            let _ = tx.send(event.payload);
+        });
+
+        deliver(&handle, opened("Lobby"));
+        assert_eq!(emitted.try_iter().count(), 0, "the UI is not ready yet");
+        assert_eq!(take_pending(&handle), Some(opened("Lobby")));
+        assert_eq!(take_pending(&handle), None);
+        deliver(&handle, opened("Raid"));
+        assert_eq!(emitted.try_iter().collect::<Vec<_>>(), vec![opened("Raid")]);
+
+        handle
+            .state::<PendingPluginLinks>()
+            .0
+            .lock()
+            .expect("lock")
+            .keep("dice".into());
+        assert_eq!(take_pending_plugin_link(&handle).as_deref(), Some("dice"));
+        assert_eq!(take_pending_plugin_link(&handle), None);
     }
 }

@@ -9,6 +9,12 @@ mod change_commands;
 pub mod changes;
 mod sanitize;
 
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod engine_tests;
+#[cfg(test)]
+pub(crate) mod test_support;
+
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};

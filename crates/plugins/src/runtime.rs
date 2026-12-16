@@ -642,6 +642,42 @@ impl ResourceLimiter for Limiter {
 
 impl bindings::mumcord::plugin::types::Host for PluginState {}
 
+#[cfg(test)]
+impl PluginState {
+    /// A state outside any wasm instance, to call the host functions directly. What the plugin
+    /// asks the app to do arrives on the returned receiver.
+    pub(crate) fn for_test(
+        id: &str,
+        ctx: Arc<HostContext>,
+    ) -> (
+        Self,
+        tokio::sync::mpsc::UnboundedReceiver<crate::host::HostEvent>,
+    ) {
+        let (outbox, events) = tokio::sync::mpsc::unbounded_channel();
+        let diag = Arc::new(Diagnostics::default());
+        let id: Arc<str> = Arc::from(id);
+        let queue = Weak::new();
+        let state = PluginState {
+            id: Arc::clone(&id),
+            outbox,
+            log: Arc::default(),
+            storage_quota: 256 * 1024,
+            timers: ctx.timers.set(Weak::clone(&queue)),
+            http: ctx.http.set(Arc::clone(&id), queue),
+            ctx,
+            ui: api::ui::UiLimiter::default(),
+            clock: CallClock::default(),
+            chat: ChatRef::default(),
+            limiter: Limiter {
+                limits: StoreLimitsBuilder::new().build(),
+                diag: Arc::clone(&diag),
+            },
+            diag,
+        };
+        (state, events)
+    }
+}
+
 impl PluginState {
     /// The [`PluginIo`] for `ui`, `peers` and `chat`; without one these calls are not permitted.
     pub(crate) fn io(&self) -> Result<&dyn PluginIo, wit::types::Error> {

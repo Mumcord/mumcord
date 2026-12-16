@@ -661,6 +661,79 @@ fn developer_folders_follow_developer_mode() {
 }
 
 #[test]
+fn developer_plugins_can_be_scored_reloaded_and_unloaded() {
+    use mumcord_plugins::score::Scored;
+
+    let fx = Fixture::new();
+    fx.set_developer_mode(true);
+    let (mut service, _events) = fx.service();
+    let folder = dev_folder(fx.root.path(), "devtool", "");
+    let id = service.load_dev(&folder).expect("loads");
+
+    // Loading the same folder again is a reload, not a second plugin.
+    assert_eq!(service.load_dev(&folder).expect("reloads"), id);
+    assert_eq!(
+        service
+            .list()
+            .expect("list")
+            .iter()
+            .filter(|p| p.id == id)
+            .count(),
+        1
+    );
+
+    // The score is informational and read from the folder as it is now.
+    assert!(matches!(
+        service.dev_score(&id).expect("scores"),
+        Scored::Scored(_)
+    ));
+    assert!(service.dev_score("nobody").is_err());
+
+    // A rebuild that changes the id is refused and the reason is kept.
+    std::fs::write(
+        folder.join("manifest.json"),
+        manifest("renamed", "0.2.0", ""),
+    )
+    .expect("manifest");
+    assert!(matches!(
+        service.reload_dev(&id),
+        Err(ServiceError::IdTaken(other)) if other == "renamed"
+    ));
+    std::fs::write(folder.join("manifest.json"), manifest(&id, "0.2.0", "")).expect("manifest");
+    service.reload_dev(&id).expect("reloads");
+    assert_eq!(info(&service, &id).version, "0.2.0");
+
+    // Installed (not developer) plugins are neither scored nor unloaded this way.
+    let installed = signed("packed", OK_START, "", &[]);
+    service
+        .install(&installed.request, &installed.download)
+        .expect("installs");
+    assert!(matches!(
+        service.dev_score("packed"),
+        Err(ServiceError::NotDeveloper(_))
+    ));
+    assert!(matches!(
+        service.unload_dev("packed"),
+        Err(ServiceError::NotDeveloper(_))
+    ));
+    assert!(matches!(
+        service.reload_dev("packed"),
+        Err(ServiceError::NotDeveloper(_))
+    ));
+
+    service.unload_dev(&id).expect("unloads");
+    assert!(service.list().expect("list").iter().all(|p| p.id != id));
+    assert!(service.unload_dev(&id).is_err());
+    assert!(
+        service
+            .list()
+            .expect("list")
+            .iter()
+            .any(|p| p.id == "packed")
+    );
+}
+
+#[test]
 fn a_refused_apps_menu_label_is_kept_for_diagnostics() {
     let fx = Fixture::new();
     fx.set_developer_mode(true);
@@ -823,6 +896,40 @@ fn bob() -> PeerInfo {
         cert_hash: Some("ab".repeat(20)),
         is_friend: false,
     }
+}
+
+#[test]
+fn announces_follow_the_peers_hello_and_end_with_the_connection() {
+    let fx = Fixture::new();
+    fx.set_developer_mode(true);
+    let (mut service, _host_events, _events) = fx.service_with_host(Version::new(0, 7, 0), false);
+    service.set_focused_server(Some(1));
+    service.shared_state(1, true);
+    service.peer_capable(1, 7, true);
+    service.peer_joined(1, bob());
+    service
+        .load_dev(&sender_folder(fx.root.path(), "sender"))
+        .expect("loads");
+
+    // A peer whose hello no longer lists plugins gets no announce.
+    service.peer_capable(1, 7, false);
+    assert!(service.poll_announces().is_empty());
+    // The hello comes back: the changed peer list is announced to them.
+    service.peer_capable(1, 7, true);
+    let announces = service.poll_announces();
+    assert_eq!(announces.len(), 1);
+    assert_eq!(announces[0].receivers, [7]);
+
+    // A resync after the link dropped forgets who was capable; the hellos come again.
+    service.shared_state(1, true);
+    service.peer_joined(1, bob());
+    assert!(service.poll_announces().is_empty());
+    service.peer_capable(1, 7, true);
+
+    // The connection ending drops its messaging state; nobody is announced to any more.
+    service.disconnected(1);
+    assert!(service.poll_announces().is_empty());
+    service.disconnected(1);
 }
 
 #[test]
@@ -2182,4 +2289,76 @@ fn a_plugin_activity_push_is_forwarded_to_the_ui_as_one_event() {
         events.try_recv().is_err(),
         "the service forwards nothing else"
     );
+}
+
+#[test]
+fn slash_commands_and_ui_input_reach_only_what_a_running_plugin_may_get() {
+    use mumcord_plugins::service::{CommandOutcome, UiInput};
+    use mumcord_plugins::wit::events::{ActionSource, ActionValue};
+
+    let fx = Fixture::new();
+    fx.set_developer_mode(true);
+    let (mut service, _host_events, _events) = fx.service_with_host(Version::new(0, 7, 0), false);
+    let declared: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/safety/fx-dice-like/manifest.json"))
+            .expect("fixture manifest");
+    let extra: String = ["permissions", "messaging", "commands"]
+        .iter()
+        .map(|key| format!(r#","{key}":{}"#, declared[key]))
+        .collect();
+    let dir = fx.root.path().join("src-fx-dice-like");
+    std::fs::create_dir_all(dir.join("i18n")).expect("mkdir");
+    std::fs::write(
+        dir.join("manifest.json"),
+        manifest("fx-dice-like", "0.1.0", &extra),
+    )
+    .expect("manifest");
+    std::fs::write(dir.join("plugin.wasm"), component(OK_START)).expect("wasm");
+    std::fs::write(dir.join("i18n/en.json"), "{}").expect("i18n");
+    let id = service.load_dev(&dir).expect("loads");
+    assert_eq!(info(&service, &id).status, Status::Running);
+
+    let commands = service.commands().expect("commands");
+    assert_eq!(commands.len(), 1);
+    assert_eq!(commands[0].name, "fxroll");
+    assert_eq!(commands[0].usage.as_deref(), Some("/fxroll 2d6"));
+    assert_eq!(commands[0].taken_by, None);
+    assert!(matches!(
+        service.run_command("/fxroll 2d6", None),
+        Ok(CommandOutcome::Plugin)
+    ));
+    assert!(matches!(
+        service.run_command("/nothing", None),
+        Ok(CommandOutcome::Unknown)
+    ));
+
+    // Nobody is in the user's channel, so a session cannot be resolved.
+    assert!(!service.ui_input(&id, UiInput::ProfileCardOpened(9)));
+    assert!(!service.ui_input(&id, UiInput::UserMenuRequested(9)));
+    // `dialog-closed` needs `ui.dialog`, which the plugin does not hold.
+    assert!(!service.ui_input(&id, UiInput::DialogClosed));
+    assert!(service.ui_input(
+        &id,
+        UiInput::Action {
+            source: ActionSource::Command,
+            action: "go".into(),
+            value: ActionValue::None,
+            server: None,
+        }
+    ));
+    // No page is open, so the bridge drops the message and the click.
+    let place = mumcord_plugins::api::webview::WebviewPlace::Dialog;
+    assert!(!service.ui_input(
+        &id,
+        UiInput::WebviewMessage {
+            place,
+            text: "hi".into()
+        }
+    ));
+    assert!(!service.ui_input(&id, UiInput::WebviewGesture(place)));
+    // The plugin holds neither `ui.stage` nor `ui.app-menu`.
+    assert!(!service.stage_visibility(&id, true));
+    assert!(!service.app_menu_activate(&id, "open"));
+    assert!(!service.stage_action(&id, "go".into(), ActionValue::Number(1.0)));
+    assert!(!service.ui_input("missing", UiInput::DialogClosed));
 }

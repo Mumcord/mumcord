@@ -106,7 +106,11 @@ impl OtherApps {
     /// Starts the worker on Linux and Windows. It restores what a crash left lowered at once
     /// (FR-28.15) and otherwise waits for the first talking.
     pub(crate) fn start(data_dir: &Path, settings: &Settings) -> Self {
-        let Some(connect) = backend() else {
+        Self::start_with(backend(), data_dir, settings)
+    }
+
+    fn start_with(connect: Option<Connect>, data_dir: &Path, settings: &Settings) -> Self {
+        let Some(connect) = connect else {
             return Self { tx: None };
         };
         let (tx, rx) = mpsc::channel();
@@ -446,7 +450,7 @@ fn running_apps(streams: &[Stream]) -> Vec<RunningApp> {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Mutex;
+    use std::sync::{Condvar, Mutex};
 
     use super::*;
 
@@ -473,28 +477,66 @@ mod tests {
         assert_eq!(names, [("Firefox", true), ("VLC media player", false)]);
     }
 
-    /// A sound system in memory, shared with the test through the static below.
-    struct Fake;
+    /// A sound system in memory, shared with its test through a static (one per test, as
+    /// `Connect` cannot capture anything). Every volume change is signalled.
+    struct Shared {
+        streams: Mutex<Vec<Stream>>,
+        changed: Condvar,
+    }
 
-    static FAKE: Mutex<Vec<Stream>> = Mutex::new(Vec::new());
+    impl Shared {
+        const fn new() -> Self {
+            Self {
+                streams: Mutex::new(Vec::new()),
+                changed: Condvar::new(),
+            }
+        }
+
+        fn set(&self, streams: Vec<Stream>) {
+            *self.streams.lock().expect("fake") = streams;
+        }
+
+        /// Waits until stream `id` has `volume`.
+        fn wait_for(&self, id: &str, volume: f64) {
+            let streams = self.streams.lock().expect("fake");
+            let (_streams, timeout) = self
+                .changed
+                .wait_timeout_while(streams, Duration::from_secs(10), |streams| {
+                    let now = streams.iter().find(|s| s.id == id).expect("stream").volume[0];
+                    (now - volume).abs() > 1e-9
+                })
+                .expect("fake");
+            assert!(!timeout.timed_out(), "stream {id} never reached {volume}");
+        }
+    }
+
+    struct Fake(&'static Shared);
+
+    static FAKE: Shared = Shared::new();
 
     impl Backend for Fake {
         fn streams(&mut self) -> Result<Vec<Stream>, String> {
-            Ok(FAKE.lock().expect("fake").clone())
+            Ok(self.0.streams.lock().expect("fake").clone())
         }
         fn set_volume(&mut self, stream: &Stream, volume: &[f64]) -> Result<(), String> {
-            let mut streams = FAKE.lock().expect("fake");
+            let mut streams = self.0.streams.lock().expect("fake");
             let s = streams
                 .iter_mut()
                 .find(|s| s.id == stream.id)
                 .ok_or("gone")?;
             s.volume = volume.to_vec();
+            self.0.changed.notify_all();
             Ok(())
         }
     }
 
     fn volume_of(id: &str) -> f64 {
-        FAKE.lock()
+        volume_in(&FAKE, id)
+    }
+
+    fn volume_in(fake: &Shared, id: &str) -> f64 {
+        fake.streams
+            .lock()
             .expect("fake")
             .iter()
             .find(|s| s.id == id)
@@ -508,8 +550,8 @@ mod tests {
     fn the_worker_lowers_restores_and_recovers_after_a_crash() {
         let dir = tempfile::tempdir().expect("dir");
         let path = dir.path().join(journal::FILE_NAME);
-        *FAKE.lock().expect("fake") = vec![stream("1", "Spotify", true), stream("2", "OBS", true)];
-        let connect: Connect = || Ok(Box::new(Fake));
+        FAKE.set(vec![stream("1", "Spotify", true), stream("2", "OBS", true)]);
+        let connect: Connect = || Ok(Box::new(Fake(&FAKE)));
         let mut worker = Worker::new(connect, Journal::load(path.clone()));
         worker.exclusions = vec!["obs".into()];
         let on = DuckSettings {
@@ -546,5 +588,234 @@ mod tests {
         assert_eq!(volume_of("1"), 1.0);
         assert!(!next.tracker.active());
         assert!(!path.exists());
+    }
+
+    fn ducking(level: f64) -> Command {
+        Command::Settings {
+            duck: DuckSettings {
+                enabled: true,
+                level,
+                while_self: false,
+            },
+            exclusions: Vec::new(),
+        }
+    }
+
+    /// Asks the worker for the running apps; its answer also means every command sent before
+    /// was handled.
+    fn running_of(tx: &Sender<Command>) -> Vec<RunningApp> {
+        let (reply, rx) = tokio::sync::oneshot::channel();
+        tx.send(Command::Running(reply)).expect("send");
+        rx.blocking_recv().expect("running")
+    }
+
+    static RUN: Shared = Shared::new();
+
+    /// The worker thread driven through its commands: lowered while someone talks, the
+    /// running apps listed, and everything restored when quitting.
+    #[test]
+    fn the_worker_thread_lowers_while_someone_talks_and_restores_when_quitting() {
+        let dir = tempfile::tempdir().expect("dir");
+        RUN.set(vec![stream("1", "Spotify", true)]);
+        let connect: Connect = || Ok(Box::new(Fake(&RUN)));
+        let settings = Settings {
+            other_apps_ducking: true,
+            other_apps_ducking_percent: 30,
+            ..Settings::default()
+        };
+        let apps = OtherApps::start_with(Some(connect), dir.path(), &settings);
+        let tx = apps.tx.clone().expect("started");
+        apps.send(Command::Talking {
+            others: true,
+            me: false,
+        });
+        RUN.wait_for("1", 0.3);
+        assert!(
+            dir.path().join(journal::FILE_NAME).exists(),
+            "restore file while lowered"
+        );
+        let running = running_of(&tx);
+        assert_eq!(
+            running,
+            [RunningApp {
+                name: "Spotify".into(),
+                program: "spotify".into(),
+                playing: true
+            }]
+        );
+        let (done, rx) = mpsc::channel();
+        apps.send(Command::Quit(done));
+        rx.recv_timeout(Duration::from_secs(10)).expect("quit");
+        assert_eq!(volume_in(&RUN, "1"), 1.0);
+        assert!(!dir.path().join(journal::FILE_NAME).exists());
+    }
+
+    static GONE: Shared = Shared::new();
+
+    /// The engine going away without quitting restores all the same.
+    #[test]
+    fn a_worker_whose_engine_is_gone_restores_before_it_ends() {
+        let dir = tempfile::tempdir().expect("dir");
+        GONE.set(vec![stream("1", "Spotify", true)]);
+        let connect: Connect = || Ok(Box::new(Fake(&GONE)));
+        let journal = Journal::load(dir.path().join(journal::FILE_NAME));
+        let (tx, rx) = mpsc::channel();
+        let thread = std::thread::spawn(move || Worker::new(connect, journal).run(&rx));
+        tx.send(ducking(0.3)).expect("send");
+        tx.send(Command::Talking {
+            others: true,
+            me: false,
+        })
+        .expect("send");
+        GONE.wait_for("1", 0.3);
+        drop(tx);
+        thread.join().expect("worker");
+        assert_eq!(volume_in(&GONE, "1"), 1.0);
+    }
+
+    static CONNECTS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+    #[test]
+    fn a_missing_sound_system_is_tried_again_only_after_a_pause() {
+        let dir = tempfile::tempdir().expect("dir");
+        let connect: Connect = || {
+            CONNECTS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            Err("no sound server".into())
+        };
+        let mut worker = Worker::new(connect, Journal::load(dir.path().join(journal::FILE_NAME)));
+        assert!(worker.running().is_empty());
+        assert!(worker.connection.warned);
+        worker.step(0.5);
+        assert!(worker.running().is_empty());
+        assert_eq!(
+            CONNECTS.load(std::sync::atomic::Ordering::SeqCst),
+            1,
+            "no new try before the pause is over"
+        );
+        worker.connection.retry_at = Some(Instant::now());
+        assert!(worker.running().is_empty());
+        assert_eq!(CONNECTS.load(std::sync::atomic::Ordering::SeqCst), 2);
+    }
+
+    /// A sound system that lists streams but refuses every change, or lists nothing at all.
+    struct Refusing {
+        list: bool,
+        volume: f64,
+    }
+
+    impl Backend for Refusing {
+        fn streams(&mut self) -> Result<Vec<Stream>, String> {
+            if self.list {
+                let mut s = stream("1", "Spotify", true);
+                s.volume = vec![self.volume];
+                Ok(vec![s])
+            } else {
+                Err("connection lost".into())
+            }
+        }
+        fn set_volume(&mut self, _: &Stream, _: &[f64]) -> Result<(), String> {
+            Err("refused".into())
+        }
+    }
+
+    #[test]
+    fn refused_changes_warn_once_and_a_lost_connection_is_reopened_later() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join(journal::FILE_NAME);
+        let connect: Connect = || {
+            Ok(Box::new(Refusing {
+                list: true,
+                volume: 1.0,
+            }))
+        };
+        let mut worker = Worker::new(connect, Journal::load(path.clone()));
+        worker.step(0.3);
+        assert!(worker.connection.warned, "the failure was reported");
+        assert!(
+            path.exists(),
+            "the lowering is remembered before it is tried"
+        );
+        // The next worker finds the stream still lowered but cannot restore it either: the
+        // entry stays.
+        let lowered: Connect = || {
+            Ok(Box::new(Refusing {
+                list: true,
+                volume: 0.3,
+            }))
+        };
+        let mut next = Worker::new(lowered, Journal::load(path.clone()));
+        next.step(1.0);
+        assert!(!next.journal.is_empty());
+
+        let lost: Connect = || {
+            Ok(Box::new(Refusing {
+                list: false,
+                volume: 1.0,
+            }))
+        };
+        let mut worker = Worker::new(lost, Journal::load(dir.path().join("other.json")));
+        assert!(worker.running().is_empty());
+        assert!(
+            worker.connection.backend.is_none(),
+            "dropped after the failure"
+        );
+        assert!(worker.connection.retry_at.is_some());
+        worker.connection.retry_at = None;
+        worker.step(0.3);
+        assert!(worker.connection.backend.is_none());
+    }
+
+    #[test]
+    fn the_worker_waits_as_long_as_its_state_allows() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join(journal::FILE_NAME);
+        let connect: Connect = || {
+            Ok(Box::new(Refusing {
+                list: true,
+                volume: 1.0,
+            }))
+        };
+        let mut worker = Worker::new(connect, Journal::load(path.clone()));
+        assert_eq!(worker.wait(), None, "idle until a command comes");
+        let t0 = Instant::now();
+        worker.controller.set_settings(
+            DuckSettings {
+                enabled: true,
+                level: 0.3,
+                while_self: false,
+            },
+            t0,
+        );
+        worker.controller.set_talking(true, false, t0);
+        assert_eq!(worker.wait(), Some(STEP), "fading");
+        worker
+            .journal
+            .upsert(&stream("1", "Spotify", true), &[1.0], &[0.3]);
+        let mut idle = Worker::new(connect, Journal::load(path.clone()));
+        idle.journal = worker.journal;
+        assert_eq!(
+            idle.wait(),
+            Some(ORPHAN_SCAN),
+            "restore entries wait for their apps"
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn after_quitting_no_apps_are_listed() {
+        let dir = tempfile::tempdir().expect("dir");
+        let (engine, _events) = Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        #[cfg(target_os = "linux")]
+        assert_eq!(
+            engine.other_apps_availability() == OtherAppsAvailability::Available,
+            pulse::server_present()
+        );
+        engine.other_apps_quit();
+        engine.other_apps_set_talking(true, true);
+        assert!(engine.other_apps_running().await.is_empty());
     }
 }

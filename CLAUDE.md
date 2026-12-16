@@ -68,6 +68,7 @@ Everything is in English: chat, specs, docs, code, comments, commit messages and
 **Tests**
 - New logic gets tests. Critical flows get an integration test along the acceptance criteria, against a local test server.
 - A bug is first reproduced with a test, then fixed.
+- New and changed code is covered to at least 90 % (CI checks it); total coverage must stay at least 90 %. Untestable hardware/OS code is kept thin and excluded only in `scripts/ci/coverage-exclude.txt`, with a reason (CONTRIBUTING.md, "Test coverage").
 - Before "done": build, tests, type checks and linters pass. If not, say so honestly.
 
 **Security & privacy**

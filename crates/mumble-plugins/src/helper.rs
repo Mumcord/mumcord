@@ -95,10 +95,51 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Writes the coverage counters of a measured test run, which `_exit` would otherwise lose.
+/// Without `--cfg coverage` (every normal build) this does nothing.
+///
+/// Mumcord may end the helper while it writes them (it kills a helper as soon as it is done
+/// with it), and a half-written `.profraw` file breaks the merge of every file of the run. So
+/// the counters go to a file of the helper's own under another name first and are renamed to
+/// `.profraw` only once complete.
+#[allow(unexpected_cfgs)]
+fn flush_coverage() {
+    #[cfg(coverage)]
+    {
+        unsafe extern "C" {
+            fn __llvm_profile_set_filename(name: *const std::ffi::c_char);
+            fn __llvm_profile_write_file() -> i32;
+        }
+        let Some(pattern) = std::env::var_os("LLVM_PROFILE_FILE") else {
+            return;
+        };
+        let dir = std::path::Path::new(&pattern)
+            .parent()
+            .map(std::path::Path::to_path_buf)
+            .unwrap_or_default();
+        let name = format!("mumcord-plugin-host-{}", std::process::id());
+        let partial = dir.join(format!("{name}.partial"));
+        let Ok(partial_name) = std::ffi::CString::new(partial.as_os_str().as_encoded_bytes())
+        else {
+            return;
+        };
+        // SAFETY: the profiler runtime is linked into every build made with `--cfg coverage`;
+        // it copies the name before this returns.
+        let written = unsafe {
+            __llvm_profile_set_filename(partial_name.as_ptr());
+            __llvm_profile_write_file()
+        };
+        if written == 0 {
+            let _ = std::fs::rename(&partial, dir.join(format!("{name}.profraw")));
+        }
+    }
+}
+
 /// Ends the helper at once, without running the plugin's exit handlers: they could hang, and
 /// the helper must be gone when Mumcord is.
 #[cfg(unix)]
 fn hard_exit(code: i32) -> ! {
+    flush_coverage();
     // SAFETY: `_exit` only ends the process.
     unsafe { libc::_exit(code) }
 }
@@ -107,6 +148,7 @@ fn hard_exit(code: i32) -> ! {
 /// the helper must be gone when Mumcord is.
 #[cfg(windows)]
 fn hard_exit(code: i32) -> ! {
+    flush_coverage();
     use windows_sys::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
     // SAFETY: ends the own process; the handle is the pseudo handle of this process.
     unsafe { TerminateProcess(GetCurrentProcess(), code.cast_unsigned()) };
@@ -1602,6 +1644,19 @@ mod tests {
         assert_eq!(
             size_of::<ApiTable<abi::PlaySampleV1_2Fn>>(),
             abi::API_SLOTS * size_of::<usize>()
+        );
+    }
+
+    /// The tables are built at compile time; building one at run time shows what they hold.
+    #[test]
+    fn spare_slots_answer_with_a_generic_error() {
+        let table = api_table(play_sample_v1_0 as abi::PlaySampleV1_0Fn);
+        assert_eq!(table.spare.len(), abi::API_SLOTS - abi::API_FUNCTION_COUNT);
+        assert!(
+            table
+                .spare
+                .iter()
+                .all(|slot| slot() == abi::EC_GENERIC_ERROR)
         );
     }
 }

@@ -571,4 +571,65 @@ mod tests {
         let answer = respond(None, &Method::GET, "/x");
         assert_eq!(answer.headers()["Permissions-Policy"], PERMISSIONS_POLICY);
     }
+
+    #[test]
+    fn an_open_plugin_page_is_served_with_its_theme_and_other_files_are_not() {
+        use mumcord_plugins::api::webview::WebviewPlace;
+        let t = crate::test_support::TestApp::new();
+        let fx = super::super::testing::TestPlugins::new(&t.app, &t.engine());
+        let web = tempfile::tempdir().unwrap();
+        std::fs::write(web.path().join("index.html"), "<p>hi</p>").unwrap();
+        std::fs::write(web.path().join("app.css"), "p{}").unwrap();
+        std::fs::write(web.path().join("notes.xyz"), "?").unwrap();
+        std::fs::File::create(web.path().join("big.html"))
+            .and_then(|f| f.set_len(MAX_OFFICIAL_WEB_FILE_BYTES + 1))
+            .unwrap();
+        let webviews = fx.plugins.webviews();
+        let get = |path: &str| respond(Some(&fx.plugins), &Method::GET, path);
+        webviews.set_root(
+            "poll",
+            Some(web.path().to_owned()),
+            vec![WebviewPlace::SidePanel],
+        );
+        assert_eq!(
+            get("/poll/index.html").status(),
+            StatusCode::NOT_FOUND,
+            "no frame is open"
+        );
+
+        webviews
+            .show(
+                "poll",
+                WebviewPlace::SidePanel,
+                "index.html",
+                std::time::Instant::now(),
+            )
+            .unwrap();
+        let page = get("/poll/index.html");
+        assert_eq!(page.status(), StatusCode::OK);
+        assert!(
+            page.headers()[header::CONTENT_TYPE]
+                .to_str()
+                .unwrap()
+                .starts_with("text/html")
+        );
+        let body = String::from_utf8(page.body().clone()).unwrap();
+        assert!(body.contains("<p>hi</p>"));
+        assert!(body.len() > "<p>hi</p>".len(), "the bootstrap is added");
+        let css = get("/poll/app.css");
+        assert_eq!(css.status(), StatusCode::OK);
+        assert_eq!(css.body(), b"p{}");
+        for path in ["/poll/notes.xyz", "/poll/big.html", "/poll/gone.html"] {
+            assert_eq!(get(path).status(), StatusCode::NOT_FOUND, "{path}");
+        }
+        assert_eq!(
+            respond(Some(&fx.plugins), &Method::POST, "/poll/index.html").status(),
+            StatusCode::NOT_FOUND
+        );
+        assert_eq!(
+            respond(None, &Method::GET, "/poll/index.html").status(),
+            StatusCode::NOT_FOUND,
+            "no plugin service"
+        );
+    }
 }

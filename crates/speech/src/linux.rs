@@ -2,7 +2,9 @@
 //! its socket in the user's session. No C library is linked, so Mumcord starts and works on
 //! a computer without Speech Dispatcher; read aloud is then "not installed" (FR-22.47).
 
+use std::ffi::{OsStr, OsString};
 use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use ssip_client_async::fifo::asynchronous_tokio::Builder;
@@ -30,6 +32,10 @@ pub(crate) struct Dispatcher {
     client: Option<Client>,
     /// Voice set on the connection; `None` is the service's default.
     voice: Option<String>,
+    /// The service's socket; `None` is the one in the user's runtime directory.
+    socket: Option<PathBuf>,
+    /// The program that starts the service; `None` is `speech-dispatcher`.
+    spawner: Option<OsString>,
 }
 
 impl Dispatcher {
@@ -67,7 +73,7 @@ impl Dispatcher {
     /// The open connection, connecting (and starting the service) when there is none.
     async fn connected(&mut self) -> Result<&mut Client, Unavailable> {
         if self.client.is_none() {
-            self.client = Some(connect().await?);
+            self.client = Some(connect(self.socket.as_deref(), self.spawner.as_deref()).await?);
             self.voice = None;
         }
         self.client.as_mut().ok_or(Unavailable::NotResponding)
@@ -174,12 +180,12 @@ impl Dispatcher {
 
 /// Connects to the session's socket, starting the service the documented way when it does
 /// not run yet. A missing `speech-dispatcher` program means "not installed".
-async fn connect() -> Result<Client, Unavailable> {
-    let client = match open().await {
+async fn connect(socket: Option<&Path>, spawner: Option<&OsStr>) -> Result<Client, Unavailable> {
+    let client = match open(socket).await {
         Ok(client) => client,
         Err(_) => {
-            spawn_service().await?;
-            open().await.map_err(|error| {
+            spawn_service(spawner.unwrap_or(OsStr::new("speech-dispatcher"))).await?;
+            open(socket).await.map_err(|error| {
                 tracing::info!(kind = ?error.kind(), "Speech Dispatcher did not start");
                 Unavailable::NotInstalled
             })?
@@ -209,14 +215,18 @@ async fn connect() -> Result<Client, Unavailable> {
     Ok(client)
 }
 
-async fn open() -> std::io::Result<Client> {
-    tokio::time::timeout(CALL_TIMEOUT, Builder::default().build())
+async fn open(socket: Option<&Path>) -> std::io::Result<Client> {
+    let mut builder = Builder::default();
+    if let Some(socket) = socket {
+        builder.path(socket);
+    }
+    tokio::time::timeout(CALL_TIMEOUT, builder.build())
         .await
         .unwrap_or_else(|_| Err(std::io::Error::from(ErrorKind::TimedOut)))
 }
 
-async fn spawn_service() -> Result<(), Unavailable> {
-    let mut command = tokio::process::Command::new("speech-dispatcher");
+async fn spawn_service(program: &OsStr) -> Result<(), Unavailable> {
+    let mut command = tokio::process::Command::new(program);
     command
         .arg("--spawn")
         .stdin(std::process::Stdio::null())
@@ -326,6 +336,474 @@ mod tests {
         assert_eq!(language_tag(Some("en"), Some("us")), "en-US");
         assert_eq!(language_tag(Some("de"), Some("none")), "de");
         assert_eq!(language_tag(None, None), "");
+    }
+}
+
+/// The service's protocol against a scripted SSIP server on a socket in a temporary directory.
+#[cfg(test)]
+mod protocol {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt};
+    use tokio::net::UnixListener;
+
+    use super::*;
+    use crate::{Backend, Speech};
+
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Ending {
+        /// The message ends right after it was queued.
+        End,
+        /// Events of other messages come first.
+        NoiseThenEnd,
+        /// Nothing happens until the client cancels; then the cancel is reported.
+        CanceledEvent,
+        /// Nothing happens until the client cancels; the message then ends normally.
+        EndAfterCancel,
+        /// Nothing ever happens.
+        Silence,
+    }
+
+    #[derive(Clone)]
+    struct Script {
+        voices: Vec<&'static str>,
+        ending: Ending,
+        /// A command starting like this is answered with an error status.
+        refuse: Option<&'static str>,
+        /// A command starting like this makes the server drop the connection.
+        hang_up_on: Option<&'static str>,
+    }
+
+    impl Script {
+        fn new(ending: Ending) -> Self {
+            Self {
+                voices: vec!["Zed\ten\tuk", "Anna\tde\tnone", "Plain"],
+                ending,
+                refuse: None,
+                hang_up_on: None,
+            }
+        }
+    }
+
+    struct Server {
+        _dir: tempfile::TempDir,
+        socket: PathBuf,
+        commands: Arc<Mutex<Vec<String>>>,
+        connections: Arc<AtomicUsize>,
+    }
+
+    impl Server {
+        fn commands(&self) -> Vec<String> {
+            self.commands.lock().expect("log").clone()
+        }
+
+        fn dispatcher(&self) -> Dispatcher {
+            Dispatcher {
+                socket: Some(self.socket.clone()),
+                spawner: Some("/nonexistent/speech-dispatcher".into()),
+                ..Dispatcher::default()
+            }
+        }
+    }
+
+    fn start(script: Script) -> Server {
+        let dir = tempfile::tempdir().expect("dir");
+        let socket = dir.path().join("speechd.sock");
+        let listener = UnixListener::bind(&socket).expect("bind");
+        let commands = Arc::new(Mutex::new(Vec::new()));
+        let connections = Arc::new(AtomicUsize::new(0));
+        let next_message = Arc::new(AtomicUsize::new(1));
+        tokio::spawn({
+            let (commands, connections) = (commands.clone(), connections.clone());
+            async move {
+                while let Ok((stream, _)) = listener.accept().await {
+                    connections.fetch_add(1, Ordering::SeqCst);
+                    tokio::spawn(serve(
+                        stream,
+                        script.clone(),
+                        commands.clone(),
+                        next_message.clone(),
+                    ));
+                }
+            }
+        });
+        Server {
+            _dir: dir,
+            socket,
+            commands,
+            connections,
+        }
+    }
+
+    async fn serve(
+        stream: tokio::net::UnixStream,
+        script: Script,
+        commands: Arc<Mutex<Vec<String>>>,
+        next_message: Arc<AtomicUsize>,
+    ) {
+        let (read, mut write) = stream.into_split();
+        let mut read = tokio::io::BufReader::new(read);
+        let mut message = 0;
+        loop {
+            let mut line = String::new();
+            if read.read_line(&mut line).await.unwrap_or(0) == 0 {
+                return;
+            }
+            let line = line.trim_end().to_owned();
+            commands.lock().expect("log").push(line.clone());
+            if script.hang_up_on.is_some_and(|p| line.starts_with(p)) {
+                return;
+            }
+            let reply = if script.refuse.is_some_and(|p| line.starts_with(p)) {
+                "300 ERR INTERNAL\r\n".to_owned()
+            } else if line.starts_with("SET self CLIENT_NAME") {
+                "208 OK CLIENT NAME SET\r\n".into()
+            } else if line.starts_with("SET self NOTIFICATION") {
+                "220 OK NOTIFICATION SET\r\n".into()
+            } else if line.starts_with("LIST SYNTHESIS_VOICES") {
+                let voices: String = script
+                    .voices
+                    .iter()
+                    .map(|v| format!("249-{v}\r\n"))
+                    .collect();
+                format!("{voices}249 OK VOICE LIST SENT\r\n")
+            } else if line.starts_with("SET self SYNTHESIS_VOICE") {
+                "209 OK VOICE SET\r\n".into()
+            } else if line.starts_with("SET self RATE") {
+                "203 OK RATE SET\r\n".into()
+            } else if line.starts_with("SET self VOLUME") {
+                "218 OK VOLUME SET\r\n".into()
+            } else if line == "SPEAK" {
+                write
+                    .write_all(b"230 OK RECEIVING DATA\r\n")
+                    .await
+                    .expect("write");
+                loop {
+                    let mut data = String::new();
+                    read.read_line(&mut data).await.expect("data");
+                    let data = data.trim_end().to_owned();
+                    if data == "." {
+                        break;
+                    }
+                    commands.lock().expect("log").push(format!("DATA {data}"));
+                }
+                message = next_message.fetch_add(1, Ordering::SeqCst);
+                let mut reply = format!("225-{message}\r\n225 OK MESSAGE QUEUED\r\n");
+                if script.ending == Ending::NoiseThenEnd {
+                    reply += &format!("701-{message}\r\n701-0\r\n701 BEGIN\r\n");
+                    reply += "702-9999\r\n702-0\r\n702 END\r\n";
+                }
+                if matches!(script.ending, Ending::End | Ending::NoiseThenEnd) {
+                    reply += &format!("702-{message}\r\n702-0\r\n702 END\r\n");
+                }
+                reply
+            } else if line.starts_with("CANCEL") {
+                let mut reply = "213 OK CANCELED\r\n".to_owned();
+                if script.ending == Ending::CanceledEvent {
+                    reply += &format!("703-{message}\r\n703-0\r\n703 CANCELED\r\n");
+                } else if script.ending == Ending::EndAfterCancel {
+                    reply += &format!("702-{message}\r\n702-0\r\n702 END\r\n");
+                }
+                reply
+            } else {
+                "299 OK NOT IMPLEMENTED\r\n".into()
+            };
+            write.write_all(reply.as_bytes()).await.expect("write");
+        }
+    }
+
+    fn utterance(text: &str, voice: Option<&str>) -> Utterance {
+        Utterance {
+            text: text.into(),
+            voice: voice.map(str::to_owned),
+            speed_percent: 150,
+            volume_percent: 70,
+        }
+    }
+
+    async fn speak(dispatcher: &mut Dispatcher, utterance: &Utterance) -> Outcome {
+        let (_keep, mut stop) = watch::channel(0_u64);
+        dispatcher.speak(utterance, &mut stop).await
+    }
+
+    #[tokio::test]
+    async fn the_voices_come_sorted_with_their_language_tags() {
+        let server = start(Script::new(Ending::End));
+        let voices = server.dispatcher().check().await.expect("voices");
+        let tags: Vec<_> = voices
+            .iter()
+            .map(|v| (v.id.as_str(), v.name.as_str(), v.language.as_str()))
+            .collect();
+        assert_eq!(
+            tags,
+            [
+                ("Plain", "Plain", ""),
+                ("Anna", "Anna", "de"),
+                ("Zed", "Zed", "en-UK")
+            ]
+        );
+        let commands = server.commands();
+        assert!(commands[0].starts_with("SET self CLIENT_NAME user:mumcord"));
+        assert!(
+            commands
+                .iter()
+                .any(|c| c.starts_with("SET self NOTIFICATION end"))
+        );
+        assert!(
+            commands
+                .iter()
+                .any(|c| c.starts_with("SET self NOTIFICATION cancel"))
+        );
+    }
+
+    #[tokio::test]
+    async fn a_service_without_voices_is_reported() {
+        let mut script = Script::new(Ending::End);
+        script.voices.clear();
+        let server = start(script);
+        assert_eq!(server.dispatcher().check().await, Err(Unavailable::NoVoice));
+    }
+
+    #[tokio::test]
+    async fn every_check_connects_afresh() {
+        let server = start(Script::new(Ending::End));
+        let mut dispatcher = server.dispatcher();
+        dispatcher.check().await.expect("first");
+        dispatcher.check().await.expect("second");
+        assert_eq!(server.connections.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn a_service_that_hangs_up_during_the_check_is_not_responding() {
+        let mut script = Script::new(Ending::End);
+        script.hang_up_on = Some("LIST");
+        let server = start(script);
+        assert_eq!(
+            server.dispatcher().check().await,
+            Err(Unavailable::NotResponding)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_refused_client_name_is_not_responding() {
+        let mut script = Script::new(Ending::End);
+        script.refuse = Some("SET self CLIENT_NAME");
+        let server = start(script);
+        assert_eq!(
+            server.dispatcher().check().await,
+            Err(Unavailable::NotResponding)
+        );
+    }
+
+    #[tokio::test]
+    async fn speaking_sets_voice_rate_and_volume_then_sends_the_text() {
+        let server = start(Script::new(Ending::End));
+        let mut dispatcher = server.dispatcher();
+        let first = utterance("Hello\r\n.\r\nthere", Some("Anna"));
+        assert_eq!(speak(&mut dispatcher, &first).await, Outcome::Finished);
+        assert_eq!(
+            server.commands()[3..],
+            [
+                "SET self SYNTHESIS_VOICE Anna",
+                "SET self RATE 50",
+                "SET self VOLUME 40",
+                "SPEAK",
+                "DATA Hello  .  there",
+            ]
+        );
+        // The same voice stays set on the connection.
+        assert_eq!(speak(&mut dispatcher, &first).await, Outcome::Finished);
+        let voice_sets = server
+            .commands()
+            .iter()
+            .filter(|c| c.contains("SYNTHESIS_VOICE"))
+            .count();
+        assert_eq!(voice_sets, 1);
+        assert_eq!(server.connections.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn the_default_voice_after_a_chosen_one_needs_a_new_connection() {
+        let server = start(Script::new(Ending::End));
+        let mut dispatcher = server.dispatcher();
+        speak(&mut dispatcher, &utterance("a", Some("Anna"))).await;
+        assert_eq!(
+            speak(&mut dispatcher, &utterance("b", None)).await,
+            Outcome::Finished
+        );
+        assert_eq!(server.connections.load(Ordering::SeqCst), 2);
+        // Another voice is set on the open connection without reconnecting.
+        speak(&mut dispatcher, &utterance("c", Some("Zed"))).await;
+        speak(&mut dispatcher, &utterance("d", Some("Anna"))).await;
+        assert_eq!(server.connections.load(Ordering::SeqCst), 2);
+        let voices: Vec<_> = server
+            .commands()
+            .into_iter()
+            .filter(|c| c.contains("SYNTHESIS_VOICE"))
+            .collect();
+        assert_eq!(voices.len(), 3);
+        assert!(voices[2].ends_with("Anna"));
+    }
+
+    #[tokio::test]
+    async fn events_of_other_messages_are_ignored() {
+        let server = start(Script::new(Ending::NoiseThenEnd));
+        let mut dispatcher = server.dispatcher();
+        assert_eq!(
+            speak(&mut dispatcher, &utterance("x", None)).await,
+            Outcome::Finished
+        );
+    }
+
+    #[tokio::test]
+    async fn stopping_cancels_only_this_connections_last_message() {
+        for ending in [Ending::CanceledEvent, Ending::EndAfterCancel] {
+            let server = start(Script::new(ending));
+            let mut dispatcher = server.dispatcher();
+            // A stop that is already pending when the message is queued.
+            let (tx, mut stop) = watch::channel(0_u64);
+            tx.send_modify(|generation| *generation += 1);
+            let outcome = dispatcher.speak(&utterance("x", None), &mut stop).await;
+            assert_eq!(outcome, Outcome::Stopped);
+            assert!(server.commands().contains(&"CANCEL self".to_owned()));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_refused_setting_fails_the_utterance_and_the_next_one_reconnects() {
+        let mut script = Script::new(Ending::End);
+        script.refuse = Some("SET self RATE");
+        let server = start(script);
+        let mut dispatcher = server.dispatcher();
+        let outcome = speak(&mut dispatcher, &utterance("x", None)).await;
+        assert_eq!(outcome, Outcome::Failed(Unavailable::NotResponding));
+        speak(&mut dispatcher, &utterance("x", None)).await;
+        assert_eq!(server.connections.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn a_refused_voice_fails_the_utterance() {
+        let mut script = Script::new(Ending::End);
+        script.refuse = Some("SET self SYNTHESIS_VOICE");
+        let server = start(script);
+        let mut dispatcher = server.dispatcher();
+        assert_eq!(
+            speak(&mut dispatcher, &utterance("x", Some("Anna"))).await,
+            Outcome::Failed(Unavailable::NotResponding)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_service_that_hangs_up_while_speaking_fails_the_utterance() {
+        let mut script = Script::new(Ending::Silence);
+        script.hang_up_on = Some("SPEAK");
+        let server = start(script);
+        let mut dispatcher = server.dispatcher();
+        assert_eq!(
+            speak(&mut dispatcher, &utterance("x", None)).await,
+            Outcome::Failed(Unavailable::NotResponding)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_failed_cancel_fails_the_utterance() {
+        let mut script = Script::new(Ending::Silence);
+        script.hang_up_on = Some("CANCEL");
+        let server = start(script);
+        let mut dispatcher = server.dispatcher();
+        let (tx, mut stop) = watch::channel(0_u64);
+        tx.send_modify(|generation| *generation += 1);
+        assert_eq!(
+            dispatcher.speak(&utterance("x", None), &mut stop).await,
+            Outcome::Failed(Unavailable::NotResponding)
+        );
+    }
+
+    // Paused time makes the timeouts elapse at once; the server answers over a local socket,
+    // so nothing else is pending when the clock jumps.
+    #[tokio::test(start_paused = true)]
+    async fn an_utterance_that_never_ends_times_out() {
+        let server = start(Script::new(Ending::Silence));
+        let mut dispatcher = server.dispatcher();
+        assert_eq!(
+            speak(&mut dispatcher, &utterance("x", None)).await,
+            Outcome::Failed(Unavailable::NotResponding)
+        );
+    }
+
+    #[tokio::test]
+    async fn without_a_socket_and_without_the_program_it_is_not_installed() {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut dispatcher = Dispatcher {
+            socket: Some(dir.path().join("none.sock")),
+            spawner: Some("/nonexistent/speech-dispatcher".into()),
+            ..Dispatcher::default()
+        };
+        assert_eq!(dispatcher.check().await, Err(Unavailable::NotInstalled));
+        assert_eq!(
+            speak(&mut dispatcher, &utterance("x", None)).await,
+            Outcome::Failed(Unavailable::NotInstalled)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_program_that_starts_but_opens_no_socket_is_not_installed() {
+        let dir = tempfile::tempdir().expect("dir");
+        let mut dispatcher = Dispatcher {
+            socket: Some(dir.path().join("none.sock")),
+            spawner: Some("true".into()),
+            ..Dispatcher::default()
+        };
+        assert_eq!(dispatcher.check().await, Err(Unavailable::NotInstalled));
+    }
+
+    #[tokio::test]
+    async fn a_program_that_cannot_run_is_not_installed() {
+        let dir = tempfile::tempdir().expect("dir");
+        let not_executable = dir.path().join("speech-dispatcher");
+        std::fs::write(&not_executable, "#!/bin/sh\n").expect("write");
+        let mut dispatcher = Dispatcher {
+            socket: Some(dir.path().join("none.sock")),
+            spawner: Some(not_executable.into_os_string()),
+            ..Dispatcher::default()
+        };
+        assert_eq!(dispatcher.check().await, Err(Unavailable::NotInstalled));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_program_that_never_returns_is_not_installed() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().expect("dir");
+        let slow = dir.path().join("speech-dispatcher");
+        std::fs::write(&slow, "#!/bin/sh\nexec sleep 600\n").expect("write");
+        std::fs::set_permissions(&slow, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+        let mut dispatcher = Dispatcher {
+            socket: Some(dir.path().join("none.sock")),
+            spawner: Some(slow.into_os_string()),
+            ..Dispatcher::default()
+        };
+        assert_eq!(dispatcher.check().await, Err(Unavailable::NotInstalled));
+    }
+
+    #[tokio::test]
+    async fn the_worker_speaks_through_this_backend() {
+        let server = start(Script::new(Ending::End));
+        let speech = Speech::with_backend(
+            &tokio::runtime::Handle::current(),
+            Backend::Dispatcher(server.dispatcher()),
+        );
+        assert_eq!(speech.check().await.expect("voices").len(), 3);
+        assert_eq!(speech.speak(utterance("x", None)).await, Outcome::Finished);
+        assert!(matches!(Backend::system(), Backend::Dispatcher(_)));
+    }
+
+    #[test]
+    fn errors_of_every_kind_count_as_not_responding() {
+        use ssip_client_async::ClientError;
+        let io = ClientError::Io(std::io::Error::from(ErrorKind::BrokenPipe));
+        assert_eq!(failed(io), Unavailable::NotResponding);
+        assert_eq!(failed(ClientError::TooFewLines), Unavailable::NotResponding);
     }
 }
 

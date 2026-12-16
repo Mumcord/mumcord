@@ -6,6 +6,7 @@
 //! read; apps install their icons into `hicolor`, so that is where they are found. Without an
 //! icon the list shows a coloured square instead.
 
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use super::AppIcon;
@@ -69,11 +70,24 @@ fn read(dir: &Path, name: &str, ext: &str) -> Option<AppIcon> {
 /// `$XDG_DATA_HOME` (default `~/.local/share`) before `$XDG_DATA_DIRS` (default
 /// `/usr/local/share:/usr/share`), as the base directory specification orders them.
 fn data_dirs() -> Vec<PathBuf> {
-    let home = std::env::var_os("XDG_DATA_HOME")
+    data_dirs_from(
+        std::env::var_os("XDG_DATA_HOME"),
+        std::env::home_dir(),
+        std::env::var_os("XDG_DATA_DIRS"),
+    )
+}
+
+/// [`data_dirs`] from the values of `$XDG_DATA_HOME`, the home directory and `$XDG_DATA_DIRS`.
+fn data_dirs_from(
+    data_home: Option<OsString>,
+    home: Option<PathBuf>,
+    data_dirs: Option<OsString>,
+) -> Vec<PathBuf> {
+    let home = data_home
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
-        .or_else(|| std::env::home_dir().map(|h| h.join(".local/share")));
-    let system = std::env::var_os("XDG_DATA_DIRS")
+        .or_else(|| home.map(|h| h.join(".local/share")));
+    let system = data_dirs
         .filter(|v| !v.is_empty())
         .unwrap_or_else(|| "/usr/local/share:/usr/share".into());
     home.into_iter()
@@ -139,5 +153,59 @@ mod tests {
         let big = vec![0_u8; usize::try_from(MAX_BYTES).unwrap() + 1];
         put(dir.path(), "icons/hicolor/48x48/apps/huge.png", &big);
         assert_eq!(find("huge", &[dir.path().to_owned()]), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_data_directories_follow_the_base_directory_specification() {
+        let home = Some(PathBuf::from("/home/ann"));
+        assert_eq!(
+            data_dirs_from(None, home.clone(), None),
+            [
+                PathBuf::from("/home/ann/.local/share"),
+                PathBuf::from("/usr/local/share"),
+                PathBuf::from("/usr/share"),
+            ]
+        );
+        assert_eq!(
+            data_dirs_from(
+                Some("/data/ann".into()),
+                home.clone(),
+                Some("/opt/share:relative/share".into())
+            ),
+            [PathBuf::from("/data/ann"), PathBuf::from("/opt/share")],
+            "relative directories are ignored"
+        );
+        assert_eq!(
+            data_dirs_from(Some("".into()), None, Some("".into())),
+            [
+                PathBuf::from("/usr/local/share"),
+                PathBuf::from("/usr/share")
+            ],
+            "empty values count as unset"
+        );
+    }
+
+    #[test]
+    fn a_name_that_is_a_path_is_never_looked_up_on_this_system() {
+        assert_eq!(resolve("../../etc/passwd"), None);
+        assert_eq!(resolve("  "), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_unreadable_or_odd_entry_is_skipped() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        // A directory where the icon would be.
+        std::fs::create_dir_all(dir.path().join("pixmaps/folder.png")).unwrap();
+        assert_eq!(find("folder", &[dir.path().to_owned()]), None);
+        put(dir.path(), "pixmaps/locked.png", b"png");
+        let locked = dir.path().join("pixmaps/locked.png");
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+        // Root reads it anyway; everyone else is refused and finds nothing.
+        if std::fs::read(&locked).is_err() {
+            assert_eq!(find("locked", &[dir.path().to_owned()]), None);
+        }
     }
 }

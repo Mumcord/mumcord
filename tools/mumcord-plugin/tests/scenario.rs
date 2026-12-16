@@ -276,3 +276,192 @@ fn chat_tokens_replace_and_hide_messages() {
         stdout(&failed)
     );
 }
+
+#[test]
+fn every_event_kind_reaches_the_plugin() {
+    let work = tempfile::tempdir().expect("temp dir");
+    let plugin = plugin_dir(work.path());
+    std::fs::write(
+        work.path().join("events.yaml"),
+        "name: events\ntheme: dark\ngrant: [peers.messages]\nme: {session: 1, name: Alice}\n\
+         peers:\n  - {session: 2, name: Bob, bot: {name: mumbot, modules: [music]}}\n\
+         \x20 - {session: 3, name: Carol, anonymous: true}\n\
+         steps:\n\
+         \x20 - event: {joined: 2}\n\
+         \x20 - event: {peer-ready: 2}\n\
+         \x20 - event: {peer-message: {from: 2, kind: 3, text: hello, direct: true}}\n\
+         \x20 - event: {peer-message: {from: 3, kind: 4, hex: '01 02'}}\n\
+         \x20 - event: {talking: {session: 2, talking: true}}\n\
+         \x20 - event: {screen-share-started: 2}\n\
+         \x20 - event: {chat-activity: 2}\n\
+         \x20 - event: {mentioned: 2}\n\
+         \x20 - event: {profile-card-opened: 2}\n\
+         \x20 - event: {user-menu-requested: 2}\n\
+         \x20 - event: {panel-visibility: hidden}\n\
+         \x20 - event: {panel-visibility: inline}\n\
+         \x20 - event: {panel-visibility: expanded}\n\
+         \x20 - event: {dialog-closed}\n\
+         \x20 - event: {language: de}\n\
+         \x20 - event: {self-changed: {muted: true, deafened: true, dnd: true, channel: Lobby}}\n\
+         \x20 - event: {self-changed: {}}\n\
+         \x20 - event: {ui-action: {action: go}}\n\
+         \x20 - event: {ui-action: {action: go, value: true}}\n\
+         \x20 - event: {ui-action: {action: go, value: 3, slot: settings}}\n\
+         \x20 - event: {ui-action: {action: go, value: text, command: true}}\n\
+         \x20 - event: {ui-action: {action: go, value: {from: 1, to: 2}}}\n\
+         \x20 - event: {left: 2}\n\
+         \x20 - wait: 10\n\
+         \x20 - expect: {message: {to: channel, kind: 7, text: hi}}\n",
+    )
+    .expect("write");
+    let output = cli(
+        work.path(),
+        &["test", plugin.to_str().expect("utf-8"), "events.yaml"],
+    );
+    assert!(output.status.success(), "{}", stdout(&output));
+    assert!(stdout(&output).contains("ok   events"));
+}
+
+#[test]
+fn broken_scenario_steps_say_what_is_wrong() {
+    let work = tempfile::tempdir().expect("temp dir");
+    let plugin = plugin_dir(work.path());
+    let plugin = plugin.to_str().expect("utf-8");
+    let cases = [
+        (
+            "unknown peer",
+            "- event: {joined: 9}",
+            "session 9 is not in the scenario",
+        ),
+        (
+            "undeclared trigger",
+            "- event: {chat-trigger: {sender: 1, trigger: '!x'}}",
+            "does not declare the trigger",
+        ),
+        (
+            "no pattern",
+            "- event: {chat-match: {sender: 1, text: hello}}",
+            "matches none of the manifest's chat patterns",
+        ),
+        (
+            "both payloads",
+            "- event: {peer-message: {from: 1, kind: 1, text: a, hex: '00'}}",
+            "either text or hex",
+        ),
+        (
+            "odd hex",
+            "- event: {peer-message: {from: 1, kind: 1, hex: '0'}}",
+            "odd length",
+        ),
+        (
+            "bad hex",
+            "- event: {peer-message: {from: 1, kind: 1, hex: 'zz'}}",
+            "bad hex",
+        ),
+        (
+            "copy without a tree",
+            "- copy: {label: Copy}",
+            "the plugin has no tree in",
+        ),
+        (
+            "nothing expected",
+            "- event: {language: de}\n  - expect: nothing",
+            "expected no output, got message",
+        ),
+        (
+            "no panel output",
+            "- expect: {tree: {slot: panel}}",
+            "no matching output within 1s; got:",
+        ),
+        (
+            "other output",
+            "- event: {language: de}\n  - expect: {chat: {text: x}}",
+            "got:\n       message to Target::Channel",
+        ),
+        (
+            "no log line",
+            "- expect: {log: {contains: boom}}",
+            "no log line contains",
+        ),
+    ];
+    for (n, (name, steps, _)) in cases.iter().enumerate() {
+        std::fs::write(
+            work.path().join(format!("case{n}.yaml")),
+            format!("name: {name}\npeers: [{{session: 2, name: Bob}}]\nsteps:\n  {steps}\n"),
+        )
+        .expect("write");
+    }
+    let files: Vec<String> = (0..cases.len()).map(|n| format!("case{n}.yaml")).collect();
+    let mut args = vec!["test", plugin];
+    args.extend(files.iter().map(String::as_str));
+    let output = cli(work.path(), &args);
+    assert!(!output.status.success());
+    let out = stdout(&output);
+    for (name, _, expected) in cases {
+        let block = out
+            .split("FAIL ")
+            .find(|b| b.starts_with(name))
+            .unwrap_or_else(|| panic!("{name} did not fail: {out}"));
+        assert!(block.contains(expected), "{name}: {block}");
+    }
+    let error = String::from_utf8_lossy(&output.stderr);
+    let all = cases.len();
+    assert!(
+        error.contains(&format!("{all} of {all} scenarios failed")),
+        "{error}"
+    );
+}
+
+#[test]
+fn unreadable_and_invalid_scenarios_and_plugins_are_reported() {
+    let work = tempfile::tempdir().expect("temp dir");
+    let plugin = plugin_dir(work.path());
+    let plugin = plugin.to_str().expect("utf-8");
+    std::fs::write(work.path().join("bad.yaml"), "steps: [oops").expect("write");
+    let error = |args: &[&str]| {
+        let output = cli(work.path(), args);
+        assert!(!output.status.success());
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    };
+    assert!(error(&["test", plugin, "missing.yaml"]).contains("could not read"));
+    assert!(error(&["test", plugin, "bad.yaml"]).contains("bad.yaml is invalid"));
+    assert!(error(&["test", "nowhere", "bad.yaml"]).contains("could not read nowhere"));
+    assert!(error(&["preview", "nowhere"]).starts_with("error: could not read"));
+}
+
+#[test]
+fn author_commands_report_their_errors_and_scaffold_a_project() {
+    let work = tempfile::tempdir().expect("temp dir");
+    let sdk = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../crates/plugin-sdk");
+    let created = cli(
+        work.path(),
+        &[
+            "new",
+            "wave-demo",
+            "--sdk-path",
+            sdk.to_str().expect("utf-8"),
+        ],
+    );
+    assert!(created.status.success(), "{}", stdout(&created));
+    assert!(work.path().join("wave-demo/manifest.json").exists());
+    assert!(work.path().join("wave-demo/Cargo.toml").exists());
+
+    let keys = cli(
+        work.path(),
+        &["keygen", "--name", "author", "--unencrypted"],
+    );
+    assert!(keys.status.success());
+    std::fs::write(work.path().join("data.bin"), b"data").expect("write");
+    let signed = cli(work.path(), &["sign", "data.bin", "--key", "author.key"]);
+    assert!(signed.status.success());
+    assert!(work.path().join("data.bin.minisig").exists());
+
+    let failed = |args: &[&str]| {
+        let output = cli(work.path(), args);
+        assert!(!output.status.success(), "{args:?}");
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    };
+    assert!(failed(&["check", "none.mcplugin"]).starts_with("error: could not read"));
+    assert!(failed(&["build", "no-such-folder"]).contains("is not a folder"));
+    assert!(failed(&["sign", "none.bin", "--key", "author.key"]).starts_with("error:"));
+}

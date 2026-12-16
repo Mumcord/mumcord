@@ -211,6 +211,28 @@ mod tests {
         fn ended(&mut self, _reason: CameraError) {}
     }
 
+    struct Polled;
+
+    impl CameraBackend for Polled {
+        fn devices(&self) -> Result<Vec<CameraDevice>, CameraError> {
+            Ok(Vec::new())
+        }
+
+        fn open(
+            &self,
+            _device: &DeviceId,
+            _request: CaptureRequest,
+            _sink: Box<dyn FrameSink>,
+        ) -> Result<Box<dyn CaptureSession>, CameraError> {
+            Err(CameraError::NoCamera)
+        }
+    }
+
+    #[test]
+    fn a_backend_without_notifications_is_polled() {
+        assert!(Polled.watch(Arc::new(|| {})).expect("no error").is_none());
+    }
+
     /// What a mobile app does: render pictures itself and push them into the sink through the
     /// pool, with no backend involved. The test camera's renderer stands in for the OS camera.
     #[test]

@@ -836,3 +836,110 @@ fn parses_soundcloud_oembed() {
         Some("https://i1.sndcdn.com/artworks-000-t500x500.jpg")
     );
 }
+
+#[tokio::test]
+async fn downloads_report_their_progress_up_to_the_whole_file() {
+    let server = TestServer::start().await;
+    let fetcher = fetcher(only_loopback());
+    let mut progress = Vec::new();
+    let fetched = fetcher
+        .download(
+            &server.url("/night-drive.mp3"),
+            "Mumcord-test",
+            1024 * 1024,
+            Duration::from_secs(5),
+            &mut |got, total| progress.push((got, total)),
+        )
+        .await
+        .expect("download");
+    assert_eq!(fetched.body.len(), 64 * 1024);
+    assert_eq!(fetched.size, Some(64 * 1024));
+    assert_eq!(progress.last(), Some(&(64 * 1024, Some(64 * 1024))));
+    assert!(progress.windows(2).all(|w| w[0].0 <= w[1].0));
+    let too_small = fetcher
+        .download(
+            &server.url("/night-drive.mp3"),
+            "Mumcord-test",
+            1024,
+            Duration::from_secs(5),
+            &mut |_, _| {},
+        )
+        .await;
+    assert_eq!(too_small.err(), Some(FetchError::TooLarge));
+}
+
+#[tokio::test]
+async fn host_names_go_through_the_address_guard() {
+    let server = TestServer::start().await;
+    let port = server.addr.port();
+    let url = format!("http://localhost:{port}/page");
+    let allowed = fetcher(only_loopback())
+        .page(&url)
+        .await
+        .expect("localhost resolves to the allowed loopback address");
+    assert!(String::from_utf8_lossy(&allowed.body).contains("<title>"));
+    let blocked = fetcher(AddressPolicy::PublicOnly).page(&url).await;
+    assert_eq!(blocked.err(), Some(FetchError::Blocked));
+    assert_eq!(server.hits(), 1, "the blocked name was never contacted");
+}
+
+fn cache(dir: &std::path::Path, memory: usize, disk: usize) -> Cache<String> {
+    Cache::new(Some(dir.to_path_buf()), CacheLimits { memory, disk })
+}
+
+#[test]
+fn damaged_and_expired_cache_files_are_dropped_when_read() {
+    let dir = tempfile::tempdir().expect("dir");
+    let writer = cache(dir.path(), 8, 8);
+    writer.put("damaged", Some("a".into()));
+    writer.put("old", Some("b".into()));
+    std::fs::write(writer.path("damaged").expect("path"), b"{oops").expect("write");
+    let old = DiskEntry {
+        stored_at: 1,
+        preview: "b".to_owned(),
+    };
+    std::fs::write(
+        writer.path("old").expect("path"),
+        serde_json::to_vec(&old).expect("json"),
+    )
+    .expect("write");
+    // A fresh cache reads from disk only.
+    let reader = cache(dir.path(), 8, 8);
+    assert_eq!(reader.get("damaged"), None);
+    assert_eq!(reader.get("old"), None);
+    assert!(json_files(dir.path()).is_empty(), "both files removed");
+}
+
+#[test]
+fn the_cache_keeps_the_newest_files_and_a_bounded_memory() {
+    let dir = tempfile::tempdir().expect("dir");
+    let cache = cache(dir.path(), 2, 2);
+    for (i, key) in ["a", "b", "c"].into_iter().enumerate() {
+        cache.put(key, Some(key.to_owned()));
+        age_file(&cache.path(key).expect("path"), 3 - i as u64);
+    }
+    cache.put("d", Some("d".to_owned()));
+    let mut kept = json_files(dir.path());
+    kept.sort();
+    let mut expected = vec![
+        cache.path("c").expect("path"),
+        cache.path("d").expect("path"),
+    ];
+    expected.sort();
+    assert_eq!(kept, expected, "only the two newest files stay");
+    // The memory holds at most two entries: it was emptied before "d" came in.
+    assert!(lock(&cache.memory).len() <= 2);
+    assert!(lock(&cache.memory).contains_key("d"));
+}
+
+#[test]
+fn a_cache_that_cannot_write_keeps_the_result_in_memory() {
+    let dir = tempfile::tempdir().expect("dir");
+    // A file where the cache directory should be.
+    let blocked = dir.path().join("cache");
+    std::fs::write(&blocked, b"x").expect("write");
+    let cache = cache(&blocked, 8, 8);
+    cache.put("a", Some("a".into()));
+    assert_eq!(cache.get("a"), Some(Some("a".into())));
+    assert!(blocked.is_file());
+}

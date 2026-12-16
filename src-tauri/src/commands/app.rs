@@ -36,17 +36,23 @@ pub async fn close_choice(
     remember: bool,
 ) -> ApiResult<()> {
     if remember {
-        let mut settings = engine.settings()?;
-        settings.close_behaviour = match choice {
-            CloseChoice::MinimizeToTray => store::CloseBehaviour::MinimizeToTray,
-            CloseChoice::Quit => store::CloseBehaviour::Quit,
-        };
-        engine.update_settings(settings).await?;
+        remember_close_choice(&engine, choice).await?;
     }
     match choice {
         CloseChoice::MinimizeToTray => window::minimize_to_tray(&app),
         CloseChoice::Quit => window::quit(&app),
     }
+    Ok(())
+}
+
+/// Stores the choice so the window closes that way from now on without asking.
+async fn remember_close_choice(engine: &Engine, choice: CloseChoice) -> ApiResult<()> {
+    let mut settings = engine.settings()?;
+    settings.close_behaviour = match choice {
+        CloseChoice::MinimizeToTray => store::CloseBehaviour::MinimizeToTray,
+        CloseChoice::Quit => store::CloseBehaviour::Quit,
+    };
+    engine.update_settings(settings).await?;
     Ok(())
 }
 
@@ -143,4 +149,30 @@ fn handler_status(app: &AppHandle) -> ApiResult<bool> {
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 fn handler_register(app: &AppHandle) -> ApiResult<()> {
     crate::desktop_entry::register_handler(app).map_err(|e| link_error(&e))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn a_remembered_close_choice_is_stored() {
+        let t = TestApp::new();
+        t.block_on(remember_close_choice(&t.engine(), CloseChoice::Quit))
+            .expect("quit");
+        assert_eq!(
+            t.engine().settings().expect("settings").close_behaviour,
+            store::CloseBehaviour::Quit
+        );
+        t.block_on(remember_close_choice(
+            &t.engine(),
+            CloseChoice::MinimizeToTray,
+        ))
+        .expect("tray");
+        assert_eq!(
+            t.engine().settings().expect("settings").close_behaviour,
+            store::CloseBehaviour::MinimizeToTray
+        );
+    }
 }

@@ -136,4 +136,109 @@ mod tests {
         assert_eq!(history_cutoff(5, 7), 5 - 7 * MILLIS_PER_DAY);
         assert_eq!(history_cutoff(i64::MIN, u32::MAX), i64::MIN);
     }
+
+    use mumcord_store::{Conversation, NewChatMessage, NewServer, ServerId};
+
+    use crate::web::FullImage;
+
+    fn engine(dir: &std::path::Path) -> Engine {
+        Engine::new(
+            dir,
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine")
+        .0
+    }
+
+    fn add_server(engine: &Engine) -> ServerId {
+        lock(&engine.store_handle())
+            .add_server(&NewServer {
+                label: "Test".into(),
+                address: "localhost".into(),
+                port: 64738,
+                username: "Me".into(),
+                save_history: true,
+                identity_id: None,
+            })
+            .expect("server")
+            .id
+    }
+
+    fn say(engine: &Engine, server: ServerId, body: &str, sent_at: UnixMillis) {
+        let message = NewChatMessage {
+            conversation: Conversation::Channel("Lobby".into()),
+            sender_name: "Alex".into(),
+            sender_cert_hash: None,
+            sent_at,
+            body: body.into(),
+        };
+        assert!(
+            lock(&engine.store_handle())
+                .append_message(server, &message)
+                .expect("append")
+        );
+    }
+
+    fn bodies(engine: &Engine, server: ServerId) -> Vec<String> {
+        engine.flush_chat_pending();
+        lock(&engine.store_handle())
+            .messages(server, &Conversation::Channel("Lobby".into()), 10)
+            .expect("messages")
+            .into_iter()
+            .map(|m| m.body)
+            .collect()
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn history_older_than_the_maximum_age_is_deleted() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let engine = engine(dir.path());
+        let server = add_server(&engine);
+        // Straight into the store: changing the setting through the engine would start a
+        // clean-up of its own. The round the engine runs at start may still come before or
+        // after this one; either way only the old message goes.
+        let mut settings = engine.settings().expect("settings");
+        settings.history_max_age_days = Some(2);
+        lock(&engine.store_handle())
+            .save_settings(&settings)
+            .expect("settings");
+        let now = now_millis();
+        say(&engine, server, "three days old", now - 3 * MILLIS_PER_DAY);
+        say(&engine, server, "one day old", now - MILLIS_PER_DAY);
+
+        engine.run_maintenance(true).await;
+        assert_eq!(bodies(&engine, server), ["one day old"]);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn history_without_a_maximum_age_is_kept() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let engine = engine(dir.path());
+        let server = add_server(&engine);
+        say(
+            &engine,
+            server,
+            "a year old",
+            now_millis() - 365 * MILLIS_PER_DAY,
+        );
+        engine.run_maintenance(true).await;
+        assert_eq!(bodies(&engine, server), ["a year old"]);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn clearing_the_preview_cache_reports_the_bytes_freed() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let engine = engine(dir.path());
+        assert_eq!(engine.preview_cache_clear().await.expect("clear"), 0);
+        engine.link_previews().keep_full_image(
+            "ab12",
+            FullImage {
+                data_url: "data:image/png;base64,AAAA".into(),
+                own: true,
+            },
+        );
+        assert!(engine.preview_cache_clear().await.expect("clear") > 0);
+        assert!(engine.link_previews().full_image("ab12").is_none());
+    }
 }

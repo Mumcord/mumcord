@@ -10,6 +10,8 @@ import { connectedMock, resetAll, stubDialog } from "../../channels/testUtils";
 import { CameraPreviewHost, openCameraPreview } from ".";
 import { resetCameraPreview } from "../previewStore";
 
+const LOAD_TIMEOUT = 5000;
+
 let api: MockApi;
 
 beforeAll(() => {
@@ -31,11 +33,19 @@ async function openDialog() {
   act(() => {
     openCameraPreview(1, null);
   });
-  const dialog = await screen.findByRole("dialog", { name: "Turn on your camera" });
+  // The first render in a loaded run (lazy imports, device list) can take longer than the 1 s default.
+  const dialog = await screen.findByRole(
+    "dialog",
+    { name: "Turn on your camera" },
+    { timeout: LOAD_TIMEOUT },
+  );
   const turnOn = within(dialog).getByRole("button", { name: /Turn on camera/ });
-  await waitFor(() => {
-    expect(turnOn).toBeEnabled();
-  });
+  await waitFor(
+    () => {
+      expect(turnOn).toBeEnabled();
+    },
+    { timeout: LOAD_TIMEOUT },
+  );
   return { dialog, turnOn, view };
 }
 
@@ -47,7 +57,9 @@ describe("CameraPreviewDialog", () => {
     expect(within(dialog).getByRole("combobox", { name: "Camera" })).toHaveTextContent(
       "Integrated Webcam (720p)",
     );
-    expect((await api.cameraView())?.state).toBe("preview");
+    await waitFor(async () => {
+      expect((await api.cameraView())?.state).toBe("preview");
+    });
     expect(within(dialog).getByRole("radio", { name: "Blur" })).toBeChecked();
     const strength = within(dialog).getByRole("group", { name: "Blur strength" });
     expect(within(strength).getByRole("button", { name: "Light" })).toHaveAttribute(

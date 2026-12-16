@@ -212,4 +212,69 @@ mod tests {
         forget(data.path());
         assert!(repair_all(data.path()).is_empty());
     }
+
+    #[test]
+    fn an_unreadable_list_is_dropped_and_opus_and_gone_files_are_left_alone() {
+        let data = tempfile::tempdir().expect("data");
+        std::fs::write(list_path(data.path()), b"[{ broken").expect("write");
+        assert!(repair_all(data.path()).is_empty());
+        assert!(!list_path(data.path()).exists());
+
+        let music = tempfile::tempdir().expect("music");
+        let opus = music.path().join("talk.opus");
+        std::fs::write(&opus, b"OggS not touched").expect("write");
+        let list = [
+            OpenRecording {
+                path: music.path().join("gone.wav"),
+                started: "a".into(),
+            },
+            OpenRecording {
+                path: opus.clone(),
+                started: "b".into(),
+            },
+        ];
+        std::fs::write(
+            list_path(data.path()),
+            serde_json::to_vec(&list).expect("json"),
+        )
+        .expect("write");
+        assert_eq!(
+            repair_all(data.path()),
+            vec![RepairedRecording {
+                started: "b".into(),
+                path: opus.clone()
+            }]
+        );
+        assert_eq!(std::fs::read(&opus).expect("read"), b"OggS not touched");
+    }
+
+    #[test]
+    fn later_parts_of_a_wav_recording_are_repaired_too() {
+        let data = tempfile::tempdir().expect("data");
+        let music = tempfile::tempdir().expect("music");
+        let first = music.path().join("r.wav");
+        let second = music.path().join("r (part 2).wav");
+        for path in [&first, &second] {
+            let mut writer = WavWriter::create(path).expect("create");
+            writer.write_frame(&[1000; 480]).expect("write");
+            writer.finish().expect("finish");
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .open(path)
+                .expect("open");
+            file.seek(SeekFrom::Start(40)).expect("seek");
+            file.write_all(&0u32.to_le_bytes()).expect("write");
+        }
+        // Not a WAV file: its repair fails and the others go on.
+        std::fs::write(music.path().join("r (part 3).wav"), b"junk").expect("write");
+        let open = OpenRecording {
+            path: first.clone(),
+            started: "c".into(),
+        };
+        remember(data.path(), &open).expect("remember");
+        assert_eq!(repair_all(data.path()).len(), 1);
+        for path in [&first, &second] {
+            assert_eq!(hound::WavReader::open(path).expect("read").len(), 480);
+        }
+    }
 }

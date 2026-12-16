@@ -350,4 +350,24 @@ mod tests {
         // Both fit after crop (and halving for 720p); the 640×480 one needs less work.
         assert_eq!(choose(&modes, &small), Some(modes[1]));
     }
+
+    #[test]
+    fn a_rate_without_a_denominator_rounds_to_zero_and_is_never_chosen() {
+        let broken = Mode {
+            format: PixelFormat::Nv12,
+            width: 1280,
+            height: 720,
+            rate: Rate { num: 30, den: 0 },
+        };
+        assert_eq!(broken.rate.rounded(), 0);
+        assert_eq!(choose(&[broken], &CaptureRequest::default()), None);
+        let silent = CaptureRequest {
+            max_fps: 0,
+            ..CaptureRequest::default()
+        };
+        assert_eq!(
+            choose(&[mode(PixelFormat::Nv12, 1280, 720, 30)], &silent),
+            None
+        );
+    }
 }

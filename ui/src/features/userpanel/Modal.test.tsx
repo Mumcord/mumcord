@@ -58,4 +58,25 @@ describe("Modal", () => {
     expect(firstClose).not.toHaveBeenCalled();
     expect(latestClose).toHaveBeenCalledTimes(1);
   });
+
+  it("keeps Tab inside the dialog, wrapping from the last to the first control and back", () => {
+    render(
+      <Modal title="Edit profile" onClose={vi.fn()}>
+        <button type="button">First</button>
+        <button type="button">Middle</button>
+        <button type="button">Last</button>
+      </Modal>,
+    );
+    const first = screen.getByRole("button", { name: "First" });
+    const last = screen.getByRole("button", { name: "Last" });
+    expect(first).toHaveFocus();
+    expect(fireEvent.keyDown(first, { key: "Tab", shiftKey: true })).toBe(false);
+    expect(last).toHaveFocus();
+    expect(fireEvent.keyDown(last, { key: "Tab" })).toBe(false);
+    expect(first).toHaveFocus();
+    // In the middle the browser moves the focus itself.
+    const middle = screen.getByRole("button", { name: "Middle" });
+    middle.focus();
+    expect(fireEvent.keyDown(middle, { key: "Tab" })).toBe(true);
+  });
 });

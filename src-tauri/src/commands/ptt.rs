@@ -91,12 +91,15 @@ pub async fn ptt_mouse_status() -> ApiResult<PttMouseStatus> {
 /// stored setting only takes effect after `app_restart`.
 #[tauri::command]
 pub fn ptt_session() -> ApiResult<PttSession> {
-    let env = ptt::SessionEnv::current();
-    Ok(PttSession {
+    Ok(session(&ptt::SessionEnv::current(), crate::kde::kde()))
+}
+
+fn session(env: &ptt::SessionEnv, kde: bool) -> PttSession {
+    PttSession {
         wayland_desktop: env.wayland_desktop(),
         compatibility_active: env.compatibility_active(),
-        kde: crate::kde::kde(),
-    })
+        kde,
+    }
 }
 
 /// KDE only: opens System Settings → Legacy X11 App Support (`kcmshell6 kwinxwayland`, else
@@ -105,8 +108,7 @@ pub fn ptt_session() -> ApiResult<PttSession> {
 pub fn ptt_open_kde_x11_settings() -> ApiResult<()> {
     #[cfg(target_os = "linux")]
     if crate::kde::kde() {
-        return crate::kde::open_kde_x11_settings()
-            .map_err(|e| ApiError::new(ErrorCode::Io, e.to_string()));
+        return crate::kde::open_kde_x11_settings().map_err(io_error);
     }
     Err(ApiError::new(ErrorCode::InvalidInput, "not KDE Plasma"))
 }
@@ -136,8 +138,39 @@ fn kde_x11_undo_file(app: &AppHandle) -> ApiResult<std::path::PathBuf> {
         .path()
         .app_data_dir()
         .map_err(|e| ApiError::new(ErrorCode::Io, e.to_string()))?;
-    std::fs::create_dir_all(&dir).map_err(|e| ApiError::new(ErrorCode::Io, e.to_string()))?;
+    undo_file_in(&dir)
+}
+
+#[cfg(target_os = "linux")]
+fn undo_file_in(dir: &std::path::Path) -> ApiResult<std::path::PathBuf> {
+    std::fs::create_dir_all(dir).map_err(io_error)?;
     Ok(dir.join("kde-x11-mouse-undo"))
+}
+
+#[cfg(target_os = "linux")]
+fn io_error(e: std::io::Error) -> ApiError {
+    ApiError::new(ErrorCode::Io, e.to_string())
+}
+
+/// A missing undo file means Mumcord changed nothing that could be undone.
+#[cfg(target_os = "linux")]
+fn undo_error(e: std::io::Error) -> ApiError {
+    match e.kind() {
+        std::io::ErrorKind::NotFound => ApiError::new(ErrorCode::InvalidInput, "nothing to undo"),
+        _ => io_error(e),
+    }
+}
+
+/// Waits for KWin to reload the settings that led to `access`.
+#[cfg(target_os = "linux")]
+async fn reload_kwin(
+    access: crate::kde_x11::Access,
+    reconfigure: impl std::future::Future<Output = zbus::Result<()>>,
+) -> ApiResult<KdeX11Access> {
+    reconfigure
+        .await
+        .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;
+    Ok(access.into())
 }
 
 fn not_kde() -> ApiError {
@@ -146,11 +179,12 @@ fn not_kde() -> ApiError {
 
 #[cfg(target_os = "linux")]
 fn require_kde() -> ApiResult<()> {
-    if crate::kde::kde() {
-        Ok(())
-    } else {
-        Err(not_kde())
-    }
+    kde_only(crate::kde::kde())
+}
+
+#[cfg(target_os = "linux")]
+fn kde_only(kde: bool) -> ApiResult<()> {
+    if kde { Ok(()) } else { Err(not_kde()) }
 }
 
 /// KDE only: whether KWin lets X11 apps see mouse buttons. `invalidInput` outside KDE, `io`
@@ -162,7 +196,7 @@ pub fn ptt_kde_x11_access(app: AppHandle) -> ApiResult<KdeX11Access> {
         require_kde()?;
         crate::kde_x11::access(&crate::kde_x11::Kde, &kde_x11_undo_file(&app)?)
             .map(Into::into)
-            .map_err(|e| ApiError::new(ErrorCode::Io, e.to_string()))
+            .map_err(io_error)
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -180,11 +214,8 @@ pub async fn ptt_kde_x11_allow_mouse(app: AppHandle) -> ApiResult<KdeX11Access> 
     {
         require_kde()?;
         let access = crate::kde_x11::allow_mouse(&crate::kde_x11::Kde, &kde_x11_undo_file(&app)?)
-            .map_err(|e| ApiError::new(ErrorCode::Io, e.to_string()))?;
-        crate::kde_x11::reconfigure()
-            .await
-            .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;
-        Ok(access.into())
+            .map_err(io_error)?;
+        reload_kwin(access, crate::kde_x11::reconfigure()).await
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -201,16 +232,8 @@ pub async fn ptt_kde_x11_undo(app: AppHandle) -> ApiResult<KdeX11Access> {
     {
         require_kde()?;
         let access = crate::kde_x11::undo(&crate::kde_x11::Kde, &kde_x11_undo_file(&app)?)
-            .map_err(|e| match e.kind() {
-                std::io::ErrorKind::NotFound => {
-                    ApiError::new(ErrorCode::InvalidInput, "nothing to undo")
-                }
-                _ => ApiError::new(ErrorCode::Io, e.to_string()),
-            })?;
-        crate::kde_x11::reconfigure()
-            .await
-            .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;
-        Ok(access.into())
+            .map_err(undo_error)?;
+        reload_kwin(access, crate::kde_x11::reconfigure()).await
     }
     #[cfg(not(target_os = "linux"))]
     {
@@ -236,4 +259,102 @@ pub async fn ptt_capture_key(app: AppHandle, key: String) -> ApiResult<String> {
 pub fn ptt_capture_cancel() -> ApiResult<()> {
     ptt::cancel_capture();
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn block_on<F: std::future::Future>(future: F) -> F::Output {
+        tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("runtime")
+            .block_on(future)
+    }
+
+    #[test]
+    fn session_reports_compatibility_mode_and_kde() {
+        let env = ptt::SessionEnv {
+            session_type: Some("wayland".into()),
+            wayland_display: Some("wayland-0".into()),
+            gdk_backend: Some("x11".into()),
+        };
+        assert_eq!(
+            session(&env, true),
+            PttSession {
+                wayland_desktop: true,
+                compatibility_active: true,
+                kde: true,
+            }
+        );
+        assert_eq!(
+            session(&ptt::SessionEnv::default(), false),
+            PttSession {
+                wayland_desktop: false,
+                compatibility_active: false,
+                kde: false,
+            }
+        );
+        assert_eq!(
+            ptt_session().ok(),
+            Some(session(&ptt::SessionEnv::current(), crate::kde::kde()))
+        );
+    }
+
+    #[test]
+    fn mouse_status_and_cancel_commands_answer() {
+        let _guard = crate::ptt::test_lock();
+        assert_eq!(block_on(ptt_mouse_status()).ok(), Some(ptt::mouse_status()));
+        assert!(ptt_capture_cancel().is_ok());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn kde_commands_refuse_other_desktops() {
+        assert!(kde_only(true).is_ok());
+        assert_eq!(
+            kde_only(false).err().map(|e| (e.code, e.message)),
+            Some((ErrorCode::InvalidInput, "not KDE Plasma".to_owned()))
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn allowing_and_undoing_reload_kwin_and_report_the_access() {
+        use crate::kde_x11::tests::Fake;
+
+        let dir = tempfile::tempdir().expect("tempdir");
+        let undo_file = undo_file_in(&dir.path().join("data")).expect("undo file");
+        assert!(dir.path().join("data").is_dir());
+        let config = Fake::with(&[("XwaylandEavesdrops", "None")]);
+
+        let access = crate::kde_x11::allow_mouse(&config, &undo_file).expect("allow");
+        assert_eq!(
+            block_on(reload_kwin(access, async { Ok(()) })).ok(),
+            Some(KdeX11Access {
+                allowed: true,
+                undo_available: true,
+            })
+        );
+        let unreachable = block_on(reload_kwin(access, async {
+            Err(zbus::Error::Failure("no KWin".into()))
+        }));
+        assert_eq!(unreachable.err().map(|e| e.code), Some(ErrorCode::Internal));
+
+        let access = crate::kde_x11::undo(&config, &undo_file).map_err(undo_error);
+        assert_eq!(
+            access.map(KdeX11Access::from).ok(),
+            Some(KdeX11Access {
+                allowed: false,
+                undo_available: false,
+            })
+        );
+        let again = crate::kde_x11::undo(&config, &undo_file).map_err(undo_error);
+        assert_eq!(
+            again.err().map(|e| (e.code, e.message)),
+            Some((ErrorCode::InvalidInput, "nothing to undo".to_owned()))
+        );
+        let denied = undo_error(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+        assert_eq!(denied.code, ErrorCode::Io);
+    }
 }

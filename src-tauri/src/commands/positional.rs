@@ -601,4 +601,252 @@ mod tests {
         );
         assert_eq!(with_plugin(ids(&["a"]), "x".into(), false), ids(&["a"]));
     }
+
+    #[test]
+    fn the_viewer_maps_every_sector_and_height() {
+        use mumcord_engine::positional::viewer::{
+            Height, Relative, Sector, ViewerOwn, ViewerPerson, ViewerPose, ViewerSnapshot,
+        };
+        let sectors = [
+            (Sector::Ahead, PositionalSector::Ahead),
+            (Sector::AheadRight, PositionalSector::AheadRight),
+            (Sector::Right, PositionalSector::Right),
+            (Sector::BehindRight, PositionalSector::BehindRight),
+            (Sector::Behind, PositionalSector::Behind),
+            (Sector::BehindLeft, PositionalSector::BehindLeft),
+            (Sector::Left, PositionalSector::Left),
+            (Sector::AheadLeft, PositionalSector::AheadLeft),
+        ];
+        let heights = [Height::Level, Height::Above, Height::Below];
+        let people = sectors
+            .iter()
+            .enumerate()
+            .map(|(i, (sector, _))| ViewerPerson {
+                session: i as u32,
+                name: format!("P{i}"),
+                relative: Relative {
+                    side: 1.0,
+                    ahead: 2.0,
+                    up: 0.5,
+                    east: 3.0,
+                    north: 4.0,
+                    distance: 5.0,
+                    sector: *sector,
+                    height: heights[i % 3],
+                },
+                in_range: i % 2 == 0,
+                seconds_since_heard: 7,
+                stale: false,
+            })
+            .collect();
+        let viewer = PositionalViewer::from(ViewerSnapshot {
+            enabled: true,
+            source: Some("link".into()),
+            game: Some("Game".into()),
+            connected: true,
+            min_distance: 2.0,
+            max_distance: 30.0,
+            heading: Some(90.0),
+            own: Some(ViewerOwn {
+                avatar: ViewerPose {
+                    position: [1.0, 2.0, 3.0],
+                    front: [0.0, 0.0, 1.0],
+                },
+                camera: ViewerPose::default(),
+                context: "team".into(),
+                identity: "me".into(),
+            }),
+            people,
+        });
+        assert_eq!(
+            viewer.people.iter().map(|p| p.sector).collect::<Vec<_>>(),
+            sectors.iter().map(|(_, s)| *s).collect::<Vec<_>>()
+        );
+        assert_eq!(
+            viewer.people[..3]
+                .iter()
+                .map(|p| p.height)
+                .collect::<Vec<_>>(),
+            [
+                PositionalHeight::Level,
+                PositionalHeight::Above,
+                PositionalHeight::Below
+            ]
+        );
+        let p = &viewer.people[0];
+        assert_eq!(
+            (p.side, p.ahead, p.east, p.north, p.distance),
+            (1.0, 2.0, 3.0, 4.0, 5.0)
+        );
+        assert!(p.in_range && !viewer.people[1].in_range);
+        let own = viewer.own.expect("own pose");
+        assert_eq!(own.avatar.position, [1.0, 2.0, 3.0]);
+        assert_eq!(
+            (own.context.as_str(), own.identity.as_str()),
+            ("team", "me")
+        );
+        assert_eq!(viewer.heading, Some(90.0));
+    }
+
+    #[test]
+    fn plugin_views_and_errors_map_for_the_settings() {
+        use engine_game::GamePluginState as S;
+        let states = [
+            (S::Off, GamePluginState::Off),
+            (S::On, GamePluginState::On),
+            (S::DeliveringPositions, GamePluginState::DeliveringPositions),
+            (S::NeedsConfirmation, GamePluginState::NeedsConfirmation),
+            (S::Changed, GamePluginState::Changed),
+            (S::Incompatible, GamePluginState::Incompatible),
+            (S::CannotLoad, GamePluginState::CannotLoad),
+            (S::StoppedAfterCrash, GamePluginState::StoppedAfterCrash),
+            (S::NotResponding, GamePluginState::NotResponding),
+            (S::ManagedElsewhere, GamePluginState::ManagedElsewhere),
+        ];
+        for (engine, ui) in states {
+            assert_eq!(GamePluginState::from(engine), ui);
+        }
+        for (engine, ui) in [
+            (FolderKind::Mumcord, GamePluginFolderKind::Mumcord),
+            (FolderKind::UserMumble, GamePluginFolderKind::UserMumble),
+            (
+                FolderKind::MumbleInstallation,
+                GamePluginFolderKind::MumbleInstallation,
+            ),
+        ] {
+            assert_eq!(GamePluginFolderKind::from(engine), ui);
+        }
+        for (engine, ui) in [
+            (
+                GamePluginOrigin::Confirmed,
+                GamePluginApprovalOrigin::Confirmed,
+            ),
+            (
+                GamePluginOrigin::CarriedOver,
+                GamePluginApprovalOrigin::CarriedOver,
+            ),
+            (
+                GamePluginOrigin::FollowedProtectedUpdate,
+                GamePluginApprovalOrigin::FollowedProtectedUpdate,
+            ),
+        ] {
+            assert_eq!(GamePluginApprovalOrigin::from(engine), ui);
+        }
+
+        let plugin = GamePlugin::from(GamePluginView {
+            id: "game".into(),
+            file_name: "libgame.so".into(),
+            folder: PathBuf::from("/plugins"),
+            folder_kind: FolderKind::MumbleInstallation,
+            protected: true,
+            size: u64::MAX,
+            sha256: "00".into(),
+            reported_name: Some("Game".into()),
+            reported_version: Some("1.0".into()),
+            origin: Some(GamePluginOrigin::Confirmed),
+            updated_by_installation: true,
+            enabled: true,
+            state: S::On,
+        });
+        assert_eq!(plugin.size, u32::MAX, "huge files are clamped");
+        assert_eq!(plugin.folder, "/plugins");
+        assert_eq!(plugin.name.as_deref(), Some("Game"));
+
+        let consent = GamePluginConsent::from(GamePluginCandidate {
+            token: "t".into(),
+            id: "game".into(),
+            file_name: "libgame.so".into(),
+            folder: PathBuf::from("/plugins"),
+            folder_kind: FolderKind::Mumcord,
+            protected: false,
+            size: 12,
+            sha256: "00".into(),
+        });
+        assert_eq!((consent.token.as_str(), consent.size), ("t", 12));
+
+        for (error, code) in [
+            (GamePluginError::Unknown, ErrorCode::NotFound),
+            (GamePluginError::UnknownToken, ErrorCode::NotFound),
+            (GamePluginError::ManagedElsewhere, ErrorCode::InvalidInput),
+            (GamePluginError::NeedsConfirmation, ErrorCode::InvalidInput),
+            (GamePluginError::FileChanged, ErrorCode::InvalidInput),
+            (GamePluginError::Internal("x".into()), ErrorCode::Internal),
+        ] {
+            assert_eq!(ApiError::from(error).code, code);
+        }
+    }
+
+    #[test]
+    fn game_plugin_commands_wait_for_the_manager() {
+        let t = crate::test_support::TestApp::new();
+        let code = t
+            .block_on(game_plugins_list(t.engine()))
+            .expect_err("not open yet")
+            .code;
+        assert_eq!(code, ErrorCode::Internal);
+        assert!(game_plugin_consent_cancel(t.engine(), "t".into()).is_err());
+        let status = positional_status(t.engine()).expect("status");
+        assert!(!status.enabled && status.senders.is_empty());
+        let viewer = positional_viewer_open(t.engine()).expect("viewer");
+        assert!(viewer.people.is_empty());
+        positional_viewer_close(t.engine()).expect("close");
+    }
+
+    #[test]
+    fn an_empty_plugin_folder_lists_nothing_and_rejects_unknown_ids() {
+        let t = crate::test_support::TestApp::new();
+        let dir = tempfile::tempdir().expect("plugin dir");
+        let config = GamePluginsConfig {
+            dirs: vec![engine_game::PluginDir {
+                path: dir.path().to_path_buf(),
+                kind: FolderKind::Mumcord,
+            }],
+            ..GamePluginsConfig::new(dir.path().to_path_buf(), true)
+        };
+        let mut settings = t.engine().settings().expect("settings");
+        settings.game_plugins_notice_seen = false;
+        t.block_on(t.engine().update_settings(settings))
+            .expect("store");
+        t.block_on(t.engine().open_game_plugins(config, &[]))
+            .expect("open");
+
+        let list = t.block_on(game_plugins_list(t.engine())).expect("list");
+        assert!(list.plugins.is_empty());
+        assert!(list.notice, "the notice shows until dismissed");
+        t.block_on(game_plugins_notice_dismiss(t.engine()))
+            .expect("dismiss");
+        let list = t.block_on(game_plugins_list(t.engine())).expect("list");
+        assert!(!list.notice);
+
+        let not_found = |result: ApiResult<GamePlugins>| result.expect_err("unknown").code;
+        assert_eq!(
+            not_found(t.block_on(game_plugin_set_enabled(t.engine(), "nope".into(), true))),
+            ErrorCode::NotFound
+        );
+        assert_eq!(
+            not_found(t.block_on(game_plugin_approve(t.engine(), "nope".into()))),
+            ErrorCode::NotFound
+        );
+        assert_eq!(
+            t.block_on(game_plugin_consent(t.engine(), "nope".into()))
+                .expect_err("unknown")
+                .code,
+            ErrorCode::NotFound
+        );
+        game_plugin_consent_cancel(t.engine(), "nope".into()).expect("cancel");
+
+        // Turning off a plugin that is not there just keeps it out of the list.
+        let list = t
+            .block_on(game_plugin_set_enabled(t.engine(), "gone".into(), false))
+            .expect("off");
+        assert!(list.plugins.is_empty());
+        assert!(
+            !t.engine()
+                .settings()
+                .expect("settings")
+                .enabled_plugins
+                .contains(&"gone".to_owned())
+        );
+        t.block_on(stop(&t.engine()));
+    }
 }

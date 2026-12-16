@@ -112,6 +112,36 @@ describe("PluginsPalette", () => {
     expect(setAllOff).toHaveBeenCalledWith(true);
   });
 
+  it("moves through the commands with the arrow keys, wraps around and runs the chosen one", async () => {
+    const setAllOff = vi.spyOn(api, "pluginsSetAllOff");
+    render(<PluginsPalette />);
+    open();
+    const input = await screen.findByRole("combobox", { name: "Command palette" });
+    const options = screen.getAllByRole("option");
+    expect(options.length).toBeGreaterThan(1);
+    expect(options[0]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(screen.getAllByRole("option").at(-1)).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(screen.getAllByRole("option")[1]).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(setAllOff).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
+  it("does nothing on the arrow keys or Enter while no command matches", async () => {
+    const setAllOff = vi.spyOn(api, "pluginsSetAllOff");
+    render(<PluginsPalette />);
+    open();
+    const input = await screen.findByRole("combobox", { name: "Command palette" });
+    fireEvent.change(input, { target: { value: "zzz" } });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(setAllOff).not.toHaveBeenCalled();
+    expect(screen.getByText("No matching command")).toBeInTheDocument();
+  });
+
   it("says so when nothing matches", async () => {
     render(<PluginsPalette />);
     open();

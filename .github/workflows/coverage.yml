@@ -5,7 +5,13 @@
 # For pull requests, "Coverage comment" (coverage-comment.yml) posts the table on the pull request;
 # this workflow only reads, so it works the same for pull requests from forks.
 #
-# The job fails when coverage drops below the floors in scripts/ci/coverage-floor.env.
+# The job fails when coverage drops below the floors in scripts/ci/coverage-floor.env, and on a pull
+# request also when less than PATCH_FLOOR of the lines it adds or changes are covered. Pushes to
+# main and milestone branches only check the floors.
+#
+# The job starts the local Mumble test server of testenv/ (v15, as in chaos.yml; never a public
+# server) and sets MUMCORD_LIVE=1, so the app's tests of commands that only work while connected
+# also run against a real server. Without it those tests skip themselves.
 name: Coverage
 
 on:
@@ -38,6 +44,10 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request is checked out as its merge commit into the base branch; the first
+          # parent is the base branch, so the diff to it is exactly the pull request's change.
+          fetch-depth: 2
 
       - name: Set display version
         env:
@@ -61,7 +71,8 @@ jobs:
         run: |
           scripts/ci/apt-install.sh --cache-dir "$HOME/apt-archives" \
             libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
-            libxdo-dev libasound2-dev libvpx-dev libpipewire-0.3-dev libclang-dev pkg-config cmake
+            libxdo-dev libasound2-dev libvpx-dev libpipewire-0.3-dev libclang-dev pkg-config cmake \
+            sqlite3
 
       - name: Native AV1 libraries
         uses: ./.github/actions/native-av1
@@ -101,9 +112,26 @@ jobs:
             echo "No coverage result from $BASE to compare with."
           fi
 
+      # sqlite3 (above) seeds the channels. The server is up long before the tests run, after the
+      # instrumented build.
+      - name: Start the test server (testenv v15)
+        timeout-minutes: 5
+        run: |
+          # Throwaway SuperUser password for this runner only (same as e2e/run.sh).
+          printf 'SUPERUSER_PASSWORD=%s\nSERVER_PASSWORD=\n' "$(openssl rand -hex 16)" > testenv/.env
+          testenv/up.sh v15
+
       - name: Measure coverage
         timeout-minutes: 60
+        env:
+          COVERAGE_PATCH_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+          # The live tests of the app talk to the server started above (port 64738).
+          MUMCORD_LIVE: "1"
         run: scripts/ci/coverage.sh "${BASE_SUMMARY:-}"
+
+      - name: Stop the test server
+        if: always()
+        run: testenv/down.sh
 
       - name: Job summary
         if: always() && hashFiles('coverage/summary.md') != ''

@@ -267,6 +267,10 @@ mod tests {
             code(StopReason::DeviceLost(SendEnded::EncoderFailed)),
             Some("camera-failed")
         );
+        assert_eq!(
+            code(StopReason::DeviceLost(SendEnded::CameraFailed)),
+            Some("camera-failed")
+        );
         assert_eq!(code(StopReason::RelayLost), Some("relay-down"));
         assert_eq!(code(StopReason::RelayEnded), Some("relay-ended"));
     }

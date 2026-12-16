@@ -939,6 +939,50 @@ mod tests {
         }
 
         #[test]
+        fn scenarios_change_the_index_and_bad_requests_are_answered() {
+            let fixture = fixture();
+            let running = start(args(&fixture, None)).expect("test step");
+            let base = running.base.clone();
+            let versions = |plugin: usize| -> Vec<serde_json::Value> {
+                let index: serde_json::Value =
+                    serde_json::from_slice(&get(&base, "v1.1/index.json")).expect("json");
+                index["plugins"][plugin]["versions"]
+                    .as_array()
+                    .expect("versions")
+                    .clone()
+            };
+
+            switch(&base, "min-mumcord:dice@1.0.0=0.8,index-api:stage=1.0");
+            let dice = versions(0);
+            assert_eq!(dice[0]["min_mumcord"], "0.8");
+            assert!(dice[1]["min_mumcord"].is_null(), "only the named version");
+            assert_eq!(versions(1)[0]["api"], "1.0");
+
+            switch(&base, "min-mumcord:dice=0.9");
+            assert!(versions(0).iter().all(|v| v["min_mumcord"] == "0.9"));
+
+            let (status, _, body) = request(
+                &base,
+                "POST",
+                "_ctl/scenario?set=extra-permission:stage",
+                None,
+            );
+            assert_eq!(status, 400, "stage asks for nothing to leave out");
+            assert!(String::from_utf8_lossy(&body).contains("extra-permission:stage"));
+            let (status, _, _) = request(&base, "POST", "_ctl/scenario", None);
+            assert_eq!(status, 400, "?set= is required");
+            let (status, _, _) = request(&base, "POST", "_ctl/unknown", None);
+            assert_eq!(status, 400);
+            let (status, _, body) = request(&base, "HEAD", "v1/index.json", None);
+            assert_eq!(status, 200);
+            assert!(body.is_empty(), "HEAD sends no body");
+            let (status, _, _) = request(&base, "GET", "v1/nothing", None);
+            assert_eq!(status, 404);
+            let (status, _, _) = request(&base, "PUT", "v1/index.json", None);
+            assert_eq!(status, 405);
+        }
+
+        #[test]
         fn a_request_body_and_trailing_bytes_still_end_in_a_clean_close() {
             let fixture = fixture();
             let running = start(args(&fixture, None)).expect("test step");

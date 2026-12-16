@@ -9,6 +9,9 @@
 //! - Incoming packets are pushed by the session task, the single producer for UDP and TCP.
 //! - Talk indicators and the level meter are polled by small async tasks.
 
+#[cfg(test)]
+mod engine_tests;
+
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::thread::JoinHandle;
@@ -1154,5 +1157,90 @@ mod tests {
                 "a missed {period}-sample delivery is late"
             );
         }
+    }
+
+    fn device() -> DeviceInfo {
+        DeviceInfo {
+            id: "default".into(),
+            name: "Default".into(),
+            is_default: true,
+        }
+    }
+
+    fn active(direction: Direction, fallback: bool) -> DeviceEvent {
+        DeviceEvent::Active {
+            direction,
+            device: device(),
+            fallback,
+        }
+    }
+
+    /// The fallback notices emitted so far, in order (`true`: input).
+    async fn fallback_notices(
+        engine: &crate::Engine,
+        events: &mut crate::EventReceiver,
+    ) -> Vec<bool> {
+        // A marker after the notices, so the wait ends.
+        engine.events().emit(EngineEvent::NoiseSuppressionFallback);
+        let mut notices = Vec::new();
+        crate::test_server::wait_event(events, |e| match e {
+            EngineEvent::AudioDeviceFallback { input } => {
+                notices.push(input);
+                None
+            }
+            EngineEvent::NoiseSuppressionFallback => Some(()),
+            _ => None,
+        })
+        .await;
+        notices
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_fallback_device_is_announced_once_per_direction() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (engine, mut events) = crate::Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        let route = OutputRoute::new(Some("Headset".into()));
+        let (tx, rx) = std::sync::mpsc::channel();
+        for event in [
+            active(Direction::Input, true),
+            active(Direction::Input, true),
+            active(Direction::Output, true),
+            DeviceEvent::Unavailable {
+                direction: Direction::Input,
+                reason: "unplugged".into(),
+            },
+            active(Direction::Input, false),
+            active(Direction::Input, true),
+        ] {
+            tx.send(event).expect("send");
+        }
+        drop(tx);
+        forward_device_events(&rx, &Weak::new(), engine.events(), &route);
+        let notices = fallback_notices(&engine, &mut events).await;
+        // Again for the input after it had its own device back in between.
+        assert_eq!(notices, [true, false, true]);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn device_changes_end_the_forwarding_once_the_audio_is_gone() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let (engine, mut events) = crate::Engine::new(
+            dir.path(),
+            crate::SecretStore::in_memory(),
+            tokio::runtime::Handle::current(),
+        )
+        .expect("engine");
+        let (tx, rx) = std::sync::mpsc::channel();
+        tx.send(DeviceEvent::DevicesChanged).expect("send");
+        tx.send(active(Direction::Output, true)).expect("send");
+        let route = OutputRoute::new(Some("Headset".into()));
+        forward_device_events(&rx, &Weak::new(), engine.events(), &route);
+        // The event after the device change is never handled.
+        assert!(fallback_notices(&engine, &mut events).await.is_empty());
     }
 }

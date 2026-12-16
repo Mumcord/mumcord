@@ -472,4 +472,10 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn an_id_prints_as_its_folder_name() {
+        let id = PluginId::parse("my-plugin").expect("valid id");
+        assert_eq!(id.to_string(), "my-plugin");
+    }
 }

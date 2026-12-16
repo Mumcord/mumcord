@@ -342,4 +342,41 @@ mod tests {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         );
     }
+
+    /// A universal Mach-O header with one library of 8 bytes at offset 64.
+    fn fat_binary(cpu_type: u32) -> Vec<u8> {
+        let mut bytes = 0xcafe_babe_u32.to_be_bytes().to_vec();
+        bytes.extend_from_slice(&1u32.to_be_bytes());
+        for field in [cpu_type, 0, 64, 8, 0] {
+            bytes.extend_from_slice(&field.to_be_bytes());
+        }
+        bytes.resize(64, 0);
+        bytes.extend_from_slice(b"ABCDEFGH");
+        bytes
+    }
+
+    #[test]
+    fn a_universal_library_is_cut_down_to_the_matching_processor() {
+        const X86_64: u32 = 0x0100_0007;
+        let mac = |architecture| Target {
+            format: BinaryFormat::MachO,
+            architecture: Some(architecture),
+        };
+        let bytes = fat_binary(X86_64);
+        assert_eq!(
+            thin_image(&bytes, mac(Architecture::X86_64)).expect("slice"),
+            b"ABCDEFGH"
+        );
+        assert!(matches!(
+            thin_image(&bytes, mac(Architecture::Aarch64)),
+            Err(Error::NoVersionForThisComputer)
+        ));
+        assert!(matches!(
+            thin_image(&bytes, LINUX_X64),
+            Err(Error::NoVersionForThisComputer)
+        ));
+        // Anything that is not universal is used as it is.
+        let plain = elf_header(2, 62);
+        assert_eq!(thin_image(&plain, LINUX_X64).expect("whole file"), plain);
+    }
 }

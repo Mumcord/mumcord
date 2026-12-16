@@ -46,4 +46,57 @@ mod linux {
             margin: (MARGIN * scale).round() as u32,
         })
     }
+
+    #[cfg(test)]
+    mod tests {
+        use ingame_overlay::Corner;
+        use mumcord_overlay_ipc::content::{self, Config, Person, Scene};
+
+        use super::*;
+
+        fn config(enabled: bool) -> Config {
+            Config {
+                enabled,
+                corner: Corner::BottomRight,
+                size_percent: 100,
+                opacity_percent: 100,
+                show_whole_channel: false,
+                show_channel_name: true,
+            }
+        }
+
+        fn scene() -> Scene {
+            Scene {
+                channel: "Lobby".into(),
+                people: vec![Person {
+                    name: "Ana".into(),
+                    talking: true,
+                    muted: false,
+                    deafened: false,
+                    is_self: false,
+                }],
+            }
+        }
+
+        #[test]
+        fn draws_the_rendered_panel_in_the_configured_corner_with_a_scaled_margin() {
+            let content = content::encode(&config(true), &scene());
+            let expected =
+                render::render(&config(true), &scene(), font().expect("font"), 1.5).expect("panel");
+
+            let frame = draw(&content, 1.5).expect("frame");
+
+            assert_eq!(frame.corner, Corner::BottomRight);
+            assert_eq!(frame.margin, 24);
+            assert_eq!(frame.image.width, expected.width);
+            assert_eq!(frame.image.height, expected.height);
+            assert_eq!(frame.image.pixels, expected.pixels);
+        }
+
+        #[test]
+        fn draws_nothing_for_malformed_content_or_a_disabled_overlay() {
+            assert!(draw(&[0xff, 0x00, 0x13], 1.0).is_none());
+            assert!(draw(&content::encode(&config(false), &scene()), 1.0).is_none());
+        }
+    }
 }

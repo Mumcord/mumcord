@@ -31,7 +31,12 @@ fn should_disable_dmabuf(already_set: bool, pi4: bool) -> bool {
 }
 
 fn host_is_pi4() -> bool {
-    match std::fs::read("/proc/device-tree/compatible") {
+    board_is_pi4(std::path::Path::new("/proc/device-tree/compatible"))
+}
+
+/// Whether the device tree's `compatible` file at `path` names a Raspberry Pi 4.
+fn board_is_pi4(path: &std::path::Path) -> bool {
+    match std::fs::read(path) {
         Ok(compatible) => is_pi4(&compatible),
         // Most Linux PCs have no device tree.
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => false,
@@ -60,7 +65,7 @@ pub fn prepare() {
 
 #[cfg(test)]
 mod tests {
-    use super::{is_pi4, should_disable, should_disable_dmabuf};
+    use super::{board_is_pi4, is_pi4, should_disable, should_disable_dmabuf};
 
     #[test]
     fn pi4_device_tree_is_matched_by_complete_entry() {
@@ -94,5 +99,15 @@ mod tests {
     fn otherwise_sets() {
         assert!(should_disable(false, None));
         assert!(should_disable(false, Some("0")));
+    }
+
+    #[test]
+    fn the_board_is_read_from_the_device_tree() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let compatible = dir.path().join("compatible");
+        assert!(!board_is_pi4(&compatible), "no device tree");
+        assert!(!board_is_pi4(dir.path()), "unreadable");
+        std::fs::write(&compatible, b"raspberrypi,4-model-b\0brcm,bcm2711\0").expect("file");
+        assert!(board_is_pi4(&compatible));
     }
 }

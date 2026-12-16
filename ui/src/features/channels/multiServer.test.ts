@@ -1,17 +1,27 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Conversation, MockApi } from "../../api";
+import { createMockApi, setApi, type Conversation, type MockApi } from "../../api";
 import { resetChatStore, useConversationLog } from "../chat/chatStore";
 import { getFollowState, resetFollowStore } from "../follow/followStore";
-import { getSelectedConversation, selectConversation, useSelectedConversation } from "./selection";
 import {
+  getSelectedConversation,
+  resetSelection,
+  selectConversation,
+  useSelectedConversation,
+} from "./selection";
+import {
+  getAllServerStates,
   getServerState,
   getServerStateOf,
   getShownServerId,
   getVoiceServerId,
+  resetServerStore,
+  shownServerId,
   showServer,
   subscribeAllServerChanges,
   subscribeServerChanges,
+  useServers,
+  voiceServerId,
   type ServerChange,
 } from "./serverStore";
 import { connectedMock, resetAll } from "./testUtils";
@@ -193,5 +203,84 @@ describe("several connected servers", () => {
     expect(getFollowState(2).followed).toEqual([2]);
     expect(getFollowState(1).unread.size).toBe(0);
     expect(getFollowState(1).followed).toEqual([]);
+  });
+});
+
+describe("server store edge cases", () => {
+  it("logs when telling the Mumble plugins about the shown server fails", async () => {
+    const api = await twoServers();
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "mumblePluginsSelectServer").mockRejectedValue(new Error("no plugins"));
+    act(() => {
+      showServer(2);
+    });
+    await vi.waitFor(() => {
+      expect(log).toHaveBeenCalledWith(
+        "telling the Mumble plugins the shown server failed",
+        expect.any(Error),
+      );
+    });
+    log.mockRestore();
+  });
+
+  it("falls back to the voice server when the shown server disconnects", async () => {
+    const api = await twoServers();
+    await act(() => api.channelJoin(2, 2));
+    await act(() => api.disconnect(1));
+    expect(getShownServerId()).toBe(2);
+  });
+
+  it("picks up servers that were connected before the store bound to the engine", async () => {
+    resetServerStore();
+    resetSelection();
+    const api = createMockApi();
+    setApi(api);
+    await api.connect(1, null, null);
+    // The first read binds the store and loads the connections that already exist.
+    expect(getServerState().serverId).toBeNull();
+    await vi.waitFor(() => {
+      expect(getServerState().serverId).toBe(1);
+    });
+    expect(getServerState().connected).toBe(true);
+  });
+
+  it("shows a connection without a snapshot as its bare connection state", async () => {
+    resetServerStore();
+    resetSelection();
+    const api = createMockApi();
+    setApi(api);
+    await api.connect(1, null, null);
+    vi.spyOn(api, "sessionSnapshot").mockResolvedValue(null);
+    getServerState();
+    await vi.waitFor(() => {
+      expect(getServerState().connection.state).toBe("connected");
+    });
+    expect(getServerState().serverId).toBeNull();
+  });
+
+  it("logs when the initial server list or voice server cannot be loaded", async () => {
+    resetServerStore();
+    resetSelection();
+    const api = createMockApi();
+    setApi(api);
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "connectionsList").mockRejectedValue(new Error("list"));
+    vi.spyOn(api, "voiceServerGet").mockRejectedValue(new Error("voice"));
+    getServerState();
+    await vi.waitFor(() => {
+      expect(log).toHaveBeenCalledWith("Loading the server state failed", expect.any(Error));
+      expect(log).toHaveBeenCalledWith("Loading the voice server failed", expect.any(Error));
+    });
+    log.mockRestore();
+  });
+
+  it("reads every server and the shown and voice server ids outside React", async () => {
+    const api = await twoServers();
+    await act(() => api.channelJoin(2, 2));
+    expect([...getAllServerStates().keys()]).toEqual([1, 2]);
+    expect(shownServerId()).toBe(1);
+    expect(voiceServerId()).toBe(2);
+    const { result } = renderHook(() => useServers());
+    expect([...result.current.keys()]).toEqual([1, 2]);
   });
 });

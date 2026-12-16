@@ -15,3 +15,15 @@ pub async fn telemetry_preview(engine: State<'_, Engine>) -> ApiResult<Telemetry
         .await
         .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_preview_is_what_the_sender_would_build() {
+        let t = crate::test_support::TestApp::new();
+        let preview = t.block_on(telemetry_preview(t.engine())).expect("preview");
+        assert_eq!(preview, t.engine().telemetry_preview());
+    }
+}

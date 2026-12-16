@@ -154,4 +154,28 @@ mod tests {
             Err(RecordingStartError::Folder(_))
         ));
     }
+
+    #[test]
+    fn start_errors_read_as_plain_reasons() {
+        let reasons: Vec<String> = [
+            RecordingStartError::NotInVoice,
+            RecordingStartError::NotAllowed,
+            RecordingStartError::AlreadyRecording,
+            RecordingStartError::LowSpace,
+            RecordingStartError::Folder("read-only".into()),
+        ]
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+        assert_eq!(
+            reasons,
+            [
+                "not in voice",
+                "the server does not allow recording",
+                "a recording is running",
+                "not enough free space",
+                "recordings folder: read-only",
+            ]
+        );
+    }
 }

@@ -26,6 +26,7 @@ pub const TARGET: &str = "wasm32-unknown-unknown";
 /// Folders that are copied into the package as they are (FR-6.10, `sounds` FR-9.65).
 const PACKAGE_DIRS: &[&str] = &["i18n", "assets", "web", "sounds"];
 
+#[derive(Debug)]
 pub struct Built {
     pub path: PathBuf,
     pub sha256: String,
@@ -42,15 +43,25 @@ pub fn run(dir: &Path, reproducible: bool, out: Option<PathBuf>) -> Result<Built
         .context("manifest.json is invalid")?;
 
     let module = compile(&dir, reproducible)?;
-    let component = componentize(&module)?;
+    assemble(&dir, &source_manifest, &module, out)
+}
+
+/// Everything after the compile: component, `api` from its imports, package, file in `out`.
+fn assemble(
+    dir: &Path,
+    source_manifest: &[u8],
+    module: &[u8],
+    out: Option<PathBuf>,
+) -> Result<Built> {
+    let component = componentize(module)?;
     let imports = check::component_imports(&component)?;
     let api = check::imports_api(&imports).context(
         "plugin.wasm imports no Mumcord host API; was it built with mumcord-plugin-sdk?",
     )?;
-    let manifest_bytes = with_api(&source_manifest, api)?;
+    let manifest_bytes = with_api(source_manifest, api)?;
     let manifest = Manifest::parse(&manifest_bytes).context("manifest.json is invalid")?;
 
-    let package = pack(&dir, &manifest_bytes, &component)?;
+    let package = pack(dir, &manifest_bytes, &component)?;
     let out = out.unwrap_or_else(|| dir.join("dist"));
     fs::create_dir_all(&out)?;
     let path = out.join(package_file_name(
@@ -317,5 +328,96 @@ mod tests {
         )
         .expect("test step");
         assert_eq!(lib_name(dir.path()).expect("test step"), "b_c");
+    }
+
+    /// A core module importing one host function, embedded with the plugin world's metadata.
+    fn plugin_module() -> Vec<u8> {
+        let mut module = wat::parse_str(
+            r#"(module
+              (import "mumcord:plugin/peers@1.0.0" "send"
+                (func (param i32 i32 i32 i32 i32 i32)))
+              (memory (export "memory") 1)
+              (func (export "cabi_realloc") (param i32 i32 i32 i32) (result i32) (i32.const 8))
+              (func (export "start") (param i32 i32 i32 i32 i32) (result i32) (i32.const 8))
+              (func (export "on-event") (param i32))
+              (func (export "stop")))"#,
+        )
+        .expect("valid WAT");
+        let mut resolve = wit_parser::Resolve::default();
+        let (package, _) = resolve
+            .push_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../crates/plugins/wit/1.0.0"))
+            .expect("WIT parses");
+        let world = resolve
+            .select_world(&[package], Some("plugin"))
+            .expect("world exists");
+        wit_component::embed_component_metadata(
+            &mut module,
+            &resolve,
+            world,
+            wit_component::StringEncoding::UTF8,
+            false,
+        )
+        .expect("metadata embeds");
+        module
+    }
+
+    #[test]
+    fn a_compiled_module_becomes_a_checked_package_in_the_out_folder() {
+        let dir = tempfile::tempdir().expect("test step");
+        let root = dir.path();
+        fs::write(root.join(MANIFEST_FILE), manifest("demo", "0.1.0", &[])).expect("test step");
+        fs::create_dir_all(root.join("i18n")).expect("test step");
+        fs::write(root.join("i18n/en.json"), "{}").expect("test step");
+        fs::create_dir_all(root.join("assets")).expect("test step");
+        fs::write(root.join("assets/icon.svg"), "<svg/>").expect("test step");
+        let source = fs::read(root.join(MANIFEST_FILE)).expect("test step");
+        let out = root.join("out");
+
+        let built = assemble(root, &source, &plugin_module(), Some(out.clone())).expect("builds");
+        assert_eq!(built.path, out.join("demo-0.1.0.mcplugin"));
+        let bytes = fs::read(&built.path).expect("package written");
+        assert_eq!(built.sha256, Digest::of(&bytes).sha256_hex());
+        check::run(&built.path, false, None).expect("the package passes check");
+
+        let again = assemble(root, &source, &plugin_module(), Some(out)).expect("builds");
+        assert_eq!(
+            again.sha256, built.sha256,
+            "the same input packs to the same bytes"
+        );
+    }
+
+    #[test]
+    fn a_module_without_the_sdk_is_refused() {
+        let dir = tempfile::tempdir().expect("test step");
+        let module = wat::parse_str("(module)").expect("valid WAT");
+        let error = assemble(dir.path(), b"{}", &module, None).expect_err("not a plugin");
+        assert!(format!("{error:#}").contains("mumcord-plugin-sdk"));
+    }
+
+    #[test]
+    fn build_refuses_bad_projects_before_compiling() {
+        let dir = tempfile::tempdir().expect("test step");
+        let missing = run(&dir.path().join("none"), false, None).expect_err("no folder");
+        assert!(format!("{missing:#}").contains("is not a folder"));
+        let no_manifest = run(dir.path(), false, None).expect_err("no manifest");
+        assert!(format!("{no_manifest:#}").contains("has no manifest.json"));
+        fs::write(dir.path().join(MANIFEST_FILE), "{").expect("test step");
+        let broken = run(dir.path(), false, None).expect_err("bad json");
+        assert!(format!("{broken:#}").contains("manifest.json is invalid"));
+    }
+
+    #[test]
+    fn a_reproducible_build_needs_a_lockfile() {
+        let dir = tempfile::tempdir().expect("test step");
+        let error = compile(dir.path(), true).expect_err("no Cargo.lock");
+        assert!(format!("{error:#}").contains("Cargo.lock"));
+    }
+
+    #[test]
+    fn reproducible_builds_map_the_project_folder_to_a_fixed_name() {
+        let flags = remap_flags(Path::new("/work/demo"));
+        let flags = flags.to_string_lossy();
+        assert!(flags.starts_with("--remap-path-prefix=/work/demo=/plugin"));
+        assert!(flags.contains("=/cargo"));
     }
 }

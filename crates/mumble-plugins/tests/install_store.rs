@@ -173,6 +173,12 @@ fn inspecting_a_library_reads_it_without_copying_anything() {
     assert_eq!(candidate.id().as_str(), PLUGIN);
     assert_eq!(candidate.file_name(), library_name("Minimal_Mumble_Plugin"));
     assert!(candidate.bundle().is_none());
+    // A log line names the plugin but never carries the library's bytes.
+    let shown = format!("{candidate:?}");
+    assert!(
+        shown.contains(PLUGIN) && !shown.contains("bytes"),
+        "{shown}"
+    );
     let info = candidate.info();
     assert_eq!(info.size, bytes.len() as u64);
     assert_eq!(info.sha256, sha256_hex(bytes));

@@ -117,6 +117,70 @@ describe("RepositoriesTab", () => {
     });
   });
 
+  it("says so when the repositories cannot be loaded", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(api, "pluginReposList").mockRejectedValue(new Error("offline"));
+    render(<RepositoriesTab />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The repositories could not be loaded.",
+    );
+  });
+
+  it("reloads the list when the plugins change elsewhere", async () => {
+    render(<RepositoriesTab />);
+    await screen.findByRole("button", { name: "Add repository" });
+    await api.pluginRepoAdd("https://example.org/index.json", null);
+    act(() => {
+      api.mock.emit("pluginsChanged", {});
+    });
+    expect(await screen.findByText("Example repository")).toBeInTheDocument();
+  });
+
+  it("keeps a repository when removing it is cancelled, and reports a failed removal", async () => {
+    await api.pluginRepoAdd("https://example.org/index.json", null);
+    const remove = vi.spyOn(api, "pluginRepoRemove");
+    render(<RepositoriesTab />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Example repository" }));
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(remove).not.toHaveBeenCalled();
+
+    remove.mockRejectedValueOnce({ code: "notFound", message: "gone" });
+    fireEvent.click(screen.getByRole("button", { name: "Remove Example repository" }));
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove" }),
+    );
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("can remove a repository whose key changed, and shows when its key review fails", async () => {
+    await api.pluginRepoAdd("https://example.org/index.json", null);
+    vi.spyOn(api, "pluginReposList").mockResolvedValue([
+      {
+        id: 1,
+        url: "https://example.org/index.json",
+        name: "Example repository",
+        fingerprint: "1CB49831E26E61AD",
+        enabled: false,
+        keyChanged: true,
+        lastChecked: null,
+        installedPlugins: 0,
+      },
+    ]);
+    vi.spyOn(api, "pluginRepoReviewKey").mockRejectedValue({ code: "notFound", message: "gone" });
+    const remove = vi.spyOn(api, "pluginRepoRemove");
+    render(<RepositoriesTab />);
+    fireEvent.click(await screen.findByRole("button", { name: "Review key change" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByRole("alert")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /Remove/ }));
+    await waitFor(() => {
+      expect(remove).toHaveBeenCalledWith(1);
+    });
+  });
+
   it("opens the Add dialog with the announced key when a server suggests a repository", async () => {
     render(<PluginsSection developerMode={false} />);
     act(() => {

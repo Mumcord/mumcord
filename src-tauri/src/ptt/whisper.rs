@@ -70,7 +70,17 @@ pub fn validate(
 /// Binds exactly `keys` (target id, key) as whisper keys. Returns the targets whose key could
 /// not be bound, e.g. because another app holds it.
 pub async fn configure(app: &AppHandle, keys: &[(String, String)]) -> Vec<String> {
-    // Never leave a whisper running because its key was held while it went away.
+    release_bound();
+    let missing = current_backend() == Backend::Portal && !crate::ptt::portal_reachable().await;
+    PORTAL_MISSING.store(missing, Ordering::Relaxed);
+    let failed = crate::hotkeys::bind_group(app, Group::Whisper, bindings(keys)).await;
+    record_bound(keys, &failed);
+    failed
+}
+
+/// Forgets the bound keys and releases their targets: a whisper must never keep running
+/// because its key was held while it went away.
+fn release_bound() {
     let (previous, handler) = {
         let mut state = state();
         (std::mem::take(&mut state.bound), state.handler.clone())
@@ -80,10 +90,11 @@ pub async fn configure(app: &AppHandle, keys: &[(String, String)]) -> Vec<String
             handler(target, false);
         }
     }
-    let missing = current_backend() == Backend::Portal && !crate::ptt::portal_reachable().await;
-    PORTAL_MISSING.store(missing, Ordering::Relaxed);
-    let bindings = keys
-        .iter()
+}
+
+/// One binding per `(target id, key)`; its events go to the handler installed at that time.
+fn bindings(keys: &[(String, String)]) -> Vec<Binding> {
+    keys.iter()
         .map(|(target, key)| {
             let id = target.clone();
             Binding {
@@ -98,14 +109,16 @@ pub async fn configure(app: &AppHandle, keys: &[(String, String)]) -> Vec<String
                 }),
             }
         })
-        .collect();
-    let failed = crate::hotkeys::bind_group(app, Group::Whisper, bindings).await;
+        .collect()
+}
+
+/// Remembers the targets of `keys` whose key was bound, i.e. is not in `failed`.
+fn record_bound(keys: &[(String, String)], failed: &[String]) {
     state().bound = keys
         .iter()
         .filter(|(id, _)| !failed.contains(id))
         .map(|(id, _)| id.clone())
         .collect();
-    failed
 }
 
 #[cfg(test)]
@@ -135,5 +148,42 @@ mod tests {
         assert!(validate("F11", None, &hotkeys, &[]).is_err());
         assert!(validate("Ctrl+Q", None, &[], &["control+KeyQ"]).is_err());
         assert!(validate("Shift", None, &[], &[]).is_err());
+    }
+
+    #[test]
+    fn keys_reach_the_handler_and_are_released_when_rebound() {
+        static SEEN: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
+        let seen = || SEEN.lock().unwrap_or_else(PoisonError::into_inner).clone();
+        let keys = [
+            ("t1".to_owned(), "F9".to_owned()),
+            ("t2".to_owned(), "F10".to_owned()),
+        ];
+        let bindings = bindings(&keys);
+        // Without a handler, key events go nowhere.
+        (bindings[0].sink)(true);
+        set_handler(|target, pressed| {
+            SEEN.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push((target.to_owned(), pressed));
+        });
+        let summary: Vec<(&str, &str, &str)> = bindings
+            .iter()
+            .map(|b| (b.id.as_str(), b.description.as_str(), b.key.as_str()))
+            .collect();
+        assert_eq!(summary, [("t1", "Whisper", "F9"), ("t2", "Whisper", "F10")]);
+        (bindings[1].sink)(true);
+        assert_eq!(seen(), [("t2".to_owned(), true)]);
+
+        record_bound(&keys, &["t1".to_owned()]);
+        assert_eq!(state().bound, ["t2"]);
+        release_bound();
+        assert_eq!(
+            seen(),
+            [("t2".to_owned(), true), ("t2".to_owned(), false)],
+            "only bound targets are released"
+        );
+        assert!(state().bound.is_empty());
+        release_bound();
+        assert_eq!(seen().len(), 2);
     }
 }

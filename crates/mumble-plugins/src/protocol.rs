@@ -1141,4 +1141,45 @@ mod tests {
         assert_eq!(TalkingState::TalkingMuted.to_abi(), 4);
         assert_eq!(TransmissionMode::PushToTalk.to_abi(), 2);
     }
+
+    #[test]
+    fn upstream_values_round_trip_for_modes_and_talking_states() {
+        for mode in [
+            TransmissionMode::Continuous,
+            TransmissionMode::VoiceActivation,
+            TransmissionMode::PushToTalk,
+        ] {
+            assert_eq!(TransmissionMode::from_abi(mode.to_abi()), Some(mode));
+        }
+        assert_eq!(TransmissionMode::from_abi(99), None);
+        let values: Vec<_> = [
+            TalkingState::Passive,
+            TalkingState::Talking,
+            TalkingState::Whispering,
+            TalkingState::Shouting,
+            TalkingState::TalkingMuted,
+        ]
+        .map(TalkingState::to_abi)
+        .into();
+        assert_eq!(
+            values,
+            [
+                abi::TS_PASSIVE,
+                abi::TS_TALKING,
+                abi::TS_WHISPERING,
+                abi::TS_SHOUTING,
+                abi::TS_TALKING_MUTED
+            ]
+        );
+    }
+
+    #[test]
+    fn a_wire_version_prints_as_major_minor_patch() {
+        let version = WireVersion {
+            major: 1,
+            minor: 4,
+            patch: 230,
+        };
+        assert_eq!(version.to_string(), "1.4.230");
+    }
 }

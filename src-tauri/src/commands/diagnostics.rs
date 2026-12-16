@@ -1,5 +1,7 @@
 //! Diagnostic file and About information (FR-1.39, FR-1.40).
 
+use std::path::Path;
+
 use mumcord_engine::diag;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -44,8 +46,16 @@ pub enum SessionKind {
 
 /// `XDG_SESSION_TYPE` first, then the two display variables; Wayland wins when both are set.
 fn session_kind() -> Option<SessionKind> {
-    let var = |name: &str| std::env::var_os(name).is_some_and(|value| !value.is_empty());
-    match std::env::var("XDG_SESSION_TYPE").ok().as_deref() {
+    session_kind_from(|name| std::env::var_os(name))
+}
+
+/// [`session_kind`] over any variable lookup, so tests need not change the process environment.
+fn session_kind_from(lookup: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<SessionKind> {
+    let var = |name: &str| lookup(name).is_some_and(|value| !value.is_empty());
+    match lookup("XDG_SESSION_TYPE")
+        .as_deref()
+        .and_then(|v| v.to_str())
+    {
         Some("wayland") => return Some(SessionKind::Wayland),
         Some("x11") => return Some(SessionKind::X11),
         _ => {}
@@ -111,14 +121,18 @@ pub async fn diagnostics_save(window: WebviewWindow, dialog: SaveDialog) -> ApiR
     let Some(path) = pick_save_path(&window, dialog).await? else {
         return Ok(false);
     };
+    save_diagnostics(&path)?;
+    Ok(true)
+}
+
+fn save_diagnostics(path: &Path) -> ApiResult<()> {
     let info = diag::collect_info(crate::version::DISPLAY);
-    diag::save_diagnostic_file(&path, &info).map_err(|e| {
+    diag::save_diagnostic_file(path, &info).map_err(|e| {
         ApiError::new(
             ErrorCode::Io,
             format!("writing diagnostic file failed: {e}"),
         )
-    })?;
-    Ok(true)
+    })
 }
 
 #[tauri::command]
@@ -219,5 +233,68 @@ mod tests {
             })
         );
         assert_eq!(parse_os_release("NAME=Something\nID=\n"), None);
+    }
+
+    fn session(vars: &[(&str, &str)]) -> Option<SessionKind> {
+        session_kind_from(|name| {
+            vars.iter()
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| value.into())
+        })
+    }
+
+    #[test]
+    fn the_session_type_wins_over_the_display_variables() {
+        assert_eq!(
+            session(&[
+                ("XDG_SESSION_TYPE", "x11"),
+                ("WAYLAND_DISPLAY", "wayland-0")
+            ]),
+            Some(SessionKind::X11)
+        );
+        assert_eq!(
+            session(&[("XDG_SESSION_TYPE", "wayland"), ("DISPLAY", ":0")]),
+            Some(SessionKind::Wayland)
+        );
+    }
+
+    #[test]
+    fn without_a_session_type_the_display_variables_decide() {
+        assert_eq!(
+            session(&[
+                ("XDG_SESSION_TYPE", "tty"),
+                ("WAYLAND_DISPLAY", "wayland-0"),
+                ("DISPLAY", ":0")
+            ]),
+            Some(SessionKind::Wayland)
+        );
+        assert_eq!(
+            session(&[("WAYLAND_DISPLAY", ""), ("DISPLAY", ":0")]),
+            Some(SessionKind::X11)
+        );
+        assert_eq!(session(&[("DISPLAY", "")]), None);
+        assert_eq!(session(&[]), None);
+    }
+
+    #[test]
+    fn app_info_names_this_build() {
+        let info = app_info().expect("info");
+        assert_eq!(info.version, crate::version::DISPLAY);
+        assert_eq!(info.package_version, crate::version::PACKAGE);
+        assert!(!info.os.is_empty());
+        assert_eq!(info.limits, platform_limits());
+    }
+
+    #[test]
+    fn the_diagnostic_file_names_this_version() {
+        let dir = tempfile::tempdir().expect("test setup");
+        let path = dir.path().join("mumcord-diagnostics.txt");
+        save_diagnostics(&path).expect("saved");
+        let text = std::fs::read_to_string(&path).expect("written");
+        assert!(text.contains(crate::version::DISPLAY), "{text}");
+
+        let missing = dir.path().join("gone").join("diagnostics.txt");
+        let failed = save_diagnostics(&missing).expect_err("no such folder");
+        assert_eq!(failed.code, ErrorCode::Io);
     }
 }

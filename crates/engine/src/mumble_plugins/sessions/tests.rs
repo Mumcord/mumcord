@@ -14,6 +14,8 @@ const LOCAL: Local = Local {
 /// A server that exists only as its state.
 /// Plugin data sent: receivers, id and payload.
 type Sent = (Vec<u32>, String, Vec<u8>);
+/// Plugin data handed on: server, sender, id and payload.
+type Delivered = (ServerId, u32, String, Vec<u8>);
 
 #[derive(Default)]
 struct FakeServer {
@@ -22,6 +24,8 @@ struct FakeServer {
     requested: Mutex<Vec<(Vec<u32>, Vec<u32>)>>,
     /// Plugin data sent: receivers, id and payload.
     sent: Mutex<Vec<Sent>>,
+    /// The connection refuses every request, as one that just ended does.
+    refusing: std::sync::atomic::AtomicBool,
 }
 
 impl ServerLink for FakeServer {
@@ -31,10 +35,13 @@ impl ServerLink for FakeServer {
 
     fn request_blobs(&self, comments: &[u32], descriptions: &[u32]) -> bool {
         lock(&self.requested).push((comments.to_vec(), descriptions.to_vec()));
-        true
+        !self.refusing.load(std::sync::atomic::Ordering::Relaxed)
     }
 
     fn send_plugin_data(&self, users: &[u32], data_id: &str, data: Vec<u8>) -> bool {
+        if self.refusing.load(std::sync::atomic::Ordering::Relaxed) {
+            return false;
+        }
         lock(&self.sent).push((users.to_vec(), data_id.to_owned(), data));
         true
     }
@@ -738,4 +745,87 @@ fn plugin_data_goes_only_to_people_on_the_connection() {
         *lock(&bench.server.sent),
         vec![(vec![2], "radio".to_owned(), b"hi".to_vec())]
     );
+}
+
+#[test]
+fn a_refusing_connection_sends_no_plugin_data() {
+    let bench = Bench::new();
+    bench
+        .server
+        .refusing
+        .store(true, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(
+        bench.sessions.send_data(1, &[2], "radio", b"hi".to_vec()),
+        Err(ApiError::OperationUnsupportedByServer)
+    );
+    assert!(lock(&bench.server.sent).is_empty());
+}
+
+#[test]
+fn received_plugin_data_goes_on_without_mumcords_own_ids() {
+    let bench = Bench::new();
+    // Nobody listens yet: nothing to hand on.
+    bench
+        .sessions
+        .plugin_data(SERVER, Some(2), "radio", b"early");
+    let delivered: Arc<Mutex<Vec<Delivered>>> = Arc::default();
+    let sink = delivered.clone();
+    assert!(
+        bench
+            .sessions
+            .data
+            .set(Box::new(move |server_id, sender, data_id, data| {
+                lock(&sink).push((server_id, sender, data_id, data));
+            }))
+            .is_ok()
+    );
+    bench
+        .sessions
+        .plugin_data(SERVER, None, "radio", b"anonymous");
+    bench
+        .sessions
+        .plugin_data(SERVER, Some(2), crate::mumcord::DATA_ID, b"hello");
+    bench.sessions.plugin_data(SERVER, Some(2), "radio", b"hi");
+    assert_eq!(
+        *lock(&delivered),
+        vec![(SERVER, 2, "radio".to_owned(), b"hi".to_vec())]
+    );
+}
+
+#[test]
+fn changes_on_servers_plugins_do_not_see_are_not_reported() {
+    let bench = Bench::new();
+    bench.take();
+    let other = 99;
+    let joined = bench.server.join(3, "Carol", 1);
+    bench.sessions.user_updated(other, &joined);
+    let user = lock(&bench.server.state).users[&3].clone();
+    bench.sessions.user_removed(other, &user);
+    let channel = bench.server.channel(9, "Tavern");
+    bench.sessions.channel_updated(other, &channel);
+    bench.sessions.channel_removed(other, 9);
+    bench.sessions.observe(
+        None,
+        &EngineEvent::TalkStateChanged {
+            session: 2,
+            talking: true,
+        },
+    );
+    // A change that moves nobody, and channel ids upstream cannot name.
+    let renamed = bench.server.user(proto::UserState {
+        session: Some(2),
+        comment: Some("hi".into()),
+        ..Default::default()
+    });
+    bench.sessions.user_updated(SERVER, &renamed);
+    let huge = bench.server.channel(3_000_000_000, "Huge");
+    bench.sessions.channel_updated(SERVER, &huge);
+    bench.sessions.channel_removed(SERVER, 3_000_000_000);
+    let into_huge = bench.server.user(proto::UserState {
+        session: Some(2),
+        channel_id: Some(3_000_000_000),
+        ..Default::default()
+    });
+    bench.sessions.user_updated(SERVER, &into_huge);
+    assert_eq!(bench.take(), Vec::new());
 }

@@ -51,11 +51,18 @@ enum Bundle {
 }
 
 fn bundle() -> Bundle {
-    if crate::desktop_entry::is_appimage() {
+    bundle_of(
+        crate::desktop_entry::is_appimage(),
+        std::env::current_exe().ok().as_deref(),
+    )
+}
+
+/// The bundle of the program `exe`, an AppImage when `appimage`.
+fn bundle_of(appimage: bool, exe: Option<&Path>) -> Bundle {
+    if appimage {
         return Bundle::AppImage;
     }
-    let dir = std::env::current_exe()
-        .ok()
+    let dir = exe
         .and_then(|exe| exe.parent().map(|bin| bin.join(PACKAGE_PLUGIN_DIR)))
         .and_then(|dir| std::fs::canonicalize(dir).ok());
     match dir {
@@ -92,17 +99,7 @@ pub fn log_h264_status(identifier: &str) {
         return;
     }
     let var = |name: &str| std::env::var_os(name);
-    let registry = REGISTRY_VARS
-        .iter()
-        .find_map(|name| var(name).map(PathBuf::from))
-        .or_else(|| {
-            registry_file(
-                var("XDG_CACHE_HOME").as_deref(),
-                var("HOME").as_deref(),
-                identifier,
-            )
-        })
-        .and_then(|file| std::fs::read(file).ok());
+    let registry = registry_path(&var, identifier).and_then(|file| std::fs::read(file).ok());
     let status = h264_status(registry.as_deref());
     mumcord_engine::crash::set_context("h264", format!("{status:?}"));
     match status {
@@ -113,6 +110,20 @@ pub fn log_h264_status(identifier: &str) {
         ),
         _ => tracing::info!(?status, "H.264 support"),
     }
+}
+
+/// The registry GStreamer uses: the one the environment names, else Mumcord's own.
+fn registry_path(var: &dyn Fn(&str) -> Option<OsString>, identifier: &str) -> Option<PathBuf> {
+    REGISTRY_VARS
+        .iter()
+        .find_map(|name| var(name).map(PathBuf::from))
+        .or_else(|| {
+            registry_file(
+                var("XDG_CACHE_HOME").as_deref(),
+                var("HOME").as_deref(),
+                identifier,
+            )
+        })
 }
 
 fn h264_status(registry: Option<&[u8]>) -> H264Status {
@@ -223,6 +234,48 @@ mod tests {
     fn registry(arch_dir: &str) -> OsString {
         let arch = std::env::consts::ARCH;
         OsString::from(format!("{arch_dir}/registry.{arch}.bin"))
+    }
+
+    #[test]
+    fn a_package_is_recognised_by_its_bundled_plugin() {
+        let root = tempfile::tempdir().expect("temp dir");
+        let exe = root.path().join("bin/mumcord");
+        std::fs::create_dir_all(root.path().join("bin")).expect("bin");
+        assert_eq!(bundle_of(true, Some(&exe)), Bundle::AppImage);
+        assert_eq!(bundle_of(false, None), Bundle::None);
+        assert_eq!(
+            bundle_of(false, Some(&exe)),
+            Bundle::None,
+            "no plugin folder"
+        );
+
+        let plugins = root.path().join("lib/mumcord/gstreamer-1.0");
+        std::fs::create_dir_all(&plugins).expect("plugin folder");
+        assert_eq!(
+            bundle_of(false, Some(&exe)),
+            Bundle::None,
+            "no decoder in it"
+        );
+        std::fs::write(plugins.join(PLUGIN_FILE), b"").expect("plugin");
+        assert_eq!(
+            bundle_of(false, Some(&exe)),
+            Bundle::Package(std::fs::canonicalize(&plugins).expect("exists"))
+        );
+    }
+
+    #[test]
+    fn the_registry_named_in_the_environment_wins() {
+        let named = env(&[("GST_REGISTRY", "/tmp/r.bin"), ("HOME", "/h")]);
+        assert_eq!(
+            registry_path(&named, "app.id"),
+            Some(PathBuf::from("/tmp/r.bin"))
+        );
+        let own = env(&[("HOME", "/h")]);
+        assert_eq!(
+            registry_path(&own, "app.id"),
+            registry_file(None, Some(OsStr::new("/h")), "app.id")
+        );
+        assert_eq!(registry_path(&env(&[]), "app.id"), None);
     }
 
     #[test]

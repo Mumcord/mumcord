@@ -300,4 +300,60 @@ mod tests {
         });
         assert!(rx.try_recv().is_err(), "nothing after the end");
     }
+
+    #[test]
+    fn a_stopped_pump_is_silent_and_an_ended_one_tells_the_sink_once() {
+        let (mut stopped, rx) = pump(PixelFormat::Yuy2, 64, 48);
+        stopped.stop();
+        assert!(stopped.ended());
+        stopped.end(CameraError::DeviceGone);
+        assert!(rx.try_recv().is_err(), "the owner stopped it: no event");
+
+        let (mut ended, rx) = pump(PixelFormat::Yuy2, 64, 48);
+        ended.end(CameraError::DeviceGone);
+        ended.end(CameraError::NoCamera);
+        assert_eq!(rx.try_recv().unwrap(), Err(CameraError::DeviceGone));
+        assert!(rx.try_recv().is_err(), "told only once");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_pump_gives_back_its_mode_and_its_sink() {
+        let (pump, rx) = pump(PixelFormat::Nv12, 64, 48);
+        assert_eq!(pump.mode().format, PixelFormat::Nv12);
+        let mut sink = pump.into_sink();
+        sink.ended(CameraError::NoCamera);
+        assert_eq!(rx.try_recv().unwrap(), Err(CameraError::NoCamera));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_renegotiated_pump_to_the_same_size_keeps_its_buffers_and_drops_decoder_state() {
+        let (mut pump, rx) = pump(PixelFormat::Mjpeg, 64, 48);
+        let same = Mode {
+            format: PixelFormat::Yuy2,
+            width: 64,
+            height: 48,
+            rate: Rate::fps(30),
+        };
+        pump.renegotiate(same, Geometry::new(64, 48, 1280, 720).unwrap());
+        let data = vec![128u8; 64 * 2 * 48];
+        pump.push(Raw::Packed {
+            data: &data,
+            stride: 128,
+        });
+        assert_eq!(rx.try_recv().unwrap().unwrap().0, 64);
+    }
+
+    #[test]
+    fn a_picture_of_the_wrong_kind_for_the_mode_is_not_delivered() {
+        let (mut pump, rx) = pump(PixelFormat::Yuy2, 64, 48);
+        pump.push(Raw::Nv12 {
+            y: &[0; 64 * 48],
+            y_stride: 64,
+            uv: &[0; 64 * 24],
+            uv_stride: 64,
+        });
+        assert!(rx.try_recv().is_err());
+    }
 }

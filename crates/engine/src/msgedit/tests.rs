@@ -950,3 +950,30 @@ async fn witnessed_changes_are_logged_for_history_sync_and_hearsay_is_not() {
             .expect("marker")
     );
 }
+
+#[tokio::test]
+async fn a_waiting_edit_that_grew_too_large_is_refused_and_keeps_waiting() {
+    let f = fixture();
+    let id = f.insert(lobby(), "Me", Some(OWN), now_millis() - 9_000, "short");
+    lock(&f.engine.store_handle())
+        .set_pending_change(&mumcord_store::PendingChange {
+            message_id: id,
+            kind: PendingKind::Edit,
+            new_body: Some("x".repeat(crate::history_sync::MAX_BODY + 1)),
+            rev: 1,
+            created_at: now_millis(),
+            quote_key: None,
+            last_error: None,
+        })
+        .expect("pending");
+    f.engine.message_changes().open_for_test(f.server);
+    let error = f
+        .engine
+        .send_pending_change(f.server, id)
+        .expect_err("too large");
+    assert_eq!(error.kind, crate::session::ErrorKind::MessageTooLarge);
+    assert!(f.engine.message_changes().queued(f.server).is_empty());
+    let stored = f.stored(id);
+    assert_eq!(stored.message.body, "short");
+    assert!(stored.change.pending.is_some());
+}

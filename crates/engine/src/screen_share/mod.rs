@@ -1650,3 +1650,72 @@ mod pick_tests {
         assert_eq!(prefs, QualityPrefs::from_settings(&stored));
     }
 }
+
+#[cfg(test)]
+mod block_tests {
+    use super::*;
+
+    #[test]
+    fn every_block_has_its_ui_code() {
+        let codes = [
+            (WatchBlock::P2pOff, "p2pOff"),
+            (WatchBlock::ConsentOff, "consentOff"),
+            (
+                WatchBlock::Relay(RelayUnavailable::BotLeft),
+                "relayUnavailable",
+            ),
+            (WatchBlock::PeerUnsupported, "peerUnsupported"),
+            (WatchBlock::NoDirectPath, "noDirectPath"),
+        ];
+        for (block, code) in codes {
+            assert_eq!(block.code(), code);
+            let err = blocked(block);
+            assert_eq!(
+                (err.kind, err.message.as_str()),
+                (ErrorKind::DirectUnavailable, code)
+            );
+        }
+    }
+
+    #[test]
+    fn a_failed_connection_maps_to_the_block_the_ui_shows() {
+        let cases = [
+            (DirectError::Off, Some(WatchBlock::P2pOff)),
+            (DirectError::NotAllowed, Some(WatchBlock::ConsentOff)),
+            (
+                DirectError::Relay(RelayUnavailable::RelayDown),
+                Some(WatchBlock::Relay(RelayUnavailable::RelayDown)),
+            ),
+            (DirectError::Unsupported, Some(WatchBlock::PeerUnsupported)),
+            (
+                DirectError::P2p(P2pError::Declined(DeclineReason::Declined)),
+                Some(WatchBlock::PeerUnsupported),
+            ),
+            (
+                DirectError::P2p(P2pError::Declined(DeclineReason::Unavailable)),
+                Some(WatchBlock::NoDirectPath),
+            ),
+            (DirectError::NoAnswer, Some(WatchBlock::NoDirectPath)),
+            (
+                DirectError::Stream("reset".into()),
+                Some(WatchBlock::NoDirectPath),
+            ),
+            // The server connection is gone: nothing to show on the share.
+            (DirectError::NotConnected, None),
+        ];
+        for (error, block) in cases {
+            assert_eq!(WatchBlock::of(&error), block, "{error:?}");
+        }
+    }
+
+    #[test]
+    fn usage_facts_need_a_running_share_with_media() {
+        let state = ServerShares::default();
+        assert!(live_share_facts(&state, 1).is_none());
+        lock(&state).servers.entry(1).or_default().own =
+            Some(OwnShare::new(false, SoundStatus::default()));
+        assert!(live_share_facts(&state, 1).is_none(), "no media yet");
+        assert!(reset(&state, 1), "the own share was shown");
+        assert!(!reset(&state, 1));
+    }
+}

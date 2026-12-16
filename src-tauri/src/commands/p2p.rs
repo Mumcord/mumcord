@@ -424,4 +424,222 @@ mod tests {
         assert_eq!(json["broadcastMax"], 25);
         assert_eq!(json["version"], "0.3.1");
     }
+
+    #[test]
+    fn every_connection_path_has_its_name() {
+        let path = |path| {
+            P2pLink::from(engine_p2p::P2pLink {
+                path,
+                ip_hidden: true,
+            })
+        };
+        assert_eq!(path(ConnectionPath::Direct).path, P2pPath::Direct);
+        assert_eq!(
+            path(ConnectionPath::Relay(RelayTransport::Udp)).path,
+            P2pPath::RelayUdp
+        );
+        let tcp = path(ConnectionPath::Relay(RelayTransport::Tcp));
+        assert_eq!(tcp.path, P2pPath::RelayTcp);
+        assert!(tcp.ip_hidden);
+    }
+
+    #[test]
+    fn every_refusal_keeps_its_meaning() {
+        let refusals: Vec<RelayRefusal> = [
+            EngineRefusal::UnknownToken,
+            EngineRefusal::Expired,
+            EngineRefusal::NotAllowed,
+            EngineRefusal::BotGone,
+            EngineRefusal::UseNotAllowed,
+            EngineRefusal::BroadcastFull,
+            EngineRefusal::RelayFull,
+            EngineRefusal::PeerLimit,
+            EngineRefusal::RateLimited,
+            EngineRefusal::Version,
+            EngineRefusal::BadRequest,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            refusals,
+            [
+                RelayRefusal::UnknownToken,
+                RelayRefusal::Expired,
+                RelayRefusal::NotAllowed,
+                RelayRefusal::BotGone,
+                RelayRefusal::UseNotAllowed,
+                RelayRefusal::BroadcastFull,
+                RelayRefusal::RelayFull,
+                RelayRefusal::PeerLimit,
+                RelayRefusal::RateLimited,
+                RelayRefusal::Version,
+                RelayRefusal::BadRequest,
+            ]
+        );
+    }
+
+    #[test]
+    fn every_reason_a_relay_is_unavailable_keeps_its_meaning() {
+        use peer::RelayUnavailable as R;
+        let reasons: Vec<RelayUnavailable> = [
+            R::NoRelay,
+            R::NotConnected,
+            R::Untrusted,
+            R::Conflict,
+            R::BotLeft,
+            R::RelayDown,
+            R::BotNoAnswer,
+            R::Refused(EngineRefusal::Expired),
+            R::Unreachable,
+            R::PeerCannotRelay,
+            R::Denied,
+            R::NotRegistered,
+            R::GroupNotAllowed,
+            R::NoHello,
+            R::PeerGone,
+            R::RateLimited,
+            R::RelayFull,
+            R::UseNotAllowed(peer::RelayUse::Camera),
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            reasons,
+            [
+                RelayUnavailable::NoRelay,
+                RelayUnavailable::NotConnected,
+                RelayUnavailable::Untrusted,
+                RelayUnavailable::Conflict,
+                RelayUnavailable::BotLeft,
+                RelayUnavailable::RelayDown,
+                RelayUnavailable::BotNoAnswer,
+                RelayUnavailable::Refused {
+                    refusal: RelayRefusal::Expired
+                },
+                RelayUnavailable::Unreachable,
+                RelayUnavailable::PeerCannotRelay,
+                RelayUnavailable::Denied,
+                RelayUnavailable::NotRegistered,
+                RelayUnavailable::GroupNotAllowed,
+                RelayUnavailable::NoHello,
+                RelayUnavailable::PeerGone,
+                RelayUnavailable::RateLimited,
+                RelayUnavailable::RelayFull,
+                RelayUnavailable::UseNotAllowed {
+                    relay_use: RelayUse::Cameras
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn relay_uses_and_states_keep_their_meaning() {
+        let uses: Vec<RelayUse> = [
+            peer::RelayUse::Images,
+            peer::RelayUse::Files,
+            peer::RelayUse::PluginData,
+            peer::RelayUse::History,
+            peer::RelayUse::Camera,
+            peer::RelayUse::ScreenShare,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            uses,
+            [
+                RelayUse::Images,
+                RelayUse::Files,
+                RelayUse::Files,
+                RelayUse::Files,
+                RelayUse::Cameras,
+                RelayUse::ScreenShare,
+            ]
+        );
+        let states: Vec<RelayStatus> = [
+            peer::RelayStatus::None,
+            peer::RelayStatus::Available,
+            peer::RelayStatus::Unavailable(peer::RelayUnavailable::NoRelay),
+            peer::RelayStatus::Untrusted { kept_blocked: true },
+            peer::RelayStatus::Conflict,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            states,
+            [
+                RelayStatus::None,
+                RelayStatus::Available,
+                RelayStatus::Unavailable {
+                    reason: RelayUnavailable::NoRelay
+                },
+                RelayStatus::Untrusted { kept_blocked: true },
+                RelayStatus::Conflict,
+            ]
+        );
+        let info = RelayInfo::from(peer::RelayInfo {
+            first_seen: Some(0),
+            ..peer::RelayInfo::default()
+        });
+        assert_eq!(info.first_seen, Some(rfc3339(0)));
+    }
+
+    #[test]
+    fn every_reason_the_camera_is_unavailable_keeps_its_meaning() {
+        use camera::avail::CameraUnavailable as R;
+        let reasons: Vec<CameraUnavailable> = [
+            R::NoRelay,
+            R::RelayTooOld,
+            R::RelayDisallows,
+            R::NeedsRelayMode,
+            R::NoCertificate,
+            R::NeedsDirect,
+            R::UnsupportedPlatform,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            reasons,
+            [
+                CameraUnavailable::NoRelay,
+                CameraUnavailable::RelayTooOld,
+                CameraUnavailable::RelayDisallows,
+                CameraUnavailable::NeedsRelayMode,
+                CameraUnavailable::NoCertificate,
+                CameraUnavailable::NeedsDirect,
+                CameraUnavailable::UnsupportedPlatform,
+            ]
+        );
+    }
+
+    #[test]
+    fn without_a_connection_there_is_no_link_and_no_relay() {
+        let t = crate::test_support::TestApp::new();
+        assert_eq!(p2p_link(t.engine(), 1, 5).expect("link"), None);
+        let info = relay_info(t.engine(), 1).expect("relay");
+        assert_eq!(info.status, RelayStatus::None);
+        assert!(info.bots.is_empty());
+        camera_unavailable(t.engine(), 1).expect("camera");
+        let codes = [
+            relay_trust_new(t.engine(), 1).expect_err("trust").code,
+            relay_keep_blocked(t.engine(), 1)
+                .expect_err("keep blocked")
+                .code,
+        ];
+        assert!(
+            codes.iter().all(|c| *c == ErrorCode::NotConnected),
+            "{codes:?}"
+        );
+        relay_forget(t.engine(), 1).expect("nothing to forget");
+        assert_eq!(
+            lock_screen(t.engine()).expect_err("hook off").code,
+            ErrorCode::NotImplemented
+        );
+        t.block_on(p2p_consent_decide(t.engine(), false))
+            .expect("nothing to decide");
+    }
 }

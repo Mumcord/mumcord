@@ -378,4 +378,19 @@ mod tests {
     fn period_of(frames: usize) -> Duration {
         Duration::from_secs_f64(frames as f64 / f64::from(SAMPLE_RATE))
     }
+
+    #[test]
+    fn a_source_and_a_sink_without_a_device_report_nothing_queued() {
+        let counters = Arc::new(Counters::default());
+        let (_tx, rx) = std::sync::mpsc::channel();
+        let mut source = FrameSource::new(rx, counters.clone());
+        assert_eq!(source.queued_samples(), 0);
+        assert_eq!(source.device_period_samples(), 0);
+        let mut frame = [0.0; FRAME_SAMPLES];
+        assert!(!source.wait_frame(&mut frame, Duration::from_millis(5)));
+        let (_tx, rx) = std::sync::mpsc::channel();
+        let mut sink = FrameSink::new(rx, counters);
+        assert_eq!(sink.queued_samples(), 0);
+        assert_eq!(sink.device_period_samples(), 0);
+    }
 }

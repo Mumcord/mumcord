@@ -477,7 +477,7 @@ impl Engine {
     fn plugin_broadcast_opened(
         &self,
         server_id: ServerId,
-        opened: Option<(BroadcastId, CertKey, BroadcastLink)>,
+        opened: Option<(BroadcastId, CertKey, impl Link)>,
     ) {
         let Ok(ctx) = self.session_ctx_for(server_id) else {
             return;
@@ -657,33 +657,45 @@ impl Engine {
             let Some((me, link)) = engine.join_plugin_broadcast(server_id, &token).await else {
                 return;
             };
-            let key = (server_id, sharer);
-            let weak = engine.downgrade();
-            let on_end: OnEnd = Box::new(move |end| {
-                tracing::info!(?end, "received plugin broadcast ended");
-                if let Some(engine) = weak.upgrade() {
-                    let mut state = lock(&engine.direct().plugin_relay().broadcasts);
-                    if state.receiving.get(&key).is_some_and(|s| s.id == id) {
-                        state.receiving.remove(&key);
-                    }
-                }
-            });
-            let relay = engine.direct().plugin_relay();
-            // Switched off or the sender left while joining.
-            if !relay.enabled() {
-                return;
-            }
-            let Ok(ctx) = engine.session_ctx_for(server_id) else {
-                return;
-            };
-            if !in_own_channel(&ctx, sharer) {
-                return;
-            }
-            let exchange = Exchange::for_sharer(engine.mumcord_state(), server_id, sharer);
-            let subscriber =
-                Subscriber::start(&engine, key, id, me, (hash, exchange), link, on_end);
-            lock(&relay.broadcasts).receiving.insert(key, subscriber);
+            engine.plugin_broadcast_joined((server_id, sharer), id, hash, me, link);
         });
+    }
+
+    /// Bound to the broadcast `id` of `key`'s sender, whose certificate hash is `hash`: receives
+    /// it unless relay plugin data was switched off or the sender left meanwhile.
+    fn plugin_broadcast_joined(
+        &self,
+        key: Key,
+        id: BroadcastId,
+        hash: String,
+        me: CertKey,
+        link: impl Link,
+    ) {
+        let (server_id, sharer) = key;
+        let weak = self.downgrade();
+        let on_end: OnEnd = Box::new(move |end| {
+            tracing::info!(?end, "received plugin broadcast ended");
+            if let Some(engine) = weak.upgrade() {
+                let mut state = lock(&engine.direct().plugin_relay().broadcasts);
+                if state.receiving.get(&key).is_some_and(|s| s.id == id) {
+                    state.receiving.remove(&key);
+                }
+            }
+        });
+        let relay = self.direct().plugin_relay();
+        // Switched off or the sender left while joining.
+        if !relay.enabled() {
+            return;
+        }
+        let Ok(ctx) = self.session_ctx_for(server_id) else {
+            return;
+        };
+        if !in_own_channel(&ctx, sharer) {
+            return;
+        }
+        let exchange = Exchange::for_sharer(self.mumcord_state(), server_id, sharer);
+        let subscriber = Subscriber::start(self, key, id, me, (hash, exchange), link, on_end);
+        lock(&relay.broadcasts).receiving.insert(key, subscriber);
     }
 
     async fn join_plugin_broadcast(
@@ -757,6 +769,28 @@ async fn sleep_until(at: Option<Instant>) {
 
 /// Called once when a link ends on its own (not when it is dropped).
 type OnEnd = Box<dyn FnOnce(BroadcastEnd) + Send>;
+
+/// The relay end the publisher and subscriber tasks talk through: a [`BroadcastLink`] here, a
+/// relay played by the test in the tests.
+trait Link: Send + 'static {
+    fn is_media(&self) -> bool;
+    fn sender(&self) -> mpsc::Sender<Vec<u8>>;
+    fn recv(&mut self) -> impl Future<Output = Result<BroadcastMessage, BroadcastEnd>> + Send;
+}
+
+impl Link for BroadcastLink {
+    fn is_media(&self) -> bool {
+        BroadcastLink::is_media(self)
+    }
+
+    fn sender(&self) -> mpsc::Sender<Vec<u8>> {
+        BroadcastLink::sender(self)
+    }
+
+    fn recv(&mut self) -> impl Future<Output = Result<BroadcastMessage, BroadcastEnd>> + Send {
+        BroadcastLink::recv(self)
+    }
+}
 
 // ---------------------------------------------------------------------------------------------
 // Publisher
@@ -886,7 +920,7 @@ impl Publisher {
         rt: &tokio::runtime::Handle,
         id: BroadcastId,
         me: CertKey,
-        link: BroadcastLink,
+        link: impl Link,
         kbps: u32,
         early: Early,
         on_end: OnEnd,
@@ -968,7 +1002,7 @@ struct PublisherTask {
 impl PublisherTask {
     async fn run(
         mut self,
-        mut link: BroadcastLink,
+        mut link: impl Link,
         mut commands: mpsc::UnboundedReceiver<PubCommand>,
         on_end: OnEnd,
     ) {
@@ -1216,7 +1250,7 @@ impl Subscriber {
         id: BroadcastId,
         me: CertKey,
         (sharer_hash, exchange): (String, Exchange),
-        link: BroadcastLink,
+        link: impl Link,
         on_end: OnEnd,
     ) -> Self {
         let media = link.is_media();
@@ -1265,7 +1299,7 @@ struct SubscriberTask {
 }
 
 impl SubscriberTask {
-    async fn run(mut self, mut link: BroadcastLink, on_end: OnEnd) {
+    async fn run(mut self, mut link: impl Link, on_end: OnEnd) {
         let units = link.sender();
         if !self.request_keys(&units).await {
             on_end(BroadcastEnd::Lost);
@@ -1396,6 +1430,10 @@ impl SubscriberTask {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "broadcast_tests.rs"]
+mod broadcast_tests;
 
 #[cfg(test)]
 mod tests {

@@ -108,4 +108,14 @@ mod tests {
         assert_eq!(hub.plugin_sounds().volume(), 100);
         assert!(!hub.plugin_sounds().muted());
     }
+
+    #[test]
+    fn stopping_and_forgetting_a_plugin_leaves_nothing_mixing() {
+        let hub = hub();
+        let player = EngineSoundPlayer::new(Arc::clone(&hub));
+        assert_eq!(format!("{player:?}"), "EngineSoundPlayer { .. }");
+        player.stop_all("p");
+        player.forget("p");
+        assert!(!hub.plugin_sounds().mixing());
+    }
 }

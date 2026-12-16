@@ -8,7 +8,7 @@ use specta::Type;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
-use crate::ingame_overlay::Runtime;
+use crate::ingame_overlay::{Runtime, Shared};
 
 use super::types::{ApiError, ApiResult, ErrorCode};
 
@@ -205,9 +205,26 @@ fn to_ui_entry(
     }
 }
 
-fn state_of(engine: &Engine, runtime: &Runtime) -> ApiResult<InGameOverlayState> {
-    let stored = engine.settings()?;
-    let settings = &stored.ingame_overlay;
+fn state_of(engine: &Engine, shared: &Shared) -> ApiResult<InGameOverlayState> {
+    Ok(state_from(
+        &engine.settings()?.ingame_overlay,
+        shared.seen_games(),
+    ))
+}
+
+/// A program entry without a program name matches nothing, so it is not stored.
+fn drop_unnamed_games(settings: &mut store::InGameOverlaySettings) {
+    settings.games.retain(|e| match &e.key {
+        StoreKey::Exe(exe) => !exe.is_empty(),
+        StoreKey::Steam(_) => true,
+    });
+}
+
+/// The settings page's view of `settings`, offering the games `seen` this session.
+fn state_from(
+    settings: &store::InGameOverlaySettings,
+    seen: Vec<crate::ingame_overlay::SeenGame>,
+) -> InGameOverlayState {
     let support = crate::ingame_overlay::support();
     let games: Vec<GameOverlayEntry> = settings
         .games
@@ -218,9 +235,7 @@ fn state_of(engine: &Engine, runtime: &Runtime) -> ApiResult<InGameOverlayState>
     // Games to offer: running ones (seen this session) and the whole blocklist, minus configured.
     let configured: Vec<StoreKey> = settings.games.iter().map(|e| e.key.clone()).collect();
     let is_configured = |key: &StoreKey| configured.iter().any(|k| k.matches(key));
-    let running: Vec<(StoreKey, String)> = runtime
-        .shared
-        .seen_games()
+    let running: Vec<(StoreKey, String)> = seen
         .into_iter()
         .map(|g| {
             let name = blocklist_info(&g.key)
@@ -258,7 +273,7 @@ fn state_of(engine: &Engine, runtime: &Runtime) -> ApiResult<InGameOverlayState>
 
     let running_keys = running.iter().map(|(key, _)| from_store_key(key)).collect();
 
-    Ok(InGameOverlayState {
+    InGameOverlayState {
         supported: support.supported,
         explanation_key: support.explanation_key.map(str::to_owned),
         mode: match settings.mode {
@@ -272,7 +287,7 @@ fn state_of(engine: &Engine, runtime: &Runtime) -> ApiResult<InGameOverlayState>
         games,
         known,
         running: running_keys,
-    })
+    }
 }
 
 fn default_name(key: &StoreKey, exe: &str) -> String {
@@ -289,13 +304,10 @@ async fn save_and_announce(
     runtime: &Runtime,
     mut stored: store::Settings,
 ) -> ApiResult<InGameOverlayState> {
-    stored.ingame_overlay.games.retain(|e| match &e.key {
-        StoreKey::Exe(exe) => !exe.is_empty(),
-        StoreKey::Steam(_) => true,
-    });
+    drop_unnamed_games(&mut stored.ingame_overlay);
     let stored = engine.update_settings(stored).await?;
     crate::ingame_overlay::apply(runtime, &stored);
-    let state = state_of(engine, runtime)?;
+    let state = state_of(engine, &runtime.shared)?;
     if let Err(e) = (InGameOverlayChanged {
         state: state.clone(),
     })
@@ -312,7 +324,7 @@ pub fn ingame_overlay_state(
     engine: State<'_, Engine>,
     runtime: State<'_, Runtime>,
 ) -> ApiResult<InGameOverlayState> {
-    state_of(&engine, &runtime)
+    state_of(&engine, &runtime.shared)
 }
 
 /// Sets the global mode (off/on).
@@ -324,10 +336,7 @@ pub async fn ingame_overlay_set_mode(
     mode: InGameOverlayMode,
 ) -> ApiResult<InGameOverlayState> {
     let mut stored = engine.settings()?;
-    stored.ingame_overlay.mode = match mode {
-        InGameOverlayMode::Off => store::InGameOverlayMode::Off,
-        InGameOverlayMode::On => store::InGameOverlayMode::On,
-    };
+    set_mode(&mut stored.ingame_overlay, mode);
     save_and_announce(&app, &engine, &runtime, stored).await
 }
 
@@ -340,6 +349,24 @@ pub async fn ingame_overlay_set_game(
     runtime: State<'_, Runtime>,
     entry: GameOverlayEntry,
 ) -> ApiResult<InGameOverlayState> {
+    let mut stored = engine.settings()?;
+    set_game(&mut stored.ingame_overlay, &entry)?;
+    save_and_announce(&app, &engine, &runtime, stored).await
+}
+
+fn set_mode(settings: &mut store::InGameOverlaySettings, mode: InGameOverlayMode) {
+    settings.mode = match mode {
+        InGameOverlayMode::Off => store::InGameOverlayMode::Off,
+        InGameOverlayMode::On => store::InGameOverlayMode::On,
+    };
+}
+
+/// Adds `entry` or replaces the stored entry of the same game, with size and opacity kept in
+/// their ranges.
+fn set_game(
+    settings: &mut store::InGameOverlaySettings,
+    entry: &GameOverlayEntry,
+) -> ApiResult<()> {
     if let GameKey::Exe(exe) = &entry.key
         && exe.trim().is_empty()
     {
@@ -361,11 +388,15 @@ pub async fn ingame_overlay_set_game(
         show_whole_channel: entry.show_whole_channel,
         show_channel_name: entry.show_channel_name,
     };
-    let mut stored = engine.settings()?;
     let key = stored_entry.key.clone();
-    stored.ingame_overlay.games.retain(|e| !e.key.matches(&key));
-    stored.ingame_overlay.games.push(stored_entry);
-    save_and_announce(&app, &engine, &runtime, stored).await
+    settings.games.retain(|e| !e.key.matches(&key));
+    settings.games.push(stored_entry);
+    Ok(())
+}
+
+fn remove_game(settings: &mut store::InGameOverlaySettings, key: &GameKey) {
+    let store_key = to_store_key(key);
+    settings.games.retain(|e| !e.key.matches(&store_key));
 }
 
 /// Removes a game's options (it then follows the global mode again, or the blocklist default).
@@ -376,11 +407,212 @@ pub async fn ingame_overlay_remove_game(
     runtime: State<'_, Runtime>,
     key: GameKey,
 ) -> ApiResult<InGameOverlayState> {
-    let store_key = to_store_key(&key);
     let mut stored = engine.settings()?;
-    stored
-        .ingame_overlay
-        .games
-        .retain(|e| !e.key.matches(&store_key));
+    remove_game(&mut stored.ingame_overlay, &key);
     save_and_announce(&app, &engine, &runtime, stored).await
+}
+
+// The commands save through the overlay runtime, which installs the Vulkan layer manifest and
+// runs the IPC server; the tests cover the settings changes and the state they lead to.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ingame_overlay::{BLOCKLIST_APPLIES, SeenGame};
+
+    fn entry(key: GameKey) -> GameOverlayEntry {
+        GameOverlayEntry {
+            key,
+            name: "Game".into(),
+            enabled: Some(true),
+            risk_confirmed: false,
+            corner: Corner::BottomLeft,
+            size_percent: 255,
+            opacity_percent: 0,
+            show_whole_channel: true,
+            show_channel_name: false,
+            blocklist: None,
+            effective: Effect::Show,
+        }
+    }
+
+    #[test]
+    fn programs_without_a_name_are_not_kept() {
+        let mut settings = store::InGameOverlaySettings::default();
+        set_game(&mut settings, &entry(GameKey::Exe("Game.exe".into()))).expect("add");
+        set_game(&mut settings, &entry(GameKey::Steam(42))).expect("add");
+        let mut unnamed = settings.games[0].clone();
+        unnamed.key = StoreKey::Exe(String::new());
+        settings.games.push(unnamed);
+        drop_unnamed_games(&mut settings);
+        let keys: Vec<GameKey> = settings
+            .games
+            .iter()
+            .map(|e| from_store_key(&e.key))
+            .collect();
+        assert_eq!(keys, [GameKey::Exe("Game.exe".into()), GameKey::Steam(42)]);
+    }
+
+    #[test]
+    fn the_state_shows_the_stored_games() {
+        let t = crate::test_support::TestApp::new();
+        let mut stored = t.engine().settings().expect("settings");
+        set_game(&mut stored.ingame_overlay, &entry(GameKey::Steam(42))).expect("add");
+        t.block_on(t.engine().update_settings(stored))
+            .expect("store");
+        let state = state_of(&t.engine(), &Shared::default()).expect("state");
+        let keys: Vec<&GameKey> = state.games.iter().map(|g| &g.key).collect();
+        assert_eq!(keys, [&GameKey::Steam(42)]);
+    }
+
+    #[test]
+    fn a_game_is_stored_once_with_size_and_opacity_in_range() {
+        let mut settings = store::InGameOverlaySettings::default();
+        set_game(&mut settings, &entry(GameKey::Exe("Game.exe".into()))).expect("add");
+        let mut again = entry(GameKey::Exe("game.EXE".into()));
+        again.corner = Corner::TopRight;
+        again.size_percent = 10;
+        again.opacity_percent = 255;
+        set_game(&mut settings, &again).expect("replace");
+        assert_eq!(settings.games.len(), 1);
+        let stored = &settings.games[0];
+        assert_eq!(stored.key, StoreKey::Exe("game.EXE".into()));
+        assert_eq!(stored.corner, store::OverlayCorner::TopRight);
+        assert_eq!(stored.size_percent, SIZE_RANGE.0);
+        assert_eq!(stored.opacity_percent, OPACITY_RANGE.1);
+
+        set_game(&mut settings, &entry(GameKey::Steam(440))).expect("steam");
+        assert_eq!(settings.games.len(), 2);
+        assert_eq!(settings.games[1].size_percent, SIZE_RANGE.1);
+        assert_eq!(settings.games[1].opacity_percent, OPACITY_RANGE.0);
+
+        remove_game(&mut settings, &GameKey::Exe("GAME.exe".into()));
+        assert_eq!(settings.games.len(), 1);
+        assert_eq!(settings.games[0].key, StoreKey::Steam(440));
+    }
+
+    #[test]
+    fn a_game_without_steam_id_or_executable_is_refused() {
+        let mut settings = store::InGameOverlaySettings::default();
+        let refused =
+            set_game(&mut settings, &entry(GameKey::Exe("  ".into()))).expect_err("empty");
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+        assert!(settings.games.is_empty());
+    }
+
+    #[test]
+    fn every_corner_survives_the_store() {
+        for corner in [
+            Corner::TopLeft,
+            Corner::TopRight,
+            Corner::BottomLeft,
+            Corner::BottomRight,
+        ] {
+            assert_eq!(from_store_corner(to_store_corner(corner)), corner);
+        }
+        for key in [GameKey::Steam(1), GameKey::Exe("a.exe".into())] {
+            assert_eq!(from_store_key(&to_store_key(&key)), key);
+        }
+    }
+
+    #[test]
+    fn every_decision_has_an_effect() {
+        assert_eq!(Effect::from(OverlayDecision::Show), Effect::Show);
+        assert_eq!(Effect::from(OverlayDecision::GlobalOff), Effect::GlobalOff);
+        assert_eq!(Effect::from(OverlayDecision::GameOff), Effect::GameOff);
+        assert_eq!(Effect::from(OverlayDecision::Blocked), Effect::Blocked);
+    }
+
+    #[test]
+    fn the_state_shows_configured_running_and_blocklisted_games() {
+        let mut settings = store::InGameOverlaySettings::default();
+        set_mode(&mut settings, InGameOverlayMode::On);
+        let mut off = entry(GameKey::Steam(440));
+        off.enabled = Some(false);
+        set_game(&mut settings, &off).expect("configured");
+        let seen = vec![
+            SeenGame {
+                key: StoreKey::Steam(440),
+                exe: "hl2".into(),
+            },
+            SeenGame {
+                key: StoreKey::Exe("indie".into()),
+                exe: "indie".into(),
+            },
+            SeenGame {
+                key: StoreKey::Steam(7),
+                exe: String::new(),
+            },
+        ];
+        let state = state_from(&settings, seen);
+        assert_eq!(state.mode, InGameOverlayMode::On);
+        assert_eq!(state.games.len(), 1);
+        assert_eq!(state.games[0].effective, Effect::GameOff);
+        assert_eq!(
+            state.running,
+            [
+                GameKey::Steam(440),
+                GameKey::Exe("indie".into()),
+                GameKey::Steam(7)
+            ]
+        );
+        // The configured game is not offered again; the others are, running first.
+        assert_eq!(state.known[0].key, GameKey::Exe("indie".into()));
+        assert_eq!(state.known[0].name, "indie");
+        assert!(state.known[0].running);
+        assert_eq!(state.known[1].name, "Steam app 7");
+        assert!(!state.known.iter().any(|k| k.key == GameKey::Steam(440)));
+        let blocklisted = state.known.iter().filter(|k| !k.running).count();
+        if BLOCKLIST_APPLIES {
+            assert_eq!(blocklisted, mumcord_engine::blocklist().iter().count());
+            assert!(state.known[2..].iter().all(|k| k.blocklist.is_some()));
+        } else {
+            assert_eq!(blocklisted, 0);
+        }
+
+        set_mode(&mut settings, InGameOverlayMode::Off);
+        let off_state = state_from(&settings, Vec::new());
+        assert_eq!(off_state.mode, InGameOverlayMode::Off);
+        assert_eq!(off_state.opengl_launch_option, None);
+        assert_eq!(off_state.games[0].effective, Effect::GlobalOff);
+    }
+
+    #[test]
+    fn a_blocklisted_game_is_named_by_the_blocklist() {
+        if !BLOCKLIST_APPLIES {
+            return;
+        }
+        let blocked = mumcord_engine::blocklist()
+            .iter()
+            .next()
+            .expect("a blocked game");
+        let key = blocked.first_key();
+        let info = blocklist_info(&key).expect("blocklisted");
+        assert_eq!(info.name, blocked.name);
+        assert_eq!(info.anti_cheat, blocked.anti_cheat);
+        let state = state_from(
+            &store::InGameOverlaySettings::default(),
+            vec![SeenGame {
+                key: key.clone(),
+                exe: "whatever".into(),
+            }],
+        );
+        assert_eq!(state.known[0].name, blocked.name);
+        assert!(state.known[0].running);
+        assert_eq!(
+            state
+                .known
+                .iter()
+                .filter(|k| k.key == from_store_key(&key))
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn a_game_is_named_by_executable_or_steam_id() {
+        assert_eq!(default_name(&StoreKey::Exe("doom".into()), "x"), "doom");
+        assert_eq!(default_name(&StoreKey::Steam(5), ""), "Steam app 5");
+        assert_eq!(default_name(&StoreKey::Steam(5), "hl2"), "hl2");
+        assert_eq!(default_name(&StoreKey::Exe(String::new()), "x"), "x");
+    }
 }

@@ -4,7 +4,7 @@ use mumcord_engine::Engine;
 use mumcord_engine::sounds::Sound;
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Runtime, State};
 use tauri_specta::Event;
 
 use super::events::NotifyEvent;
@@ -75,7 +75,7 @@ pub async fn notify_message(
     notice: MessageNotice,
 ) -> ApiResult<NotifyOutcome> {
     // Do Not Disturb (FR-3.111): no sound, toast or system notification; the badges count on.
-    if crate::dnd::active(&app) || notifications::server_muted(&app, notice.server_id).await {
+    if silenced(&app, notice.server_id).await {
         return Ok(NotifyOutcome::None);
     }
     // A mention whose own choice has no notification notifies like any message (#1115).
@@ -95,6 +95,11 @@ pub async fn notify_message(
         tracing::debug!(error = %e, "message sound skipped");
     }
     Ok(notifications::notify(&app, mode, notice).await)
+}
+
+/// Do Not Disturb and the server's "Mute notifications" keep every notice and sound away.
+async fn silenced<R: Runtime>(app: &AppHandle<R>, server_id: ServerId) -> bool {
+    crate::dnd::active(app) || notifications::server_muted(app, server_id).await
 }
 
 /// One new activity-feed event as the UI would announce it (#597). Texts are translated and plain.
@@ -127,7 +132,7 @@ pub async fn notify_activity(
     engine: State<'_, Engine>,
     notice: ActivityNotice,
 ) -> ApiResult<NotifyOutcome> {
-    if crate::dnd::active(&app) || notifications::server_muted(&app, notice.server_id).await {
+    if silenced(&app, notice.server_id).await {
         return Ok(NotifyOutcome::None);
     }
     let events = engine.settings()?.events;
@@ -140,20 +145,25 @@ pub async fn notify_activity(
     {
         engine.play_event_sound(sound);
     }
-    let mode = choice.mode();
-    let message = MessageNotice {
-        server_id: notice.server_id,
-        conversation: Conversation::Channel {
-            channel_id: notice.channel_id,
-        },
-        message_id: None,
-        on_screen: false,
-        summary: notice.summary,
-        body: notice.body,
-        action_label: notice.action_label,
-        mention: false,
-    };
-    Ok(notifications::notify(&app, mode, message).await)
+    Ok(notifications::notify(&app, choice.mode(), notice.into()).await)
+}
+
+/// Activity is shown like a message in its channel, never as a mention.
+impl From<ActivityNotice> for MessageNotice {
+    fn from(notice: ActivityNotice) -> Self {
+        Self {
+            server_id: notice.server_id,
+            conversation: Conversation::Channel {
+                channel_id: notice.channel_id,
+            },
+            message_id: None,
+            on_screen: false,
+            summary: notice.summary,
+            body: notice.body,
+            action_label: notice.action_label,
+            mention: false,
+        }
+    }
 }
 
 /// The sound of an event only the UI notices (#1115); `None` for events whose sound the hub
@@ -179,9 +189,46 @@ pub async fn notification_dismiss(
     Ok(())
 }
 
+// Showing a notice needs the real app (focus, system notifications); the tests cover what keeps
+// it quiet, which sound plays here and what the notice says.
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn do_not_disturb_and_a_muted_server_silence_notices() {
+        use super::super::servers::{PasswordUpdate, ServerInput, server_add};
+        let t = crate::test_support::TestApp::new();
+        let server = t
+            .block_on(server_add(
+                t.engine(),
+                ServerInput {
+                    label: "Local".into(),
+                    address: "127.0.0.1".into(),
+                    port: 64738,
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                },
+            ))
+            .expect("server")
+            .id;
+        let app = t.app.handle();
+        assert!(!t.block_on(silenced(app, server)));
+
+        t.block_on(
+            t.engine()
+                .server_set_notifications_muted(to_engine_server_id(server), true),
+        )
+        .expect("mute");
+        assert!(t.block_on(silenced(app, server)));
+        assert!(!t.block_on(silenced(app, server + 1)), "only that server");
+
+        let mut settings = t.engine().settings().expect("settings");
+        settings.do_not_disturb = true;
+        t.block_on(t.engine().update_settings(settings))
+            .expect("store");
+        assert!(t.block_on(silenced(app, server + 1)), "every server");
+    }
 
     #[test]
     fn only_ui_noticed_events_play_their_sound_here() {
@@ -209,5 +256,31 @@ mod tests {
         ] {
             assert_eq!(ui_sound(event, false), None, "{event:?}");
         }
+    }
+
+    #[test]
+    fn activity_is_noticed_in_its_channel_and_activates_there() {
+        let notice = MessageNotice::from(ActivityNotice {
+            event: Some(NotifyEvent::ChannelJoins),
+            left: false,
+            server_id: 2,
+            channel_id: 9,
+            summary: "Anna joined".into(),
+            body: "Lobby".into(),
+            action_label: "Show".into(),
+        });
+        assert_eq!(notice.conversation, Conversation::Channel { channel_id: 9 });
+        assert_eq!(notice.message_id, None);
+        assert!(!notice.on_screen && !notice.mention);
+        assert_eq!(notice.summary, "Anna joined");
+        let activated = NotificationActivated::from(&notice);
+        assert_eq!(
+            activated,
+            NotificationActivated {
+                server_id: 2,
+                conversation: Conversation::Channel { channel_id: 9 },
+                message_id: None,
+            }
+        );
     }
 }

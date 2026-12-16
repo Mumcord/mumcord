@@ -278,7 +278,7 @@ impl Inner {
     }
 
     /// Starts the audio devices on first use.
-    pub(super) async fn ensure_audio(self: &Arc<Self>) -> EngineResult<()> {
+    pub(in crate::session) async fn ensure_audio(self: &Arc<Self>) -> EngineResult<()> {
         let _starting = self.audio_start.lock().await;
         if lock(&self.core).audio.is_some() {
             return Ok(());

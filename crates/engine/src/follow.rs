@@ -8,6 +8,9 @@
 //! The server confirms or denies listen/profile requests only asynchronously, so commands
 //! wait briefly for the own user's state to change or for a matching denial.
 
+#[cfg(test)]
+mod engine_tests;
+
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;

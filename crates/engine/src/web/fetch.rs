@@ -580,4 +580,37 @@ mod tests {
         assert_eq!(ImageKind::sniff(b"GIF89a.."), Some(ImageKind::Gif));
         assert_eq!(ImageKind::sniff(b"<svg onload=x>"), None);
     }
+
+    #[test]
+    fn errors_read_as_plain_reasons_without_the_link() {
+        let cases = [
+            (FetchError::InvalidUrl, "not an http(s) link"),
+            (FetchError::Blocked, "address not allowed"),
+            (FetchError::TooManyRedirects, "too many redirects"),
+            (FetchError::TooLarge, "response too large"),
+            (FetchError::Timeout, "timed out"),
+            (FetchError::Status(404), "HTTP status 404"),
+            (FetchError::UnsupportedType, "unsupported content type"),
+            (FetchError::Network("reset".into()), "network error: reset"),
+            (
+                FetchError::Setup("no store".into()),
+                "client setup failed: no store",
+            ),
+        ];
+        for (error, text) in cases {
+            assert_eq!(error.to_string(), text);
+        }
+        assert_eq!(BlockedAddress.to_string(), "address not allowed");
+        assert_eq!(RedirectLimit.to_string(), "too many redirects");
+    }
+
+    #[test]
+    fn image_formats_are_recognised_by_their_bytes() {
+        assert_eq!(
+            ImageKind::sniff(b"RIFF\x10\x00\x00\x00WEBPVP8 "),
+            Some(ImageKind::Webp)
+        );
+        assert_eq!(ImageKind::sniff(b"RIFF\x10\x00\x00\x00WAVEfmt "), None);
+        assert_eq!(ImageKind::sniff(b"GIF87a...."), Some(ImageKind::Gif));
+    }
 }

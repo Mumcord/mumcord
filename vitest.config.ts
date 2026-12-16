@@ -1,5 +1,17 @@
+import { readFileSync } from "node:fs";
 import { defineConfig, mergeConfig } from "vitest/config";
 import viteConfig from "./vite.config";
+
+// Files left out of coverage (hardware or OS layers, the mock backend), from the one documented list that the Rust
+// measurement uses too. Its paths start at the repository root; the UI's start at ui/.
+const excludedFiles = readFileSync(
+  new URL("./scripts/ci/coverage-exclude.txt", import.meta.url),
+  "utf8",
+)
+  .split("\n")
+  .map((line) => line.trim())
+  .filter((line) => line.startsWith("ui/"))
+  .map((line) => line.slice("ui/".length));
 
 export default mergeConfig(
   viteConfig,
@@ -19,6 +31,7 @@ export default mergeConfig(
           "src/**/*.test.{ts,tsx}",
           "src/**/*.d.ts",
           "src/locales/**",
+          ...excludedFiles,
         ],
         reporter: ["text-summary", "lcovonly", "json-summary"],
         reportsDirectory: "../coverage/ui",

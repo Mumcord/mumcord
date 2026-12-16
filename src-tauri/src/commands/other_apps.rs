@@ -33,13 +33,35 @@ pub struct RunningApp {
     pub playing: bool,
 }
 
+impl From<EngineAvailability> for OtherAppsAvailability {
+    fn from(availability: EngineAvailability) -> Self {
+        match availability {
+            EngineAvailability::Available => Self::Available,
+            EngineAvailability::NotOnThisSystem => Self::NotOnThisSystem,
+            EngineAvailability::NoSoundServer => Self::NoSoundServer,
+        }
+    }
+}
+
+impl From<EngineApp> for RunningApp {
+    fn from(
+        EngineApp {
+            name,
+            program,
+            playing,
+        }: EngineApp,
+    ) -> Self {
+        Self {
+            name,
+            program,
+            playing,
+        }
+    }
+}
+
 #[tauri::command]
 pub fn other_apps_availability(engine: State<'_, Engine>) -> ApiResult<OtherAppsAvailability> {
-    Ok(match engine.other_apps_availability() {
-        EngineAvailability::Available => OtherAppsAvailability::Available,
-        EngineAvailability::NotOnThisSystem => OtherAppsAvailability::NotOnThisSystem,
-        EngineAvailability::NoSoundServer => OtherAppsAvailability::NoSoundServer,
-    })
+    Ok(engine.other_apps_availability().into())
 }
 
 /// The applications that have sound right now, playing ones first.
@@ -49,17 +71,7 @@ pub async fn other_apps_running(engine: State<'_, Engine>) -> ApiResult<Vec<Runn
         .other_apps_running()
         .await
         .into_iter()
-        .map(
-            |EngineApp {
-                 name,
-                 program,
-                 playing,
-             }| RunningApp {
-                name,
-                program,
-                playing,
-            },
-        )
+        .map(Into::into)
         .collect())
 }
 
@@ -70,4 +82,59 @@ pub async fn other_apps_running(engine: State<'_, Engine>) -> ApiResult<Vec<Runn
 pub fn other_apps_set_talking(engine: State<'_, Engine>, others: bool, me: bool) -> ApiResult<()> {
     engine.other_apps_set_talking(others, me);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_availability_has_its_own_answer() {
+        assert_eq!(
+            OtherAppsAvailability::from(EngineAvailability::Available),
+            OtherAppsAvailability::Available
+        );
+        assert_eq!(
+            OtherAppsAvailability::from(EngineAvailability::NotOnThisSystem),
+            OtherAppsAvailability::NotOnThisSystem
+        );
+        assert_eq!(
+            OtherAppsAvailability::from(EngineAvailability::NoSoundServer),
+            OtherAppsAvailability::NoSoundServer
+        );
+    }
+
+    #[test]
+    fn a_running_app_keeps_name_program_and_sound() {
+        let app = RunningApp::from(EngineApp {
+            name: "Firefox".into(),
+            program: "firefox".into(),
+            playing: true,
+        });
+        assert_eq!(
+            app,
+            RunningApp {
+                name: "Firefox".into(),
+                program: "firefox".into(),
+                playing: true,
+            }
+        );
+    }
+
+    #[test]
+    fn the_commands_ask_the_sound_server_without_lowering_anything() {
+        let t = crate::test_support::TestApp::new();
+        let availability = other_apps_availability(t.engine()).expect("availability");
+        #[cfg(target_os = "linux")]
+        assert_ne!(availability, OtherAppsAvailability::NotOnThisSystem);
+        #[cfg(not(target_os = "linux"))]
+        let _ = availability;
+        // Nobody talks: the apps keep their volume.
+        other_apps_set_talking(t.engine(), false, false).expect("talking");
+        let running = t.block_on(other_apps_running(t.engine())).expect("running");
+        let mut names: Vec<&str> = running.iter().map(|a| a.name.as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), running.len(), "one entry per name");
+    }
 }

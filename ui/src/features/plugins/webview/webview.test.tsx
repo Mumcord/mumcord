@@ -17,7 +17,7 @@ import {
   newGestureKey,
   rateLimiter,
 } from "./bridge";
-import { resetFrameMute, usePluginFramesDeafen } from "./frameMute";
+import { resetFrameMute, setPluginFramesMuted, usePluginFramesDeafen } from "./frameMute";
 import { HEARTBEAT_TIMEOUT_MS } from "./heartbeat";
 import { followAppTheme, readPageTheme, resetPageTheme } from "./pageTheme";
 import { PluginFrame } from "./PluginFrame";
@@ -578,6 +578,21 @@ describe("PluginFrame sound", () => {
     rerender();
     expect(api.framesMute).toHaveBeenCalledTimes(2);
     deaf.server = false;
+  });
+
+  it("logs only the code when muting fails, and the mute button's caller still sees the error", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    api.framesMute.mockRejectedValue({ code: "notFound", message: "private text" });
+    await expect(setPluginFramesMuted("snacks", true)).rejects.toBeDefined();
+    expect(error).toHaveBeenCalledWith("Muting a plugin's frames failed", "notFound");
+    renderHook(() => {
+      usePluginFramesDeafen();
+    });
+    await act(() => Promise.resolve());
+    expect(error).toHaveBeenCalledWith("Muting the plugin frames failed", "notFound");
+    expect(JSON.stringify(error.mock.calls)).not.toContain("private text");
+    api.framesMute.mockImplementation(() => Promise.resolve(null));
+    error.mockRestore();
   });
 
   function view(): PluginWebview {

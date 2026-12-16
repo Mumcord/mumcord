@@ -141,6 +141,79 @@ describe("a command that acts at once (FR-10.15, FR-10.35)", () => {
   });
 });
 
+describe("the other commands that act at once (FR-10.30)", () => {
+  it.each([
+    ["/unmute Anna", "personSetServerMute", false, "You unmuted Anna on the server."],
+    ["/deaf Anna", "personSetServerDeafen", true, "You deafened Anna on the server."],
+    ["/undeaf Anna", "personSetServerDeafen", false, "You undeafened Anna on the server."],
+  ] as const)("%s", async (line, call, on, text) => {
+    grant(1, { muteDeafen: true });
+    const spy = vi.spyOn(api, call);
+    await typed(line);
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith(1, ANNA, on);
+    });
+    expect(lines()).toEqual([`${text} \u00b7 Only you see this line`]);
+  });
+
+  it("does nothing for a line that is no command", async () => {
+    expect(await typed("hello")).toEqual({ kind: "done" });
+  });
+
+  it("says the server gave no answer when it did not confirm the change", async () => {
+    grant(1, { muteDeafen: true });
+    vi.spyOn(api, "personSetServerMute").mockResolvedValueOnce("unconfirmed");
+    await typed("/mute Anna");
+    await waitFor(() => {
+      expect(lines()).toHaveLength(1);
+    });
+    expect(lines()[0]).not.toContain("You muted Anna");
+  });
+
+  it("asks which channel when /moveall got none", async () => {
+    grant(1, { moveUsers: true });
+    expect(await typed("/moveall")).toEqual({
+      kind: "notice",
+      text: "Which channel? Type its name after the command.",
+    });
+  });
+
+  it("reports a refused unban in the chat once the question is closed (FR-10.59)", async () => {
+    grant(0, { ban: true });
+    await typed("/unban Mallory");
+    const dialog = await asked("Unban Mallory? \u00b7 Local test server");
+    vi.spyOn(api, "banListSave").mockResolvedValueOnce({ kind: "conflict" } as never);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Unban" }));
+    await waitFor(() => {
+      expect(lines()).toHaveLength(1);
+    });
+    expect(lines()[0]).not.toContain("is unbanned");
+    void api.banListClose(1);
+  });
+
+  it("reports a failed unban and a failed /moveall as a line, not a dialog (FR-10.59)", async () => {
+    grant(0, { ban: true });
+    grant(1, { moveUsers: true });
+    await typed("/unban Mallory");
+    const unban = await asked("Unban Mallory? \u00b7 Local test server");
+    vi.spyOn(api, "banListSave").mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(within(unban).getByRole("button", { name: "Unban" }));
+    await waitFor(() => {
+      expect(lines()).toHaveLength(1);
+    });
+    void api.banListClose(1);
+
+    resetPrivateLines();
+    await typed("/moveall AFK");
+    const move = await screen.findByRole("dialog", { name: /^Move 3 people/ });
+    vi.spyOn(api, "personMoveAll").mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(within(move).getByRole("button", { name: "Move" }));
+    await waitFor(() => {
+      expect(lines()).toHaveLength(1);
+    });
+  });
+});
+
 describe("a command the admin may not use (FR-10.33, Q1.10)", () => {
   it("does nothing at all: nothing is sent and no line appears", async () => {
     const mute = vi.spyOn(api, "personSetServerMute");

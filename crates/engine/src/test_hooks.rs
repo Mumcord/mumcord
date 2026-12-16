@@ -128,6 +128,13 @@ pub fn screen_lock() -> bool {
     flag("MUMCORD_TEST_SCREEN_LOCK")
 }
 
+/// Shares the test pattern instead of the screen without the `test-backend` feature, so the
+/// engine's integration tests can share on a machine without a display:
+/// `MUMCORD_TEST_SHARE_PATTERN=1`.
+pub fn share_test_pattern() -> bool {
+    flag("MUMCORD_TEST_SHARE_PATTERN")
+}
+
 /// The pick the test backend pretends the user made: `MUMCORD_TEST_SHARE_PICK=screen`,
 /// `window` or `window:<app hint>`. `None` keeps the plain test share without sound capture.
 pub fn share_pick() -> Option<SharePick> {
@@ -247,6 +254,34 @@ mod tests {
         assert!(!keep_old_key());
     }
 
+    #[cfg(debug_assertions)]
+    #[test]
+    fn hooks_with_values_that_do_not_parse_stay_off() {
+        // Other tests run the code that reads these hooks; a value that does not parse behaves
+        // like an unset variable for them, so setting it here cannot change what they see.
+        // SAFETY: no other test sets these variables.
+        unsafe {
+            std::env::set_var("MUMCORD_TEST_TRANSFER_VALIDITY_S", "soon");
+            std::env::set_var("MUMCORD_TEST_ENCODER_PROBE", "av1_hw:maybe");
+            std::env::set_var("MUMCORD_TEST_SCREEN_LOCK", "yes");
+            std::env::set_var("MUMCORD_TEST_SHARE_PICK", "monitor");
+        }
+        assert_eq!(transfer_validity(), None);
+        assert_eq!(encoder_probe(), None);
+        assert!(!screen_lock());
+        assert_eq!(share_pick(), None);
+        unsafe {
+            for name in [
+                "MUMCORD_TEST_TRANSFER_VALIDITY_S",
+                "MUMCORD_TEST_ENCODER_PROBE",
+                "MUMCORD_TEST_SCREEN_LOCK",
+                "MUMCORD_TEST_SHARE_PICK",
+            ] {
+                std::env::remove_var(name);
+            }
+        }
+    }
+
     #[cfg(not(debug_assertions))]
     #[test]
     fn hooks_are_inert_in_release() {
@@ -262,8 +297,10 @@ mod tests {
             std::env::set_var("MUMCORD_TEST_NO_WEBCODECS_AV1", "1");
             std::env::set_var("MUMCORD_TEST_KEEP_OLD_KEY", "1");
             std::env::set_var("MUMCORD_TEST_SHARE_PICK", "screen");
+            std::env::set_var("MUMCORD_TEST_SHARE_PATTERN", "1");
         }
         assert!(share_pick().is_none());
+        assert!(!share_test_pattern());
         assert!(file_expiry().is_none());
         assert!(!file_corrupt());
         assert!(file_stall_after_bytes().is_none());

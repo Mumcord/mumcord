@@ -268,4 +268,59 @@ mod tests {
             OverlayDecision::GlobalOff
         );
     }
+
+    fn game(steam: Option<u32>, windows: &[&str], linux: &[&str]) -> BlockedGame {
+        BlockedGame {
+            name: "Game".into(),
+            steam,
+            windows: windows.iter().map(|s| (*s).to_owned()).collect(),
+            linux: linux.iter().map(|s| (*s).to_owned()).collect(),
+            anti_cheat: "Guard".into(),
+            reason: "Blocks overlays.".into(),
+            source: "https://example.org".into(),
+        }
+    }
+
+    #[test]
+    fn a_game_is_keyed_by_its_steam_id_else_its_first_executable() {
+        assert_eq!(
+            game(Some(730), &["cs2.exe"], &[]).first_key(),
+            GameKey::Steam(730)
+        );
+        assert_eq!(
+            game(None, &["a.exe", "b.exe"], &["a"]).first_key(),
+            GameKey::Exe("a.exe".into())
+        );
+        assert_eq!(
+            game(None, &[], &["game_linux"]).first_key(),
+            GameKey::Exe("game_linux".into())
+        );
+        assert_eq!(
+            game(None, &[], &[]).first_key(),
+            GameKey::Exe(String::new())
+        );
+        // Every bundled entry finds itself by its key.
+        let list = blocklist();
+        assert!(!list.is_empty());
+        assert_eq!(list.iter().count(), list.len());
+        for blocked in list.iter() {
+            assert!(
+                list.find(&blocked.first_key()).is_some(),
+                "{}",
+                blocked.name
+            );
+        }
+    }
+
+    #[test]
+    fn only_show_shows_the_overlay() {
+        assert!(OverlayDecision::Show.shows());
+        for decision in [
+            OverlayDecision::GlobalOff,
+            OverlayDecision::GameOff,
+            OverlayDecision::Blocked,
+        ] {
+            assert!(!decision.shows());
+        }
+    }
 }

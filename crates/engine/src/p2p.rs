@@ -1246,12 +1246,16 @@ impl Engine {
     }
 
     /// Replaces how direct connections are made (loopback, timeouts) for tests with several
-    /// engines on one machine.
-    #[cfg(feature = "test-backend")]
+    /// engines on one machine. Also in debug builds, so the integration tests against the fake
+    /// server reach it without the `test-backend` feature.
+    #[cfg(any(feature = "test-backend", debug_assertions))]
     pub fn p2p_set_config(&self, config: P2pConfig) {
         *lock(&self.direct().config) = config;
     }
 }
+
+#[cfg(test)]
+mod engine_tests;
 
 #[cfg(test)]
 mod tests {
@@ -1367,6 +1371,24 @@ mod tests {
             Err(RelayUnavailable::UseNotAllowed(RelayUse::ScreenShare)),
             consent,
         )
+    }
+
+    #[test]
+    fn a_wanted_camera_takes_direct_as_the_consent_allows() {
+        let plan = plan(P2pMode::RelayFirst, Ok(()), Consent::Yes).expect("plan");
+        assert_eq!((plan.direct, plan.relay), (DirectUse::No, true));
+        for (consent, direct) in [
+            (Consent::Yes, DirectUse::Yes),
+            (Consent::Unset, DirectUse::Ask),
+            (Consent::No, DirectUse::No),
+        ] {
+            let camera = plan.with_direct(consent);
+            assert_eq!((camera.direct, camera.relay), (direct, true));
+        }
+        assert!(matches!(
+            relay_error(P2pError::NoDirectPath),
+            DirectError::P2p(P2pError::NoDirectPath)
+        ));
     }
 
     fn refused_for_use(result: &Result<Plan, DirectError>) -> bool {

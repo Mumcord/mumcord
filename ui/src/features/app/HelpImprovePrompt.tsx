@@ -5,6 +5,7 @@ import { SettingsIcon } from "../settings/components/SettingsIcon";
 import { Switch } from "../settings/components/Switch";
 import { WhatsSentDialog } from "../telemetry/WhatsSentDialog";
 import { useEarlierPromptsDone } from "./firstStartPrompts";
+import { helpImprovePending } from "./promptsDue";
 import "../settings/settings.css";
 import "../telemetry/telemetry.css";
 import "./app.css";
@@ -25,13 +26,9 @@ export interface HelpImprovePromptApi {
   answer: (choice: HelpImproveChoice) => Promise<void>;
 }
 
-export function isPending(settings: { wizardCompleted: boolean; telemetryAsked: boolean }) {
-  return settings.wizardCompleted && !settings.telemetryAsked;
-}
-
 const engineApi: HelpImprovePromptApi = {
   async pending() {
-    return isPending(await getApi().settingsGet());
+    return helpImprovePending(await getApi().settingsGet());
   },
   async answer({ install, metrics }) {
     const api = getApi();

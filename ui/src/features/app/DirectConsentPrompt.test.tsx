@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createMockApi, setApi } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { axeViolations } from "../../test/axe";
 import { stubDialog } from "../channels/testUtils";
@@ -86,5 +87,21 @@ describe("DirectConsentPrompt", () => {
     fireEvent.click(screen.getByRole("button", { name: "Yes" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("That did not work");
     expect(screen.getByRole("dialog", { name: NAME })).toBeInTheDocument();
+  });
+});
+
+describe("DirectConsentPrompt with the engine", () => {
+  it("opens when the engine asks and stores the answer in the settings", async () => {
+    const mock = createMockApi();
+    setApi(mock);
+    render(<DirectConsentPrompt />);
+    act(() => {
+      mock.mock.emit("directConsentRequired", { serverId: 1 });
+    });
+    await screen.findByRole("dialog", { name: NAME });
+    fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+    await waitFor(async () => {
+      expect((await mock.settingsGet()).allowDirectConnections).toBe("yes");
+    });
   });
 });

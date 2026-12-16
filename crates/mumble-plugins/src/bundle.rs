@@ -760,4 +760,18 @@ pub(crate) mod tests {
             Error::BundleUnreadable
         ));
     }
+
+    #[test]
+    fn the_running_system_is_named_the_way_manifests_name_it() {
+        let platform = Platform::current();
+        if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            assert_eq!(
+                platform,
+                Some(Platform {
+                    os: "linux",
+                    arch: "x64"
+                })
+            );
+        }
+    }
 }

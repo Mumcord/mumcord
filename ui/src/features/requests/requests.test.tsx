@@ -5,6 +5,7 @@ import { chooseOption } from "../../components/SelectTestUtils";
 import { getServerState, shownServerId } from "../channels/serverStore";
 import { connectedMock, resetAll, stubDialog } from "../channels/testUtils";
 import { resetFriendsStore } from "../friends";
+import { BlockDialogHost, closeBlockDialog } from "../blocking";
 import { PersonMenuHost } from "../members/PersonMenu";
 import { closePersonMenu, openPersonMenu } from "../members/personMenuStore";
 import { AcceptedConversationsGroup } from "../settings/sections/AcceptedConversationsGroup";
@@ -42,6 +43,7 @@ afterEach(() => {
   act(closePersonMenu);
   act(closeChatRequestDialog);
   act(closeRevokeConsentDialog);
+  act(closeBlockDialog);
   resetConversationsStore();
   resetRequestsView();
   resetRequestsStore();
@@ -171,6 +173,58 @@ describe("message requests view", () => {
       expect(accept).toHaveBeenCalledWith(shownServerId(), request.id);
     });
     expect(friendAdd).toHaveBeenCalledWith(shownServerId(), 2);
+  });
+});
+
+describe("message requests view, more", () => {
+  it("wraps around with Home, End and the arrow keys", async () => {
+    await connected();
+    api.mock.receivePmRequest(2, { chatRequest: true, note: null });
+    api.mock.receivePmRequest(4, { chatRequest: true, note: null });
+    render(<RequestsHarness />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Message requests/ }));
+    fireEvent.keyDown(screen.getByRole("tab", { name: /Anna/ }), { key: "End" });
+    expect(screen.getByRole("tab", { name: /Carla/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: /Carla/ }), { key: "ArrowDown" });
+    expect(screen.getByRole("tab", { name: /Anna/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: /Anna/ }), { key: "ArrowUp" });
+    expect(screen.getByRole("tab", { name: /Carla/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: /Carla/ }), { key: "Home" });
+    expect(screen.getByRole("tab", { name: /Anna/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: /Anna/ }), { key: "ArrowLeft" });
+    expect(screen.getByRole("tab", { name: /Carla/ })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("tab", { name: /Carla/ }), { key: "a" });
+    expect(screen.getByRole("tab", { name: /Carla/ })).toHaveFocus();
+  });
+
+  it("tells the user when answering fails and lets them try again", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await connected();
+    api.mock.receivePmRequest(2, { chatRequest: true, note: null });
+    render(<RequestsHarness />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Message requests/ }));
+    api.mock.failNext("pmRequestAccept", "internal");
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "That did not work. Please try again.",
+    );
+    expect(screen.getByRole("button", { name: "Accept" })).toBeEnabled();
+    expect(log).toHaveBeenCalled();
+  });
+
+  it("offers to block the sender from the request", async () => {
+    await connected();
+    api.mock.receivePmRequest(2, { chatRequest: true, note: null });
+    stubDialog();
+    render(
+      <>
+        <RequestsHarness />
+        <BlockDialogHost />
+      </>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /^Message requests/ }));
+    fireEvent.click(screen.getByTestId("request-block"));
+    expect(await screen.findByRole("dialog", { name: /Block Anna/ })).toBeInTheDocument();
   });
 });
 
@@ -356,5 +410,59 @@ describe("revoke chat consent", () => {
     const dialog = screen.getByRole("dialog", { name: "Revoke chat consent for Anna?" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Revoke" }));
     expect(revoke).toHaveBeenCalledWith(expect.any(String), "annahash");
+  });
+});
+
+describe("failures of dialogs", () => {
+  beforeEach(stubDialog);
+
+  it("keeps the chat request dialog open and explains a failed send", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await connected();
+    annaAcceptsChatRequests();
+    render(
+      <>
+        <PersonMenuHost />
+        <ChatRequestDialogHost />
+      </>,
+    );
+    act(() => {
+      openPersonMenu({ session: 2, x: 10, y: 10, opener: null });
+    });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Send message" }));
+    const dialog = screen.getByRole("dialog", { name: "Chat request to Anna" });
+    api.mock.failNext("chatRequestSend", "internal");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "The chat request could not be sent. Please try again.",
+    );
+    expect(within(dialog).getByRole("button", { name: "Send" })).toBeEnabled();
+    expect(log).toHaveBeenCalled();
+  });
+
+  it("logs a revoke that fails and closes the confirmation", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await connected();
+    annaAcceptsChatRequests();
+    await act(async () => {
+      await api.chatRequestSend(shownServerId(), 2, null);
+    });
+    render(
+      <>
+        <PersonMenuHost />
+        <RevokeConsentDialogHost />
+      </>,
+    );
+    act(() => {
+      openPersonMenu({ session: 2, x: 10, y: 10, opener: null });
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Revoke chat consent" }));
+    api.mock.failNext("acceptedConversationRevoke", "internal");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Revoke" }));
+    await waitFor(() => {
+      expect(log).toHaveBeenCalled();
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(await api.acceptedConversations()).toHaveLength(1);
   });
 });

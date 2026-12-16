@@ -5,7 +5,12 @@ import { getApi } from "../../../api";
 import { connectedMock, resetAll } from "../../channels/testUtils";
 import { useServerState } from "../../channels/serverStore";
 import { MessageList } from "../MessageList";
-import { MAX_OWN_REACTIONS, reactionBlock } from "./reactionActions";
+import {
+  MAX_OWN_REACTIONS,
+  openQuickRow,
+  openReactionsDialog,
+  reactionBlock,
+} from "./reactionActions";
 
 function reaction(emoji: string, names: string[], own = false): Reaction {
   return {
@@ -83,10 +88,22 @@ function pickerLayout(anchorClass: string, anchor: DOMRect) {
 }
 
 beforeEach(async () => {
+  // jsdom has no modal dialogs.
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    },
+    close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    },
+  });
   await connectedMock({ bindStore: true });
 });
 
 afterEach(() => {
+  // The open row and dialog are module state keyed by message id; do not leak them.
+  openQuickRow(null);
+  openReactionsDialog(null);
   resetAll();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -220,5 +237,162 @@ describe("reacting", () => {
       reaction(String.fromCodePoint(0x1f600 + i), [], true),
     );
     expect(reactionBlock(mine, "🎉", t)).toBe("reactions.personFull");
+  });
+});
+
+/** Finds an emoji in the open picker by searching for it. */
+async function findCell(name: string): Promise<HTMLElement> {
+  fireEvent.change(await screen.findByRole("searchbox", { name: "Search emoji" }), {
+    target: { value: name },
+  });
+  return screen.findByRole("gridcell", { name });
+}
+
+describe("reaction chips and pickers", () => {
+  const plusChip = () =>
+    within(screen.getByRole("group", { name: /^Reactions:/ })).getByRole("button", {
+      name: "Add reaction",
+    });
+
+  async function stored(reactions: Reaction[]): Promise<ChatMessage> {
+    const sent = await getApi().sendChannelMessage(1, 1, "Raid moves to Thursday");
+    return { ...sent, own: false, reactions };
+  }
+
+  it("clicking the own chip removes the reaction", async () => {
+    const react = vi.spyOn(getApi(), "messageReact").mockResolvedValue([]);
+    const msg = await stored([reaction("👍", ["Ben"], true)]);
+    renderList([msg]);
+    fireEvent.click(screen.getByRole("button", { name: /^thumbs up: 2, including you/ }));
+    await waitFor(() => {
+      expect(react).toHaveBeenCalledWith(1, msg.id, "👍", false);
+    });
+  });
+
+  it("opens the full list from the tooltip, switches tabs by arrow key and closes with Escape", async () => {
+    vi.useFakeTimers();
+    const names = ["Ben", "Carla", "Dmitri", "Emre", "Finn", "Gus"];
+    const msg = await stored([reaction("👍", names, true), reaction("🎉", ["Hana"])]);
+    renderList([msg]);
+    const chip = screen.getByRole("button", { name: /^thumbs up: 7/ });
+    act(() => {
+      chip.focus();
+      vi.advanceTimersByTime(400);
+    });
+    fireEvent.click(screen.getByRole("button", { name: /more/ }));
+    vi.useRealTimers();
+    const dialog = await screen.findByRole("dialog");
+    const tabs = within(dialog).getAllByRole("tab");
+    expect(tabs).toHaveLength(2);
+    expect(within(dialog).getByRole("tabpanel")).toHaveTextContent("You");
+    fireEvent.keyDown(tabs[0] as HTMLElement, { key: "ArrowRight" });
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(tabs[1]).toHaveFocus();
+    expect(within(dialog).getByRole("tabpanel")).toHaveTextContent("Hana");
+    fireEvent.keyDown(tabs[1] as HTMLElement, { key: "ArrowLeft" });
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(tabs[1] as HTMLElement);
+    expect(within(dialog).getByRole("tabpanel")).toHaveTextContent("Hana");
+    fireEvent.keyDown(tabs[1] as HTMLElement, { key: "Enter" });
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
+
+  it("the plus chip opens the picker; picking an emoji reacts and closes it", async () => {
+    const react = vi.spyOn(getApi(), "messageReact").mockResolvedValue([]);
+    const msg = await stored([reaction("👍", ["Ben"])]);
+    renderList([msg]);
+    const plus = plusChip();
+    fireEvent.click(plus);
+    expect(plus).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(await findCell("party popper"));
+    await waitFor(() => {
+      expect(react).toHaveBeenCalledWith(1, msg.id, "🎉", true);
+    });
+    expect(plus).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("picking an emoji the user already used adds nothing", async () => {
+    const react = vi.spyOn(getApi(), "messageReact").mockResolvedValue([]);
+    const msg = await stored([reaction("🎉", [], true)]);
+    renderList([msg]);
+    fireEvent.click(plusChip());
+    fireEvent.click(await findCell("party popper"));
+    await waitFor(() => {
+      expect(plusChip()).toHaveAttribute("aria-expanded", "false");
+    });
+    expect(react).not.toHaveBeenCalled();
+  });
+
+  it("a click outside closes the picker", async () => {
+    const msg = await stored([reaction("👍", ["Ben"])]);
+    renderList([msg]);
+    const plus = plusChip();
+    fireEvent.click(plus);
+    await findCell("party popper");
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => {
+      expect(plus).toHaveAttribute("aria-expanded", "false");
+    });
+  });
+});
+
+describe("quick reactions row", () => {
+  async function openRow(reactions: Reaction[] = []) {
+    const sent = await getApi().sendChannelMessage(1, 1, "Raid moves to Thursday");
+    renderList([{ ...sent, own: false, reactions }]);
+    const group = screen.queryByRole("group", { name: /^Reactions:/ });
+    const action = screen
+      .getAllByRole("button", { name: "Add reaction" })
+      .find((button) => group === null || !group.contains(button));
+    fireEvent.click(action as HTMLElement);
+    return { sent, row: screen.getByRole("toolbar", { name: "Quick reactions" }) };
+  }
+
+  it("moves focus with the arrow keys, wrapping around", async () => {
+    const { row } = await openRow();
+    const buttons = within(row).getAllByRole("button");
+    expect(buttons[0]).toHaveFocus();
+    fireEvent.keyDown(row, { key: "ArrowLeft" });
+    expect(buttons[buttons.length - 1]).toHaveFocus();
+    fireEvent.keyDown(row, { key: "ArrowRight" });
+    expect(buttons[0]).toHaveFocus();
+  });
+
+  it("closes with Escape", async () => {
+    const { row } = await openRow();
+    fireEvent.keyDown(row, { key: "Escape" });
+    expect(screen.queryByRole("toolbar", { name: "Quick reactions" })).toBeNull();
+  });
+
+  it("closes on a click outside", async () => {
+    await openRow();
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => {
+      expect(screen.queryByRole("toolbar", { name: "Quick reactions" })).toBeNull();
+    });
+  });
+
+  it("More switches to the full picker", async () => {
+    const { row } = await openRow();
+    fireEvent.click(within(row).getByRole("button", { name: "More reactions" }));
+    expect(screen.queryByRole("toolbar", { name: "Quick reactions" })).toBeNull();
+    expect(await findCell("party popper")).toBeInTheDocument();
+  });
+
+  it("an emoji over the limit does nothing", async () => {
+    const mine = Array.from({ length: MAX_OWN_REACTIONS }, (_, i) =>
+      reaction(String.fromCodePoint(0x1f680 + i), [], true),
+    );
+    const react = vi.spyOn(getApi(), "messageReact").mockResolvedValue([]);
+    const { row } = await openRow(mine);
+    const first = within(row).getAllByRole("button")[0] as HTMLElement;
+    expect(first).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(first);
+    expect(react).not.toHaveBeenCalled();
+    expect(screen.getByRole("toolbar", { name: "Quick reactions" })).toBeInTheDocument();
   });
 });

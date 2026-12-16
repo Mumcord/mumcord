@@ -46,6 +46,8 @@ mod companion;
 #[path = "updater/listed.rs"]
 mod listed;
 // FreeBSD has no in-app updater: `pkg` owns the install (see updater_freebsd.rs).
+#[cfg(test)]
+mod test_support;
 #[cfg(not(target_os = "freebsd"))]
 mod updater;
 #[cfg(target_os = "freebsd")]
@@ -969,13 +971,23 @@ fn resource_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
 /// resource folder. An unpackaged debug build (what the end-to-end tests launch) has no bundle,
 /// so `MUMCORD_CAMERA_BACKGROUNDS` names that folder of `{id}.webp` files directly.
 fn camera_backgrounds_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
-    if let Some(dir) = resource_dir(app) {
+    camera_backgrounds_in(resource_dir(app), || {
+        std::env::var_os("MUMCORD_CAMERA_BACKGROUNDS")
+    })
+}
+
+/// The bundled folder inside `resource` when it exists, else the folder `named` returns.
+fn camera_backgrounds_in(
+    resource: Option<std::path::PathBuf>,
+    named: impl FnOnce() -> Option<std::ffi::OsString>,
+) -> Option<std::path::PathBuf> {
+    if let Some(dir) = resource {
         let bundled = dir.join("camera-backgrounds");
         if bundled.is_dir() {
             return Some(bundled);
         }
     }
-    let path = std::path::PathBuf::from(std::env::var_os("MUMCORD_CAMERA_BACKGROUNDS")?);
+    let path = std::path::PathBuf::from(named()?);
     path.is_dir().then_some(path)
 }
 
@@ -983,25 +995,47 @@ fn camera_backgrounds_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
 fn set_crash_context(app: &AppHandle) {
     // AppImage and Flatpak exist only on Linux.
     let appimage = cfg!(target_os = "linux") && linux_appimage();
-    let install = if portable::is_active() {
+    let install = install_label(portable::is_active(), appimage, || {
+        cfg!(target_os = "linux") && std::path::Path::new("/.flatpak-info").exists()
+    });
+    mumcord_engine::crash::set_context("install", install);
+    if let Ok(monitors) = app.available_monitors() {
+        let screens = screens_label(
+            monitors
+                .iter()
+                .map(|m| (m.size().width, m.size().height, m.scale_factor())),
+        );
+        mumcord_engine::crash::set_context("screens", screens);
+    }
+}
+
+/// How Mumcord was installed, as the crash report names it; a portable copy wins.
+fn install_label(portable: bool, appimage: bool, flatpak: impl FnOnce() -> bool) -> &'static str {
+    if portable {
         "portable"
     } else if appimage {
         "AppImage"
-    } else if cfg!(target_os = "linux") && std::path::Path::new("/.flatpak-info").exists() {
+    } else if flatpak() {
         "Flatpak"
     } else {
         "installed package or build"
-    };
-    mumcord_engine::crash::set_context("install", install);
-    if let Ok(monitors) = app.available_monitors() {
-        let screens: Vec<String> = monitors
-            .iter()
-            .map(|m| {
-                let size = m.size();
-                format!("{}x{} @{}x", size.width, size.height, m.scale_factor())
-            })
-            .collect();
-        mumcord_engine::crash::set_context("screens", screens.join(", "));
+    }
+}
+
+/// The screens as `width`x`height` @`scale`x, for the crash report.
+fn screens_label(screens: impl Iterator<Item = (u32, u32, f64)>) -> String {
+    screens
+        .map(|(width, height, scale)| format!("{width}x{height} @{scale}x"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The version the diagnostic info shows; a portable copy says so.
+fn diag_version(portable: bool) -> String {
+    if portable {
+        format!("{} (portable)", version::DISPLAY)
+    } else {
+        version::DISPLAY.to_owned()
     }
 }
 
@@ -1044,11 +1078,7 @@ fn start_engine(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     engine.telemetry_start(version::PACKAGE);
 
     let info_engine = engine.clone();
-    let diag_version = if portable::is_active() {
-        format!("{} (portable)", version::DISPLAY)
-    } else {
-        version::DISPLAY.to_owned()
-    };
+    let diag_version = diag_version(portable::is_active());
     diag::set_info_provider(move || info_engine.diagnostic_info(&diag_version));
 
     let controls = engine.dsp_controls();
@@ -1163,6 +1193,16 @@ fn emit_engine_event(
     ) {
         ingame_overlay::on_engine_event(&runtime, &engine, &event);
     }
+    emit_ui_event(app, server_id, event)
+}
+
+/// The UI half of [`emit_engine_event`]: emits the UI event and keeps the frame and player
+/// state in step. Generic over the runtime so tests can run it on the mock app.
+fn emit_ui_event<R: tauri::Runtime>(
+    app: &AppHandle<R>,
+    server_id: commands::types::ServerId,
+    event: EngineEvent,
+) -> tauri::Result<()> {
     match event {
         EngineEvent::StateChanged(state) => session::ConnectionStateChanged {
             server_id,
@@ -1608,5 +1648,853 @@ mod tests {
              type B = { reason: string | null; ok?: never };\n\
              f: (options?: InvokeOptions) => typedError<A | null, E>,\n"
         );
+    }
+
+    use mumcord_engine::{
+        ChannelPermissions, ChannelView, ConnState, ConversationRef, DenialKind, EngineError,
+        ErrorKind, HistoryImageState, HistorySyncEnd, ListenedChannelView, MessageChange,
+        MicTestPhase, NowGamingView, NowPlayingView, UnreadView, VoiceTransportKind,
+    };
+    use serde_json::{Value, json};
+    use std::sync::{Arc, Mutex};
+    use tauri::Listener;
+    use tauri::test::{MockRuntime, mock_app};
+
+    /// A mock app on which every UI event of type `E` ends up, as JSON, in the returned list.
+    /// Only `E` is registered, so emitting any other UI event fails the test.
+    fn app_capturing<E>() -> (tauri::App<MockRuntime>, Arc<Mutex<Vec<Value>>>)
+    where
+        E: Event + specta::Type + Send + 'static,
+    {
+        let app = mock_app();
+        Builder::<MockRuntime>::new()
+            .events(collect_events![E])
+            .mount_events(&app)
+            .expect("events mount");
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&seen);
+        app.listen_any(E::NAME, move |event| {
+            let payload = serde_json::from_str(event.payload()).expect("JSON payload");
+            sink.lock().expect("events").push(payload);
+        });
+        (app, seen)
+    }
+
+    /// The payload of the one `E` that `event` of server `server_id` turns into.
+    fn emitted<E>(server_id: commands::types::ServerId, event: EngineEvent) -> Value
+    where
+        E: Event + specta::Type + Send + 'static,
+    {
+        let (app, seen) = app_capturing::<E>();
+        emit_ui_event(app.handle(), server_id, event).expect("emit");
+        let mut seen = std::mem::take(&mut *seen.lock().expect("events"));
+        assert_eq!(seen.len(), 1, "one {} event", E::NAME);
+        seen.remove(0)
+    }
+
+    fn channel(id: u32, name: &str) -> ChannelView {
+        ChannelView {
+            id,
+            parent_id: Some(0),
+            name: name.into(),
+            position: 0,
+            permissions: ChannelPermissions {
+                enter: true,
+                text_message: true,
+                listen: true,
+                register_self: false,
+                speak: true,
+                whisper: true,
+                write: false,
+                move_users: false,
+                ban: false,
+                kick: false,
+                mute_deafen: false,
+                make_channel: false,
+                make_temp_channel: false,
+                link_channel: false,
+                register: false,
+                reset_user_content: false,
+            },
+            description: None,
+            has_description: false,
+            max_users: None,
+            temporary: false,
+            links: Vec::new(),
+            enter_restricted: false,
+        }
+    }
+
+    #[test]
+    fn connection_events_reach_the_ui_with_their_server() {
+        let state = emitted::<session::ConnectionStateChanged>(
+            3,
+            EngineEvent::StateChanged(ConnState::Connected { server_id: 3 }),
+        );
+        assert_eq!(state["serverId"], 3);
+        assert_eq!(state["state"]["state"], "connected");
+
+        let voice =
+            emitted::<session::VoiceServerChanged>(0, EngineEvent::VoiceServerChanged(Some(5)));
+        assert_eq!(voice, json!({ "serverId": 5 }));
+
+        // The certificate prompt names its own server, not the one the event was tagged with.
+        let trust = emitted::<session::CertTrustRequired>(
+            0,
+            EngineEvent::CertTrustRequired {
+                server_id: 7,
+                fingerprint: "aa:bb".into(),
+                previous_fingerprint: None,
+            },
+        );
+        assert_eq!(trust["serverId"], 7);
+        assert_eq!(trust["fingerprint"], "aa:bb");
+
+        let progress =
+            emitted::<session::SyncProgress>(3, EngineEvent::SyncProgress { channels: 12 });
+        assert_eq!(progress, json!({ "serverId": 3, "channels": 12 }));
+
+        let transport = emitted::<session::TransportChanged>(
+            3,
+            EngineEvent::TransportChanged(VoiceTransportKind::Tcp),
+        );
+        assert_eq!(transport["serverId"], 3);
+        assert_eq!(transport["transport"], "tcp");
+
+        let denied = emitted::<session::ServerDenied>(
+            3,
+            EngineEvent::ServerDenied {
+                error: EngineError::new(ErrorKind::PermissionDenied, "no"),
+                channel_id: Some(9),
+                kind: DenialKind::Permission,
+                permission: None,
+                handled: true,
+            },
+        );
+        assert_eq!(denied["serverId"], 3);
+        assert_eq!(denied["channelId"], 9);
+        assert_eq!(denied["handled"], true);
+        assert_eq!(denied["permission"], Value::Null);
+    }
+
+    #[test]
+    fn channel_and_people_events_carry_the_server_they_belong_to() {
+        let prompt = emitted::<channels::ChannelPasswordPrompt>(
+            2,
+            EngineEvent::ChannelPassword {
+                channel_id: 4,
+                state: mumcord_engine::ChannelPasswordState::Wrong,
+            },
+        );
+        assert_eq!(prompt["serverId"], 2);
+        assert_eq!(prompt["channelId"], 4);
+
+        let one = emitted::<channels::ChannelUpserted>(
+            2,
+            EngineEvent::ChannelUpserted(channel(4, "Lobby")),
+        );
+        assert_eq!(one["serverId"], 2);
+        assert_eq!(one["channel"]["id"], 4);
+        assert_eq!(one["channel"]["name"], "Lobby");
+
+        let many = emitted::<channels::ChannelsUpserted>(
+            2,
+            EngineEvent::ChannelsUpserted(vec![channel(4, "Lobby"), channel(5, "Games")]),
+        );
+        let names: Vec<&Value> = many["channels"]
+            .as_array()
+            .expect("channels")
+            .iter()
+            .map(|c| &c["name"])
+            .collect();
+        assert_eq!(names, [&json!("Lobby"), &json!("Games")]);
+
+        let removed = emitted::<channels::ChannelRemoved>(2, EngineEvent::ChannelRemoved(4));
+        assert_eq!(removed, json!({ "serverId": 2, "channelId": 4 }));
+
+        let gone = emitted::<people::UserRemoved>(
+            2,
+            EngineEvent::UserRemoved {
+                session: 11,
+                actor: Some(1),
+                reason: Some("spam".into()),
+                ban: true,
+            },
+        );
+        assert_eq!(gone["serverId"], 2);
+        assert_eq!(gone["session"], 11);
+        assert_eq!(gone["actor"], 1);
+        assert_eq!(gone["reason"], "spam");
+        assert_eq!(gone["ban"], true);
+
+        let moved = emitted::<people::MovedByOther>(
+            2,
+            EngineEvent::MovedByOther {
+                actor: 1,
+                channel_id: 5,
+            },
+        );
+        assert_eq!(moved, json!({ "serverId": 2, "actor": 1, "channelId": 5 }));
+
+        let talk = emitted::<people::TalkStateChanged>(
+            2,
+            EngineEvent::TalkStateChanged {
+                session: 11,
+                talking: true,
+            },
+        );
+        assert_eq!(
+            talk,
+            json!({ "serverId": 2, "session": 11, "talking": true })
+        );
+
+        let user = emitted::<people::UserUpserted>(
+            2,
+            EngineEvent::UserUpserted(mumcord_engine::UserView {
+                session: 11,
+                channel_id: 4,
+                name: "Ann".into(),
+                cert_hash: None,
+                registered: true,
+                self_mute: true,
+                self_deaf: false,
+                server_mute: false,
+                server_deaf: false,
+                suppressed: false,
+                priority_speaker: false,
+                recording: false,
+                listening_channel_ids: Vec::new(),
+                has_avatar: false,
+                avatar_hash: None,
+                has_comment: false,
+                comment_hash: None,
+                volume: 100,
+                local_mute: false,
+                share_volume: 100,
+                mumcord_features: None,
+                mumcord_bot: None,
+            }),
+        );
+        assert_eq!(user["serverId"], 2);
+        assert_eq!(user["user"]["session"], 11);
+        assert_eq!(user["user"]["name"], "Ann");
+
+        let followed = emitted::<follow::FollowedChannelsChanged>(
+            2,
+            EngineEvent::FollowedChannelsChanged(vec![4, 5]),
+        );
+        assert_eq!(followed, json!({ "serverId": 2, "channelIds": [4, 5] }));
+
+        let listened = emitted::<commands::listen::ListenedChannelsChanged>(
+            2,
+            EngineEvent::ListenedChannelsChanged(vec![ListenedChannelView {
+                channel_id: 5,
+                volume_percent: 80,
+                lower_while_talking: true,
+            }]),
+        );
+        assert_eq!(listened["serverId"], 2);
+        assert_eq!(listened["channels"][0]["channelId"], 5);
+
+        let ended = emitted::<commands::listen::ListenEnded>(
+            2,
+            EngineEvent::ListenEnded {
+                channel_id: 5,
+                channel_name: "Games".into(),
+            },
+        );
+        assert_eq!(
+            ended,
+            json!({ "serverId": 2, "channelId": 5, "channelName": "Games" })
+        );
+
+        let failed = emitted::<commands::listen::ListenRestoreFailed>(
+            2,
+            EngineEvent::ListenRestoreFailed { count: 3 },
+        );
+        assert_eq!(failed, json!({ "serverId": 2, "count": 3 }));
+
+        let unread = emitted::<follow::UnreadChanged>(
+            2,
+            EngineEvent::UnreadChanged(UnreadView {
+                conversation: ConversationRef::Channel { channel_id: 4 },
+                count: 6,
+            }),
+        );
+        assert_eq!(unread["serverId"], 2);
+        assert_eq!(unread["count"], 6);
+    }
+
+    #[test]
+    fn audio_events_reach_the_ui() {
+        let fallback = emitted::<audio::AudioDeviceFallback>(
+            0,
+            EngineEvent::AudioDeviceFallback { input: true },
+        );
+        assert_eq!(fallback, json!({ "input": true }));
+
+        assert_eq!(
+            emitted::<audio::NoiseSuppressionFallback>(0, EngineEvent::NoiseSuppressionFallback),
+            Value::Null
+        );
+
+        // The engine counts bits per second, the UI shows kbit/s.
+        let bitrate =
+            emitted::<audio::BitrateMaxChanged>(0, EngineEvent::BitrateMaxChanged(Some(96_000)));
+        assert_eq!(bitrate, json!({ "kbps": 96 }));
+        let unlimited =
+            emitted::<audio::BitrateMaxChanged>(0, EngineEvent::BitrateMaxChanged(None));
+        assert_eq!(unlimited, json!({ "kbps": null }));
+
+        let level = emitted::<audio::MicLevel>(0, EngineEvent::MicLevel(0.5));
+        assert_eq!(level, json!({ "level": 0.5 }));
+
+        let phase = emitted::<audio::MicTestPhaseChanged>(
+            0,
+            EngineEvent::MicTestPhaseChanged(MicTestPhase::Playing),
+        );
+        assert_eq!(phase["phase"], "playing");
+
+        let devices = emitted::<audio::AudioDevicesChanged>(
+            0,
+            EngineEvent::AudioDevicesChanged(Default::default()),
+        );
+        assert!(devices["devices"].is_object());
+
+        let echo = emitted::<audio::SystemEchoReferenceChanged>(
+            0,
+            EngineEvent::SystemEchoReferenceChanged(
+                mumcord_engine::echo_reference::SystemEchoReferenceStatus::Active,
+            ),
+        );
+        assert!(!echo["status"].is_null());
+
+        let stopped = emitted::<commands::recording::RecordingChanged>(
+            0,
+            EngineEvent::RecordingChanged(None),
+        );
+        assert_eq!(stopped, json!({ "status": null }));
+        let running = emitted::<commands::recording::RecordingChanged>(
+            0,
+            EngineEvent::RecordingChanged(Some(mumcord_engine::recording::RecordingStatus {
+                elapsed_ms: 1500,
+                bytes: 2048,
+                slow_disk: false,
+                reconnecting: false,
+                too_many_people: false,
+            })),
+        );
+        assert!(running["status"].is_object());
+
+        let profiles = emitted::<channel_audio::ChannelAudioProfilesChanged>(
+            4,
+            EngineEvent::ChannelAudioProfilesChanged(Vec::new()),
+        );
+        assert_eq!(profiles, json!({ "serverId": 4, "profiles": [] }));
+
+        let active = emitted::<channel_audio::ActiveAudioProfileChanged>(
+            4,
+            EngineEvent::ActiveAudioProfileChanged(None),
+        );
+        assert_eq!(active, json!({ "active": null }));
+
+        let read_aloud = emitted::<commands::read_aloud::ReadAloudChanged>(
+            0,
+            EngineEvent::ReadAloudChanged(Default::default()),
+        );
+        assert!(read_aloud["status"].is_object());
+    }
+
+    #[test]
+    fn chat_and_history_events_reach_the_ui() {
+        // Message edits and reactions name their own server.
+        let change = emitted::<chat::MessageChanged>(
+            0,
+            EngineEvent::MessageChanged {
+                server_id: 8,
+                change: MessageChange {
+                    message_id: "m1".into(),
+                    body: "edited".into(),
+                    edited_at: Some(1),
+                    deleted_at: None,
+                    quote_keys: Vec::new(),
+                    pending: None,
+                    reported: None,
+                },
+            },
+        );
+        assert_eq!(change["serverId"], 8);
+        assert_eq!(change["change"]["messageId"], "m1");
+        assert_eq!(change["change"]["body"], "edited");
+
+        let reactions = emitted::<chat::ReactionsChanged>(
+            0,
+            EngineEvent::ReactionsChanged {
+                server_id: 8,
+                message_id: "m1".into(),
+                reactions: Vec::new(),
+            },
+        );
+        assert_eq!(
+            reactions,
+            json!({ "serverId": 8, "messageId": "m1", "reactions": [] })
+        );
+
+        let avatar = emitted::<profile::DefaultAvatarSkipped>(
+            0,
+            EngineEvent::DefaultAvatarSkipped { server_id: 8 },
+        );
+        assert_eq!(avatar, json!({ "serverId": 8 }));
+
+        let identity = emitted::<identity::ServerIdentityMissing>(
+            0,
+            EngineEvent::ServerIdentityMissing { server_id: 8 },
+        );
+        assert_eq!(identity, json!({ "serverId": 8 }));
+
+        let synced = emitted::<history::HistorySynced>(
+            2,
+            EngineEvent::HistorySynced {
+                channel_id: 4,
+                messages: Vec::new(),
+            },
+        );
+        assert_eq!(
+            synced,
+            json!({ "serverId": 2, "channelId": 4, "messages": [] })
+        );
+
+        let image = emitted::<history::HistoryImageStatus>(
+            2,
+            EngineEvent::HistoryImageStatus {
+                reference: "img".into(),
+                state: HistoryImageState::Manual,
+            },
+        );
+        assert_eq!(image["serverId"], 2);
+        assert_eq!(image["reference"], "img");
+
+        let progress = emitted::<commands::full_image::FullImageProgress>(
+            2,
+            EngineEvent::FullImageProgress {
+                reference: "img".into(),
+                received: 10,
+                total: 40,
+            },
+        );
+        assert_eq!(
+            progress,
+            json!({ "serverId": 2, "reference": "img", "received": 10, "total": 40 })
+        );
+    }
+
+    fn sync_status(end: Option<HistorySyncEnd>) -> Value {
+        emitted::<history::HistorySyncStatus>(
+            2,
+            EngineEvent::HistorySyncStatus {
+                channel_id: 4,
+                running: false,
+                added: 3,
+                holder: Some("Ann".into()),
+                fast: true,
+                end,
+            },
+        )
+    }
+
+    #[test]
+    fn history_sync_limits_are_split_out_for_the_ui() {
+        let own = sync_status(Some(HistorySyncEnd::OwnLimit { days: 30 }));
+        assert_eq!(own["serverId"], 2);
+        assert_eq!(own["channelId"], 4);
+        assert_eq!(own["added"], 3);
+        assert_eq!(own["holder"], "Ann");
+        assert_eq!(own["fast"], true);
+        assert_eq!(own["limitDays"], 30);
+        assert_eq!(own["limitHolder"], Value::Null);
+
+        let holder = sync_status(Some(HistorySyncEnd::HolderLimit {
+            holder: "Bob".into(),
+        }));
+        assert_eq!(holder["limitDays"], Value::Null);
+        assert_eq!(holder["limitHolder"], "Bob");
+
+        let running = sync_status(None);
+        assert_eq!(running["end"], Value::Null);
+        assert_eq!(running["limitDays"], Value::Null);
+        assert_eq!(running["limitHolder"], Value::Null);
+    }
+
+    #[test]
+    fn contact_and_privacy_lists_reach_the_ui() {
+        assert_eq!(
+            emitted::<friends::FriendsChanged>(0, EngineEvent::FriendsChanged(Vec::new())),
+            json!({ "friends": [] })
+        );
+        let requests = emitted::<pm_rules::PmRequestsChanged>(
+            6,
+            EngineEvent::PmRequestsChanged(Default::default()),
+        );
+        assert_eq!(requests["serverId"], 6);
+        assert_eq!(
+            emitted::<pm_rules::AcceptedConversationsChanged>(
+                0,
+                EngineEvent::AcceptedConversationsChanged(Vec::new())
+            ),
+            json!({ "conversations": [] })
+        );
+        assert_eq!(
+            emitted::<blocking::BlockedUsersChanged>(
+                0,
+                EngineEvent::BlockedUsersChanged(Vec::new())
+            ),
+            json!({ "users": [] })
+        );
+        assert_eq!(
+            emitted::<pm_overview::PmConversationPrefsChanged>(
+                0,
+                EngineEvent::PmConversationPrefsChanged(Vec::new())
+            ),
+            json!({ "prefs": [] })
+        );
+        assert_eq!(
+            emitted::<commands::p2p::DirectConsentRequired>(6, EngineEvent::DirectConsentRequired),
+            json!({ "serverId": 6 })
+        );
+    }
+
+    #[test]
+    fn presence_events_reach_the_ui() {
+        let playing = emitted::<commands::now_playing::NowPlayingChanged>(
+            2,
+            EngineEvent::NowPlayingChanged {
+                session: 11,
+                track: Some(NowPlayingView {
+                    title: "Song".into(),
+                    artist: "Band".into(),
+                    album: None,
+                    has_cover: false,
+                    position_ms: 0,
+                    duration_ms: None,
+                    playing: true,
+                }),
+            },
+        );
+        assert_eq!(playing["serverId"], 2);
+        assert_eq!(playing["session"], 11);
+        assert_eq!(playing["track"]["title"], "Song");
+
+        let gaming = emitted::<commands::now_gaming::NowGamingChanged>(
+            2,
+            EngineEvent::NowGamingChanged {
+                session: 11,
+                game: Some(NowGamingView {
+                    name: "Chess".into(),
+                    has_icon: false,
+                    played_ms: 0,
+                    can_join: false,
+                }),
+            },
+        );
+        assert_eq!(gaming["serverId"], 2);
+        assert_eq!(gaming["game"]["name"], "Chess");
+
+        let quiet = emitted::<commands::whisper::IncomingWhisperChanged>(
+            2,
+            EngineEvent::IncomingWhisperChanged {
+                session: 11,
+                kind: None,
+            },
+        );
+        assert_eq!(quiet, json!({ "serverId": 2, "session": 11, "kind": null }));
+        let whisper = emitted::<commands::whisper::IncomingWhisperChanged>(
+            2,
+            EngineEvent::IncomingWhisperChanged {
+                session: 11,
+                kind: Some(mumcord_engine::whisper::WhisperKind::Whisper),
+            },
+        );
+        assert!(!whisper["kind"].is_null());
+
+        let stats = emitted::<commands::user_stats::UserStatsChanged>(
+            2,
+            EngineEvent::UserStatsChanged(mumcord_engine::UserStatsView {
+                session: 11,
+                ..Default::default()
+            }),
+        );
+        assert_eq!(stats["serverId"], 2);
+        assert_eq!(stats["session"], 11);
+
+        let sending = emitted::<commands::positional::PositionalSendingChanged>(
+            2,
+            EngineEvent::PositionalSendingChanged {
+                session: 11,
+                sending: true,
+            },
+        );
+        assert_eq!(
+            sending,
+            json!({ "serverId": 2, "session": 11, "sending": true })
+        );
+
+        let positional = emitted::<commands::positional::PositionalStatusChanged>(
+            0,
+            EngineEvent::PositionalStatusChanged(Default::default()),
+        );
+        assert!(positional["status"].is_object());
+        let viewer = emitted::<commands::positional::PositionalViewerUpdated>(
+            0,
+            EngineEvent::PositionalViewerUpdated(Default::default()),
+        );
+        assert!(viewer["viewer"].is_object());
+    }
+
+    #[test]
+    fn connection_extras_reach_the_ui() {
+        let actions = emitted::<commands::context_actions::ContextActionsChanged>(
+            2,
+            EngineEvent::ContextActionsChanged(Vec::new()),
+        );
+        assert_eq!(actions, json!({ "serverId": 2, "actions": [] }));
+
+        let relay = emitted::<commands::p2p::RelayChanged>(
+            2,
+            EngineEvent::RelayChanged(Default::default()),
+        );
+        assert_eq!(relay["serverId"], 2);
+
+        let camera = emitted::<commands::p2p::CameraAvailabilityChanged>(
+            2,
+            EngineEvent::CameraAvailabilityChanged(Some(
+                mumcord_engine::camera::avail::CameraUnavailable::NoRelay,
+            )),
+        );
+        assert_eq!(camera["serverId"], 2);
+        assert!(!camera["reason"].is_null());
+
+        let link = emitted::<commands::p2p::P2pLinkChanged>(
+            2,
+            EngineEvent::P2pLinkChanged {
+                session: 11,
+                link: None,
+            },
+        );
+        assert_eq!(link, json!({ "serverId": 2, "session": 11, "link": null }));
+    }
+
+    #[test]
+    fn plugin_relay_data_and_a_quiet_whisper_end_emit_nothing() {
+        // Nothing is registered, so any UI event would fail the emit.
+        let app = mock_app();
+        Builder::<MockRuntime>::new()
+            .mount_events(&app)
+            .expect("events mount");
+        for event in [
+            EngineEvent::PluginRelayJoined { joined: vec![11] },
+            EngineEvent::WhisperEnded,
+        ] {
+            emit_ui_event(app.handle(), 2, event).expect("nothing to emit");
+        }
+    }
+
+    /// A frame channel that reports whether it is still held by someone.
+    fn watched_channel() -> (screen_frames::FrameChannel, Arc<()>) {
+        let alive = Arc::new(());
+        let held = Arc::clone(&alive);
+        let channel = tauri::ipc::Channel::new(move |_| {
+            let _ = &held;
+            Ok(())
+        });
+        (channel, alive)
+    }
+
+    #[test]
+    fn ended_screen_shares_and_cameras_drop_their_frame_channels() {
+        let (app, seen) = app_capturing::<commands::screen_share::ScreenSharesChanged>();
+        let screens = Arc::new(screen_frames::ScreenFrames::default());
+        app.manage(Arc::clone(&screens));
+        let (ended, ended_alive) = watched_channel();
+        let (other_server, other_alive) = watched_channel();
+        screens.attach(2, 7, ended);
+        screens.attach(3, 7, other_server);
+
+        emit_ui_event(
+            app.handle(),
+            2,
+            EngineEvent::ScreenSharesChanged(Vec::new()),
+        )
+        .expect("emit");
+
+        assert_eq!(
+            Arc::strong_count(&ended_alive),
+            1,
+            "share 7 on server 2 ended"
+        );
+        assert_eq!(Arc::strong_count(&other_alive), 2, "server 3 is untouched");
+        assert_eq!(
+            *seen.lock().expect("events"),
+            [json!({ "serverId": 2, "shares": [] })]
+        );
+
+        let (app, seen) = app_capturing::<commands::camera::CameraRoomChanged>();
+        let cameras = commands::camera::CameraFrames(Default::default());
+        let (camera, camera_alive) = watched_channel();
+        cameras.0.attach(2, 7, camera);
+        app.manage(cameras);
+
+        let room = mumcord_engine::camera::CameraRoomView {
+            server_id: 2,
+            open: true,
+            videos_hidden: false,
+            tiles: Vec::new(),
+        };
+        emit_ui_event(app.handle(), 2, EngineEvent::CameraRoomChanged(room)).expect("emit");
+
+        assert_eq!(Arc::strong_count(&camera_alive), 1, "camera 7 went off");
+        let seen = seen.lock().expect("events");
+        assert_eq!(seen.len(), 1);
+        assert_eq!(seen[0]["view"]["open"], true);
+    }
+
+    #[test]
+    fn watch_party_changes_reach_the_ui() {
+        let (app, seen) = app_capturing::<commands::watch_party::WatchPartyChanged>();
+        app.manage(watch_player::PlayerServer::default());
+        emit_ui_event(app.handle(), 2, EngineEvent::WatchPartyChanged(None)).expect("emit");
+        assert_eq!(
+            *seen.lock().expect("events"),
+            [json!({ "serverId": 2, "party": null })]
+        );
+    }
+
+    #[test]
+    fn recordings_and_file_transfers_reach_the_ui() {
+        let saved = emitted::<commands::recording::RecordingSaved>(
+            0,
+            EngineEvent::RecordingSaved(Box::new(mumcord_engine::recording::RecordingSaved {
+                end: mumcord_engine::recording::RecordingEnd::Stopped,
+                file: "/rec/talk.ogg".into(),
+                mode: mumcord_engine::recording::RecordingMode::Mixed,
+                files: 1,
+                channel: "Lobby".into(),
+                duration_ms: 1500,
+                bytes: 2048,
+                lost_audio: false,
+            })),
+        );
+        assert_eq!(saved["channel"], "Lobby");
+        assert_eq!(saved["files"], 1);
+
+        let chip = emitted::<commands::files::FileChipChanged>(
+            0,
+            EngineEvent::FileChipChanged(mumcord_engine::files::sender::ChipView {
+                id: 7,
+                name: "notes.txt".into(),
+                size: Some(12),
+                state: mumcord_engine::files::sender::ChipState::Ready,
+            }),
+        );
+        assert_eq!(chip["chip"]["id"], 7);
+        assert_eq!(chip["chip"]["name"], "notes.txt");
+
+        let card = emitted::<commands::files::FileCardChanged>(
+            4,
+            EngineEvent::FileCardChanged(Box::new(mumcord_engine::files::card::FileCardView {
+                share_id: "s1".into(),
+                name: "notes.txt".into(),
+                size: 12,
+                mime: "text/plain".into(),
+                sha256: "ab".into(),
+                expires: 0,
+                sender_name: "Alice".into(),
+                own: false,
+                risky: false,
+                state: mumcord_engine::files::card::CardState::Available,
+                download_block: None,
+                share: None,
+            })),
+        );
+        assert_eq!(card["serverId"], 4);
+        assert_eq!(card["card"]["shareId"], "s1");
+
+        use mumcord_engine::screen_share as share;
+        let encoder = emitted::<commands::screen_share::ScreenEncoderStatusChanged>(
+            0,
+            EngineEvent::ScreenEncoderStatusChanged(share::EncoderStatus {
+                checking: true,
+                av1_hardware: None,
+                vp9_hardware: None,
+                av1_software_limit: None,
+                active: share::ActiveEncoder {
+                    codec: share::wire::Codec::Vp9,
+                    gpu: None,
+                },
+                av1_skipped: None,
+                software_warning: false,
+            }),
+        );
+        assert_eq!(encoder["status"]["checking"], true);
+    }
+
+    #[test]
+    fn crash_reports_name_the_install_and_the_screens() {
+        assert_eq!(install_label(true, true, || true), "portable");
+        assert_eq!(install_label(false, true, || true), "AppImage");
+        assert_eq!(install_label(false, false, || true), "Flatpak");
+        assert_eq!(
+            install_label(false, false, || false),
+            "installed package or build"
+        );
+        assert_eq!(
+            screens_label([(1920, 1080, 1.0), (2560, 1440, 1.5)].into_iter()),
+            "1920x1080 @1x, 2560x1440 @1.5x"
+        );
+        assert_eq!(screens_label(std::iter::empty()), "");
+        assert_eq!(diag_version(false), version::DISPLAY);
+        assert_eq!(
+            diag_version(true),
+            format!("{} (portable)", version::DISPLAY)
+        );
+    }
+
+    #[test]
+    fn camera_backgrounds_come_from_the_bundle_or_the_named_folder() {
+        let resource = tempfile::tempdir().expect("temp dir");
+        let named = tempfile::tempdir().expect("temp dir");
+        let named_os = || Some(named.path().as_os_str().to_owned());
+        // A resource folder without the backgrounds falls back to the named folder.
+        assert_eq!(
+            camera_backgrounds_in(Some(resource.path().to_owned()), named_os),
+            Some(named.path().to_owned())
+        );
+        let bundled = resource.path().join("camera-backgrounds");
+        std::fs::create_dir(&bundled).expect("bundled folder");
+        assert_eq!(
+            camera_backgrounds_in(Some(resource.path().to_owned()), named_os),
+            Some(bundled)
+        );
+        assert_eq!(camera_backgrounds_in(None, || None), None);
+        let missing = named.path().join("missing");
+        assert_eq!(
+            camera_backgrounds_in(None, || Some(missing.into_os_string())),
+            None
+        );
+    }
+
+    #[test]
+    fn camera_changes_reach_the_ui() {
+        let view = emitted::<commands::camera::CameraChanged>(
+            0,
+            EngineEvent::CameraChanged(mumcord_engine::camera::CameraView {
+                server_id: 2,
+                state: mumcord_engine::camera::CameraState::Preview,
+                error: None,
+                broadcast: None,
+                viewers: Vec::new(),
+                paused: false,
+            }),
+        );
+        assert_eq!(view["view"]["serverId"], 2);
     }
 }

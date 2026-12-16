@@ -484,4 +484,115 @@ mod tests {
         assert_eq!(schedule.due(late), 0);
         assert_eq!(schedule.next_at(), start + Duration::from_millis(1_010));
     }
+
+    #[test]
+    fn the_null_backend_does_not_poll_and_keeps_saved_ids() {
+        let backend = TestBackend::Null {
+            period_frames: DEFAULT_PERIOD_FRAMES,
+        };
+        assert!(!backend.polls_devices());
+        assert_eq!(
+            backend
+                .migrate(Direction::Input, "alsa:x")
+                .expect("migrate"),
+            super::super::DeviceMigration::Keep
+        );
+    }
+
+    #[test]
+    fn wav_errors_name_the_format_problem() {
+        let err = wav_err(hound::Error::Unsupported);
+        assert!(
+            matches!(&err, IoError::Backend(m) if m.starts_with("wav: ")),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn samples_convert_to_clamped_16_bit() {
+        assert_eq!(to_i16(2.0), i16::MAX);
+        assert_eq!(to_i16(-2.0), -i16::MAX);
+        assert_eq!(to_i16(0.0), 0);
+    }
+
+    fn temp_wav(name: &str) -> PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("mumcord-testbackend-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("temp dir");
+        dir.join(format!("{name}.wav"))
+    }
+
+    #[test]
+    fn a_failing_tick_flags_the_stream() {
+        let thread = TickThread::spawn("test-failing", Duration::from_millis(10), |_| {
+            || Err(IoError::DeviceNotFound)
+        })
+        .expect("spawn");
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !thread.failed() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert!(thread.failed());
+    }
+
+    #[test]
+    fn a_float_wav_is_read_as_mono_and_ends_with_the_file() {
+        let path = temp_wav("float-in");
+        let spec = hound::WavSpec {
+            channels: 2,
+            sample_rate: 44_100,
+            bits_per_sample: 32,
+            sample_format: hound::SampleFormat::Float,
+        };
+        let mut writer = hound::WavWriter::create(&path, spec).expect("create");
+        for sample in [0.5f32, -0.5, 1.0, 0.0] {
+            writer.write_sample(sample).expect("sample");
+        }
+        writer.finalize().expect("finalize");
+        let mut input = WavInput::open(&path).expect("open");
+        assert_eq!(input.rate(), 44_100);
+        let mut out = [9.0; 4];
+        assert_eq!(input.read(&mut out), 2, "two stereo frames");
+        assert_eq!(out[..2], [0.0, 0.5]);
+        assert_eq!(input.read(&mut out), 0, "nothing after the end");
+        let _ = std::fs::remove_dir_all(path.parent().expect("dir"));
+    }
+
+    #[test]
+    fn a_file_that_is_no_wav_does_not_open() {
+        let path = temp_wav("garbage-in");
+        std::fs::write(&path, b"not a wav").expect("write");
+        assert!(matches!(WavInput::open(&path), Err(IoError::Backend(_))));
+        let _ = std::fs::remove_dir_all(path.parent().expect("dir"));
+    }
+
+    /// The first open of a recording starts it; a later one continues it when the format
+    /// matches and starts it anew when it does not or when the file is damaged.
+    #[test]
+    fn a_recording_continues_only_in_the_same_format() {
+        let path = temp_wav("continue-out");
+        let length = |path: &Path| hound::WavReader::open(path).expect("read").len();
+        let mut first = open_output_wav(&path, 1).expect("first");
+        first.write_sample(100i16).expect("sample");
+        first.finalize().expect("finalize");
+
+        let mut again = open_output_wav(&path, 1).expect("continued");
+        again.write_sample(200i16).expect("sample");
+        again.finalize().expect("finalize");
+        assert_eq!(length(&path), 2, "both blocks are in the file");
+
+        let stereo = open_output_wav(&path, 2).expect("restarted");
+        stereo.finalize().expect("finalize");
+        let reader = hound::WavReader::open(&path).expect("read");
+        assert_eq!((reader.spec().channels, reader.len()), (2, 0));
+
+        std::fs::write(&path, b"damaged").expect("damage");
+        let fresh = open_output_wav(&path, 1).expect("restarted again");
+        fresh.finalize().expect("finalize");
+        assert_eq!(
+            hound::WavReader::open(&path).expect("read").spec().channels,
+            1
+        );
+        let _ = std::fs::remove_dir_all(path.parent().expect("dir"));
+    }
 }

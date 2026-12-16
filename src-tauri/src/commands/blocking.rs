@@ -84,3 +84,54 @@ pub fn block_cert(
 pub fn unblock(engine: State<'_, Engine>, id: u32) -> ApiResult<()> {
     Ok(engine.unblock(id.into())?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::TestApp;
+
+    #[test]
+    fn stored_blocks_reach_the_ui_with_a_readable_time() {
+        let list = to_api_blocked(vec![StoredBlockedUser {
+            id: i64::MAX,
+            own_cert_hash: "own".into(),
+            cert_hash: Some("aa".into()),
+            name: "Mallory".into(),
+            server_id: Some(3.into()),
+            server_label: "Home".into(),
+            blocked_at: 0,
+        }]);
+        assert_eq!(
+            list,
+            [BlockedUser {
+                id: u32::MAX,
+                own_cert_hash: "own".into(),
+                cert_hash: Some("aa".into()),
+                name: "Mallory".into(),
+                server_id: Some(3),
+                server_label: "Home".into(),
+                blocked_at: rfc3339(0),
+            }]
+        );
+    }
+
+    #[test]
+    fn blocking_needs_a_person_or_a_certificate() {
+        let t = TestApp::new();
+        assert_eq!(blocked_users(t.engine()), Ok(Vec::new()));
+        assert_eq!(
+            block_user(t.engine(), 9, 2).err().map(|e| e.code),
+            Some(ErrorCode::NotConnected)
+        );
+        assert_eq!(
+            block_cert(t.engine(), 9, String::new(), "Mallory".into())
+                .err()
+                .map(|e| e.code),
+            Some(ErrorCode::InvalidInput)
+        );
+        // Lifting a block that does not exist leaves the list as it is.
+        assert_eq!(unblock(t.engine(), 7), Ok(()));
+        assert_eq!(blocked_users(t.engine()), Ok(Vec::new()));
+    }
+}

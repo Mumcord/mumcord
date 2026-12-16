@@ -88,6 +88,9 @@ jobs:
       - name: Test coverage scripts
         run: bash scripts/ci/test-coverage.sh
 
+      - name: Test patch coverage script
+        run: bash scripts/ci/test-coverage-patch.sh
+
   # Released versions' CHANGELOG.md sections are part of the release and must not change
   # (RELEASING.md, "Release integrity"). Cheap, so it runs on every pull request, outside the
   # changes gate; it needs only CHANGELOG.md and scripts.

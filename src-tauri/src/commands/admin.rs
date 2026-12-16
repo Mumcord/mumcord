@@ -118,18 +118,24 @@ pub async fn ban_list_save(
     for change in changes {
         prepared.push(to_engine_change(change)?);
     }
-    let outcome = engine
+    Ok(engine
         .ban_list_save(to_engine_server_id(server_id), &prepared, force)
-        .await?;
-    Ok(match outcome {
-        banlist::BanSaveOutcome::Saved(entries) => BanSaveResult::Saved {
-            entries: entries.into_iter().map(Into::into).collect(),
-        },
-        banlist::BanSaveOutcome::Conflict { key, fresh } => BanSaveResult::Conflict {
-            key,
-            fresh: fresh.into_iter().map(Into::into).collect(),
-        },
-    })
+        .await?
+        .into())
+}
+
+impl From<banlist::BanSaveOutcome> for BanSaveResult {
+    fn from(outcome: banlist::BanSaveOutcome) -> Self {
+        match outcome {
+            banlist::BanSaveOutcome::Saved(list) => Self::Saved {
+                entries: entries(list),
+            },
+            banlist::BanSaveOutcome::Conflict { key, fresh } => Self::Conflict {
+                key,
+                fresh: entries(fresh),
+            },
+        }
+    }
 }
 
 /// The window closed: what it held is dropped (FR-10.63).
@@ -230,7 +236,11 @@ pub async fn person_target(
     let target = engine
         .admin_target(to_engine_server_id(server_id), session)
         .await?;
-    Ok(PersonTarget {
+    Ok(person_target_view(session, target))
+}
+
+fn person_target_view(session: SessionId, target: mumcord_engine::PersonView) -> PersonTarget {
+    PersonTarget {
         session,
         address: target.address.map(|a| a.to_string()),
         online_secs: target
@@ -241,7 +251,7 @@ pub async fn person_target(
         can_kick: target.can_kick,
         can_ban: target.can_ban,
         cert_only_ban: target.cert_only_ban,
-    })
+    }
 }
 
 /// Kicks a person with an optional reason (FR-10.11). A refusal arrives as an error, which the open
@@ -270,17 +280,23 @@ pub async fn person_ban(
     input: BanInput,
 ) -> ApiResult<BanResult> {
     let request = to_ban_request(input)?;
-    let outcome = engine
+    Ok(engine
         .ban_person(to_engine_server_id(server_id), session, &request)
-        .await?;
-    Ok(match outcome {
-        mumcord_engine::BanOutcome::Saved { key, removed } => BanResult::Saved { key, removed },
-        mumcord_engine::BanOutcome::QuickBanned => BanResult::QuickBanned,
-        mumcord_engine::BanOutcome::Conflict { key, fresh } => BanResult::Conflict {
-            key,
-            fresh: fresh.into_iter().map(Into::into).collect(),
-        },
-    })
+        .await?
+        .into())
+}
+
+impl From<mumcord_engine::BanOutcome> for BanResult {
+    fn from(outcome: mumcord_engine::BanOutcome) -> Self {
+        match outcome {
+            mumcord_engine::BanOutcome::Saved { key, removed } => Self::Saved { key, removed },
+            mumcord_engine::BanOutcome::QuickBanned => Self::QuickBanned,
+            mumcord_engine::BanOutcome::Conflict { key, fresh } => Self::Conflict {
+                key,
+                fresh: entries(fresh),
+            },
+        }
+    }
 }
 
 /// The dialog closed: what it held is dropped (FR-10.63).
@@ -357,10 +373,10 @@ pub async fn registered_user_rename(
     user_id: u32,
     name: String,
 ) -> ApiResult<RegisteredSaveResult> {
-    let outcome = engine
+    Ok(engine
         .registered_rename(to_engine_server_id(server_id), user_id, &name)
-        .await?;
-    Ok(to_save_result(outcome))
+        .await?
+        .into())
 }
 
 /// Removes one registration (FR-10.52, AC-10.37). The person can still connect, as a guest, and
@@ -371,10 +387,10 @@ pub async fn registered_user_unregister(
     server_id: ServerId,
     user_id: u32,
 ) -> ApiResult<RegisteredSaveResult> {
-    let outcome = engine
+    Ok(engine
         .registered_unregister(to_engine_server_id(server_id), user_id)
-        .await?;
-    Ok(to_save_result(outcome))
+        .await?
+        .into())
 }
 
 /// The groups that name one account in a channel (issue #256). A server that will not show its
@@ -398,14 +414,16 @@ pub fn registered_users_close(engine: State<'_, Engine>, server_id: ServerId) ->
     Ok(())
 }
 
-fn to_save_result(outcome: registered::RegisteredOutcome) -> RegisteredSaveResult {
-    match outcome {
-        registered::RegisteredOutcome::Saved { entries } => RegisteredSaveResult::Saved {
-            entries: entries.into_iter().map(Into::into).collect(),
-        },
-        registered::RegisteredOutcome::Kept { entries } => RegisteredSaveResult::Kept {
-            entries: entries.into_iter().map(Into::into).collect(),
-        },
+impl From<registered::RegisteredOutcome> for RegisteredSaveResult {
+    fn from(outcome: registered::RegisteredOutcome) -> Self {
+        match outcome {
+            registered::RegisteredOutcome::Saved { entries } => Self::Saved {
+                entries: registered_entries(entries),
+            },
+            registered::RegisteredOutcome::Kept { entries } => Self::Kept {
+                entries: registered_entries(entries),
+            },
+        }
     }
 }
 
@@ -475,17 +493,19 @@ pub async fn person_move_all(
     server_id: ServerId,
     channel_id: ChannelId,
 ) -> ApiResult<MassMoveResult> {
-    Ok(
-        match engine
-            .move_all(to_engine_server_id(server_id), channel_id)
-            .await?
-        {
-            mumcord_engine::MassMoveOutcome::Done { moved, total } => {
-                MassMoveResult::Done { moved, total }
-            }
-            mumcord_engine::MassMoveOutcome::AlreadyRunning => MassMoveResult::AlreadyRunning,
-        },
-    )
+    Ok(engine
+        .move_all(to_engine_server_id(server_id), channel_id)
+        .await?
+        .into())
+}
+
+impl From<mumcord_engine::MassMoveOutcome> for MassMoveResult {
+    fn from(outcome: mumcord_engine::MassMoveOutcome) -> Self {
+        match outcome {
+            mumcord_engine::MassMoveOutcome::Done { moved, total } => Self::Done { moved, total },
+            mumcord_engine::MassMoveOutcome::AlreadyRunning => Self::AlreadyRunning,
+        }
+    }
 }
 
 fn to_ban_request(input: BanInput) -> ApiResult<mumcord_engine::BanRequest> {
@@ -561,6 +581,7 @@ fn registered_entries(list: Vec<registered::RegisteredView>) -> Vec<RegisteredUs
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
 
     fn add(address: &str, mask: u32) -> BanChangeInput {
         BanChangeInput::Add {
@@ -599,6 +620,356 @@ mod tests {
         let refused = to_engine_change(add("203.0.113.1", 40));
         assert_eq!(refused.err().map(|e| e.code), Some(ErrorCode::InvalidInput));
     }
+
+    #[test]
+    fn edits_and_removals_keep_their_key() {
+        let edit = BanChangeInput::Edit {
+            key: "k1".into(),
+            reason: None,
+            duration: 60,
+        };
+        assert_eq!(
+            to_engine_change(edit).expect("edit"),
+            banlist::BanChange::Edit {
+                key: "k1".into(),
+                reason: None,
+                duration_secs: 60,
+            }
+        );
+        let remove = BanChangeInput::Remove { key: "k2".into() };
+        assert_eq!(
+            to_engine_change(remove).expect("remove"),
+            banlist::BanChange::Remove { key: "k2".into() }
+        );
+    }
+
+    fn ban_input(by_cert: bool, by_ip: bool, reason: Option<&str>) -> BanInput {
+        BanInput {
+            reason: reason.map(Into::into),
+            duration: 600,
+            by_cert,
+            by_ip,
+            mask: 24,
+            remove_now: true,
+            force: false,
+            quick: false,
+        }
+    }
+
+    #[test]
+    fn a_ban_needs_a_target_and_trims_the_reason() {
+        let refused = to_ban_request(ban_input(false, false, None));
+        assert_eq!(refused.err().map(|e| e.code), Some(ErrorCode::InvalidInput));
+
+        let request = to_ban_request(ban_input(true, false, Some("  spam  "))).expect("ban");
+        assert_eq!(
+            request,
+            mumcord_engine::BanRequest {
+                reason: Some("spam".into()),
+                duration_secs: 600,
+                by_cert: true,
+                by_ip: false,
+                mask: 24,
+                remove_now: true,
+                force: false,
+                quick: false,
+            }
+        );
+        let blank = to_ban_request(ban_input(false, true, Some("   "))).expect("ban");
+        assert_eq!(blank.reason, None);
+    }
+
+    fn view(key: &str) -> banlist::BanView {
+        banlist::BanView {
+            key: key.into(),
+            name: Some("Mallory".into()),
+            cert_hash: None,
+            address: "203.0.113.1".into(),
+            mask: 32,
+            reason: Some("spam".into()),
+            start: None,
+            duration_secs: 0,
+            expired: true,
+        }
+    }
+
+    #[test]
+    fn ban_outcomes_reach_the_ui_with_their_entries() {
+        let entry = BanEntry {
+            key: "k".into(),
+            name: Some("Mallory".into()),
+            cert_hash: None,
+            address: "203.0.113.1".into(),
+            mask: 32,
+            reason: Some("spam".into()),
+            start: None,
+            duration_secs: 0,
+            expired: true,
+        };
+        assert_eq!(
+            BanSaveResult::from(banlist::BanSaveOutcome::Saved(vec![view("k")])),
+            BanSaveResult::Saved {
+                entries: vec![entry.clone()]
+            }
+        );
+        assert_eq!(
+            BanSaveResult::from(banlist::BanSaveOutcome::Conflict {
+                key: "k".into(),
+                fresh: vec![view("k")],
+            }),
+            BanSaveResult::Conflict {
+                key: "k".into(),
+                fresh: vec![entry.clone()]
+            }
+        );
+        assert_eq!(
+            BanResult::from(mumcord_engine::BanOutcome::Saved {
+                key: "k".into(),
+                removed: true
+            }),
+            BanResult::Saved {
+                key: "k".into(),
+                removed: true
+            }
+        );
+        assert_eq!(
+            BanResult::from(mumcord_engine::BanOutcome::QuickBanned),
+            BanResult::QuickBanned
+        );
+        assert_eq!(
+            BanResult::from(mumcord_engine::BanOutcome::Conflict {
+                key: "k".into(),
+                fresh: vec![view("k")],
+            }),
+            BanResult::Conflict {
+                key: "k".into(),
+                fresh: vec![entry]
+            }
+        );
+    }
+
+    #[test]
+    fn person_and_move_outcomes_map_one_to_one() {
+        assert_eq!(
+            PersonAction::from(mumcord_engine::ActionOutcome::Confirmed),
+            PersonAction::Confirmed
+        );
+        assert_eq!(
+            PersonAction::from(mumcord_engine::ActionOutcome::Unconfirmed),
+            PersonAction::Unconfirmed
+        );
+        assert_eq!(
+            MassMoveResult::from(mumcord_engine::MassMoveOutcome::Done { moved: 3, total: 4 }),
+            MassMoveResult::Done { moved: 3, total: 4 }
+        );
+        assert_eq!(
+            MassMoveResult::from(mumcord_engine::MassMoveOutcome::AlreadyRunning),
+            MassMoveResult::AlreadyRunning
+        );
+    }
+
+    #[test]
+    fn moderation_choices_become_engine_actions() {
+        use mumcord_engine::ModerateAction as A;
+        for (input, action) in [
+            (ModerateInput::Mute { on: true }, A::Mute(true)),
+            (ModerateInput::Deafen { on: false }, A::Deafen(false)),
+            (
+                ModerateInput::PrioritySpeaker { on: true },
+                A::PrioritySpeaker(true),
+            ),
+            (ModerateInput::Unsuppress, A::Unsuppress),
+            (ModerateInput::ResetComment, A::ResetComment),
+            (ModerateInput::ResetAvatar, A::ResetAvatar),
+        ] {
+            assert_eq!(A::from(input), action);
+        }
+    }
+
+    #[test]
+    fn a_person_target_shows_the_address_and_caps_the_online_time() {
+        let target = person_target_view(
+            7,
+            mumcord_engine::PersonView {
+                session: 7,
+                address: Some("2001:db8::1".parse().expect("address")),
+                online_secs: Some(u64::MAX),
+                ban_list_readable: true,
+                cert_hash: Some("ab".into()),
+                can_kick: true,
+                can_ban: false,
+                cert_only_ban: true,
+            },
+        );
+        assert_eq!(
+            target,
+            PersonTarget {
+                session: 7,
+                address: Some("2001:db8::1".into()),
+                online_secs: Some(u32::MAX),
+                ban_list_readable: true,
+                cert_hash: Some("ab".into()),
+                can_kick: true,
+                can_ban: false,
+                cert_only_ban: true,
+            }
+        );
+        let unknown = person_target_view(8, mumcord_engine::PersonView::default());
+        assert_eq!(unknown.address, None);
+        assert_eq!(unknown.online_secs, None);
+    }
+
+    #[test]
+    fn registered_outcomes_say_whether_the_server_took_the_change() {
+        let account = registered::RegisteredView {
+            user_id: 4,
+            name: "Anna".into(),
+            last_seen: Some("2026-01-02T03:04:05Z".into()),
+            last_channel: Some("Lobby".into()),
+            online: false,
+            cert_hash: None,
+        };
+        let entry = RegisteredUserEntry {
+            user_id: 4,
+            name: "Anna".into(),
+            last_seen: Some("2026-01-02T03:04:05Z".into()),
+            last_channel: Some("Lobby".into()),
+            online: false,
+            cert_hash: None,
+        };
+        assert_eq!(
+            RegisteredSaveResult::from(registered::RegisteredOutcome::Saved {
+                entries: vec![account.clone()]
+            }),
+            RegisteredSaveResult::Saved {
+                entries: vec![entry.clone()]
+            }
+        );
+        assert_eq!(
+            RegisteredSaveResult::from(registered::RegisteredOutcome::Kept {
+                entries: vec![account]
+            }),
+            RegisteredSaveResult::Kept {
+                entries: vec![entry]
+            }
+        );
+    }
+
+    #[test]
+    fn admin_commands_need_a_connection() {
+        let t = TestApp::new();
+        let code = |e: ApiError| e.code;
+        let not_connected = Some(ErrorCode::NotConnected);
+        assert_eq!(
+            t.block_on(ban_list_open(t.engine(), 9)).err().map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(ban_list_save(
+                t.engine(),
+                9,
+                vec![BanChangeInput::Remove { key: "k".into() }],
+                false
+            ))
+            .err()
+            .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(person_target(t.engine(), 9, 2)).err().map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(person_kick(t.engine(), 9, 2, None))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(person_ban(t.engine(), 9, 2, ban_input(true, true, None)))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(registered_users_open(t.engine(), 9))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(registered_user_rename(t.engine(), 9, 4, "Bo".into()))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(registered_user_unregister(t.engine(), 9, 4))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(registered_user_groups(t.engine(), 9, 4))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(person_set_server_mute(t.engine(), 9, 2, true))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(person_set_server_deafen(t.engine(), 9, 2, true))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(person_set_priority_speaker(t.engine(), 9, 2, true))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(person_register(t.engine(), 9, 2))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            t.block_on(person_move_all(t.engine(), 9, 1))
+                .err()
+                .map(code),
+            not_connected
+        );
+        assert_eq!(
+            person_moderate(t.engine(), 9, 2, ModerateInput::Unsuppress)
+                .err()
+                .map(code),
+            not_connected
+        );
+        // Closing a window that holds nothing is fine.
+        assert_eq!(ban_list_close(t.engine(), 9), Ok(()));
+        assert_eq!(person_action_close(t.engine(), 9), Ok(()));
+        assert_eq!(registered_users_close(t.engine(), 9), Ok(()));
+    }
+
+    #[test]
+    fn a_bad_ban_change_is_refused_before_the_server_is_asked() {
+        let t = TestApp::new();
+        let refused = t.block_on(ban_list_save(
+            t.engine(),
+            9,
+            vec![add("nowhere", 32)],
+            false,
+        ));
+        assert_eq!(refused.err().map(|e| e.code), Some(ErrorCode::InvalidInput));
+        let refused = t.block_on(person_ban(t.engine(), 9, 2, ban_input(false, false, None)));
+        assert_eq!(refused.err().map(|e| e.code), Some(ErrorCode::InvalidInput));
+    }
 }
 
 /// A server-side moderation action on one person (issue #257).
@@ -622,14 +993,18 @@ pub fn person_moderate(
     session: SessionId,
     action: ModerateInput,
 ) -> ApiResult<()> {
-    use mumcord_engine::ModerateAction as A;
-    let action = match action {
-        ModerateInput::Mute { on } => A::Mute(on),
-        ModerateInput::Deafen { on } => A::Deafen(on),
-        ModerateInput::PrioritySpeaker { on } => A::PrioritySpeaker(on),
-        ModerateInput::Unsuppress => A::Unsuppress,
-        ModerateInput::ResetComment => A::ResetComment,
-        ModerateInput::ResetAvatar => A::ResetAvatar,
-    };
-    Ok(engine.person_moderate(to_engine_server_id(server_id), session, action)?)
+    Ok(engine.person_moderate(to_engine_server_id(server_id), session, action.into())?)
+}
+
+impl From<ModerateInput> for mumcord_engine::ModerateAction {
+    fn from(action: ModerateInput) -> Self {
+        match action {
+            ModerateInput::Mute { on } => Self::Mute(on),
+            ModerateInput::Deafen { on } => Self::Deafen(on),
+            ModerateInput::PrioritySpeaker { on } => Self::PrioritySpeaker(on),
+            ModerateInput::Unsuppress => Self::Unsuppress,
+            ModerateInput::ResetComment => Self::ResetComment,
+            ModerateInput::ResetAvatar => Self::ResetAvatar,
+        }
+    }
 }

@@ -11,7 +11,7 @@ use mumcord_engine::recording::{
 };
 use serde::{Deserialize, Serialize};
 use specta::Type;
-use tauri::{AppHandle, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Manager, Runtime, State, WebviewWindow};
 use tauri_specta::Event;
 
 use super::file_dialog;
@@ -163,7 +163,7 @@ pub struct RepairedRecording {
 
 /// The default recordings folder: `Mumcord recordings` in the music folder, else in the home
 /// folder; in portable mode `Recordings` next to the portable data folder (FR-26.19).
-fn default_folder(app: &AppHandle) -> ApiResult<PathBuf> {
+fn default_folder<R: Runtime>(app: &AppHandle<R>) -> ApiResult<PathBuf> {
     if let Some(dirs) = crate::portable::dirs() {
         let root = dirs.data.parent().unwrap_or(&dirs.data);
         return Ok(root.join("Recordings"));
@@ -176,7 +176,7 @@ fn default_folder(app: &AppHandle) -> ApiResult<PathBuf> {
         .map_err(|e| ApiError::new(ErrorCode::Io, e.to_string()))
 }
 
-fn folder(app: &AppHandle, engine: &Engine) -> ApiResult<PathBuf> {
+fn folder<R: Runtime>(app: &AppHandle<R>, engine: &Engine) -> ApiResult<PathBuf> {
     match engine.settings()?.recording_folder {
         Some(folder) => Ok(PathBuf::from(folder)),
         None => default_folder(app),
@@ -220,10 +220,14 @@ pub async fn recording_folder_reset(
     app: AppHandle,
     engine: State<'_, Engine>,
 ) -> ApiResult<String> {
+    reset_folder(&app, &engine).await
+}
+
+async fn reset_folder<R: Runtime>(app: &AppHandle<R>, engine: &Engine) -> ApiResult<String> {
     let mut settings = engine.settings()?;
     settings.recording_folder = None;
     engine.update_settings(settings).await?;
-    Ok(path_text(&default_folder(&app)?))
+    Ok(path_text(&default_folder(app)?))
 }
 
 /// Starts recording the call on the voice server with the given mode and format into the
@@ -235,7 +239,16 @@ pub fn recording_start(
     mode: RecordingMode,
     format: RecordingFormat,
 ) -> ApiResult<Result<(), RecordingStartFailure>> {
-    let folder = folder(&app, &engine)?;
+    start(&app, &engine, mode, format)
+}
+
+fn start<R: Runtime>(
+    app: &AppHandle<R>,
+    engine: &Engine,
+    mode: RecordingMode,
+    format: RecordingFormat,
+) -> ApiResult<Result<(), RecordingStartFailure>> {
+    let folder = folder(app, engine)?;
     Ok(engine
         .start_recording(&folder, format.into(), mode.into())
         .map_err(RecordingStartFailure::from))
@@ -282,17 +295,39 @@ pub fn recording_open_folder() -> ApiResult<()> {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .clone();
+    reveal_file(&reveal_target(last)?)
+}
+
+/// What "Show in folder" opens for the last recording: the file, or its folder once the file
+/// was moved or deleted.
+fn reveal_target(last: Option<PathBuf>) -> ApiResult<PathBuf> {
     let file = last.ok_or_else(|| ApiError::new(ErrorCode::NotFound, "no recording"))?;
     if file.exists() {
-        reveal_file(&file)
+        Ok(file)
     } else {
-        reveal_file(file.parent().unwrap_or(&file))
+        Ok(file
+            .parent()
+            .map_or_else(|| file.clone(), Path::to_path_buf))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn show_in_folder_opens_the_file_or_else_its_folder() {
+        assert_eq!(
+            reveal_target(None).expect_err("nothing recorded").code,
+            ErrorCode::NotFound
+        );
+        let dir = tempfile::tempdir().expect("dir");
+        let file = dir.path().join("call.ogg");
+        std::fs::write(&file, b"ogg").expect("write");
+        assert_eq!(reveal_target(Some(file.clone())).expect("file"), file);
+        std::fs::remove_file(&file).expect("delete");
+        assert_eq!(reveal_target(Some(file)).expect("folder"), dir.path());
+    }
 
     #[test]
     fn the_saved_message_names_only_the_folder() {
@@ -333,5 +368,113 @@ mod tests {
         assert_eq!(saved.folder_name, "Home");
         assert_eq!(saved.files, 3);
         assert!(saved.per_person);
+    }
+
+    #[test]
+    fn every_end_and_start_failure_has_its_kind() {
+        for (end, expected) in [
+            (EngineEnd::LowSpace, RecordingEnd::LowSpace),
+            (EngineEnd::ServerRefused, RecordingEnd::ServerRefused),
+        ] {
+            let saved = RecordingSaved::from(EngineSaved {
+                end,
+                file: PathBuf::from("Home/a.opus"),
+                mode: RecordingModeEngine::Mixed,
+                files: 1,
+                channel: "Lobby".into(),
+                duration_ms: 1_500,
+                bytes: 2_048,
+                lost_audio: false,
+            });
+            assert_eq!(saved.end, expected);
+            assert_eq!((saved.duration_ms, saved.bytes), (1_500.0, 2_048.0));
+        }
+        for (error, expected) in [
+            (
+                RecordingStartError::NotInVoice,
+                RecordingStartFailure::NotInVoice,
+            ),
+            (
+                RecordingStartError::NotAllowed,
+                RecordingStartFailure::NotAllowed,
+            ),
+            (
+                RecordingStartError::AlreadyRecording,
+                RecordingStartFailure::AlreadyRecording,
+            ),
+            (
+                RecordingStartError::LowSpace,
+                RecordingStartFailure::LowSpace,
+            ),
+            (
+                RecordingStartError::Folder("read-only".into()),
+                RecordingStartFailure::Folder {
+                    reason: "read-only".into(),
+                },
+            ),
+        ] {
+            assert_eq!(RecordingStartFailure::from(error), expected);
+        }
+        let status = RecordingStatus::from(EngineStatus {
+            elapsed_ms: 61_000,
+            bytes: 1 << 40,
+            slow_disk: true,
+            reconnecting: false,
+            too_many_people: true,
+        });
+        assert_eq!(status.elapsed_ms, 61_000.0);
+        assert_eq!(status.bytes, (1u64 << 40) as f64);
+        assert!(status.slow_disk && status.too_many_people && !status.reconnecting);
+    }
+
+    #[test]
+    fn the_chosen_folder_wins_until_it_is_reset() {
+        let t = crate::test_support::TestApp::new();
+        let app = t.app.handle();
+        let default = folder(app, &t.engine()).expect("default folder");
+        if crate::portable::dirs().is_none() {
+            assert!(default.ends_with(DEFAULT_FOLDER), "{default:?}");
+        }
+
+        let chosen = tempfile::tempdir().expect("folder");
+        let mut settings = t.engine().settings().expect("settings");
+        settings.recording_folder = Some(path_text(chosen.path()));
+        t.block_on(t.engine().update_settings(settings))
+            .expect("store");
+        assert_eq!(folder(app, &t.engine()).expect("folder"), chosen.path());
+
+        let reset = t.block_on(reset_folder(app, &t.engine())).expect("reset");
+        assert_eq!(reset, path_text(&default));
+        assert_eq!(
+            t.engine().settings().expect("settings").recording_folder,
+            None
+        );
+    }
+
+    #[test]
+    fn nothing_records_outside_a_voice_channel() {
+        let t = crate::test_support::TestApp::new();
+        let chosen = tempfile::tempdir().expect("folder");
+        let mut settings = t.engine().settings().expect("settings");
+        settings.recording_folder = Some(path_text(chosen.path()));
+        t.block_on(t.engine().update_settings(settings))
+            .expect("store");
+        let started = start(
+            t.app.handle(),
+            &t.engine(),
+            RecordingMode::Mixed,
+            RecordingFormat::Opus,
+        )
+        .expect("folder known");
+        assert_eq!(started, Err(RecordingStartFailure::NotInVoice));
+        assert_eq!(recording_status(t.engine()), None);
+        t.block_on(recording_stop(t.engine()))
+            .expect("stopping nothing is fine");
+        assert!(
+            t.block_on(recording_repair(t.engine()))
+                .expect("repair")
+                .is_empty(),
+            "a fresh profile has nothing to repair"
+        );
     }
 }

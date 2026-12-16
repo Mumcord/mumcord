@@ -158,3 +158,70 @@ pub async fn server_set_identity(
     crate::plugins::refresh_all_relay_availability(&app);
     Ok(saved.into())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::commands::types::ErrorCode;
+    use crate::test_support::{TestApp, random_password};
+
+    #[test]
+    fn an_identity_shows_its_date_and_servers() {
+        let identity = Identity::from(IdentityView {
+            id: 2,
+            label: "Work".into(),
+            name: "Anna".into(),
+            cert_hash: "aa".into(),
+            added_at: 0,
+            is_default: true,
+            server_ids: vec![4, 5],
+        });
+        assert_eq!(identity.id, 2);
+        assert_eq!(identity.added_at, super::super::chat::rfc3339(0));
+        assert_eq!(identity.server_ids, [4, 5]);
+        assert!(identity.is_default);
+    }
+
+    #[test]
+    fn identities_are_listed_renamed_and_exported() {
+        let t = TestApp::new();
+        assert_eq!(t.block_on(identity_get(t.engine())).expect("get"), None);
+        let created = t
+            .block_on(t.engine().identity_create("Anna".into(), None))
+            .expect("create");
+
+        let current = t
+            .block_on(identity_get(t.engine()))
+            .expect("get")
+            .expect("default identity");
+        assert_eq!(current.name, "Anna");
+        assert!(current.is_default);
+
+        let renamed = t
+            .block_on(identity_rename(
+                t.engine(),
+                to_api_identity_id(created.id),
+                "Gaming".into(),
+            ))
+            .expect("rename");
+        assert_eq!(renamed.label, "Gaming");
+        let listed = t.block_on(identity_list(t.engine())).expect("list");
+        assert_eq!(listed, std::slice::from_ref(&renamed));
+
+        let dir = tempfile::tempdir().expect("temp dir");
+        let file = dir.path().join("anna.p12");
+        t.block_on(identity_export(
+            t.engine(),
+            renamed.id,
+            file.to_string_lossy().into_owned(),
+            random_password(),
+        ))
+        .expect("export");
+        assert!(std::fs::metadata(&file).expect("exported file").len() > 0);
+
+        let missing = t
+            .block_on(identity_rename(t.engine(), 999, "x".into()))
+            .expect_err("unknown identity");
+        assert_eq!(missing.code, ErrorCode::NotFound);
+    }
+}

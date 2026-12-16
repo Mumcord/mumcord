@@ -1073,6 +1073,12 @@ mod tests {
     }
 
     #[test]
+    fn saved_ids_of_other_hosts_are_kept_without_asking_the_sound_server() {
+        let migrated = AudioIo::migrate_device(Direction::Input, "wasapi:{0.0.1}.abc");
+        assert_eq!(migrated.expect("migrate"), DeviceMigration::Keep);
+    }
+
+    #[test]
     fn lists_devices_without_starting() {
         let devices = AudioIo::list_devices_with(
             BackendKind::Null {
@@ -1211,19 +1217,26 @@ mod tests {
             live: Rc<Cell<usize>>,
             /// The low-latency flag of every open request, both directions.
             low_latency: RefCell<Vec<bool>>,
+            /// Whether the device list fails.
+            list_fails: Cell<bool>,
+            /// Whether the streams report that they failed.
+            streams_fail: Rc<Cell<bool>>,
         }
 
-        struct Guard(Rc<Cell<usize>>);
+        struct Guard {
+            live: Rc<Cell<usize>>,
+            failed: Rc<Cell<bool>>,
+        }
 
         impl StreamGuard for Guard {
             fn failed(&self) -> bool {
-                false
+                self.failed.get()
             }
         }
 
         impl Drop for Guard {
             fn drop(&mut self) {
-                self.0.set(self.0.get() - 1);
+                self.live.set(self.live.get() - 1);
             }
         }
 
@@ -1258,7 +1271,10 @@ mod tests {
                 }
                 self.live.set(self.live.get() + 1);
                 Ok(Opened {
-                    guard: Box::new(Guard(self.live.clone())),
+                    guard: Box::new(Guard {
+                        live: self.live.clone(),
+                        failed: self.streams_fail.clone(),
+                    }),
                     ring,
                     rate: SAMPLE_RATE,
                     device: DeviceInfo {
@@ -1272,6 +1288,9 @@ mod tests {
 
         impl Backend for Fake {
             fn devices(&self, _direction: Direction) -> Result<Vec<DeviceInfo>, IoError> {
+                if self.list_fails.get() {
+                    return Err(IoError::Backend("listing failed".to_owned()));
+                }
                 Ok(self
                     .listed
                     .borrow()
@@ -1426,6 +1445,111 @@ mod tests {
             assert_eq!(fake.live.get(), 2, "the fallback input stream was stopped");
             control.poll(t0 + POLL_INTERVAL * 7);
             assert!(actives(&events).is_empty());
+        }
+
+        #[test]
+        fn a_failed_stream_is_reopened_and_counted() {
+            let fake = Fake::new(&[DEFAULT, CHOSEN], &[DEFAULT, CHOSEN]);
+            let (mut control, events) = control(&fake);
+            let t0 = Instant::now();
+            control.reopen(Direction::Input, t0);
+            assert_eq!(actives(&events), [false]);
+            let before = control.counters.snapshot().stream_restarts;
+            fake.streams_fail.set(true);
+            control.poll(t0 + POLL_INTERVAL);
+            assert_eq!(actives(&events), [false], "reopened on the chosen device");
+            assert!(control.counters.snapshot().stream_restarts > before);
+        }
+
+        #[test]
+        fn a_failing_device_list_keeps_the_streams_and_is_noted_once() {
+            let fake = Fake::new(&[DEFAULT, CHOSEN], &[DEFAULT, CHOSEN]);
+            let (mut control, events) = control(&fake);
+            let t0 = Instant::now();
+            control.reopen(Direction::Input, t0);
+            control.reopen(Direction::Output, t0);
+            let _ = actives(&events);
+            fake.list_fails.set(true);
+            control.poll(t0 + POLL_INTERVAL);
+            assert!(control.listing_failed);
+            control.poll(t0 + POLL_INTERVAL * 2);
+            assert!(control.listing_failed);
+            assert!(actives(&events).is_empty(), "no reopen without a list");
+            assert_eq!(fake.live.get(), 2);
+            fake.list_fails.set(false);
+            control.poll(t0 + POLL_INTERVAL * 3);
+            assert!(!control.listing_failed);
+        }
+
+        #[test]
+        fn a_device_that_left_the_list_is_replaced() {
+            let fake = Fake::new(&[DEFAULT, CHOSEN], &[DEFAULT, CHOSEN]);
+            let (mut control, events) = control(&fake);
+            let t0 = Instant::now();
+            control.reopen(Direction::Input, t0);
+            assert_eq!(actives(&events), [false]);
+            fake.set(&[DEFAULT], &[DEFAULT]);
+            control.poll(t0 + POLL_INTERVAL);
+            assert_eq!(actives(&events), [true], "fell back to the default");
+        }
+
+        #[test]
+        fn a_stream_on_the_default_follows_a_moved_default() {
+            let fake = Fake::new(&[DEFAULT], &[DEFAULT]);
+            let (mut control, _events) = control(&fake);
+            let t0 = Instant::now();
+            control.reopen(Direction::Output, t0);
+            let list = [
+                DeviceInfo {
+                    id: DEFAULT.to_owned(),
+                    name: DEFAULT.to_owned(),
+                    is_default: false,
+                },
+                DeviceInfo {
+                    id: "alsa:other".to_owned(),
+                    name: "other".to_owned(),
+                    is_default: true,
+                },
+            ];
+            assert_eq!(
+                control.check(Direction::Output, Some(&list), t0),
+                Action::Reopen
+            );
+            assert_eq!(control.check(Direction::Output, None, t0), Action::Keep);
+        }
+
+        #[test]
+        fn a_changed_device_period_is_remembered() {
+            let fake = Fake::new(&[DEFAULT], &[DEFAULT]);
+            let (mut control, _events) = control(&fake);
+            control
+                .counters
+                .stream_opened(Direction::Input, SAMPLE_RATE);
+            let (mut producer, _consumer) = RingBuffer::new(4096);
+            crate::io::ring::capture(&[0.0f32; 256], 2, &mut producer, &control.counters);
+            control.notice_period(Direction::Input);
+            let learned = Some(Duration::from_secs_f64(128.0 / 48_000.0));
+            assert_eq!(control.last_periods.input, learned);
+            // Unchanged periods leave the memory alone; the other direction is not touched.
+            control.notice_period(Direction::Input);
+            control.notice_period(Direction::Output);
+            assert_eq!(control.last_periods.input, learned);
+            assert_eq!(control.last_periods.output, None);
+            // A restarted stream forgets its period; there is no pair left to log.
+            control
+                .counters
+                .stream_opened(Direction::Input, SAMPLE_RATE);
+            control.notice_period(Direction::Input);
+            assert_eq!(control.last_periods.input, None);
+        }
+
+        #[test]
+        fn a_stream_that_follows_the_default_has_no_chosen_device_to_try() {
+            let fake = Fake::new(&[DEFAULT, CHOSEN], &[DEFAULT, CHOSEN]);
+            let (mut control, events) = control(&fake);
+            control.try_chosen(Direction::Output, Instant::now());
+            assert!(events.try_iter().next().is_none());
+            assert_eq!(fake.live.get(), 0, "nothing was opened");
         }
     }
 }

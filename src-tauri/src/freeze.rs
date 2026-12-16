@@ -112,19 +112,31 @@ fn run(app: &AppHandle) {
     let mut detector = Detector::new(Instant::now());
     loop {
         std::thread::sleep(TICK);
-        match detector.tick(Instant::now(), answered.load(Ordering::Acquire)) {
-            Step::Ping(ping) => {
-                let answered = Arc::clone(&answered);
-                // Only queues the closure; it never waits for the main thread.
-                let posted =
-                    app.run_on_main_thread(move || answered.store(ping, Ordering::Release));
-                if posted.is_err() {
-                    // The main loop is gone: the app is closing.
-                    return;
-                }
-            }
-            Step::Wait => {}
-            Step::Report(waited) => report(waited),
+        let step = detector.tick(Instant::now(), answered.load(Ordering::Acquire));
+        let post = |ping| {
+            let answered = Arc::clone(&answered);
+            // Only queues the closure; it never waits for the main thread.
+            app.run_on_main_thread(move || answered.store(ping, Ordering::Release))
+        };
+        if !act(step, post, report) {
+            return;
+        }
+    }
+}
+
+/// Carries out a step: `post` sends a ping to the main loop, `report` writes the report.
+/// False once the main loop is gone (the app is closing) and the detector ends.
+fn act<E>(
+    step: Step,
+    post: impl FnOnce(u64) -> Result<(), E>,
+    report: impl FnOnce(Duration),
+) -> bool {
+    match step {
+        Step::Ping(ping) => post(ping).is_ok(),
+        Step::Wait => true,
+        Step::Report(waited) => {
+            report(waited);
+            true
         }
     }
 }
@@ -149,8 +161,12 @@ fn report(waited: Duration) {
 /// Settings → Advanced & Developer), and the window answers again afterwards.
 #[cfg(debug_assertions)]
 fn test_hook_block_main_thread() -> Option<Duration> {
-    let seconds = std::env::var("MUMCORD_TEST_MAIN_FREEZE").ok()?;
-    seconds.trim().parse().ok().map(Duration::from_secs)
+    seconds(&std::env::var("MUMCORD_TEST_MAIN_FREEZE").ok()?)
+}
+
+#[cfg(any(debug_assertions, test))]
+fn seconds(text: &str) -> Option<Duration> {
+    text.trim().parse().ok().map(Duration::from_secs)
 }
 
 #[cfg(not(debug_assertions))]
@@ -161,6 +177,45 @@ fn test_hook_block_main_thread() -> Option<Duration> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ping_is_posted_and_a_closed_main_loop_ends_the_detector() {
+        let mut posted = None;
+        let keep = act(
+            Step::Ping(3),
+            |ping| {
+                posted = Some(ping);
+                Ok::<(), ()>(())
+            },
+            |_| panic!("no report"),
+        );
+        assert!(keep);
+        assert_eq!(posted, Some(3));
+        assert!(!act(Step::Ping(4), |_| Err(()), |_| panic!("no report")));
+    }
+
+    #[test]
+    fn a_freeze_is_reported_and_waiting_does_nothing() {
+        let mut reported = None;
+        let keep = act(
+            Step::Report(Duration::from_secs(9)),
+            |_| -> Result<(), ()> { panic!("no ping") },
+            |waited| reported = Some(waited),
+        );
+        assert!(keep);
+        assert_eq!(reported, Some(Duration::from_secs(9)));
+        assert!(act(
+            Step::Wait,
+            |_| -> Result<(), ()> { panic!("no ping") },
+            |_| panic!("no report")
+        ));
+    }
+
+    #[test]
+    fn the_test_freeze_takes_whole_seconds() {
+        assert_eq!(seconds(" 12\n"), Some(Duration::from_secs(12)));
+        assert_eq!(seconds("soon"), None);
+    }
 
     /// Ticks every [`TICK`] from `now` on while the main thread stays silent, until a step
     /// other than `Wait` comes or `limit` has passed.

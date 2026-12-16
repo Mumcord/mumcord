@@ -571,6 +571,9 @@ impl Engine {
 }
 
 #[cfg(test)]
+mod engine_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use mumcord_positional::{Pose, Positional as Data};

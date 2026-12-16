@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type MockApi, type UpdateStatus } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { stubDialog } from "../channels/testUtils";
@@ -52,5 +52,45 @@ describe("Updater", () => {
     expect(screen.getByRole("region", { name: "Mumcord 0.4.5 is ready" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Later" }));
     expect(screen.queryByRole("region", { name: "Mumcord 0.4.5 is ready" })).toBeNull();
+  });
+
+  it("downloads through the engine from the dialog", async () => {
+    const download = vi.spyOn(api, "updateDownload");
+    render(<Updater />);
+    await emit({ phase: "available", offer }, true);
+    fireEvent.click(screen.getByRole("button", { name: "Download and install" }));
+    expect(download).toHaveBeenCalledOnce();
+  });
+
+  it("remembers a skipped version in the settings", async () => {
+    render(<Updater />);
+    await emit({ phase: "available", offer }, true);
+    fireEvent.click(screen.getByRole("button", { name: "Skip this version" }));
+    await waitFor(async () => {
+      expect((await api.settingsGet()).updateSkipped).toBe("0.4.5");
+    });
+  });
+
+  it("restarts from the toast", async () => {
+    const restart = vi.spyOn(api, "updateRestart");
+    render(<Updater />);
+    await emit({ phase: "ready", offer }, true);
+    fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    fireEvent.click(screen.getByRole("button", { name: "Restart" }));
+    expect(restart).toHaveBeenCalledOnce();
+  });
+
+  it("logs and keeps the toast when the restart fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(api, "updateRestart").mockRejectedValue(new Error("busy"));
+    render(<Updater />);
+    await emit({ phase: "ready", offer }, true);
+    fireEvent.click(screen.getByRole("button", { name: "Later" }));
+    fireEvent.click(screen.getByRole("button", { name: "Restart" }));
+    await waitFor(() => {
+      expect(error).toHaveBeenCalled();
+    });
+    expect(screen.getByRole("region", { name: "Mumcord 0.4.5 is ready" })).toBeInTheDocument();
+    error.mockRestore();
   });
 });

@@ -1367,6 +1367,39 @@ pub fn active_ptt_key(s: &store::Settings) -> Option<String> {
     }
 }
 
+/// What the app shell has to update after a settings change; the engine applies the rest.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct ShellChanges {
+    update_check: bool,
+    logging: bool,
+    mouse_buttons: bool,
+    /// The push-to-talk key to register changed, or the mouse buttons it may use.
+    ptt: bool,
+    hotkeys: bool,
+    language: bool,
+    p2p_mode: bool,
+    developer_mode: bool,
+}
+
+impl ShellChanges {
+    fn between(previous: &store::Settings, stored: &store::Settings) -> Self {
+        let mouse_buttons = stored.allow_mouse_buttons != previous.allow_mouse_buttons;
+        Self {
+            update_check: stored.update_check != previous.update_check,
+            logging: stored.log_level != previous.log_level
+                || stored.log_to_disk != previous.log_to_disk,
+            mouse_buttons,
+            ptt: mouse_buttons || active_ptt_key(stored) != active_ptt_key(previous),
+            hotkeys: stored.hotkeys != previous.hotkeys
+                || stored.global_hotkeys != previous.global_hotkeys
+                || stored.camera_hotkey != previous.camera_hotkey,
+            language: stored.language != previous.language,
+            p2p_mode: stored.p2p_mode != previous.p2p_mode,
+            developer_mode: stored.developer_mode != previous.developer_mode,
+        }
+    }
+}
+
 /// (Re)binds the global push-to-talk key in the background (FR-1.21).
 pub fn configure_ptt(app: &AppHandle, key: Option<String>) {
     let app = app.clone();
@@ -1441,7 +1474,8 @@ pub async fn settings_update(
         return Err(ApiError::new(ErrorCode::Internal, e.to_string()));
     }
     let stored = engine.update_settings(settings.to_store(&previous)).await?;
-    if stored.update_check != previous.update_check
+    let changed = ShellChanges::between(&previous, &stored);
+    if changed.update_check
         && let Some(companions) = app.try_state::<crate::companion::CompanionUpdates>()
     {
         // Off: companion checks stop at once and their hints disappear (FR-18.25).
@@ -1451,7 +1485,7 @@ pub async fn settings_update(
             companions.consent_changed(consent).await;
         });
     }
-    if stored.log_level != previous.log_level || stored.log_to_disk != previous.log_to_disk {
+    if changed.logging {
         let logs_dir = crate::portable::log_dir(&app)
             .map_err(|e| ApiError::new(ErrorCode::Internal, e.to_string()))?;
         if let Err(e) = diag::set_disk_logging(
@@ -1463,27 +1497,22 @@ pub async fn settings_update(
             tracing::warn!(error = %e, "changing the log settings failed");
         }
     }
-    let key = active_ptt_key(&stored);
-    let mouse_changed = stored.allow_mouse_buttons != previous.allow_mouse_buttons;
-    if mouse_changed {
+    if changed.mouse_buttons {
         crate::ptt::set_evdev_mouse_allowed(stored.allow_mouse_buttons);
     }
-    if mouse_changed || key != active_ptt_key(&previous) {
-        configure_ptt(&app, key);
+    if changed.ptt {
+        configure_ptt(&app, active_ptt_key(&stored));
     }
-    if stored.hotkeys != previous.hotkeys
-        || stored.global_hotkeys != previous.global_hotkeys
-        || stored.camera_hotkey != previous.camera_hotkey
-    {
+    if changed.hotkeys {
         super::hotkeys::configure(&app, &stored);
     }
-    if stored.language != previous.language {
+    if changed.language {
         crate::tray::language_changed(&app);
     }
-    if stored.p2p_mode != previous.p2p_mode {
+    if changed.p2p_mode {
         crate::plugins::refresh_all_relay_availability(&app);
     }
-    if stored.developer_mode != previous.developer_mode {
+    if changed.developer_mode {
         crate::plugins::developer_mode_changed(&app, stored.developer_mode);
     }
     crate::remote_control::settings_changed(&app, &stored);
@@ -1493,6 +1522,89 @@ pub async fn settings_update(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_shell_updates_only_what_a_settings_change_touches() {
+        let previous = store::Settings {
+            talk_mode: store::TalkMode::VoiceActivation,
+            ptt_key: Some("F5".into()),
+            ..store::Settings::default()
+        };
+        let changes = |edit: fn(&mut store::Settings)| {
+            let mut stored = previous.clone();
+            edit(&mut stored);
+            ShellChanges::between(&previous, &stored)
+        };
+        assert_eq!(changes(|_| {}), ShellChanges::default());
+        // The key only counts in push-to-talk mode.
+        assert_eq!(
+            changes(|s| s.ptt_key = Some("F6".into())),
+            ShellChanges::default()
+        );
+        assert_eq!(
+            changes(|s| s.talk_mode = store::TalkMode::PushToTalk),
+            ShellChanges {
+                ptt: true,
+                ..Default::default()
+            }
+        );
+        assert_eq!(
+            changes(|s| s.allow_mouse_buttons = !s.allow_mouse_buttons),
+            ShellChanges {
+                mouse_buttons: true,
+                ptt: true,
+                ..Default::default()
+            }
+        );
+        for edit in [
+            (|s: &mut store::Settings| s.global_hotkeys = !s.global_hotkeys) as fn(&mut _),
+            |s| s.hotkeys.clear(),
+            |s| s.camera_hotkey = Some("Ctrl+K".into()),
+        ] {
+            let mut stored = previous.clone();
+            stored.hotkeys = vec![store::Hotkey {
+                key: "F8".into(),
+                action: store::HotkeyAction::ToggleMute,
+            }];
+            let mut before = previous.clone();
+            before.hotkeys = stored.hotkeys.clone();
+            edit(&mut stored);
+            assert_eq!(
+                ShellChanges::between(&before, &stored),
+                ShellChanges {
+                    hotkeys: true,
+                    ..Default::default()
+                }
+            );
+        }
+        assert_eq!(
+            changes(|s| s.log_to_disk = !s.log_to_disk),
+            ShellChanges {
+                logging: true,
+                ..Default::default()
+            }
+        );
+        assert_eq!(
+            changes(|s| s.log_level = store::LogLevel::Debug).logging,
+            previous.log_level != store::LogLevel::Debug
+        );
+        let all = changes(|s| {
+            s.update_check = store::Consent::No;
+            s.language = Some("de".into());
+            s.p2p_mode = store::P2pMode::DirectOnly;
+            s.developer_mode = !s.developer_mode;
+        });
+        assert_eq!(
+            all,
+            ShellChanges {
+                update_check: true,
+                language: true,
+                p2p_mode: true,
+                developer_mode: true,
+                ..Default::default()
+            }
+        );
+    }
 
     #[test]
     fn the_remote_talk_limit_only_takes_the_offered_choices() {
@@ -1933,5 +2045,201 @@ mod tests {
         assert_eq!(ui.to_store(&base).video_ducking_percent, 10);
         ui.video_ducking_percent = 90;
         assert_eq!(ui.to_store(&base).video_ducking_percent, 80);
+    }
+
+    /// Every variant of the enums the window edits must survive a trip through the UI record.
+    #[test]
+    fn every_choice_round_trips_through_the_ui_record() {
+        let round_trips = |s: store::Settings| {
+            assert_eq!(
+                Settings::from_store(&s).to_store(&store::Settings::default()),
+                s
+            );
+        };
+        for theme in [
+            store::ThemePreference::System,
+            store::ThemePreference::Dark,
+            store::ThemePreference::Light,
+        ] {
+            round_trips(store::Settings {
+                theme,
+                ..Default::default()
+            });
+        }
+        for voice_activation in [
+            store::VoiceActivation::Automatic,
+            store::VoiceActivation::Manual,
+        ] {
+            round_trips(store::Settings {
+                voice_activation,
+                ..Default::default()
+            });
+        }
+        for noise_suppression_backend in [
+            store::NoiseBackend::Light,
+            store::NoiseBackend::Standard,
+            store::NoiseBackend::Advanced,
+        ] {
+            round_trips(store::Settings {
+                noise_suppression_backend,
+                ..Default::default()
+            });
+        }
+        for close_behaviour in [
+            store::CloseBehaviour::Ask,
+            store::CloseBehaviour::MinimizeToTray,
+            store::CloseBehaviour::Quit,
+        ] {
+            round_trips(store::Settings {
+                close_behaviour,
+                ..Default::default()
+            });
+        }
+        for chat_display in [store::ChatDisplay::Cozy, store::ChatDisplay::Compact] {
+            round_trips(store::Settings {
+                chat_display,
+                ..Default::default()
+            });
+        }
+        for log_level in [
+            store::LogLevel::Error,
+            store::LogLevel::Warn,
+            store::LogLevel::Info,
+            store::LogLevel::Debug,
+        ] {
+            round_trips(store::Settings {
+                log_level,
+                ..Default::default()
+            });
+        }
+        for theme in [store::SoundTheme::Classic, store::SoundTheme::Rich] {
+            round_trips(store::Settings {
+                sounds: store::SoundSettings {
+                    theme,
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+        for viewer_orientation in [
+            store::ViewerOrientation::FacingUp,
+            store::ViewerOrientation::NorthUp,
+        ] {
+            round_trips(store::Settings {
+                positional: store::PositionalSettings {
+                    viewer_orientation,
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+        for blocked_messages in [
+            store::BlockedMessages::Collapse,
+            store::BlockedMessages::Hide,
+        ] {
+            round_trips(store::Settings {
+                blocked_messages,
+                ..Default::default()
+            });
+        }
+        for p2p_mode in [
+            store::P2pMode::DirectRelay,
+            store::P2pMode::RelayFirst,
+            store::P2pMode::DirectOnly,
+            store::P2pMode::RelayOnly,
+            store::P2pMode::Off,
+        ] {
+            round_trips(store::Settings {
+                p2p_mode,
+                ..Default::default()
+            });
+        }
+        for preset in [
+            store::SetupPreset::EverythingOn,
+            store::SetupPreset::Balanced,
+            store::SetupPreset::MaximumPrivacy,
+            store::SetupPreset::Custom,
+        ] {
+            round_trips(store::Settings {
+                setup_preset: Some(preset),
+                ..Default::default()
+            });
+        }
+        for plugins_updates in [
+            store::PluginUpdates::Auto,
+            store::PluginUpdates::Notify,
+            store::PluginUpdates::Off,
+        ] {
+            round_trips(store::Settings {
+                plugins_updates,
+                ..Default::default()
+            });
+        }
+        for rule in [
+            store::PmRule::Everyone,
+            store::PmRule::FriendsOnly,
+            store::PmRule::Nobody,
+        ] {
+            round_trips(store::Settings {
+                private_messages: store::PrivateMessageSettings {
+                    rule,
+                    server_rules: BTreeMap::from([(3, rule)]),
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+        }
+    }
+
+    #[test]
+    fn choosing_stable_over_release_candidates_is_stored() {
+        let base = store::Settings {
+            update_channel: Some(store::UpdateChannel::ReleaseCandidates),
+            ..Default::default()
+        };
+        let mut ui = Settings::from_store(&base);
+        assert_eq!(ui.update_channel, UpdateChannel::ReleaseCandidates);
+        ui.update_channel = UpdateChannel::Stable;
+        assert_eq!(
+            ui.to_store(&base).update_channel,
+            Some(store::UpdateChannel::Stable)
+        );
+    }
+
+    #[test]
+    fn every_stored_log_level_maps_to_its_log_file_level() {
+        assert_eq!(diag_level(store::LogLevel::Error), diag::LogLevel::Error);
+        assert_eq!(diag_level(store::LogLevel::Warn), diag::LogLevel::Warn);
+        assert_eq!(diag_level(store::LogLevel::Info), diag::LogLevel::Info);
+        assert_eq!(diag_level(store::LogLevel::Debug), diag::LogLevel::Debug);
+    }
+
+    #[test]
+    fn one_time_notices_stay_dismissed() {
+        let t = crate::test_support::TestApp::new();
+        assert_eq!(
+            settings_get(t.engine()).expect("settings"),
+            settings_default()
+        );
+        assert!(!window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(!audio_device_notice_pending(t.engine()).expect("pending"));
+
+        let mut stored = t.engine().settings().expect("settings");
+        stored.legacy_window_overlay_enabled = true;
+        stored.audio_device_notice = true;
+        t.block_on(t.engine().update_settings(stored))
+            .expect("store");
+        assert!(window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(audio_device_notice_pending(t.engine()).expect("pending"));
+
+        t.block_on(window_overlay_notice_dismiss(t.engine()))
+            .expect("dismiss overlay notice");
+        t.block_on(audio_device_notice_dismiss(t.engine()))
+            .expect("dismiss device notice");
+        assert!(!window_overlay_notice_pending(t.engine()).expect("pending"));
+        assert!(!audio_device_notice_pending(t.engine()).expect("pending"));
+        let stored = t.engine().settings().expect("settings");
+        assert!(stored.window_overlay_notice_shown);
+        assert!(stored.legacy_window_overlay_enabled, "only the notice goes");
     }
 }

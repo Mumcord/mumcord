@@ -181,8 +181,13 @@ impl From<MumbleImportResult> for MumbleImportDone {
 /// Looks for an installed official Mumble client; `null` when there is none.
 #[tauri::command]
 pub async fn mumble_import_scan(engine: State<'_, Engine>) -> ApiResult<Option<MumbleImportFound>> {
+    scan(&engine, MumbleEnv::from_process()).await
+}
+
+/// What Mumble left in the folders of `env`.
+async fn scan(engine: &Engine, env: MumbleEnv) -> ApiResult<Option<MumbleImportFound>> {
     Ok(engine
-        .mumble_import_preview(MumbleEnv::from_process())
+        .mumble_import_preview(env)
         .await?
         .map(MumbleImportFound::from))
 }
@@ -192,6 +197,15 @@ pub async fn mumble_import_scan(engine: State<'_, Engine>) -> ApiResult<Option<M
 #[tauri::command]
 pub async fn mumble_import_apply(
     engine: State<'_, Engine>,
+    request: MumbleImportRequest,
+) -> ApiResult<MumbleImportDone> {
+    apply(&engine, MumbleEnv::from_process(), request).await
+}
+
+/// Imports what the user chose from the folders of `env`.
+async fn apply(
+    engine: &Engine,
+    env: MumbleEnv,
     request: MumbleImportRequest,
 ) -> ApiResult<MumbleImportDone> {
     let choice = MumbleImportChoice {
@@ -204,14 +218,182 @@ pub async fn mumble_import_apply(
         identity: request.certificate,
         certificate_password: request.certificate_password,
     };
-    Ok(engine
-        .mumble_import_apply(MumbleEnv::from_process(), choice)
-        .await?
-        .into())
+    Ok(engine.mumble_import_apply(env, choice).await?.into())
 }
 
 /// Removes the servers and the identity the last import added.
 #[tauri::command]
 pub async fn mumble_import_undo(engine: State<'_, Engine>) -> ApiResult<()> {
     Ok(engine.mumble_import_undo().await?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mumcord_engine::mumble_import::Platform;
+    use mumcord_engine::session::{ImportDevice, ImportFavouriteView, ImportIdentityView};
+
+    /// A Linux profile below `root`, so no test reads the real Mumble settings.
+    fn env(root: &std::path::Path) -> MumbleEnv {
+        MumbleEnv {
+            platform: Some(Platform::Linux),
+            home: Some(root.join("home")),
+            config_home: Some(root.join("config")),
+            data_home: Some(root.join("data")),
+            appdata: None,
+            local_appdata: None,
+            registry: false,
+        }
+    }
+
+    #[test]
+    fn mumble_settings_are_found_imported_and_undone() {
+        let t = crate::test_support::TestApp::new();
+        let root = tempfile::tempdir().expect("temp dir");
+        assert_eq!(
+            t.block_on(scan(&t.engine(), env(root.path())))
+                .expect("scan"),
+            None,
+            "nothing found without Mumble"
+        );
+        let config = root.path().join("config/Mumble/Mumble");
+        std::fs::create_dir_all(&config).expect("folder");
+        std::fs::write(
+            config.join("mumble_settings.json"),
+            r#"{"audio": {"transmit_mode": "Continuous"}}"#,
+        )
+        .expect("settings");
+        let found = t
+            .block_on(scan(&t.engine(), env(root.path())))
+            .expect("scan")
+            .expect("found");
+        assert_eq!(found.format, MumbleSettingsFormat::Json);
+        assert_eq!(found.talk_mode, Some(TalkMode::Continuous));
+        assert!(found.favourites.is_empty());
+        assert_eq!(found.certificate, None);
+
+        let done = t
+            .block_on(apply(
+                &t.engine(),
+                env(root.path()),
+                MumbleImportRequest {
+                    favourites: Vec::new(),
+                    passwords: false,
+                    certificate: false,
+                    certificate_password: None,
+                },
+            ))
+            .expect("apply");
+        assert!(done.added.is_empty());
+        assert_eq!(done.passwords_saved, 0);
+        assert_eq!(done.identity, None);
+        t.block_on(mumble_import_undo(t.engine())).expect("undo");
+    }
+
+    #[test]
+    fn everything_found_reaches_the_dialog() {
+        let found = MumbleImportFound::from(MumbleImportPreview {
+            version: MumbleVersion::Legacy,
+            favourites: vec![ImportFavouriteView {
+                label: "Home".into(),
+                host: "voice.example.org".into(),
+                port: 64738,
+                username: "anna".into(),
+                has_password: true,
+                duplicate: false,
+            }],
+            favourites_failed: false,
+            identity: Some(ImportIdentityView {
+                name: "anna".into(),
+                valid_until: Some(0),
+                needs_password: true,
+                already_imported: false,
+            }),
+            input_device: Some(ImportDevice {
+                id: "in".into(),
+                name: "Microphone".into(),
+            }),
+            output_device: Some(ImportDevice {
+                id: "out".into(),
+                name: "Speakers".into(),
+            }),
+            devices_missing: true,
+            ptt_key: Some("F13".into()),
+            ptt_issue: Some(KeyIssue::TooManyKeys),
+            talk_mode: Some(store::TalkMode::PushToTalk),
+            output_volume_percent: Some(80),
+        });
+        assert_eq!(found.format, MumbleSettingsFormat::Legacy);
+        assert_eq!(
+            found.favourites,
+            [MumbleFavourite {
+                label: "Home".into(),
+                host: "voice.example.org".into(),
+                port: 64738,
+                username: "anna".into(),
+                has_password: true,
+                duplicate: false,
+            }]
+        );
+        let certificate = found.certificate.expect("certificate");
+        assert_eq!(
+            certificate.valid_until,
+            Some(super::super::chat::rfc3339(0))
+        );
+        assert!(certificate.needs_password);
+        assert_eq!(found.input_device.expect("input").name, "Microphone");
+        assert_eq!(found.output_device.expect("output").id, "out");
+        assert_eq!(found.ptt_issue, Some(MumblePttIssue::TooManyKeys));
+        assert_eq!(found.talk_mode, Some(TalkMode::PushToTalk));
+        assert_eq!(found.output_volume_percent, Some(80));
+    }
+
+    #[test]
+    fn every_format_key_issue_and_talk_mode_has_its_name() {
+        let preview = |version, ptt_issue, talk_mode| MumbleImportPreview {
+            version,
+            favourites: Vec::new(),
+            favourites_failed: true,
+            identity: None,
+            input_device: None,
+            output_device: None,
+            devices_missing: false,
+            ptt_key: None,
+            ptt_issue,
+            talk_mode,
+            output_volume_percent: None,
+        };
+        let a = MumbleImportFound::from(preview(
+            MumbleVersion::DatabaseOnly,
+            Some(KeyIssue::ModifierOnly),
+            Some(store::TalkMode::VoiceActivation),
+        ));
+        assert_eq!(a.format, MumbleSettingsFormat::DatabaseOnly);
+        assert_eq!(a.ptt_issue, Some(MumblePttIssue::ModifierOnly));
+        assert_eq!(a.talk_mode, Some(TalkMode::VoiceActivation));
+        assert!(a.favourites_failed);
+        let b =
+            MumbleImportFound::from(preview(MumbleVersion::Json, Some(KeyIssue::Unknown), None));
+        assert_eq!(b.ptt_issue, Some(MumblePttIssue::Unknown));
+        assert_eq!(b.talk_mode, None);
+    }
+
+    #[test]
+    fn the_result_names_what_was_added_and_skipped() {
+        let done = MumbleImportDone::from(MumbleImportResult {
+            added: Vec::new(),
+            skipped: vec!["Old server".into()],
+            passwords_saved: 2,
+            identity: None,
+            identity_skipped: true,
+            identity_valid_until: Some(0),
+        });
+        assert_eq!(done.skipped, ["Old server"]);
+        assert_eq!(done.passwords_saved, 2);
+        assert!(done.identity_skipped);
+        assert_eq!(
+            done.identity_valid_until,
+            Some(super::super::chat::rfc3339(0))
+        );
+    }
 }

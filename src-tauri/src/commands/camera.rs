@@ -276,18 +276,21 @@ pub struct CameraEffects {
     pub too_busy: bool,
 }
 
+impl From<engine_camera::CameraDevice> for CameraDevice {
+    fn from(d: engine_camera::CameraDevice) -> Self {
+        Self {
+            id: d.id.as_str().to_owned(),
+            name: d.name,
+            is_default: d.is_default,
+        }
+    }
+}
+
 /// The cameras of this computer, in OS order (FR-8.11 picker, Settings → Camera).
 #[tauri::command]
 pub fn camera_devices(engine: State<'_, Engine>) -> ApiResult<Vec<CameraDevice>> {
     let devices = engine.camera_devices().map_err(|e| api_error(&e))?;
-    Ok(devices
-        .into_iter()
-        .map(|d| CameraDevice {
-            id: d.id.as_str().to_owned(),
-            name: d.name,
-            is_default: d.is_default,
-        })
-        .collect())
+    Ok(devices.into_iter().map(Into::into).collect())
 }
 
 /// The own camera now; `null` while it is off.
@@ -386,16 +389,28 @@ pub fn camera_effects(engine: State<'_, Engine>) -> CameraEffects {
         .or_else(|| stats.as_ref().and_then(|s| s.unavailable.clone()));
     CameraEffects {
         unavailable,
-        level: stats.as_ref().and_then(|s| s.level).map(|l| match l {
-            EffectLevel::Full => CameraEffectLevel::Best,
-            EffectLevel::Light => CameraEffectLevel::Light,
-        }),
-        load: stats.as_ref().map(|s| match s.load {
-            EffectLoad::Low => CameraEffectLoad::Low,
-            EffectLoad::Medium => CameraEffectLoad::Medium,
-            EffectLoad::High => CameraEffectLoad::High,
-        }),
+        level: stats.as_ref().and_then(|s| s.level).map(Into::into),
+        load: stats.as_ref().map(|s| s.load.into()),
         too_busy: stats.is_some_and(|s| s.too_busy),
+    }
+}
+
+impl From<EffectLevel> for CameraEffectLevel {
+    fn from(level: EffectLevel) -> Self {
+        match level {
+            EffectLevel::Full => Self::Best,
+            EffectLevel::Light => Self::Light,
+        }
+    }
+}
+
+impl From<EffectLoad> for CameraEffectLoad {
+    fn from(load: EffectLoad) -> Self {
+        match load {
+            EffectLoad::Low => Self::Low,
+            EffectLoad::Medium => Self::Medium,
+            EffectLoad::High => Self::High,
+        }
     }
 }
 
@@ -685,6 +700,27 @@ pub fn camera_set_decode_codecs(engine: State<'_, Engine>, codecs: Vec<VideoCode
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::TestApp;
+    use tauri::Manager;
+    use tauri::ipc::{Channel, InvokeResponseBody};
+
+    #[test]
+    fn a_camera_keeps_its_stored_id_name_and_default_mark() {
+        let device: CameraDevice = engine_camera::CameraDevice {
+            id: engine_camera::DeviceId::from_stored("v4l2-00ff"),
+            name: "Front camera".into(),
+            is_default: true,
+        }
+        .into();
+        assert_eq!(
+            device,
+            CameraDevice {
+                id: "v4l2-00ff".into(),
+                name: "Front camera".into(),
+                is_default: true,
+            }
+        );
+    }
 
     #[test]
     fn camera_failures_go_to_the_ui_as_camel_case_reasons() {
@@ -722,6 +758,275 @@ mod tests {
         assert_eq!(
             serde_json::to_value(CameraTileQuality::DataSaver).ok(),
             Some(serde_json::json!("dataSaver"))
+        );
+    }
+
+    #[test]
+    fn every_camera_failure_has_its_own_reason() {
+        use engine_camera::CameraError;
+        let cases = [
+            (EngineFailure::Busy, "busy"),
+            (EngineFailure::Camera(CameraError::NoCamera), "noCamera"),
+            (
+                EngineFailure::Camera(CameraError::PermissionDenied),
+                "permissionDenied",
+            ),
+            (EngineFailure::Camera(CameraError::DeviceGone), "deviceGone"),
+            (EngineFailure::Camera(CameraError::Unreadable), "unreadable"),
+            (
+                EngineFailure::Camera(CameraError::Backend("v4l2".into())),
+                "cameraFailed",
+            ),
+            (EngineFailure::RoomFull, "roomFull"),
+            (EngineFailure::RelayFull, "relayFull"),
+            (EngineFailure::UseNotAllowed, "useNotAllowed"),
+            (EngineFailure::RelayDown, "relayDown"),
+            (EngineFailure::RelayEnded, "relayEnded"),
+            (EngineFailure::RateLimited, "rateLimited"),
+            (EngineFailure::Mode, "mode"),
+            (EngineFailure::NoCertificate, "noCertificate"),
+            (EngineFailure::NotRegistered, "notRegistered"),
+            (EngineFailure::GroupNotAllowed, "groupNotAllowed"),
+            (EngineFailure::NotSameChannel, "notSameChannel"),
+            (EngineFailure::NotInChannel, "notInChannel"),
+            (EngineFailure::NoHello, "noHello"),
+        ];
+        for (failure, reason) in cases {
+            let e = api_error(&failure);
+            assert_eq!((e.code, e.message.as_str()), (ErrorCode::Camera, reason));
+        }
+    }
+
+    #[test]
+    fn camera_and_room_views_reach_the_ui() {
+        let view = CameraView::from(EngineView {
+            server_id: 3,
+            state: EngineState::OnAir,
+            error: Some(EngineFailure::RelayDown),
+            broadcast: Some("b1".into()),
+            viewers: vec![
+                EngineViewer {
+                    session: 4,
+                    path: EnginePath::Relay,
+                },
+                EngineViewer {
+                    session: 5,
+                    path: EnginePath::Direct,
+                },
+            ],
+            paused: false,
+        });
+        assert_eq!(
+            view,
+            CameraView {
+                server_id: 3,
+                state: CameraState::OnAir,
+                error: Some(CameraFailure::RelayDown),
+                broadcast: Some("b1".into()),
+                viewers: vec![
+                    CameraViewer {
+                        session: 4,
+                        path: CameraPath::Relay,
+                    },
+                    CameraViewer {
+                        session: 5,
+                        path: CameraPath::Direct,
+                    },
+                ],
+            }
+        );
+        for (engine, state) in [
+            (EngineState::Off, CameraState::Off),
+            (EngineState::Preview, CameraState::Preview),
+            (EngineState::Requesting, CameraState::Requesting),
+        ] {
+            assert_eq!(CameraState::from(engine), state);
+        }
+
+        let tile = |state| EngineTile {
+            sharer: 7,
+            state,
+            hidden: false,
+            quality: EngineQuality::Best,
+            data_saver: true,
+            fps_badge: Some(15),
+            paused: true,
+        };
+        let room = CameraRoomView::from(EngineRoomView {
+            server_id: 3,
+            open: true,
+            videos_hidden: false,
+            tiles: vec![tile(EngineTileState::Playing)],
+        });
+        assert_eq!(
+            room,
+            CameraRoomView {
+                server_id: 3,
+                open: true,
+                videos_hidden: false,
+                tiles: vec![CameraTile {
+                    sharer: 7,
+                    state: CameraTileState::Playing,
+                    hidden: false,
+                    quality: CameraTileQuality::Best,
+                    data_saver: true,
+                    fps_badge: Some(15),
+                    paused: true,
+                }],
+            }
+        );
+        for (engine, state) in [
+            (EngineTileState::Announced, CameraTileState::Announced),
+            (EngineTileState::Joining, CameraTileState::Joining),
+            (EngineTileState::Full, CameraTileState::Full),
+            (EngineTileState::Failed, CameraTileState::Failed),
+            (EngineTileState::NeedsUpdate, CameraTileState::NeedsUpdate),
+            (EngineTileState::Hidden, CameraTileState::Hidden),
+        ] {
+            assert_eq!(CameraTile::from(tile(engine)).state, state);
+        }
+    }
+
+    #[test]
+    fn effect_levels_and_loads_map_one_to_one() {
+        assert_eq!(
+            CameraEffectLevel::from(EffectLevel::Full),
+            CameraEffectLevel::Best
+        );
+        assert_eq!(
+            CameraEffectLevel::from(EffectLevel::Light),
+            CameraEffectLevel::Light
+        );
+        for (engine, load) in [
+            (EffectLoad::Low, CameraEffectLoad::Low),
+            (EffectLoad::Medium, CameraEffectLoad::Medium),
+            (EffectLoad::High, CameraEffectLoad::High),
+        ] {
+            assert_eq!(CameraEffectLoad::from(engine), load);
+        }
+    }
+
+    #[test]
+    fn effect_qualities_map_to_the_stored_setting() {
+        for (ui, stored) in [
+            (CameraEffectQuality::Auto, store::CameraEffectQuality::Auto),
+            (CameraEffectQuality::Best, store::CameraEffectQuality::Best),
+            (
+                CameraEffectQuality::Light,
+                store::CameraEffectQuality::Light,
+            ),
+        ] {
+            assert_eq!(store::CameraEffectQuality::from(ui), stored);
+        }
+        assert_eq!(
+            store::CameraBackground::from(CameraBackground::None),
+            store::CameraBackground::None
+        );
+        assert_eq!(
+            store::CameraBackground::from(CameraBackground::Blur),
+            store::CameraBackground::Blur
+        );
+    }
+
+    fn recording() -> (FrameChannel, Arc<Mutex<Vec<Vec<u8>>>>) {
+        let got = Arc::new(Mutex::new(Vec::new()));
+        let sink = Arc::clone(&got);
+        let channel = Channel::new(move |body| {
+            if let InvokeResponseBody::Raw(bytes) = body {
+                sink.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(bytes);
+            }
+            Ok(())
+        });
+        (channel, got)
+    }
+
+    fn picture(preview: &CameraPreview) {
+        preview.send(&PreviewPicture {
+            width: 1,
+            height: 1,
+            rgba: &[1, 2, 3, 4],
+        });
+    }
+
+    #[test]
+    fn the_preview_goes_to_the_attached_channel_until_it_detaches() {
+        let t = TestApp::new();
+        t.app.manage(Arc::new(CameraPreview::default()));
+        let preview = t.app.state::<Arc<CameraPreview>>();
+        let (channel, got) = recording();
+        let id = channel.id();
+        camera_preview_attach(t.engine(), t.app.state(), channel);
+        picture(&preview);
+        let first = got.lock().unwrap_or_else(PoisonError::into_inner).clone();
+        assert_eq!(first.len(), 1);
+        assert!(first[0].ends_with(&[1, 2, 3, 4]));
+
+        // A stale detach of an older channel leaves the current one in place.
+        camera_preview_detach(t.engine(), t.app.state(), id.wrapping_add(1));
+        picture(&preview);
+        assert_eq!(got.lock().unwrap_or_else(PoisonError::into_inner).len(), 2);
+
+        camera_preview_detach(t.engine(), t.app.state(), id);
+        picture(&preview);
+        assert_eq!(got.lock().unwrap_or_else(PoisonError::into_inner).len(), 2);
+    }
+
+    #[test]
+    fn camera_commands_without_a_connection() {
+        let t = TestApp::new();
+        assert_eq!(camera_view(t.engine()), None);
+        assert_eq!(
+            camera_preview_start(t.engine(), 9).err().map(|e| e.code),
+            Some(ErrorCode::NotConnected)
+        );
+        let on = t.block_on(camera_turn_on(t.engine(), 9));
+        assert_eq!(on.err().map(|e| e.message), Some("busy".to_owned()));
+        camera_turn_off(t.engine(), 9);
+        camera_local_preview_stop(t.engine());
+        // Without a running camera a new device is only remembered.
+        assert_eq!(camera_set_device(t.engine(), "cam-2".into()), Ok(()));
+
+        assert_eq!(
+            camera_set_background(t.engine(), CameraBackground::Blur, 50),
+            Ok(())
+        );
+        let unknown = camera_set_background(
+            t.engine(),
+            CameraBackground::Builtin {
+                id: "no-such-picture".into(),
+            },
+            50,
+        );
+        assert_eq!(unknown.err().map(|e| e.code), Some(ErrorCode::NotFound));
+        camera_set_effect_quality(t.engine(), CameraEffectQuality::Light);
+        let effects = camera_effects(t.engine());
+        assert_eq!((effects.level, effects.load), (None, None));
+        assert!(!effects.too_busy);
+    }
+
+    #[test]
+    fn the_camera_room_of_an_unknown_server_is_empty() {
+        let t = TestApp::new();
+        camera_room_set_open(t.engine(), 9, true);
+        camera_room_set_videos_hidden(t.engine(), 9, true);
+        camera_tile_set_hidden(t.engine(), 9, 7, true);
+        camera_tile_set_quality(t.engine(), 9, 7, CameraTileQuality::DataSaver);
+        camera_tile_set_height(t.engine(), 9, 7, 360);
+        camera_request_keyframe(t.engine(), 9, 7);
+        camera_set_decode_codecs(t.engine(), vec![VideoCodec::Vp9, VideoCodec::Av1]);
+        assert!(camera_room(t.engine(), 9).tiles.is_empty());
+
+        t.app.manage(CameraFrames::default());
+        let (channel, got) = recording();
+        let id = channel.id();
+        camera_frames_attach(t.engine(), t.app.state(), 9, 7, channel);
+        camera_frames_detach(t.app.state(), 9, 7, id);
+        assert!(
+            got.lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .is_empty()
         );
     }
 }

@@ -17,7 +17,7 @@ use mumcord_engine::session::{ConnState, EngineEvent};
 use mumcord_engine::store::{Companion, CompanionCache, CompanionRelease, Consent};
 use mumcord_engine::web::fetch::{AddressPolicy, FetchError, Fetcher, Timeouts};
 use mumcord_engine::{Engine, EngineResult, ServerId};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime, Wry};
 use tauri_specta::Event;
 
 use crate::commands::companions::{
@@ -230,10 +230,12 @@ struct Source {
 
 impl Source {
     fn get() -> Self {
-        let overridden = std::env::var(URL_OVERRIDE_ENV)
-            .ok()
-            .filter(|url| !url.is_empty());
-        match overridden {
+        Self::for_override(std::env::var(URL_OVERRIDE_ENV).ok())
+    }
+
+    /// A non-empty override (E2E) names a local source; else the public GitHub API.
+    fn for_override(overridden: Option<String>) -> Self {
+        match overridden.filter(|url| !url.is_empty()) {
             Some(base) => Self::local(base.trim_end_matches('/')),
             None => Self {
                 base: GITHUB_API.to_string(),
@@ -432,8 +434,8 @@ fn compared(
     }
 }
 
-struct Inner {
-    app: AppHandle,
+struct Inner<R: Runtime> {
+    app: AppHandle<R>,
     engine: Engine,
     /// One evaluation at a time, so a request is never made twice and results arrive in order.
     gate: tokio::sync::Mutex<()>,
@@ -442,11 +444,16 @@ struct Inner {
 }
 
 /// The companion update notice, managed as Tauri state.
-#[derive(Clone)]
-pub struct CompanionUpdates(Arc<Inner>);
+pub struct CompanionUpdates<R: Runtime = Wry>(Arc<Inner<R>>);
 
-impl CompanionUpdates {
-    pub fn new(app: AppHandle, engine: Engine) -> Self {
+impl<R: Runtime> Clone for CompanionUpdates<R> {
+    fn clone(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
+
+impl<R: Runtime> CompanionUpdates<R> {
+    pub fn new(app: AppHandle<R>, engine: Engine) -> Self {
         Self(Arc::new(Inner {
             app,
             engine,
@@ -606,11 +613,28 @@ impl CompanionUpdates {
 
 /// Re-evaluates a server when something the notice depends on changed: the rights at the root
 /// channel (FR-18.5), a bot or the relay announcement (FR-18.17), or the connection.
-pub fn on_engine_event(app: &AppHandle, server_id: ServerId, event: &EngineEvent) {
-    let Some(companions) = app.try_state::<CompanionUpdates>() else {
+pub fn on_engine_event<R: Runtime>(app: &AppHandle<R>, server_id: ServerId, event: &EngineEvent) {
+    let Some(companions) = app.try_state::<CompanionUpdates<R>>() else {
         return;
     };
-    let relevant = match event {
+    if let EngineEvent::StateChanged(state) = event
+        && !matches!(state, ConnState::Connected { .. })
+    {
+        // The notice stays until the server is disconnected (FR-18.15).
+        companions.show(server_id, Vec::new());
+    }
+    if needs_refresh(event, || companions.shown().contains_key(&server_id)) {
+        let companions = companions.inner().clone();
+        tauri::async_runtime::spawn(async move {
+            companions.refresh(server_id).await;
+        });
+    }
+}
+
+/// Whether `event` changes what the notice of its server depends on; `shown` tells whether the
+/// server has a notice, asked only when someone left.
+fn needs_refresh(event: &EngineEvent, shown: impl FnOnce() -> bool) -> bool {
+    match event {
         EngineEvent::ServerSynced(_) | EngineEvent::RelayChanged(_) => true,
         EngineEvent::ChannelUpserted(channel) => channel.id == ROOT_CHANNEL,
         EngineEvent::ChannelsUpserted(channels) => {
@@ -618,21 +642,8 @@ pub fn on_engine_event(app: &AppHandle, server_id: ServerId, event: &EngineEvent
         }
         EngineEvent::UserUpserted(user) => user.mumcord_bot.is_some(),
         // Only a server with something shown can lose it when someone leaves.
-        EngineEvent::UserRemoved { .. } => companions.shown().contains_key(&server_id),
-        EngineEvent::StateChanged(state) => {
-            if !matches!(state, ConnState::Connected { .. }) {
-                // The notice stays until the server is disconnected (FR-18.15).
-                companions.show(server_id, Vec::new());
-            }
-            false
-        }
+        EngineEvent::UserRemoved { .. } => shown(),
         _ => false,
-    };
-    if relevant {
-        let companions = companions.inner().clone();
-        tauri::async_runtime::spawn(async move {
-            companions.refresh(server_id).await;
-        });
     }
 }
 
@@ -1111,6 +1122,47 @@ mod tests {
     }
 
     #[test]
+    fn only_a_non_empty_override_names_a_local_source() {
+        let public = Source::for_override(None);
+        assert_eq!(public.base, GITHUB_API);
+        assert_eq!(public.query, "?per_page=30");
+        assert!(matches!(public.policy, AddressPolicy::PublicOnly));
+        assert!(matches!(
+            Source::for_override(Some(String::new())).policy,
+            AddressPolicy::PublicOnly
+        ));
+        let local = Source::for_override(Some("http://127.0.0.1:9/".into()));
+        assert_eq!(local.base, "http://127.0.0.1:9");
+        assert_eq!(local.query, "");
+        assert!(matches!(local.policy, AddressPolicy::Only(_)));
+    }
+
+    #[test]
+    fn relay_root_channel_and_leaving_users_ask_for_a_new_evaluation() {
+        let never = || panic!("asked about the notice without someone leaving");
+        assert!(needs_refresh(
+            &EngineEvent::RelayChanged(mumcord_engine::peer::RelayInfo::default()),
+            never
+        ));
+        assert!(!needs_refresh(
+            &EngineEvent::ChannelsUpserted(Vec::new()),
+            never
+        ));
+        assert!(!needs_refresh(
+            &EngineEvent::VoiceServerChanged(None),
+            never
+        ));
+        let removed = EngineEvent::UserRemoved {
+            session: 3,
+            actor: None,
+            reason: None,
+            ban: false,
+        };
+        assert!(needs_refresh(&removed, || true));
+        assert!(!needs_refresh(&removed, || false));
+    }
+
+    #[test]
     fn requests_go_to_the_two_release_lists() {
         let github = Source {
             base: GITHUB_API.to_string(),
@@ -1130,5 +1182,180 @@ mod tests {
             fake.url(Companion::Mumbot),
             "http://127.0.0.1:1234/mumbot/releases"
         );
+    }
+
+    struct Fixture {
+        companions: CompanionUpdates<tauri::test::MockRuntime>,
+        shown: std::sync::mpsc::Receiver<CompanionUpdatesChanged>,
+        t: crate::test_support::TestApp,
+    }
+
+    impl Fixture {
+        fn new() -> Self {
+            let t = crate::test_support::TestApp::new();
+            let handle = t.app.handle().clone();
+            tauri_specta::Builder::<tauri::test::MockRuntime>::new()
+                .events(tauri_specta::collect_events![CompanionUpdatesChanged])
+                .mount_events(&handle)
+                .expect("mount events");
+            let (tx, shown) = std::sync::mpsc::channel();
+            // The listener lives as long as the app; its id is not needed.
+            let _ = CompanionUpdatesChanged::listen_any(&handle, move |event| {
+                let _ = tx.send(event.payload);
+            });
+            let companions = CompanionUpdates::new(handle, t.engine().inner().clone());
+            Self {
+                companions,
+                shown,
+                t,
+            }
+        }
+
+        /// A saved server, so its dismissals can be stored.
+        fn server(&self) -> ServerId {
+            let saved = self
+                .t
+                .block_on(crate::commands::servers::server_add(
+                    self.t.engine(),
+                    crate::commands::servers::ServerInput {
+                        label: "Club".into(),
+                        address: "voice.example.org".into(),
+                        port: 64738,
+                        username: "Anna".into(),
+                        password: crate::commands::servers::PasswordUpdate::Keep,
+                    },
+                ))
+                .expect("add server");
+            crate::commands::types::to_engine_server_id(saved.id)
+        }
+    }
+
+    fn outdated_mumbot() -> CompanionUpdate {
+        CompanionUpdate {
+            companion: CompanionKind::Mumbot,
+            state: CompanionState::Outdated,
+            running: Some("1.0.0".into()),
+            latest: Some("1.2.0".into()),
+            security: true,
+            release_url: None,
+            hint: false,
+            notice: true,
+        }
+    }
+
+    #[test]
+    fn the_ui_hears_only_about_changes() {
+        let f = Fixture::new();
+        f.companions.show(7, vec![outdated_mumbot()]);
+        f.companions.show(7, vec![outdated_mumbot()]);
+        assert_eq!(f.companions.current(7), vec![outdated_mumbot()]);
+        assert_eq!(f.companions.current(8), Vec::new());
+        f.companions.show(7, Vec::new());
+        f.companions.show(7, Vec::new());
+        let events: Vec<_> = f.shown.try_iter().collect();
+        assert_eq!(
+            events,
+            vec![
+                CompanionUpdatesChanged {
+                    server_id: 7,
+                    companions: vec![outdated_mumbot()],
+                },
+                CompanionUpdatesChanged {
+                    server_id: 7,
+                    companions: Vec::new(),
+                },
+            ]
+        );
+        assert_eq!(f.companions.current(7), Vec::new());
+    }
+
+    #[test]
+    fn dismiss_remembers_the_latest_version_of_outdated_companions() {
+        let f = Fixture::new();
+        let server = f.server();
+        let unknown_relay = CompanionUpdate {
+            companion: CompanionKind::Mumpeer,
+            state: CompanionState::Unknown,
+            latest: None,
+            ..outdated_mumbot()
+        };
+        f.companions
+            .show(server, vec![outdated_mumbot(), unknown_relay]);
+        f.t.block_on(f.companions.dismiss(server)).expect("dismiss");
+        let dismissed =
+            f.t.engine()
+                .companion_dismissals(server)
+                .expect("dismissals");
+        assert_eq!(
+            dismissed,
+            HashMap::from([(Companion::Mumbot, "1.2.0".to_string())])
+        );
+        // The server is not connected, so evaluating it again leaves nothing to show.
+        assert_eq!(f.companions.current(server), Vec::new());
+    }
+
+    #[test]
+    fn withdrawn_consent_deletes_the_release_cache() {
+        let f = Fixture::new();
+        let engine = f.t.engine();
+        let cache = CompanionCache {
+            release: None,
+            last_attempt_at: Some(1),
+        };
+        engine
+            .set_companion_cache(Companion::Mumbot, &cache)
+            .expect("cache");
+        f.t.block_on(f.companions.consent_changed(Consent::Yes));
+        assert!(
+            engine
+                .companion_cache(Companion::Mumbot)
+                .expect("read")
+                .is_some()
+        );
+        f.t.block_on(f.companions.consent_changed(Consent::No));
+        assert_eq!(
+            engine.companion_cache(Companion::Mumbot).expect("read"),
+            None
+        );
+    }
+
+    #[test]
+    fn engine_events_hide_the_notice_of_a_server_that_went_away() {
+        let f = Fixture::new();
+        let handle = f.t.app.handle().clone();
+        let removed = EngineEvent::UserRemoved {
+            session: 3,
+            actor: None,
+            reason: None,
+            ban: false,
+        };
+        // Without the notice managed (start-up, FreeBSD) events are ignored.
+        on_engine_event(&handle, 7, &removed);
+        f.t.app.manage(f.companions.clone());
+
+        f.companions.show(7, vec![outdated_mumbot()]);
+        f.companions.show(8, vec![outdated_mumbot()]);
+        on_engine_event(
+            &handle,
+            7,
+            &EngineEvent::StateChanged(ConnState::Disconnected { error: None }),
+        );
+        assert_eq!(f.companions.current(7), Vec::new());
+
+        // Someone left server 8: it is evaluated again in the background, and as it is not
+        // connected, its notice disappears.
+        f.shown.try_iter().for_each(drop);
+        on_engine_event(&handle, 8, &removed);
+        let cleared = loop {
+            let event = f
+                .shown
+                .recv_timeout(Duration::from_secs(30))
+                .expect("re-evaluated");
+            if event.server_id == 8 {
+                break event;
+            }
+        };
+        assert_eq!(cleared.companions, Vec::new());
+        assert_eq!(f.companions.current(8), Vec::new());
     }
 }

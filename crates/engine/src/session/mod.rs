@@ -13,26 +13,54 @@
 pub(crate) mod batch;
 mod channel_audio;
 mod channel_password;
+#[cfg(test)]
+mod channel_password_tests;
 mod connect;
+#[cfg(test)]
+mod connect_tests;
 mod connection;
+#[cfg(test)]
+mod connection_tests;
 pub mod convert;
 mod description;
 mod diagnostics;
+#[cfg(test)]
+mod diagnostics_tests;
 mod dispatch;
+#[cfg(test)]
+mod dispatch_tests;
+#[cfg(test)]
+mod engine_tests;
 pub mod extension;
 mod handles;
+#[cfg(all(test, feature = "mumble-plugins"))]
+mod handles_tests;
 mod local;
 mod machine;
 #[cfg(feature = "mumble-import")]
 mod mumble_import;
 mod person;
+#[cfg(test)]
+mod person_tests;
 mod recording;
+#[cfg(test)]
+mod recording_tests;
 mod snapshot;
 mod supervisor;
+#[cfg(test)]
+mod supervisor_tests;
 mod telemetry;
+#[cfg(test)]
+mod telemetry_tests;
+#[cfg(test)]
+pub(crate) mod test_support;
 mod types;
 mod voice;
+#[cfg(test)]
+mod voice_tests;
 mod web;
+#[cfg(test)]
+mod web_tests;
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -480,7 +508,19 @@ impl Engine {
         secrets: SecretStore,
         rt: Runtime,
     ) -> EngineResult<(Self, EventReceiver)> {
-        Self::open(data_dir, secrets, rt, None)
+        Self::open(data_dir, secrets, rt, None, true)
+    }
+
+    /// Like [`new`](Self::new), but without the background probe of the screen share encoders:
+    /// for tests in other crates that build many engines and must not exit the process while a
+    /// native encoder library runs on the probe thread.
+    #[cfg(feature = "test-util")]
+    pub fn without_encoder_probe(
+        data_dir: &Path,
+        secrets: SecretStore,
+        rt: Runtime,
+    ) -> EngineResult<(Self, EventReceiver)> {
+        Self::open(data_dir, secrets, rt, None, false)
     }
 
     /// Like [`new`](Self::new), but the embedding app captures and plays the audio itself and
@@ -494,7 +534,7 @@ impl Engine {
         rt: Runtime,
         audio: ExternalAudio,
     ) -> EngineResult<(Self, EventReceiver)> {
-        Self::open(data_dir, secrets, rt, Some(audio))
+        Self::open(data_dir, secrets, rt, Some(audio), true)
     }
 
     fn open(
@@ -502,6 +542,7 @@ impl Engine {
         secrets: SecretStore,
         rt: Runtime,
         external_audio: Option<ExternalAudio>,
+        probe_encoders: bool,
     ) -> EngineResult<(Self, EventReceiver)> {
         std::fs::create_dir_all(data_dir).map_err(|e| {
             EngineError::new(
@@ -663,7 +704,7 @@ impl Engine {
         engine.start_ref_key_fill();
         engine.start_search_index_fill();
         // Unit tests build many engines; none of them needs the encoder probe.
-        if !cfg!(test) {
+        if probe_encoders && !cfg!(test) {
             engine
                 .inner
                 .screen_encoders

@@ -4,7 +4,8 @@ import { createMockApi, setApi } from "../../api";
 import { applyLanguage } from "../../i18n";
 import { axeViolations } from "../../test/axe";
 import { stubDialog } from "../channels/testUtils";
-import { HelpImprovePrompt, isPending, type HelpImprovePromptApi } from "./HelpImprovePrompt";
+import { HelpImprovePrompt, type HelpImprovePromptApi } from "./HelpImprovePrompt";
+import { helpImprovePending } from "./promptsDue";
 import { UpdateCheckPrompt, type UpdateCheckPromptApi } from "./UpdateCheckPrompt";
 
 beforeAll(async () => {
@@ -39,9 +40,9 @@ async function closed() {
 
 describe("HelpImprovePrompt (#908)", () => {
   it("is due only after the setup, until it is answered", () => {
-    expect(isPending({ wizardCompleted: true, telemetryAsked: false })).toBe(true);
-    expect(isPending({ wizardCompleted: false, telemetryAsked: false })).toBe(false);
-    expect(isPending({ wizardCompleted: true, telemetryAsked: true })).toBe(false);
+    expect(helpImprovePending({ wizardCompleted: true, telemetryAsked: false })).toBe(true);
+    expect(helpImprovePending({ wizardCompleted: false, telemetryAsked: false })).toBe(false);
+    expect(helpImprovePending({ wizardCompleted: true, telemetryAsked: true })).toBe(false);
   });
 
   it("stays hidden when the question was answered", async () => {
@@ -134,5 +135,35 @@ describe("HelpImprovePrompt (#908)", () => {
     expect(screen.queryByRole("dialog", { name: NAME })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "No" }));
     expect(await screen.findByRole("dialog", { name: NAME })).toBeInTheDocument();
+  });
+});
+
+describe("HelpImprovePrompt with the engine", () => {
+  it("asks after the setup and saves the choice in the settings", async () => {
+    const mock = createMockApi();
+    setApi(mock);
+    const settings = await mock.settingsGet();
+    await mock.settingsUpdate({ ...settings, wizardCompleted: true, telemetryAsked: false });
+    render(<HelpImprovePrompt />);
+    await screen.findByRole("dialog", { name: NAME });
+    fireEvent.click(screen.getByRole("switch", { name: "Usage measurements" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save choice" }));
+    await closed();
+    const saved = await mock.settingsGet();
+    expect(saved.telemetryAsked).toBe(true);
+    expect(saved.telemetryMetrics).toBe(true);
+    expect(saved.telemetryInstall).toBe(false);
+  });
+
+  it("logs and stays hidden when the question cannot be read", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const api = fakeApi(true);
+    vi.mocked(api.pending).mockRejectedValue(new Error("db"));
+    render(<HelpImprovePrompt api={api} />);
+    await waitFor(() => {
+      expect(error).toHaveBeenCalled();
+    });
+    expect(screen.queryByRole("dialog", { name: NAME })).toBeNull();
+    error.mockRestore();
   });
 });

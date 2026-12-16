@@ -51,7 +51,11 @@ The workflow [Coverage](.github/workflows/coverage.yml) measures line coverage, 
 
 The job prints a table with each Rust crate, the UI and the combined total to its job summary, with the change against the base branch, and uploads the lcov reports as the artifact `coverage-lcov`. On a pull request, the workflow [Coverage comment](.github/workflows/coverage-comment.yml) posts the same table as one comment and updates it on every push; it also works for pull requests from forks, because the measuring job only reads and the commenting job never runs code from the pull request.
 
-The job fails when the Rust, UI or combined coverage drops below its floor in [`scripts/ci/coverage-floor.env`](scripts/ci/coverage-floor.env) (a ratchet). The floors are the measured level: raise them in the pull request that raises coverage, and never lower them to let a change pass. The goal is at least 80 % combined.
+The rules:
+
+- **90 % in total.** The combined line coverage of Rust and UI must be at least 90 %. The job fails when the Rust, UI or combined coverage drops below its floor in [`scripts/ci/coverage-floor.env`](scripts/ci/coverage-floor.env) (a ratchet). The floors are the measured level and move up to the 90 % target as tests are added: raise them in the pull request that raises coverage, and never lower them to let a change pass.
+- **New and changed code is covered to at least 90 %.** On a pull request, the job also counts the lines the pull request adds or changes (the diff against its base branch) that the tests measure, and fails when fewer than 90 % of them are covered (`PATCH_FLOOR`, [`scripts/ci/coverage-patch.sh`](scripts/ci/coverage-patch.sh)). Comments, blank lines and files that are not measured do not count. The job summary and the pull request comment show the share and list the uncovered changed lines. Pushes to `main` and milestone branches only check the floors. Tests check results; a test that only runs lines without checking what they do does not count as coverage.
+- **Excluding a file is the last resort.** Code that only talks to hardware or the operating system (audio and camera devices, windows, the GPU) is kept thin: the logic is moved out of it into functions that tests can reach. Only a file that is then still untestable may be left out of the measurement, and only in [`scripts/ci/coverage-exclude.txt`](scripts/ci/coverage-exclude.txt), the one list that both the Rust and the UI measurement read, with a comment that says why. The UI's mock backend (`ui/src/api/mock*.ts`), which stands in for the engine in tests, `vite dev` and E2E builds, is listed there as test infrastructure.
 
 To measure locally, install the tool once and run the same script as CI:
 
@@ -61,33 +65,35 @@ cargo install cargo-llvm-cov --version 0.9.4 --locked
 scripts/ci/coverage.sh
 ```
 
-It writes `coverage/rust.lcov`, `coverage/ui/lcov.info` and the table in `coverage/summary.md`. For the UI alone, run `npm run test:coverage`.
+The workflow also starts the local test server (`testenv/up.sh v15`, see [testenv/README.md](testenv/README.md); never a public server) and sets `MUMCORD_LIVE=1`, so the app's tests of commands that only work while connected run against a real Mumble server as well as against the in-process fake server. To include them locally, start that server and run `MUMCORD_LIVE=1 scripts/ci/coverage.sh`; without `MUMCORD_LIVE=1` they are skipped with a message, and a plain `cargo test` needs no server.
 
-Current numbers (line coverage, measured on 15 December 2026 on `milestone/0.14.0`; every run of the workflow shows the current ones):
+To check the changed lines of your branch as well, name its base: `COVERAGE_PATCH_BASE=origin/main scripts/ci/coverage.sh` (or the milestone branch). It writes `coverage/rust.lcov`, `coverage/ui/lcov.info` and the table in `coverage/summary.md`. For the UI alone, run `npm run test:coverage`.
+
+Current numbers (line coverage, measured on 16 December 2026 on the branch of #1130 on top of `milestone/0.14.0`; every run of the workflow shows the current ones):
 
 | Part                                    |   Coverage |
 | --------------------------------------- | ---------: |
-| Rust: `store`                           |     96.3 % |
-| Rust: `codec`                           |     95.9 % |
-| Rust: `positional`                      |     94.8 % |
-| Rust: `overlay-ipc`                     |     93.8 % |
-| Rust: `effects`                         |     91.1 % |
-| Rust: `plugins`                         |     90.2 % |
-| Rust: `p2p`                             |     87.7 % |
-| Rust: `rpc`                             |     86.4 % |
-| Rust: `audio`                           |     83.7 % |
-| Rust: `plugin-sdk`                      |     82.6 % |
-| Rust: `mumcord-plugin` (tools)          |     79.9 % |
-| Rust: `camera`                          |     75.3 % |
-| Rust: `mumble-plugins`                  |     72.0 % |
-| Rust: `netsim` (tools)                  |     71.9 % |
-| Rust: `engine`                          |     69.7 % |
-| Rust: `speech`                          |     51.9 % |
-| Rust: `src-tauri` (the app)             |     48.4 % |
-| Rust: `overlay-layer`                   |      5.8 % |
-| **Rust** (127,663 of 175,679 lines)     | **72.7 %** |
-| **UI** (30,834 of 34,613 lines)         | **89.1 %** |
-| **Combined** (158,497 of 210,292 lines) | **75.4 %** |
+| Rust: `overlay-layer`                   |    100.0 % |
+| Rust: `codec`                           |     97.5 % |
+| Rust: `store`                           |     97.4 % |
+| Rust: `overlay-ipc`                     |     96.5 % |
+| Rust: `plugins`                         |     95.6 % |
+| Rust: `plugin-sdk`                      |     95.4 % |
+| Rust: `speech`                          |     95.4 % |
+| Rust: `mumcord-plugin` (tools)          |     95.2 % |
+| Rust: `p2p`                             |     94.7 % |
+| Rust: `rpc`                             |     94.7 % |
+| Rust: `positional`                      |     94.1 % |
+| Rust: `engine`                          |     93.9 % |
+| Rust: `netsim` (tools)                  |     93.5 % |
+| Rust: `effects`                         |     92.3 % |
+| Rust: `camera`                          |     91.6 % |
+| Rust: `mumble-plugins`                  |     91.1 % |
+| Rust: `audio`                           |     87.3 % |
+| Rust: `src-tauri` (the app)             |     86.4 % |
+| **Rust** (182,474 of 196,883 lines)     | **92.7 %** |
+| **UI** (30,649 of 32,412 lines)         | **94.6 %** |
+| **Combined** (213,123 of 229,295 lines) | **92.9 %** |
 
 ## Performance budgets
 

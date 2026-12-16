@@ -14,7 +14,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use mumcord_engine::store::Consent;
 use mumcord_engine::web::fetch::{AddressPolicy, FetchError, Fetcher, Timeouts};
 use mumcord_engine::{Engine, EngineResult};
-use tauri::AppHandle;
+use tauri::{AppHandle, Runtime, Wry};
 use tauri_plugin_updater::UpdaterExt;
 use tauri_specta::Event;
 
@@ -67,8 +67,12 @@ fn current_version() -> Option<&'static str> {
 }
 
 fn overridden_base() -> Option<String> {
-    std::env::var(URL_OVERRIDE_ENV)
-        .ok()
+    override_base(std::env::var(URL_OVERRIDE_ENV).ok())
+}
+
+/// The base of an override value: an empty one counts as none, a trailing `/` is dropped.
+fn override_base(value: Option<String>) -> Option<String> {
+    value
         .filter(|url| !url.is_empty())
         .map(|url| url.trim_end_matches('/').to_string())
 }
@@ -83,7 +87,13 @@ struct Endpoints {
 
 impl Endpoints {
     fn get() -> Self {
-        match overridden_base() {
+        Self::for_base(overridden_base())
+    }
+
+    /// The local release server at `base` (E2E) may only be reached on this machine; without
+    /// one, only public addresses of the real release list.
+    fn for_base(base: Option<String>) -> Self {
+        match base {
             Some(base) => Self {
                 list: format!("{base}/releases"),
                 downloads: format!("{base}/download/"),
@@ -107,7 +117,7 @@ impl Endpoints {
 
 /// The updater's public key: `plugins.updater.pubkey` in `tauri.conf.json`. Empty until the
 /// maintainer created the key (docs/release-signing.md); without it the app only notifies.
-fn pubkey(app: &AppHandle) -> String {
+fn pubkey<R: Runtime>(app: &AppHandle<R>) -> String {
     #[cfg(feature = "test-backend")]
     if let Ok(key) = std::env::var(PUBKEY_OVERRIDE_ENV) {
         return key;
@@ -140,29 +150,57 @@ struct State {
     prepared: Option<Prepared>,
 }
 
-struct Inner {
-    app: AppHandle,
+struct Inner<R: Runtime> {
+    app: AppHandle<R>,
     engine: Engine,
     install: InstallKind,
     pubkey: String,
+    endpoints: Endpoints,
+    /// See [`current_version`]; `None` never checks.
+    current: Option<&'static str>,
     state: Mutex<State>,
 }
 
 /// The updater, managed as Tauri state.
-#[derive(Clone)]
-pub struct Updater(Arc<Inner>);
+pub struct Updater<R: Runtime = Wry>(Arc<Inner<R>>);
 
-impl Updater {
-    pub fn new(app: AppHandle, engine: Engine) -> Self {
+impl<R: Runtime> Clone for Updater<R> {
+    fn clone(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
+
+impl<R: Runtime> Updater<R> {
+    pub fn new(app: AppHandle<R>, engine: Engine) -> Self {
         let pubkey = pubkey(&app);
         if pubkey.is_empty() {
             tracing::info!("no updater key in this build; updates are notify only");
         }
+        Self::with_parts(
+            app,
+            engine,
+            install_kind::detect(),
+            pubkey,
+            Endpoints::get(),
+            current_version(),
+        )
+    }
+
+    fn with_parts(
+        app: AppHandle<R>,
+        engine: Engine,
+        install: InstallKind,
+        pubkey: String,
+        endpoints: Endpoints,
+        current: Option<&'static str>,
+    ) -> Self {
         Self(Arc::new(Inner {
             app,
             engine,
-            install: install_kind::detect(),
+            install,
             pubkey,
+            endpoints,
+            current,
             state: Mutex::new(State {
                 phase: UpdatePhase::Idle,
                 offer: None,
@@ -198,7 +236,7 @@ impl Updater {
             current_version: crate::version::DISPLAY.to_string(),
             install: self.0.install,
             can_install: self.can_install(),
-            dev_build: current_version().is_none(),
+            dev_build: self.0.current.is_none(),
             phase: state.phase,
             offer: state.offer.clone(),
             progress: state.progress,
@@ -227,7 +265,7 @@ impl Updater {
     /// Runs a check when updates are on and (unless `force`) the interval passed. Offers in
     /// "Notify only" ask the UI to prompt; "Download automatically" starts the download.
     pub async fn check(&self, force: bool) -> EngineResult<UpdateStatus> {
-        let Some(current) = current_version() else {
+        let Some(current) = self.0.current else {
             return Ok(self.status());
         };
         let mut settings = self.0.engine.settings()?;
@@ -251,6 +289,8 @@ impl Updater {
                 state.phase,
                 UpdatePhase::Idle | UpdatePhase::UpToDate | UpdatePhase::Available
             ) || (state.phase == UpdatePhase::Failed && state.download.is_none());
+            // `status` takes the lock again.
+            drop(state);
             if !settled {
                 return Ok(self.status());
             }
@@ -264,9 +304,9 @@ impl Updater {
         self.set_phase(UpdatePhase::Checking, None);
         self.emit(false);
 
-        let endpoints = Endpoints::get();
+        let endpoints = &self.0.endpoints;
         let found = fetch(
-            &endpoints,
+            endpoints,
             &endpoints.list,
             "application/vnd.github+json",
             LIST_LIMIT,
@@ -359,10 +399,10 @@ impl Updater {
 
     /// Download, verify and (where the swap does not end the app) install.
     async fn prepare(&self, version: &str, target: &str) -> Result<Prepared, UpdateError> {
-        let endpoints = Endpoints::get();
+        let endpoints = &self.0.endpoints;
         let folder = endpoints.release_folder(version);
         let manifest = fetch(
-            &endpoints,
+            endpoints,
             &format!("{folder}latest.json"),
             "application/json",
             SMALL_LIMIT,
@@ -404,7 +444,7 @@ impl Updater {
         self.emit(false);
         release::verify_signature(&bytes, &signature, &self.0.pubkey, version).map_err(rejected)?;
         let sums = fetch(
-            &endpoints,
+            endpoints,
             &format!("{folder}SHA256SUMS"),
             "text/plain",
             SMALL_LIMIT,
@@ -484,6 +524,23 @@ impl Updater {
         self.emit(false);
     }
 
+    /// Checks on start and then whenever the interval passed.
+    pub fn start(&self) {
+        let this = self.clone();
+        tauri::async_runtime::spawn(async move {
+            let mut first = true;
+            loop {
+                if let Err(e) = this.check(first).await {
+                    tracing::warn!(error = %e, "update check skipped");
+                }
+                first = false;
+                tokio::time::sleep(LOOP_INTERVAL).await;
+            }
+        });
+    }
+}
+
+impl Updater {
     /// Restarts into the prepared update; `false` when none is ready.
     pub fn restart(&self, app: &AppHandle) -> bool {
         let Some(prepared) = self.state().prepared.take() else {
@@ -511,21 +568,6 @@ impl Updater {
             }
         });
         true
-    }
-
-    /// Checks on start and then whenever the interval passed.
-    pub fn start(&self) {
-        let this = self.clone();
-        tauri::async_runtime::spawn(async move {
-            let mut first = true;
-            loop {
-                if let Err(e) = this.check(first).await {
-                    tracing::warn!(error = %e, "update check skipped");
-                }
-                first = false;
-                tokio::time::sleep(LOOP_INTERVAL).await;
-            }
-        });
     }
 }
 
@@ -603,6 +645,32 @@ mod tests {
         }
     }
 
+    #[test]
+    fn an_override_points_everything_at_a_local_server() {
+        assert_eq!(override_base(None), None);
+        assert_eq!(override_base(Some(String::new())), None);
+        let base = override_base(Some("http://127.0.0.1:9/".into()));
+        assert_eq!(base.as_deref(), Some("http://127.0.0.1:9"));
+
+        let local = Endpoints::for_base(base);
+        assert_eq!(local.list, "http://127.0.0.1:9/releases");
+        assert_eq!(local.downloads, "http://127.0.0.1:9/download/");
+        assert!(
+            matches!(&local.policy, AddressPolicy::Only(allowed) if allowed.iter().all(IpAddr::is_loopback))
+        );
+
+        let public = Endpoints::for_base(None);
+        assert_eq!(public.list, RELEASES_API);
+        assert_eq!(public.downloads, format!("{RELEASES}/download/"));
+        assert!(matches!(public.policy, AddressPolicy::PublicOnly));
+    }
+
+    #[test]
+    fn a_build_without_an_updater_key_has_an_empty_one() {
+        let app = tauri::test::mock_app();
+        assert_eq!(pubkey(app.handle()), "");
+    }
+
     #[tokio::test]
     async fn only_the_user_agent_identifies_the_app() {
         let body = "[]";
@@ -653,5 +721,344 @@ mod tests {
             endpoints.release_folder("0.4.5"),
             "https://github.com/Mumcord/mumcord/releases/download/v0.4.5/"
         );
+    }
+
+    /// Answers each request by its path from `routes` (status, body); anything else is 404.
+    /// Runs on its own thread so the updater's runtime and the test's never wait on each other.
+    fn release_server(routes: impl FnOnce(&str) -> Vec<(String, u16, Vec<u8>)>) -> String {
+        use std::io::{Read, Write};
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let base = format!("http://{}", listener.local_addr().expect("addr"));
+        let routes = routes(&base);
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { continue };
+                let mut request = Vec::new();
+                let mut buf = [0u8; 1024];
+                while !request.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match stream.read(&mut buf) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => request.extend_from_slice(&buf[..n]),
+                    }
+                }
+                let request = String::from_utf8_lossy(&request);
+                let path = request.split_whitespace().nth(1).unwrap_or_default();
+                let (status, body) = routes
+                    .iter()
+                    .find(|(p, _, _)| p == path)
+                    .map_or((404, &[][..]), |(_, s, b)| (*s, b.as_slice()));
+                let head = format!(
+                    "HTTP/1.1 {status} X\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = stream.write_all(head.as_bytes());
+                let _ = stream.write_all(body);
+            }
+        });
+        base
+    }
+
+    fn releases(tags: &[&str]) -> Vec<u8> {
+        let list: Vec<_> = tags
+            .iter()
+            .map(|tag| {
+                serde_json::json!({
+                    "tag_name": tag,
+                    "prerelease": false,
+                    "draft": false,
+                    "published_at": "2026-11-12T10:00:00Z",
+                    "body": "## What's new\n- Things.\n",
+                })
+            })
+            .collect();
+        serde_json::to_vec(&list).expect("json")
+    }
+
+    struct Fixture {
+        updater: Updater<tauri::test::MockRuntime>,
+        events: std::sync::mpsc::Receiver<UpdateStatusChanged>,
+        // Dropped last: the updater holds the engine.
+        t: crate::test_support::TestApp,
+    }
+
+    impl Fixture {
+        /// An updater for an AppImage of version 0.1.0 that asks the server at `base`.
+        fn new(base: &str, pubkey: String, current: Option<&'static str>) -> Self {
+            let t = crate::test_support::TestApp::new();
+            let handle = t.app.handle().clone();
+            tauri_specta::Builder::<tauri::test::MockRuntime>::new()
+                .events(tauri_specta::collect_events![UpdateStatusChanged])
+                .mount_events(&handle)
+                .expect("mount events");
+            let (tx, events) = std::sync::mpsc::channel();
+            // The listener lives as long as the app; its id is not needed.
+            let _ = UpdateStatusChanged::listen_any(&handle, move |event| {
+                let _ = tx.send(event.payload);
+            });
+            let endpoints = Endpoints {
+                list: format!("{base}/releases"),
+                downloads: format!("{base}/download/"),
+                ..local()
+            };
+            let updater = Updater::with_parts(
+                handle,
+                t.engine().inner().clone(),
+                InstallKind::AppImage,
+                pubkey,
+                endpoints,
+                current,
+            );
+            Self { updater, events, t }
+        }
+
+        fn allow_checks(&self) {
+            let engine = self.t.engine();
+            let mut settings = engine.settings().expect("settings");
+            settings.update_check = Consent::Yes;
+            self.t
+                .block_on(engine.update_settings(settings))
+                .expect("save settings");
+        }
+
+        fn check(&self, force: bool) -> UpdateStatus {
+            self.t.block_on(self.updater.check(force)).expect("check")
+        }
+
+        /// The event that ends a download: finished or failed, it always prompts.
+        fn finished_download(&self) -> UpdateStatus {
+            loop {
+                let event = self
+                    .events
+                    .recv_timeout(Duration::from_secs(30))
+                    .expect("download ended");
+                if event.prompt {
+                    return event.status;
+                }
+            }
+        }
+    }
+
+    /// Nothing listens here: every request to it fails.
+    const NOWHERE: &str = "http://127.0.0.1:9";
+
+    #[test]
+    fn development_builds_and_disabled_checks_contact_nothing() {
+        let dev = Fixture::new(NOWHERE, String::new(), None);
+        dev.allow_checks();
+        let status = dev.check(true);
+        assert!(status.dev_build);
+        assert_eq!((status.phase, status.error), (UpdatePhase::Idle, None));
+
+        let off = Fixture::new(NOWHERE, String::new(), Some("0.1.0"));
+        let status = off.check(true);
+        assert!(!status.dev_build);
+        assert_eq!((status.phase, status.error), (UpdatePhase::Idle, None));
+        assert_eq!(
+            status.last_check_ms, None,
+            "a check that never ran is not stamped"
+        );
+    }
+
+    #[test]
+    fn a_failed_check_is_stamped_and_waits_for_the_interval() {
+        let f = Fixture::new(NOWHERE, String::new(), Some("0.1.0"));
+        f.allow_checks();
+        let status = f.check(false);
+        assert_eq!(status.phase, UpdatePhase::Idle);
+        assert_eq!(status.error, Some(UpdateError::Network));
+        assert!(status.last_check_ms.is_some());
+        let stamped = f.t.engine().settings().expect("settings").last_update_check;
+        assert!(stamped.is_some());
+
+        // Not due yet: the previous result stays and the stamp is not renewed.
+        f.updater.set_phase(UpdatePhase::Idle, None);
+        let status = f.check(false);
+        assert_eq!(status.error, None);
+        assert_eq!(
+            f.t.engine().settings().expect("settings").last_update_check,
+            stamped
+        );
+    }
+
+    #[test]
+    fn a_newer_release_is_offered_and_prompts() {
+        let base =
+            release_server(|_| vec![("/releases".into(), 200, releases(&["v0.1.0", "v0.2.0"]))]);
+        let f = Fixture::new(&base, String::new(), Some("0.1.0"));
+        f.allow_checks();
+        let status = f.check(true);
+        assert_eq!(status.phase, UpdatePhase::Available);
+        let offer = status.offer.expect("offer");
+        assert_eq!(offer.version, "0.2.0");
+        assert_eq!(offer.url, format!("{RELEASES}/tag/v0.2.0"));
+        assert!(!status.can_install, "no key: notify only");
+        let events: Vec<_> = f.events.try_iter().collect();
+        assert_eq!(
+            events.first().map(|e| (e.status.phase, e.prompt)),
+            Some((UpdatePhase::Checking, false))
+        );
+        assert_eq!(events.last().map(|e| e.prompt), Some(true));
+        assert!(!f.updater.download(), "notify only never downloads");
+
+        // A later failing check keeps the offer.
+        let f2 = Fixture::new(NOWHERE, String::new(), Some("0.1.0"));
+        f2.allow_checks();
+        f2.updater.state().offer = Some(offer);
+        let status = f2.check(true);
+        assert_eq!(status.phase, UpdatePhase::Available);
+        assert_eq!(status.error, Some(UpdateError::Network));
+    }
+
+    #[test]
+    fn the_newest_version_is_up_to_date() {
+        let base = release_server(|_| vec![("/releases".into(), 200, releases(&["v0.1.0"]))]);
+        let f = Fixture::new(&base, String::new(), Some("0.1.0"));
+        f.allow_checks();
+        let status = f.check(true);
+        assert_eq!((status.phase, status.offer), (UpdatePhase::UpToDate, None));
+        assert_eq!(f.events.try_iter().last().map(|e| e.prompt), Some(false));
+    }
+
+    #[test]
+    fn a_running_download_is_not_interrupted_by_a_check() {
+        let f = Fixture::new(NOWHERE, String::new(), Some("0.1.0"));
+        f.allow_checks();
+        f.updater.set_phase(UpdatePhase::Downloading, None);
+        let status = f.check(true);
+        assert_eq!(
+            (status.phase, status.error),
+            (UpdatePhase::Downloading, None)
+        );
+    }
+
+    const BUNDLE: &str = "Mumcord_0.2.0_amd64.AppImage";
+
+    /// A release server for 0.2.0 whose bundle is signed with `key`; `sums` is `SHA256SUMS`.
+    fn signed_release(key: &release::tests::TestKey, sums: impl FnOnce(&[u8]) -> String) -> String {
+        let bundle = b"new app".to_vec();
+        let signature = key.sign(
+            &bundle,
+            &format!("timestamp:1\tfile:{BUNDLE}\tversion:0.2.0"),
+        );
+        let sums = sums(&bundle);
+        release_server(move |base| {
+            let folder = "/download/v0.2.0/";
+            let target = InstallKind::AppImage.manifest_target().expect("target");
+            let manifest = serde_json::json!({
+                "version": "0.2.0",
+                "platforms": {target: {"url": format!("{base}{folder}{BUNDLE}"), "signature": signature}},
+            });
+            vec![
+                ("/releases".into(), 200, releases(&["v0.2.0"])),
+                (
+                    format!("{folder}latest.json"),
+                    200,
+                    serde_json::to_vec(&manifest).expect("json"),
+                ),
+                (format!("{folder}{BUNDLE}"), 200, bundle),
+                (format!("{folder}SHA256SUMS"), 200, sums.into_bytes()),
+            ]
+        })
+    }
+
+    fn sha256_line(data: &[u8]) -> String {
+        use sha2::Digest;
+        let hash: String = sha2::Sha256::digest(data)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        format!("{hash}  {BUNDLE}\n")
+    }
+
+    /// Checks against `base` with a key and downloads the offered 0.2.0.
+    fn download_from(base: &str, pubkey: String) -> (Fixture, UpdateStatus) {
+        let f = Fixture::new(base, pubkey, Some("0.1.0"));
+        f.allow_checks();
+        assert_eq!(f.check(true).phase, UpdatePhase::Available);
+        // The offer itself prompted; only the download's events count from here.
+        f.events.try_iter().for_each(drop);
+        assert!(f.updater.download());
+        let status = f.finished_download();
+        (f, status)
+    }
+
+    #[test]
+    fn a_bundle_signed_with_another_key_is_rejected() {
+        let signer = release::tests::TestKey::new();
+        let trusted = release::tests::TestKey::new();
+        let base = signed_release(&signer, sha256_line);
+        let (_f, status) = download_from(&base, trusted.pubkey());
+        assert_eq!(status.phase, UpdatePhase::Failed);
+        assert_eq!(status.error, Some(UpdateError::Signature));
+        assert_eq!(status.progress, None);
+    }
+
+    #[test]
+    fn a_bundle_missing_from_the_checksums_is_rejected() {
+        let key = release::tests::TestKey::new();
+        let base = signed_release(&key, |_| sha256_line(b"other bytes"));
+        let (f, status) = download_from(&base, key.pubkey());
+        assert_eq!(status.phase, UpdatePhase::Failed);
+        assert_eq!(status.error, Some(UpdateError::Checksum));
+        // A failed download may be checked again and offers the release once more.
+        assert_eq!(f.check(true).phase, UpdatePhase::Available);
+    }
+
+    #[test]
+    fn a_manifest_pointing_elsewhere_or_missing_fails_the_download() {
+        let key = release::tests::TestKey::new();
+        let elsewhere = release_server(|base| {
+            let target = InstallKind::AppImage.manifest_target().expect("target");
+            let manifest = serde_json::json!({
+                "version": "0.2.0",
+                "platforms": {target: {"url": format!("{base}/download/v0.1.0/{BUNDLE}"), "signature": "c2ln"}},
+            });
+            vec![
+                ("/releases".into(), 200, releases(&["v0.2.0"])),
+                (
+                    "/download/v0.2.0/latest.json".into(),
+                    200,
+                    serde_json::to_vec(&manifest).expect("json"),
+                ),
+            ]
+        });
+        let (_f, status) = download_from(&elsewhere, key.pubkey());
+        assert_eq!(status.error, Some(UpdateError::Manifest));
+
+        let missing = release_server(|_| vec![("/releases".into(), 200, releases(&["v0.2.0"]))]);
+        let (_f, status) = download_from(&missing, key.pubkey());
+        assert_eq!(status.error, Some(UpdateError::Network));
+    }
+
+    #[test]
+    fn cancel_stops_the_download_and_keeps_the_offer() {
+        // Accepts connections but never answers, so the download stays in flight.
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let base = format!("http://{}", silent.local_addr().expect("addr"));
+        let key = release::tests::TestKey::new();
+        let f = Fixture::new(&base, key.pubkey(), Some("0.1.0"));
+        assert!(!f.updater.download(), "nothing offered yet");
+        f.updater.state().offer = Some(UpdateOffer {
+            version: "0.2.0".into(),
+            channel: crate::commands::settings::UpdateChannel::Stable,
+            notes: Vec::new(),
+            url: String::new(),
+        });
+        assert!(f.updater.can_install());
+        assert!(f.updater.download());
+        assert!(
+            f.updater.download(),
+            "a second click joins the running download"
+        );
+        assert_eq!(f.updater.status().phase, UpdatePhase::Downloading);
+
+        f.updater.cancel();
+        let status = f.updater.status();
+        assert_eq!(status.phase, UpdatePhase::Available);
+        assert_eq!((status.progress, status.error), (None, None));
+        assert!(status.offer.is_some());
+        f.updater.cancel();
+        assert_eq!(f.updater.status().phase, UpdatePhase::Available);
     }
 }

@@ -192,7 +192,7 @@ pub fn checksum_matches(sums: &[u8], file: &str, data: &[u8]) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::update_channel::effective_update_channel;
     use mumcord_engine::store;
@@ -440,13 +440,13 @@ mod tests {
     }
 
     /// A throwaway key pair made for this test run; nothing is stored or committed.
-    struct TestKey {
+    pub(crate) struct TestKey {
         pk: minisign::PublicKeyBox,
         sk: minisign::SecretKey,
     }
 
     impl TestKey {
-        fn new() -> Self {
+        pub(crate) fn new() -> Self {
             let pair = minisign::KeyPair::generate_unencrypted_keypair().expect("key");
             Self {
                 pk: pair.pk.to_box().expect("pk box"),
@@ -454,11 +454,11 @@ mod tests {
             }
         }
 
-        fn pubkey(&self) -> String {
+        pub(crate) fn pubkey(&self) -> String {
             STANDARD.encode(self.pk.to_string())
         }
 
-        fn sign(&self, data: &[u8], trusted: &str) -> String {
+        pub(crate) fn sign(&self, data: &[u8], trusted: &str) -> String {
             let sig = minisign::sign(
                 None,
                 &self.sk,

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPermissions, MockApi } from "../../api";
 import { axeViolations } from "../../test/axe";
 import { ChannelsPanel } from "../channels";
@@ -72,6 +72,7 @@ function adminLabels(name: RegExp): string[] {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   resetAll();
 });
 
@@ -191,6 +192,166 @@ describe("Channel window (FR-10.21–FR-10.24)", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
     expect(adminLabels(/^Raid/)).toContain("Unlink all");
+  });
+});
+
+describe("Channel window: saving and keeping the draft", () => {
+  function openEdit(name: RegExp = /^Raid/) {
+    fireEvent.keyDown(row(name), { key: "F2" });
+    return screen.getByRole("dialog", { name: "Edit channel" });
+  }
+
+  it("saves with Ctrl+Enter", async () => {
+    await renderTree({ 2: ADMIN });
+    const dialog = openEdit();
+    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "Raid late" } });
+    fireEvent.keyDown(window, { key: "Enter", ctrlKey: true });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(getServerState().channels.get(2)?.name).toBe("Raid late");
+  });
+
+  it("does not save an unchanged channel with Ctrl+Enter", async () => {
+    await renderTree({ 2: ADMIN });
+    openEdit();
+    const edit = vi.spyOn(api, "channelEdit");
+    fireEvent.keyDown(window, { key: "Enter", ctrlKey: true });
+    expect(edit).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Edit channel" })).toBeInTheDocument();
+  });
+
+  it("says so and stays open when the change could not be sent", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await renderTree({ 2: ADMIN });
+    const dialog = openEdit();
+    vi.spyOn(api, "channelEdit").mockRejectedValueOnce(new Error("offline"));
+    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "Raid late" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "The change could not be sent",
+    );
+    expect(within(dialog).getByRole("button", { name: "Save changes" })).toBeEnabled();
+  });
+
+  it("tells when the channel was deleted while the window was open", async () => {
+    await renderTree({ 2: ADMIN });
+    const dialog = openEdit();
+    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "Raid late" } });
+    await act(async () => {
+      await api.channelRemove(1, 2);
+    });
+    const gone = await screen.findByRole("alertdialog", { name: "This channel was deleted" });
+    expect(gone).toHaveTextContent("Your changes were not saved.");
+  });
+
+  it("keeps the move question open until answered and goes back on Cancel", async () => {
+    await renderTree({ 2: ADMIN });
+    const dialog = openEdit();
+    const parent = within(dialog).getByLabelText("Parent channel");
+    fireEvent.change(parent, { target: { value: "AFK" } });
+    fireEvent.keyDown(parent, { key: "Enter" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    const confirm = screen.getByRole("alertdialog", { name: /^Move Raid under AFK\?/ });
+    fireEvent.click(within(confirm).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Edit channel" })).toBeInTheDocument();
+  });
+
+  it("sets position and maximum users, shows the description preview and the temporary switch", async () => {
+    await renderTree({ 2: ADMIN });
+    fireEvent.click(
+      within(openAdmin(/^Raid/)).getByRole("menuitem", { name: "Create temporary channel" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Create temporary channel" });
+    const temporary = within(dialog).getByRole("switch", { name: "Temporary channel" });
+    expect(temporary).toBeChecked();
+    fireEvent.click(temporary);
+    expect(temporary).not.toBeChecked();
+    fireEvent.click(temporary);
+    fireEvent.change(within(dialog).getByLabelText("Position"), { target: { value: "3" } });
+    expect(within(dialog).getByLabelText("Position")).toHaveValue(3);
+    const preview = within(dialog).getByRole("button", { name: "Preview" });
+    fireEvent.click(preview);
+    expect(preview).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(preview);
+    expect(preview).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("filters the Links tab by name and unlinks again", async () => {
+    await renderTree({ 2: ADMIN, 1: ADMIN, 3: ADMIN });
+    act(() => {
+      api.mock.updateChannel(2, { links: [1] });
+    });
+    const dialog = openEdit();
+    fireEvent.click(within(dialog).getByRole("tab", { name: "Links" }));
+    fireEvent.change(within(dialog).getByRole("searchbox", { name: "Search channels" }), {
+      target: { value: "lob" },
+    });
+    expect(within(dialog).queryByRole("checkbox", { name: /AFK/ })).toBeNull();
+    const lobby = within(dialog).getByRole("checkbox", { name: /Lobby/ });
+    expect(lobby).toBeChecked();
+    fireEvent.click(lobby);
+    expect(lobby).not.toBeChecked();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(getServerState().channels.get(2)?.links).toEqual([]);
+  });
+});
+
+describe("Channel window: permission rules that need a decision", () => {
+  async function editRules(name: RegExp) {
+    fireEvent.keyDown(row(name), { key: "F2" });
+    const dialog = screen.getByRole("dialog", { name: "Edit channel" });
+    fireEvent.click(within(dialog).getByRole("tab", { name: "Permissions" }));
+    await within(dialog).findByRole("table");
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Rules/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add rule" }));
+    return dialog;
+  }
+
+  it("saves the Root channel's rules once the admin confirms", async () => {
+    await renderTree({ 0: ADMIN });
+    const dialog = await editRules(/^Root/);
+    const save = vi.spyOn(api, "channelAclSave");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    const ask = await screen.findByRole("alertdialog", {
+      name: "Save permissions for the whole server?",
+    });
+    expect(ask).toHaveTextContent("every channel inherits them");
+    fireEvent.click(within(ask).getByRole("button", { name: "Save anyway" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(save).toHaveBeenCalled();
+  });
+
+  it("goes back or reloads when someone changed the rules meanwhile", async () => {
+    await renderTree({ 2: ADMIN });
+    const dialog = await editRules(/^Raid/);
+    const before = await api.channelAclRead(1, 2);
+    await act(() => api.channelPasswordSave(1, 2, "theirs", before, false));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    const ask = await screen.findByRole("alertdialog", {
+      name: "Someone changed these permissions while you were editing",
+    });
+    fireEvent.click(within(ask).getByRole("button", { name: "Back" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    const again = await screen.findByRole("alertdialog", {
+      name: "Someone changed these permissions while you were editing",
+    });
+    fireEvent.click(within(again).getByRole("button", { name: "Reload" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    // Reloaded from their version: nothing is left to save.
+    expect(
+      await within(screen.getByRole("dialog", { name: "Edit channel" })).findByRole("button", {
+        name: "Save changes",
+      }),
+    ).toBeDisabled();
   });
 });
 

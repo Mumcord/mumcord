@@ -291,4 +291,54 @@ mod tests {
         journal.prune(saved + MAX_AGE_SECS + 1);
         assert!(journal.is_empty());
     }
+
+    #[test]
+    fn a_damaged_or_unreadable_restore_file_counts_as_empty() {
+        let dir = tempfile::tempdir().expect("dir");
+        let damaged = dir.path().join(FILE_NAME);
+        std::fs::write(&damaged, b"{not json").expect("write");
+        assert!(Journal::load(damaged).is_empty());
+        // A directory where the file should be cannot be read as one.
+        assert!(Journal::load(dir.path().to_path_buf()).is_empty());
+    }
+
+    #[test]
+    fn an_unchanged_entry_is_not_written_again_and_a_changed_one_replaces_the_old() {
+        let dir = tempfile::tempdir().expect("dir");
+        let path = dir.path().join(FILE_NAME);
+        let mut journal = Journal::load(path.clone());
+        let s = stream("1:42", "spotify", 1.0);
+        journal.upsert(&s, &[1.0], &[0.3]);
+        journal.save();
+        std::fs::remove_file(&path).expect("remove");
+        journal.upsert(&s, &[1.0], &[0.3]);
+        journal.save();
+        assert!(!path.exists(), "nothing changed, nothing written");
+        journal.upsert(&s, &[1.0], &[0.5]);
+        journal.save();
+        let reloaded = Journal::load(path);
+        assert_eq!(reloaded.entries.len(), 1);
+        assert_eq!(reloaded.entries[0].lowered, vec![0.5]);
+    }
+
+    #[test]
+    fn a_failed_save_is_tried_again_on_the_next_save() {
+        let dir = tempfile::tempdir().expect("dir");
+        // A non-empty directory in the file's place: neither writing nor removing works.
+        let path = dir.path().join(FILE_NAME);
+        std::fs::create_dir(&path).expect("dir");
+        std::fs::write(path.join("x"), b"x").expect("write");
+        let mut journal = Journal::load(dir.path().join("missing.json"));
+        journal.path = path.clone();
+        journal.upsert(&stream("1:42", "spotify", 1.0), &[1.0], &[0.3]);
+        journal.save();
+        assert!(journal.dirty, "still to be written");
+        journal.remove("1:42");
+        journal.save();
+        assert!(journal.dirty, "removing failed as well");
+        std::fs::remove_dir_all(&path).expect("clean");
+        journal.save();
+        assert!(!journal.dirty);
+        assert!(!path.exists());
+    }
 }

@@ -400,8 +400,12 @@ pub async fn send_command(control: SocketAddr, command: &str) -> Result<String> 
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
-    use super::udp_port_rejected;
+    use std::sync::atomic::Ordering;
+    use std::time::Duration;
+
+    use super::{Controls, udp_port_rejected};
 
     #[test]
     fn a_windows_excluded_udp_port_is_retried() {
@@ -411,5 +415,103 @@ mod tests {
         assert!(udp_port_rejected(&busy));
         let other = std::io::Error::from(std::io::ErrorKind::ConnectionRefused);
         assert!(!udp_port_rejected(&other));
+    }
+
+    #[test]
+    fn loss_commands_set_the_requested_direction() {
+        let c = Controls::new();
+        let reply = c.apply("loss up 12.5").unwrap();
+        assert!(reply.contains("loss-up=12.5 loss-down=0 "), "{reply}");
+        let reply = c.apply("loss down 3").unwrap();
+        assert!(reply.contains("loss-up=12.5 loss-down=3 "), "{reply}");
+        let reply = c.apply("loss 7").unwrap();
+        assert!(reply.contains("loss-up=7 loss-down=7 "), "{reply}");
+        let reply = c.apply("loss both 1").unwrap();
+        assert!(reply.contains("loss-up=1 loss-down=1 "), "{reply}");
+    }
+
+    #[test]
+    fn invalid_commands_are_rejected_with_a_reason() {
+        let c = Controls::new();
+        let err = |line: &str| c.apply(line).unwrap_err().to_string();
+        assert_eq!(err("loss up 101"), "loss must be between 0 and 100");
+        assert_eq!(err("loss up -1"), "loss must be between 0 and 100");
+        assert_eq!(err("loss sideways 5"), "direction must be up, down or both");
+        assert_eq!(err("loss up abc"), "invalid percentage");
+        assert_eq!(err("latency fast"), "invalid milliseconds");
+        assert_eq!(err("jitter -3"), "invalid milliseconds");
+        assert!(err("explode").starts_with("unknown command"));
+        assert!(err("").starts_with("unknown command"));
+    }
+
+    #[test]
+    fn latency_jitter_and_block_show_in_the_status() {
+        let c = Controls::new();
+        c.apply("latency 40").unwrap();
+        c.apply("jitter 10").unwrap();
+        let reply = c.apply("block-udp on").unwrap();
+        assert!(
+            reply.contains("latency=40 jitter=10 block-udp=true"),
+            "{reply}"
+        );
+        let reply = c.apply("block-udp off").unwrap();
+        assert!(reply.contains("block-udp=false"), "{reply}");
+        assert_eq!(c.apply("status").unwrap(), c.status());
+    }
+
+    #[test]
+    fn reset_clears_every_impairment() {
+        let c = Controls::new();
+        for line in [
+            "loss 50",
+            "latency 9",
+            "jitter 4",
+            "block-udp on",
+            "down on",
+        ] {
+            c.apply(line).unwrap();
+        }
+        let reply = c.apply("reset").unwrap();
+        assert_eq!(
+            reply,
+            "loss-up=0 loss-down=0 latency=0 jitter=0 block-udp=false down=false"
+        );
+    }
+
+    #[test]
+    fn down_cuts_tcp_and_drops_udp_until_switched_off() {
+        let c = Controls::new();
+        let epoch = c.kill_epoch.subscribe();
+        assert!(!c.drops_udp(&c.loss_up));
+        c.apply("down on").unwrap();
+        assert!(c.is_down());
+        assert!(c.drops_udp(&c.loss_up));
+        assert_eq!(*epoch.borrow(), 1);
+        c.apply("kill-tcp").unwrap();
+        assert_eq!(*epoch.borrow(), 2);
+        c.apply("down off").unwrap();
+        assert!(!c.drops_udp(&c.loss_up));
+        assert_eq!(*epoch.borrow(), 2);
+    }
+
+    #[test]
+    fn full_loss_always_drops_and_zero_loss_never() {
+        let c = Controls::new();
+        c.apply("loss up 100").unwrap();
+        assert!((0..200).all(|_| c.drops(&c.loss_up)));
+        assert!((0..200).all(|_| !c.drops(&c.loss_down)));
+    }
+
+    #[test]
+    fn delay_stays_within_latency_plus_jitter() {
+        let c = Controls::new();
+        assert_eq!(c.delay(), Duration::ZERO);
+        c.latency_ms.store(20, Ordering::Relaxed);
+        assert_eq!(c.delay(), Duration::from_millis(20));
+        c.jitter_ms.store(5, Ordering::Relaxed);
+        assert!((0..200).all(|_| {
+            let d = c.delay();
+            d >= Duration::from_millis(20) && d <= Duration::from_millis(25)
+        }));
     }
 }

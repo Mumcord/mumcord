@@ -322,6 +322,13 @@ impl Run {
             "MUMCORD_TEST_MUMBLE_PLUGIN_RESULT".into(),
             result.clone().into(),
         ));
+        // A measured run (cargo llvm-cov) also counts what the helper process executes, unless
+        // the caller already chose where its counters go.
+        if let Some(profile) = std::env::var_os("LLVM_PROFILE_FILE")
+            && !env.iter().any(|(name, _)| *name == "LLVM_PROFILE_FILE")
+        {
+            config.extra_env.push(("LLVM_PROFILE_FILE".into(), profile));
+        }
         let (notes_in, notes) = mpsc::channel();
         let recorder = Recorder {
             // Every mode but "normal" stands for a plugin whose switches are on.
@@ -348,7 +355,13 @@ impl Run {
 
     /// The helper that misbehaves in `mode`.
     fn hostile(mode: &str, timings: Timings) -> Self {
-        let env = [("MUMCORD_TEST_HOSTILE_MODE", mode)];
+        let mut env = vec![("MUMCORD_TEST_HOSTILE_MODE", mode)];
+        // The supervisor kills a hostile helper whenever it misbehaves, also while it writes its
+        // coverage counters on the way out; a half-written file would break the merge of the
+        // whole measured run. The test program itself is not what is measured, so they go nowhere.
+        if std::env::var_os("LLVM_PROFILE_FILE").is_some() {
+            env.push(("LLVM_PROFILE_FILE", "/dev/null"));
+        }
         Self::start(&fixtures().hostile_helper, &env, timings)
     }
 
@@ -810,6 +823,7 @@ fn the_helper_inherits_nothing_but_its_channel() {
     for name in names {
         assert!(
             name.starts_with("MUMCORD_TEST_")
+                || name == "LLVM_PROFILE_FILE"
                 || allowed.iter().any(|(n, _)| n.to_str() == Some(name)),
             "{name} reached the helper"
         );

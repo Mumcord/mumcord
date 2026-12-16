@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockApi, setApi, type InstalledPlugin, type MockApi } from "../../../api";
 import type { PluginScored } from "../../../bindings/commands";
@@ -97,9 +97,13 @@ describe("Installed plugin details", () => {
     expect(within(own).getByText(/web\/index\.html/)).toBeTruthy();
     expect(within(own).getByText(/Off/)).toBeTruthy();
     expect(await screen.findByRole("region", { name: "Security score" })).toBeTruthy();
-    await waitFor(async () => {
-      expect(await axeViolations(container)).toEqual([]);
-    });
+    // axe is slow on a busy machine (coverage runs), more than waitFor's default second.
+    await waitFor(
+      async () => {
+        expect(await axeViolations(container)).toEqual([]);
+      },
+      { timeout: 10_000 },
+    );
   });
 
   it("shows the Apps-menu item count and the size of the web pages", async () => {
@@ -145,5 +149,95 @@ describe("Installed plugin details", () => {
     await screen.findByRole("region", { name: "Where it shows" }).catch(() => null);
     expect(screen.queryByRole("region", { name: "Security score" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Websites it talks to" })).toBeNull();
+  });
+  describe("actions", () => {
+    const run = vi.fn((fn: () => Promise<unknown>) => fn().then(() => true));
+    beforeEach(() => {
+      run.mockClear();
+    });
+    const view = (plugin: InstalledPlugin = brawl) =>
+      render(<PluginDetails plugin={plugin} run={run} busy={false} />);
+
+    it("grants and revokes an optional permission from its switch", async () => {
+      const set = vi.spyOn(api, "pluginSetPermissions").mockResolvedValue(undefined as never);
+      view();
+      const relay = await screen.findByRole("switch", { name: /relay/i });
+      fireEvent.click(relay);
+      expect(set).toHaveBeenLastCalledWith("brawl", [...brawl.granted, "peers.relay"]);
+    });
+
+    it("saves the notification and pin choices", async () => {
+      const notify = vi.spyOn(api, "pluginSetNotifications").mockResolvedValue(undefined as never);
+      const pin = vi.spyOn(api, "pluginSetPinned").mockResolvedValue(undefined as never);
+      view();
+      fireEvent.click(await screen.findByRole("switch", { name: "Notifications" }));
+      expect(notify).toHaveBeenCalledWith("brawl", false);
+      fireEvent.click(screen.getByRole("checkbox", { name: /Pin version 2\.1\.0/ }));
+      expect(pin).toHaveBeenCalledWith("brawl", true);
+    });
+
+    it("offers no pin for a developer plugin", async () => {
+      view({ ...brawl, source: { kind: "dev", path: "/home/me/brawl" } as never });
+      await screen.findByRole("switch", { name: "Notifications" });
+      expect(screen.queryByRole("checkbox", { name: /Pin version/ })).toBeNull();
+    });
+
+    it("lists the commands another plugin already took", async () => {
+      vi.spyOn(api, "pluginCommands").mockResolvedValue([
+        { pluginId: "brawl", name: "roll", takenBy: "Dice Co" },
+        { pluginId: "brawl", name: "mine", takenBy: null },
+        { pluginId: "other", name: "elsewhere", takenBy: "Dice Co" },
+      ] as never);
+      view();
+      expect(await screen.findByText("/roll: Command taken by Dice Co")).toBeInTheDocument();
+      expect(screen.queryByText(/mine|elsewhere/)).toBeNull();
+    });
+
+    it("shows and hides the diagnostics", async () => {
+      view();
+      const toggle = await screen.findByRole("button", { name: "Diagnostics" });
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("exports the data through the save dialog and says so", async () => {
+      vi.spyOn(api, "pluginExportData").mockResolvedValue("{}");
+      const save = vi.spyOn(api, "saveText");
+      view();
+      fireEvent.click(await screen.findByRole("button", { name: "Export data" }));
+      expect(await screen.findByRole("status")).toHaveTextContent("Data exported.");
+      expect(save).toHaveBeenCalledWith(
+        expect.objectContaining({ defaultName: "brawl-data.json" }),
+        "{}",
+      );
+    });
+
+    it("stays quiet when the save dialog is cancelled", async () => {
+      vi.spyOn(api, "pluginExportData").mockResolvedValue("{}");
+      vi.spyOn(api, "saveText").mockResolvedValue(false);
+      view();
+      fireEvent.click(await screen.findByRole("button", { name: "Export data" }));
+      await waitFor(() => {
+        expect(run).toHaveBeenCalled();
+      });
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("resets the data only after the confirmation", async () => {
+      const reset = vi.spyOn(api, "pluginResetData").mockResolvedValue(undefined as never);
+      view();
+      fireEvent.click(await screen.findByRole("button", { name: "Reset data" }));
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+      expect(reset).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Reset data" }));
+      fireEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", { name: "Reset data" }),
+      );
+      expect(await screen.findByRole("status")).toHaveTextContent("Data reset.");
+      expect(reset).toHaveBeenCalledWith("brawl");
+    });
   });
 });

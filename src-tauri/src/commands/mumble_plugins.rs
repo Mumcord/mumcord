@@ -633,16 +633,30 @@ pub async fn mumble_plugins_pick(
     title: String,
     filter_name: String,
 ) -> ApiResult<Option<MumblePluginInstallCandidate>> {
-    let manager = manager(&engine)?;
+    let manager = pick_allowed(&engine, &run)?;
+    let extensions = [BUNDLE_EXTENSION, std::env::consts::DLL_EXTENSION];
+    let path = file_dialog::pick_file(&window, &title, &filter_name, &extensions).await?;
+    inspect_picked(&manager, path).await
+}
+
+/// The manager, when "Install from file…" may open its dialog at all.
+fn pick_allowed(engine: &Engine, run: &MumblePluginsRun) -> ApiResult<MumblePluginManager> {
+    let manager = manager(engine)?;
     if run.disabled_for_run {
         return Err(MumblePluginFailure::DisabledForRun.into());
     }
     if !manager.allowed() {
         return Err(MumblePluginFailure::NotAllowed.into());
     }
-    let extensions = [BUNDLE_EXTENSION, std::env::consts::DLL_EXTENSION];
-    let Some(path) = file_dialog::pick_file(&window, &title, &filter_name, &extensions).await?
-    else {
+    Ok(manager)
+}
+
+/// The file the dialog answered with, inspected without running it (`None`: cancelled).
+async fn inspect_picked(
+    manager: &MumblePluginManager,
+    path: Option<std::path::PathBuf>,
+) -> ApiResult<Option<MumblePluginInstallCandidate>> {
+    let Some(path) = path else {
         return Ok(None);
     };
     Ok(Some(manager.inspect(&path).await?.into()))
@@ -1023,5 +1037,209 @@ mod tests {
         let replaces = candidate.replaces.expect("replaces");
         assert_eq!(replaces.version.as_deref(), Some("0.9.1"));
         assert_eq!(replaces.sha256, "ef".repeat(32));
+    }
+
+    #[test]
+    fn sandbox_limits_and_permission_switches_keep_their_meaning() {
+        let info = MumblePluginSandboxInfo::from(MumblePluginSandboxLimits {
+            files: MumblePluginFileLimit::ChangesBlocked,
+            network: true,
+            programs: false,
+            note: Some(MumblePluginSandboxNote::GameMemory),
+        });
+        assert_eq!(info.files, MumblePluginFileAccess::ChangesBlocked);
+        assert!(info.network && !info.programs);
+        assert_eq!(info.reason, Some(MumblePluginSandboxReason::GameMemory));
+        let files: Vec<MumblePluginFileAccess> =
+            [MumblePluginFileLimit::Blocked, MumblePluginFileLimit::Open]
+                .into_iter()
+                .map(|files| {
+                    MumblePluginSandboxInfo::from(MumblePluginSandboxLimits {
+                        files,
+                        network: false,
+                        programs: false,
+                        note: None,
+                    })
+                    .files
+                })
+                .collect();
+        assert_eq!(
+            files,
+            [
+                MumblePluginFileAccess::Blocked,
+                MumblePluginFileAccess::Open
+            ]
+        );
+        for (note, reason) in [
+            (
+                MumblePluginSandboxNote::NoLandlock,
+                MumblePluginSandboxReason::NoLandlock,
+            ),
+            (
+                MumblePluginSandboxNote::Unsupported,
+                MumblePluginSandboxReason::Unsupported,
+            ),
+        ] {
+            let info = MumblePluginSandboxInfo::from(MumblePluginSandboxLimits {
+                files: MumblePluginFileLimit::Open,
+                network: false,
+                programs: false,
+                note: Some(note),
+            });
+            assert_eq!(info.reason, Some(reason));
+        }
+        let permissions: Vec<MumblePluginPermission> = [
+            MumblePluginPermissionKind::Act,
+            MumblePluginPermissionKind::Messages,
+            MumblePluginPermissionKind::Keyboard,
+            MumblePluginPermissionKind::Positional,
+            MumblePluginPermissionKind::Audio,
+        ]
+        .into_iter()
+        .map(Into::into)
+        .collect();
+        assert_eq!(
+            permissions,
+            [
+                MumblePluginPermission::Act,
+                MumblePluginPermission::Messages,
+                MumblePluginPermission::Keyboard,
+                MumblePluginPermission::Positional,
+                MumblePluginPermission::Audio,
+            ]
+        );
+    }
+
+    fn reason(error: ApiError) -> String {
+        assert_eq!(error.code, ErrorCode::MumblePlugin);
+        error.message
+    }
+
+    #[test]
+    fn every_request_is_unavailable_before_the_plugins_are_open() {
+        let t = crate::test_support::TestApp::new();
+        t.app.manage(MumblePluginsRun {
+            disabled_for_run: false,
+        });
+        let unavailable = [
+            t.block_on(mumble_plugins_list(
+                t.engine(),
+                t.app.state::<MumblePluginsRun>(),
+            ))
+            .expect_err("list"),
+            t.block_on(mumble_plugins_approve_changed(t.engine(), "x".into()))
+                .expect_err("approve"),
+            t.block_on(mumble_plugins_install(t.engine(), "t".into(), false))
+                .expect_err("install"),
+            mumble_plugins_cancel(t.engine(), "t".into()).expect_err("cancel"),
+        ];
+        for error in unavailable {
+            assert_eq!(reason(error), "unavailable");
+        }
+        // Keys and the shown server go nowhere while nothing runs.
+        t.block_on(mumble_plugins_key_event(t.engine(), "a".into(), true))
+            .expect("key");
+        mumble_plugins_select_server(t.engine(), Some(1));
+        assert!(installed_ids(&t.engine()).is_empty());
+    }
+
+    #[test]
+    fn a_run_without_mumble_plugins_refuses_changes_once_open() {
+        let t = crate::test_support::TestApp::new();
+        t.block_on(t.engine().open_mumble_plugins(true))
+            .expect("open");
+        t.app.manage(MumblePluginsRun {
+            disabled_for_run: true,
+        });
+        t.app.manage(DroppedFiles::default());
+        let overview = t
+            .block_on(mumble_plugins_list(
+                t.engine(),
+                t.app.state::<MumblePluginsRun>(),
+            ))
+            .expect("list");
+        assert!(overview.disabled_for_run);
+        assert!(overview.plugins.is_empty());
+
+        let not_dropped = t
+            .block_on(mumble_plugins_inspect(
+                t.engine(),
+                t.app.state::<DroppedFiles>(),
+                "/tmp/never-dropped.mumble_plugin".into(),
+            ))
+            .expect_err("inspect");
+        assert_eq!(reason(not_dropped), "notDropped");
+
+        // This run was started without Mumble plugins: nothing may be switched on, checked
+        // or installed.
+        let gated = [
+            t.block_on(mumble_plugins_set_enabled(t.engine(), "x".into(), true))
+                .expect_err("enable"),
+            t.block_on(mumble_plugins_approve_changed(t.engine(), "x".into()))
+                .expect_err("approve"),
+            t.block_on(mumble_plugins_install(t.engine(), "t".into(), true))
+                .expect_err("install"),
+        ];
+        for error in gated {
+            assert_eq!(reason(error), "disabledForRun");
+        }
+        let unknown_plugin = [
+            t.block_on(mumble_plugins_set_permission(
+                t.engine(),
+                "x".into(),
+                MumblePluginPermissionKind::Audio,
+                true,
+            ))
+            .expect_err("permission"),
+            t.block_on(mumble_plugins_set_sandbox(t.engine(), "x".into(), false))
+                .expect_err("sandbox"),
+        ];
+        for error in unknown_plugin {
+            assert_eq!(reason(error), "unknownPlugin");
+        }
+        mumble_plugins_cancel(t.engine(), "t".into()).expect("cancel");
+        // Removing what is not installed leaves nothing behind either.
+        t.block_on(mumble_plugins_remove(t.engine(), "x".into()))
+            .expect("remove");
+        t.block_on(mumble_plugins_key_event(t.engine(), "a".into(), false))
+            .expect("key");
+
+        let mut managed = vec!["gone".to_owned()];
+        t.block_on(release_or_claim_game_plugins(&t.engine(), &mut managed));
+        assert!(
+            managed.is_empty(),
+            "the removed plugin is no longer managed"
+        );
+    }
+
+    #[test]
+    fn install_from_file_opens_its_dialog_only_when_plugins_may_run() {
+        let t = crate::test_support::TestApp::new();
+        let run = |disabled_for_run| MumblePluginsRun { disabled_for_run };
+        let refused =
+            |run: &MumblePluginsRun| reason(pick_allowed(&t.engine(), run).err().expect("refused"));
+        assert_eq!(refused(&run(false)), "unavailable");
+
+        t.block_on(t.engine().open_mumble_plugins(false))
+            .expect("open");
+        let opened = manager(&t.engine()).expect("open");
+        t.block_on(opened.set_allowed(false));
+        assert_eq!(refused(&run(true)), "disabledForRun");
+        assert_eq!(refused(&run(false)), "notAllowed");
+
+        t.block_on(opened.set_allowed(true));
+        let manager = pick_allowed(&t.engine(), &run(false)).expect("allowed");
+        assert_eq!(
+            t.block_on(inspect_picked(&manager, None))
+                .expect("cancelled"),
+            None
+        );
+        let dir = tempfile::tempdir().expect("dir");
+        let text = dir.path().join("notes.txt");
+        std::fs::write(&text, "no plugin").expect("write");
+        let error = t
+            .block_on(inspect_picked(&manager, Some(text)))
+            .expect_err("not a plugin");
+        assert_eq!(reason(error), "unsupportedFile");
     }
 }

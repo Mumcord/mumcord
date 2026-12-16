@@ -131,4 +131,78 @@ mod tests {
         assert_eq!(mute_until(1_000, None), MUTED_FOREVER);
         assert_eq!(mute_until(UnixMillis::MAX - 1, Some(1)), UnixMillis::MAX);
     }
+
+    use mumble_client_protocol::framing::MessageType;
+    use mumble_client_protocol::proto;
+
+    use crate::chat::test_support::connect;
+    use crate::test_server::{OWN_SESSION, Welcome};
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_overview_shows_the_newest_message_and_keeps_pin_and_mute() {
+        let mut c = connect(
+            Welcome::default()
+                .channel(1, 0, "Lobby")
+                .user(2, "Alex", 1, Some("aa11"))
+                .user(3, "Guest", 1, None),
+            "Me",
+        )
+        .await;
+        let sid = c.server_id;
+        for (actor, text) in [(2, "first"), (2, "newest"), (3, "not stored")] {
+            c.server.send(
+                MessageType::TextMessage,
+                &proto::TextMessage {
+                    actor: Some(actor),
+                    session: vec![OWN_SESSION],
+                    message: text.into(),
+                    ..Default::default()
+                },
+            );
+            c.event(|e| match e {
+                EngineEvent::MessageReceived(m) if m.body.contains(text) => Some(()),
+                _ => None,
+            })
+            .await;
+        }
+        let overview = c.engine.private_conversations(sid).expect("overview");
+        assert_eq!(
+            overview.len(),
+            1,
+            "only people with a certificate are stored"
+        );
+        assert!(overview[0].last.body.contains("newest"));
+        assert_eq!(overview[0].peer_name.as_deref(), Some("Alex"));
+        assert!(c.engine.private_conversations(sid + 1000).is_err());
+
+        async fn prefs_changed(c: &mut crate::test_server::Connected) -> Vec<PmConversationPrefs> {
+            c.event(|e| match e {
+                EngineEvent::PmConversationPrefsChanged(list) => Some(list),
+                _ => None,
+            })
+            .await
+        }
+        c.engine
+            .pm_conversation_set_pinned(sid, "aa11", true)
+            .expect("pin");
+        let list = prefs_changed(&mut c).await;
+        assert!(list.iter().any(|p| p.cert_hash == "aa11" && p.pinned));
+        c.engine
+            .pm_conversation_mute(sid, "aa11", None)
+            .expect("mute");
+        let list = prefs_changed(&mut c).await;
+        assert_eq!(list[0].muted_until, Some(MUTED_FOREVER));
+        let before = now_millis();
+        c.engine
+            .pm_conversation_mute(sid, "aa11", Some(60))
+            .expect("mute");
+        let until = prefs_changed(&mut c).await[0].muted_until.expect("muted");
+        assert!(until >= before + 60 * MINUTE_MS && until < MUTED_FOREVER);
+        c.engine
+            .pm_conversation_unmute(sid, "aa11")
+            .expect("unmute");
+        let list = prefs_changed(&mut c).await;
+        assert_eq!(list[0].muted_until, None);
+        assert_eq!(c.engine.pm_conversation_prefs().expect("prefs"), list);
+    }
 }

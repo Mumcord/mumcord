@@ -464,6 +464,10 @@ impl Engine {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod engine_tests;
+
+#[cfg(test)]
 mod tests {
     use image::{Rgba, RgbaImage};
 

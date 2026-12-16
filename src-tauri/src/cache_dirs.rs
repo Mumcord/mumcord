@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use mumcord_engine::cache::{CacheLocations, apply_pending_web_clear};
-use tauri::AppHandle;
+use tauri::{AppHandle, Runtime};
 
 use crate::portable;
 
@@ -17,7 +17,7 @@ pub struct AppDirs {
 }
 
 /// The cache locations while the app runs.
-pub fn locations(app: &AppHandle) -> Result<CacheLocations, tauri::Error> {
+pub fn locations<R: Runtime>(app: &AppHandle<R>) -> Result<CacheLocations, tauri::Error> {
     Ok(locations_in(&AppDirs {
         data: portable::data_dir(app)?,
         local_data: portable::local_data_dir(app)?,
@@ -145,5 +145,25 @@ mod tests {
             locations_in(&dirs("/roaming", "/local", "/local")).temp,
             None
         );
+    }
+
+    /// The directories found before Tauri starts must be the ones Tauri uses later, or a
+    /// scheduled web cache clear would miss the files.
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    #[test]
+    fn the_directories_before_the_start_match_tauris() {
+        let app = tauri::test::mock_app();
+        let identifier = app.config().identifier.clone();
+        let Some(before) = before_start(&identifier) else {
+            // No HOME: Tauri cannot name the folders either.
+            assert!(locations(app.handle()).is_err());
+            return;
+        };
+        let while_running = locations(app.handle()).expect("Tauri's folders");
+        let expected = locations_in(&before);
+        assert_eq!(while_running.previews, expected.previews);
+        assert_eq!(while_running.web, expected.web);
+        assert_eq!(while_running.temp, expected.temp);
+        assert_eq!(while_running.web_marker, expected.web_marker);
     }
 }

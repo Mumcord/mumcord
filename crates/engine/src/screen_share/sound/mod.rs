@@ -232,6 +232,25 @@ mod tests {
         assert_eq!(sound.stats.snapshot().packets, 1, "playback thread gone");
     }
 
+    #[test]
+    fn a_broken_packet_is_dropped_and_the_share_keeps_its_settings() {
+        let voice = Arc::new(VoiceShared::default());
+        let mut sound = ShareSound::new(voice.clone(), 100);
+        let (_playback, ports) = mumcord_audio::mixer::Playback::start(
+            NullSink,
+            mumcord_audio::mixer::PlaybackConfig::default(),
+        )
+        .unwrap();
+        voice.share_sound.attach(ports.shares);
+        let debug = format!("{:?}", voice.share_sound);
+        assert!(debug.contains("generation: 1"), "{debug}");
+        sound.packet(&packet());
+        sound.packet(&[0xff, 0xff, 0xff]);
+        assert_eq!(sound.stats().snapshot().packets, 1, "not decoded");
+        assert!(Arc::ptr_eq(&sound.stats(), &sound.stats));
+        assert!(Arc::ptr_eq(&sound.volume(), &sound.volume));
+    }
+
     struct NullSink;
 
     impl mumcord_audio::mixer::PlaybackSink for NullSink {
