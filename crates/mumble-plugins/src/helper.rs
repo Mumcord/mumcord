@@ -97,15 +97,41 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 
 /// Writes the coverage counters of a measured test run, which `_exit` would otherwise lose.
 /// Without `--cfg coverage` (every normal build) this does nothing.
+///
+/// Mumcord may end the helper while it writes them (it kills a helper as soon as it is done
+/// with it), and a half-written `.profraw` file breaks the merge of every file of the run. So
+/// the counters go to a file of the helper's own under another name first and are renamed to
+/// `.profraw` only once complete.
 #[allow(unexpected_cfgs)]
 fn flush_coverage() {
     #[cfg(coverage)]
     {
         unsafe extern "C" {
+            fn __llvm_profile_set_filename(name: *const std::ffi::c_char);
             fn __llvm_profile_write_file() -> i32;
         }
-        // SAFETY: the profiler runtime is linked into every build made with `--cfg coverage`.
-        unsafe { __llvm_profile_write_file() };
+        let Some(pattern) = std::env::var_os("LLVM_PROFILE_FILE") else {
+            return;
+        };
+        let dir = std::path::Path::new(&pattern)
+            .parent()
+            .map(std::path::Path::to_path_buf)
+            .unwrap_or_default();
+        let name = format!("mumcord-plugin-host-{}", std::process::id());
+        let partial = dir.join(format!("{name}.partial"));
+        let Ok(partial_name) = std::ffi::CString::new(partial.as_os_str().as_encoded_bytes())
+        else {
+            return;
+        };
+        // SAFETY: the profiler runtime is linked into every build made with `--cfg coverage`;
+        // it copies the name before this returns.
+        let written = unsafe {
+            __llvm_profile_set_filename(partial_name.as_ptr());
+            __llvm_profile_write_file()
+        };
+        if written == 0 {
+            let _ = std::fs::rename(&partial, dir.join(format!("{name}.profraw")));
+        }
     }
 }
 
