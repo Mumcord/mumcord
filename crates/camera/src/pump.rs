@@ -144,6 +144,7 @@ impl Pump {
                 height: self.geometry.height,
                 timestamp: self.start.elapsed(),
                 encoding,
+                format: self.mode.format,
                 data,
             });
         }

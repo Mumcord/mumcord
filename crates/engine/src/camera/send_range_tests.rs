@@ -108,6 +108,7 @@ impl CameraBackend for FullRangeCamera {
                         height: HEIGHT,
                         timestamp: start.elapsed(),
                         encoding: ColorEncoding::JPEG,
+                        format: mumcord_camera::PixelFormat::Mjpeg,
                         data,
                     });
                 }
@@ -246,6 +247,7 @@ fn a_limited_range_frame_is_encoded_unchanged() {
         height: HEIGHT,
         timestamp: Duration::ZERO,
         encoding: ColorEncoding::default(),
+        format: mumcord_camera::PixelFormat::Nv12,
         data,
     };
     frame.limit_range();

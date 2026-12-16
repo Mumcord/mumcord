@@ -73,6 +73,7 @@ pub use macos::{MacCamera, PRIVACY_SETTINGS_URL};
 
 #[cfg(target_os = "linux")]
 pub use linux::LinuxCamera;
+pub use mode::PixelFormat;
 pub use pool::{FramePool, PooledBuffer};
 pub use testcam::{TEST_CAMERA_NAME, TestCamera, TestCameraMode};
 #[cfg(windows)]
@@ -121,6 +122,8 @@ pub struct CameraFrame {
     /// How the YUV values encode colours: the negotiated format's, BT.601 limited range when
     /// the camera reports nothing.
     pub encoding: ColorEncoding,
+    /// The pixel format the camera delivers; frames are converted to NV12 whatever it is.
+    pub format: PixelFormat,
     /// Holds [`nv12_len`] bytes; dropping the frame returns the buffer to its pool.
     pub data: PooledBuffer,
 }
@@ -220,6 +223,7 @@ mod tests {
             height: 2,
             timestamp: Duration::ZERO,
             encoding: ColorEncoding::JPEG,
+            format: PixelFormat::Mjpeg,
             data,
         };
         frame.limit_range();
@@ -290,6 +294,7 @@ mod tests {
                 height,
                 timestamp: Duration::from_millis(33 * index),
                 encoding: ColorEncoding::default(),
+                format: PixelFormat::Nv12,
                 data,
             });
         }
