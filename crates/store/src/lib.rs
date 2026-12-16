@@ -88,19 +88,19 @@ pub use secrets::{KEYRING_SERVICE, SecretBackend, SecretStore};
 pub use servers::{DEFAULT_PORT, NewServer, SavedServer, ServerId};
 pub use settings::{
     BlockedMessages, CameraBackground, CameraEffectQuality, CameraReduceMotion, CameraSendQuality,
-    CameraShow, CameraStripPosition, ChatDisplay, CloseBehaviour, Consent, DEFAULT_APP_THEME_ID,
-    DEFAULT_INGAME_OPACITY_PERCENT, DEFAULT_INGAME_SIZE_PERCENT, DEFAULT_MAX_CONNECTED_SERVERS,
-    DefaultOutput, FilesMaxSize, GameKey, GameOverlayEntry, Hotkey, HotkeyAction,
-    InGameOverlayMode, InGameOverlaySettings, LogLevel, MAX_CAMERA_BLUR_STRENGTH,
-    MAX_MAX_CONNECTED_SERVERS, MAX_READ_ALOUD_SPEED_PERCENT, MAX_UPDATE_INTERVAL_HOURS,
-    MAX_VIDEO_DUCKING_PERCENT, MIN_MAX_CONNECTED_SERVERS, MIN_READ_ALOUD_SPEED_PERCENT,
-    MIN_UPDATE_INTERVAL_HOURS, MIN_VIDEO_DUCKING_PERCENT, MobileSettings, NoiseBackend,
-    NotificationMode, OverlayCorner, OwnVoice, P2pMode, PluginUpdates, PmRule, PositionalSettings,
-    PrivateMessageSettings, ReadAloudSettings, RecordingFormat, RecordingMode, ScreenCodec,
-    ScreenFps, ScreenOptimize, ScreenResolution, ScreenUploadLimit, Settings, SetupPreset,
-    SoundSettings, SoundTheme, TalkMode, TelemetryInstallEvent, TelemetryInstallKind, Theme,
-    ThemePreference, UpdateChannel, ViewerOrientation, VoiceActivation, WhisperReceivers,
-    WhisperTarget, normalize_app_exclusions,
+    CameraShow, CameraStripPosition, ChatDisplay, CloseBehaviour, Consent, CustomSound,
+    DEFAULT_APP_THEME_ID, DEFAULT_INGAME_OPACITY_PERCENT, DEFAULT_INGAME_SIZE_PERCENT,
+    DEFAULT_MAX_CONNECTED_SERVERS, DefaultOutput, FilesMaxSize, GameKey, GameOverlayEntry, Hotkey,
+    HotkeyAction, InGameOverlayMode, InGameOverlaySettings, LogLevel, MAX_CAMERA_BLUR_STRENGTH,
+    MAX_CUSTOM_SOUND_TRIM_DB, MAX_MAX_CONNECTED_SERVERS, MAX_READ_ALOUD_SPEED_PERCENT,
+    MAX_UPDATE_INTERVAL_HOURS, MAX_VIDEO_DUCKING_PERCENT, MIN_CUSTOM_SOUND_TRIM_DB,
+    MIN_MAX_CONNECTED_SERVERS, MIN_READ_ALOUD_SPEED_PERCENT, MIN_UPDATE_INTERVAL_HOURS,
+    MIN_VIDEO_DUCKING_PERCENT, MobileSettings, NoiseBackend, NotificationMode, OverlayCorner,
+    OwnVoice, P2pMode, PluginUpdates, PmRule, PositionalSettings, PrivateMessageSettings,
+    ReadAloudSettings, RecordingFormat, RecordingMode, ScreenCodec, ScreenFps, ScreenOptimize,
+    ScreenResolution, ScreenUploadLimit, Settings, SetupPreset, SoundSettings, SoundTheme,
+    TalkMode, TelemetryInstallEvent, TelemetryInstallKind, Theme, ThemePreference, UpdateChannel,
+    ViewerOrientation, VoiceActivation, WhisperReceivers, WhisperTarget, normalize_app_exclusions,
 };
 pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};
 pub use sync_changes::{CHANGE_LOG_KEEP_MS, ChangeKind, LoggedChange, SyncCursor, Tombstone};
