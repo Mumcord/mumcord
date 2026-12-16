@@ -4,7 +4,6 @@
 
 use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};
-use std::time::Duration;
 
 use mumcord_engine::screen_share::CaptureSource;
 use mumcord_engine::screen_share::capture_x11::X11Capture;
@@ -32,6 +31,10 @@ fn start_xvfb() -> Option<(Xvfb, String)> {
             "640x480x24",
             "-nolisten",
             "tcp",
+            // By default an X server resets when its last client disconnects, and a client that
+            // connects during the reset gets "connection reset". Every connection here comes and
+            // goes, so the server must stay up between them.
+            "-noreset",
         ])
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -43,13 +46,7 @@ fn start_xvfb() -> Option<(Xvfb, String)> {
     let mut line = String::new();
     BufReader::new(stdout).read_line(&mut line).ok()?;
     let display = format!(":{}", line.trim().parse::<u32>().ok()?);
-    for _ in 0..50 {
-        if x11rb::rust_connection::RustConnection::connect(Some(&display)).is_ok() {
-            return Some((guard, display));
-        }
-        std::thread::sleep(Duration::from_millis(100));
-    }
-    None
+    Some((guard, display))
 }
 
 #[test]
@@ -80,8 +77,8 @@ fn captures_the_whole_screen_scaled_to_the_box() {
     )
     .unwrap();
     conn.map_window(win).unwrap();
-    conn.flush().unwrap();
-    std::thread::sleep(Duration::from_millis(300));
+    // A round trip: once the server answers, it has mapped and painted the window.
+    conn.get_input_focus().unwrap().reply().unwrap();
 
     let mut capture = X11Capture::new().unwrap();
     let full = capture.frame(640, 480).unwrap();
