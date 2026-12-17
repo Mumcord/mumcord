@@ -105,8 +105,13 @@ mod newcomer {
         let id = last_on(&seen, sharer).expect("Alice's on");
         assert_eq!(id.len(), 16);
 
-        // A viewer that does not read the media profile gets `needs` instead of a stream.
-        let mut carol = client(&server, "carol").await;
+        // A viewer that does not read the media profile gets `needs` instead of a stream. Carol's
+        // own engine must not join: with "Show cameras: Always" Alice's `on` opens her room, and
+        // a join of her own reaching Alice first would use up her one join per 10 s (FR-8.47),
+        // so the injected one below would be dropped.
+        let mut carol = Client::new("carol").await;
+        carol.settings(|s| s.camera_show = CameraShow::OnOpen).await;
+        carol.connect(&server).await;
         // Alice drops a join from someone she does not know yet (not in her channel, no certificate).
         meet(&mut alice, &mut carol).await;
         inject(

@@ -97,7 +97,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           gh api --paginate "repos/${{ github.repository }}/pulls/$PR/reviews" \
-            --jq '.[] | select(.user.login == "claude[bot]" and .state == "APPROVED") | .id' |
+            --jq '.[] | select((.user.login == "claude[bot]" or .user.login == "github-actions[bot]") and .state == "APPROVED") | .id' |
           while read -r id; do
             gh api -X PUT "repos/${{ github.repository }}/pulls/$PR/reviews/$id/dismissals" \
               -f message="Reviewing the latest commit again." -f event=DISMISS > /dev/null
@@ -110,6 +110,11 @@ jobs:
         continue-on-error: true
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The job's own token instead of the Claude GitHub App's: Anthropic's token exchange
+          # answers 401 "Invalid OIDC token" for runs started by pull_request_target. Comments and
+          # approvals therefore come from github-actions[bot]; approving needs "Allow GitHub
+          # Actions to create and approve pull requests" in the repository's Actions settings.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
