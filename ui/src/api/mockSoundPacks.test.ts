@@ -9,6 +9,7 @@ describe("mock sound packs", () => {
       "retro-arcade",
       "calm",
       "lo-fi",
+      "heeey",
     ]);
     expect((await ready.settingsGet()).soundPack).toBe("lo-fi");
     const demo = createMockApi({ seed: "demo" });

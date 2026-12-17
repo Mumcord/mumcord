@@ -4597,6 +4597,7 @@ dependencies = [
  "prost",
  "pulseaudio",
  "quick-xml 0.42.0",
+ "rand",
  "rcgen",
  "regex",
  "reqwest",

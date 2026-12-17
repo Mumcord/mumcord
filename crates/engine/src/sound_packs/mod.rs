@@ -2,8 +2,9 @@
 //! audio file per sound ([`pack`]); [`decode`] turns its files into 48 kHz mono within the
 //! limits and the loudness cap. The [`SoundLibrary`] installs packs as plain WAV files in the
 //! data folder, keeps the own sound of each replaced event there, ships the bundled packs
-//! Retro Arcade, Calm and Lo-fi in the same format, and resolves which samples a sound plays: own
-//! file, then the chosen pack, then the built-in theme.
+//! Retro Arcade, Calm, Lo-fi and Heeey in the same format, and resolves which samples a sound
+//! plays: own file, then the chosen pack, then the built-in theme. A pack sound with several
+//! takes plays one of them at random each time.
 //!
 //! Everything here runs on the engine's command and event threads. The audio thread only gets
 //! the finished samples through the mixer's mix-in port.
@@ -80,6 +81,10 @@ const BUILT_IN: &[(&str, &[u8])] = &[
     (
         "lo-fi",
         include_bytes!("../../../../assets/sounds/packs/lo-fi.mcsounds"),
+    ),
+    (
+        "heeey",
+        include_bytes!("../../../../assets/sounds/packs/heeey.mcsounds"),
     ),
 ];
 
@@ -174,7 +179,8 @@ pub enum LibraryError {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 enum Source {
     Custom(NotifyEvent),
-    Pack(String, &'static str),
+    /// Take `u8` of a sound of an imported pack; 0 is the first.
+    Pack(String, &'static str, u8),
 }
 
 /// A pack read and checked for the import dialog, waiting for "Install".
@@ -239,6 +245,24 @@ fn event_key(event: NotifyEvent) -> String {
 /// The static name of a sound file, if it is one of [`SOUND_NAMES`].
 fn sound_name(name: &str) -> Option<&'static str> {
     SOUND_NAMES.iter().copied().find(|n| *n == name)
+}
+
+/// The file of take `take` of sound `name` in an installed pack: `user_joined.wav` for the
+/// first, `user_joined_1.wav` … for the further ones.
+fn take_file(name: &str, take: u8) -> String {
+    if take == 0 {
+        format!("{name}.wav")
+    } else {
+        format!("{name}_{take}.wav")
+    }
+}
+
+/// One of `takes` at random; `None` if there are none.
+fn pick<T>(takes: &[T]) -> Option<&T> {
+    match takes.len() {
+        0 => None,
+        n => takes.get(rand::random_range(0..n)),
+    }
 }
 
 /// Writes `samples` as a 16-bit 48 kHz mono WAV.
@@ -318,12 +342,16 @@ impl SoundLibrary {
         sound.samples(settings.theme).into()
     }
 
-    /// The samples of sound `name` in pack `id`, if it has it.
+    /// The samples of sound `name` in pack `id`, if it has it: one of its takes at random.
     fn pack_samples(&self, id: &str, name: &'static str) -> Option<Arc<[f32]>> {
         if let Some(pack) = built_in_pack(id) {
-            return pack.sound(name).map(|d| d.samples.clone().into());
+            return pick(&pack.takes(name)).map(|d| d.samples.clone().into());
         }
-        self.cached(Source::Pack(id.to_owned(), name))
+        // An installed pack's takes are numbered without gaps: the first missing file ends them.
+        let takes: Vec<Arc<[f32]>> = (0..=pack::MAX_TAKE)
+            .map_while(|take| self.cached(Source::Pack(id.to_owned(), name, take)))
+            .collect();
+        pick(&takes).cloned()
     }
 
     fn cached(&self, source: Source) -> Option<Arc<[f32]>> {
@@ -336,11 +364,11 @@ impl SoundLibrary {
                     &dir.join(CUSTOM_DIR)
                         .join(format!("{}.wav", event_key(*event))),
                 ),
-                Source::Pack(id, name) => {
+                Source::Pack(id, name, take) => {
                     if !installed_id(id) {
                         return None;
                     }
-                    read_wav(&dir.join(id).join(format!("{name}.wav")))
+                    read_wav(&dir.join(id).join(take_file(name, *take)))
                 }
             })
             .clone()
@@ -402,9 +430,14 @@ impl SoundLibrary {
                 let sounds = SOUND_NAMES
                     .iter()
                     .filter(|name| {
-                        std::fs::metadata(folder.join(format!("{name}.wav")))
-                            .map(|m| bytes += decode::size_u32(m.len()))
-                            .is_ok()
+                        let takes: Vec<u64> = (0..=pack::MAX_TAKE)
+                            .map_while(|take| {
+                                std::fs::metadata(folder.join(take_file(name, take))).ok()
+                            })
+                            .map(|m| m.len())
+                            .collect();
+                        bytes += takes.iter().map(|len| decode::size_u32(*len)).sum::<u32>();
+                        !takes.is_empty()
                     })
                     .map(|name| (*name).to_owned())
                     .collect();
@@ -512,10 +545,12 @@ impl SoundLibrary {
                 serde_json::to_vec_pretty(&pack.manifest).map_err(std::io::Error::other)?;
             std::fs::write(staging.join(MANIFEST_FILE), manifest)?;
             for sound in &pack.sounds {
-                write_wav(
-                    &staging.join(format!("{}.wav", sound.name)),
-                    &sound.decoded.samples,
-                )?;
+                for (take, decoded) in (0..).zip(sound.takes()) {
+                    write_wav(
+                        &staging.join(take_file(&sound.name, take)),
+                        &decoded.samples,
+                    )?;
+                }
             }
             let target = dir.join(&id);
             if target.exists() {
@@ -678,15 +713,24 @@ mod tests {
     }
 
     #[test]
-    fn bundled_packs_cover_every_sound_within_the_cap() {
+    fn bundled_packs_cover_their_sounds_within_the_cap() {
         let packs = built_in();
-        assert_eq!(packs.len(), 3);
+        assert_eq!(packs.len(), 4);
         for (id, pack, _) in packs {
-            assert_eq!(pack.sounds.len(), SOUND_NAMES.len(), "{id}");
+            // Heeey brings only the join sound, in five takes; the others bring every sound.
+            if *id == "heeey" {
+                let names: Vec<&str> = pack.sounds.iter().map(|s| s.name.as_str()).collect();
+                assert_eq!(names, ["user_joined"]);
+                assert_eq!(pack.takes("user_joined").len(), 5);
+            } else {
+                assert_eq!(pack.sounds.len(), SOUND_NAMES.len(), "{id}");
+            }
             assert!(pack.rejected.is_empty() && pack.skipped.is_empty(), "{id}");
             for sound in &pack.sounds {
-                assert!(!sound.decoded.made_quieter(), "{id} {}", sound.name);
-                assert!(sound.decoded.ms() <= 3000);
+                for take in sound.takes() {
+                    assert!(!take.made_quieter(), "{id} {}", sound.name);
+                    assert!(take.ms() <= 3000);
+                }
             }
         }
         let library = SoundLibrary::built_in_only();
@@ -695,7 +739,7 @@ mod tests {
             .into_iter()
             .map(|p| p.manifest.name)
             .collect();
-        assert_eq!(names, ["Retro Arcade", "Calm", "Lo-fi"]);
+        assert_eq!(names, ["Retro Arcade", "Calm", "Lo-fi", "Heeey"]);
         assert!(library.packs().iter().all(|p| p.built_in));
     }
 
@@ -811,7 +855,7 @@ mod tests {
         };
         assert_eq!(preview.replaces.as_deref(), Some("1.0"));
         library.install_pending().unwrap();
-        assert_eq!(library.packs().len(), 4);
+        assert_eq!(library.packs().len(), 5);
 
         assert!(matches!(library.remove("calm"), Err(LibraryError::BuiltIn)));
         assert!(matches!(
@@ -823,7 +867,88 @@ mod tests {
             Err(LibraryError::NotFound)
         ));
         library.remove("test-pack").unwrap();
-        assert_eq!(library.packs().len(), 3);
+        assert_eq!(library.packs().len(), 4);
+    }
+
+    /// Every take of a sound shows up when it plays often enough: with 3 takes the chance that
+    /// one of them is missing after 200 plays is below 1e-34.
+    fn lengths_heard(library: &SoundLibrary, sound: Sound, settings: &SoundSettings) -> Vec<usize> {
+        let mut heard: Vec<usize> = (0..200)
+            .map(|_| library.samples(sound, settings).len())
+            .collect();
+        heard.sort_unstable();
+        heard.dedup();
+        heard
+    }
+
+    #[test]
+    fn a_sound_with_takes_plays_one_of_them_at_random() {
+        let (dir, library) = temp();
+        let path = write_pack(
+            dir.path(),
+            "takes.mcsounds",
+            &[
+                ("manifest.json", MANIFEST_JSON.into()),
+                ("user_joined_1.wav", wav(100, 48_000, 0.05)),
+                ("user_joined_2.wav", wav(200, 48_000, 0.05)),
+                ("user_joined_3.wav", wav(300, 48_000, 0.05)),
+                ("user_left.wav", wav(400, 48_000, 0.05)),
+            ],
+        );
+        assert!(matches!(library.inspect_pack(&path), PackReport::Ok { .. }));
+        let id = library.install_pending().unwrap();
+        let folder = dir.path().join(DIR_NAME).join(&id);
+        // Installed as the first take and the further ones, numbered from 1.
+        for file in [
+            "user_joined.wav",
+            "user_joined_1.wav",
+            "user_joined_2.wav",
+            "user_left.wav",
+        ] {
+            assert!(folder.join(file).exists(), "{file}");
+        }
+        assert!(!folder.join("user_joined_3.wav").exists());
+        let info = library.packs().into_iter().find(|p| p.id == id).unwrap();
+        assert_eq!(info.sounds, ["user_joined", "user_left"]);
+        let files: u64 = std::fs::read_dir(&folder)
+            .unwrap()
+            .map(|e| e.unwrap())
+            .filter(|e| e.file_name() != MANIFEST_FILE)
+            .map(|e| e.metadata().unwrap().len())
+            .sum();
+        assert_eq!(u64::from(info.bytes), files);
+
+        let settings = settings(Some(&id), SoundTheme::Classic);
+        assert_eq!(
+            lengths_heard(&library, Sound::UserJoined, &settings),
+            [4800, 9600, 14_400]
+        );
+        assert_eq!(
+            lengths_heard(&library, Sound::UserLeft, &settings),
+            [19_200]
+        );
+    }
+
+    #[test]
+    fn the_heeey_pack_calls_out_on_joins_and_leaves_the_rest_to_the_theme() {
+        let library = SoundLibrary::built_in_only();
+        let heeey = settings(Some("heeey"), SoundTheme::Rich);
+        let takes: Vec<usize> = built_in_pack("heeey")
+            .unwrap()
+            .takes("user_joined")
+            .iter()
+            .map(|d| d.samples.len())
+            .collect();
+        let mut expected = takes.clone();
+        expected.sort_unstable();
+        expected.dedup();
+        assert_eq!(expected.len(), 5, "the takes differ in length");
+        // With 5 takes the chance that one is missing after 200 plays is below 1e-18.
+        assert_eq!(lengths_heard(&library, Sound::UserJoined, &heeey), expected);
+        assert_eq!(
+            library.samples(Sound::UserLeft, &heeey).len(),
+            Sound::UserLeft.samples(SoundTheme::Rich).len()
+        );
     }
 
     #[test]
@@ -868,7 +993,7 @@ mod tests {
         ));
         let missing = library.inspect_pack(&dir.path().join("gone.mcsounds"));
         assert!(matches!(missing, PackReport::Invalid { .. }));
-        assert_eq!(library.packs().len(), 3);
+        assert_eq!(library.packs().len(), 4);
     }
 
     #[test]

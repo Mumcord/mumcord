@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- A fourth built-in sound pack, Heeey: when someone joins your channel, a man calls out a long "heeey", one of five takes picked at random each time. Every other sound comes from the theme you pick, so Heeey only changes the join sound. Sound packs can now bring several takes of a sound (`user_joined_1.wav`, `user_joined_2.wav`, … up to ten), and Mumcord plays one of them at random, so a sound you hear often doesn't always sound the same.
+
 ## [0.14.0] - 2026-12-16
 
 ### Added

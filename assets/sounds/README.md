@@ -2,7 +2,7 @@
 
 Short, soft sounds for FR-1.27 (join/leave, self mute/deafen, new message, own voice join,
 channel switch, hang up, quit) and the activity sounds of FR-2.77 and #1115. Every event has a
-file of its own (#1116). No speech.
+file of its own (#1116). No speech, except the call of the [Heeey](#sound-pack-heeey) pack.
 
 There are two sound themes (#325), chosen in Settings > Sounds:
 
@@ -161,3 +161,25 @@ them down.
 | Lo-fi        | -31.1 to -25.4 dBFS (-27.2) | -34.6 to -30.1 dBFS (-31.3) | 0.37 to 1.43 s |
 
 Audible RMS is measured like for the rich sounds: 10 ms frames above -50 dBFS.
+
+## Sound pack: Heeey
+
+`packs/heeey.mcsounds` ("Heeey") is a fourth bundled pack with a single sound: when someone joins
+your channel, a man calls out a long "heeey", one of five takes picked at random each time. Every
+other sound comes from the theme the user picks as the fallback. It is the first pack whose sound
+comes in takes (`user_joined_1.wav` … `user_joined_5.wav`, see FR-1.27b).
+
+- Source: "Voice_Man_hey_calling_far_away_shout.wav" by ValentinPetiteau,
+  [freesound.org/s/557375](https://freesound.org/s/557375/) (Freesound's MP3 preview).
+- Licence: CC0 1.0 (public domain dedication); nothing to attribute.
+- Processing: five calls cut from the recording, each from its onset to 90 ms of fade past its
+  end, high-passed at 70 Hz; the mouth clicks before and after the voice muted or low-passed over
+  a few milliseconds; resampled to 48 kHz mono 16-bit and each take normalized to a -18 dBFS peak.
+  The zip has fixed dates and permissions like the other packs.
+
+| Pack  | Loudest 100 ms RMS (median) | Audible RMS (median)        | Length         |
+| ----- | --------------------------- | --------------------------- | -------------- |
+| Heeey | -25.2 to -23.8 dBFS (-24.2) | -28.6 to -26.8 dBFS (-27.0) | 0.89 to 1.12 s |
+
+A voice has less headroom than the synthesized tones, so the takes sit closer to the -22 dBFS cap
+than the other packs, still under it: the app does not turn them down.
