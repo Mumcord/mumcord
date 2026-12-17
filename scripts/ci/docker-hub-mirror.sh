@@ -5,9 +5,7 @@
 # GitHub runners hit that limit ("toomanyrequests"), which stopped the test server from starting.
 # An image the mirror lacks is pulled from Docker Hub as before.
 #
-# The daemon's configuration is left alone: restarting Docker to add the mirror as a registry
-# mirror, as the first version of this script did, broke a live-server test (the shout in
-# src-tauri/src/commands/whisper.rs) in the coverage job.
+# The daemon's configuration is left alone, so nothing has to restart Docker on the runner.
 #
 # Usage: scripts/ci/docker-hub-mirror.sh [IMAGE...]
 # Without arguments: the Docker Hub images in testenv/docker-compose.yml.

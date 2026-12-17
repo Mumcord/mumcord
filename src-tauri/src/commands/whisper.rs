@@ -741,6 +741,28 @@ mod tests {
         }
         t.block_on(save_targets(&t.engine(), &[target("raid", None)]))
             .expect("save");
+        // The snapshot shows the own mute as just requested, but whispering goes by the server's
+        // echo of the unmute, which can come a moment later. The engine's own start reads that
+        // echo and tells the UI nothing, so it probes until the server has confirmed.
+        let receivers = t
+            .engine()
+            .settings()
+            .expect("settings")
+            .whisper_targets
+            .into_iter()
+            .find(|saved| saved.id == "raid")
+            .expect("the saved target")
+            .receivers;
+        let started = std::iter::repeat_with(|| t.engine().whisper_start(&receivers))
+            .inspect(|_| std::thread::sleep(std::time::Duration::from_millis(20)))
+            .take_while(|_| std::time::Instant::now() < deadline)
+            .find(|result| *result != Err(WhisperDenied::Muted));
+        assert_eq!(
+            started,
+            Some(Ok(())),
+            "the server never confirmed the unmute"
+        );
+        t.engine().whisper_stop();
         let active = WhisperState::Active {
             target_id: "raid".into(),
             held: false,
