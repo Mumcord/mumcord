@@ -738,6 +738,13 @@ jobs:
           key: ${{ steps.keys.outputs.cargo }}
           restore-keys: freebsd-cargo-${{ env.FREEBSD_RELEASE }}-
 
+      # The VM action installs QEMU against the runner's preinstalled apt index, which goes stale
+      # when Ubuntu replaces a package (404), and its one refresh fails the job on any broken
+      # source. Installed here first, with a fresh index and a mirror fallback, its own install
+      # finds nothing left to do.
+      - name: Install QEMU for the FreeBSD VM
+        run: scripts/ci/apt-install.sh qemu-utils qemu-system-x86 ovmf
+
       # The VM image or its first boot sometimes stalls: one more try after a pause.
       - name: Start the FreeBSD VM
         id: vm
@@ -879,6 +886,13 @@ jobs:
           scripts/ci/freebsd-pkg-prefetch.sh "$FREEBSD_PKG_REPO" .freebsd-pkg-cache \
             "${deps[@]}" $(sed 's/#.*//' scripts/ci/freebsd-smoke-packages.txt)
 
+      # The VM action installs QEMU against the runner's preinstalled apt index, which goes stale
+      # when Ubuntu replaces a package (404), and its one refresh fails the job on any broken
+      # source. Installed here first, with a fresh index and a mirror fallback, its own install
+      # finds nothing left to do.
+      - name: Install QEMU for the FreeBSD VM
+        run: scripts/ci/apt-install.sh qemu-utils qemu-system-x86 ovmf
+
       - name: Start the FreeBSD VM
         id: vm
         continue-on-error: true
@@ -990,6 +1004,7 @@ jobs:
           fi
           # Throwaway SuperUser password for this runner only (same as e2e/run.sh).
           printf 'SUPERUSER_PASSWORD=%s\nSERVER_PASSWORD=\n' "$(openssl rand -hex 16)" > testenv/.env
+          scripts/ci/docker-hub-mirror.sh
           testenv/up.sh v15
 
       - name: Clean apt cache

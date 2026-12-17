@@ -49,6 +49,7 @@ jobs:
         run: |
           # Throwaway SuperUser password for this runner only (same as e2e/run.sh).
           printf 'SUPERUSER_PASSWORD=%s\nSERVER_PASSWORD=\n' "$(openssl rand -hex 16)" > testenv/.env
+          scripts/ci/docker-hub-mirror.sh
           testenv/up.sh v15
 
       - name: Chaos scenarios
