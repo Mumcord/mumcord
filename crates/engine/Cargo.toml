@@ -24,6 +24,8 @@ mumcord-mumble-plugins = { workspace = true, optional = true }
 mumcord-camera.workspace = true
 mumcord-effects = { workspace = true, optional = true }
 mumcord-p2p.workspace = true
+# Which take a sound pack's sound plays (#1113): one of several at random.
+rand.workspace = true
 hwcodec.workspace = true
 tokio.workspace = true
 # Import from the official Mumble client (issue #66): its database and 1.4/1.5 settings.

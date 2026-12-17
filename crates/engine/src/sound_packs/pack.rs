@@ -1,5 +1,5 @@
-//! Reading a sound pack file (#1113, FR-1.27b): a zip with `manifest.json` and one audio file
-//! per sound at its root. Everything in it is untrusted: the zip is read in memory with limits
+//! Reading a sound pack file (#1113, FR-1.27b): a zip with `manifest.json` and the audio files
+//! of its sounds at its root, one per sound or several takes of one (`user_joined_1.wav` …). Everything in it is untrusted: the zip is read in memory with limits
 //! on its size, its entries and every file, and nothing is unpacked to disk here.
 
 use std::collections::BTreeMap;
@@ -16,6 +16,9 @@ pub const MAX_PACK_BYTES: u64 = 40 * 1024 * 1024;
 
 /// Most entries a pack may have, folders and skipped files included.
 pub const MAX_ENTRIES: usize = 100;
+
+/// Highest take number: a sound may come as `<name>` and `<name>_1` … `<name>_9`.
+pub const MAX_TAKE: u8 = 9;
 
 /// Largest `manifest.json`.
 pub const MAX_MANIFEST_BYTES: u64 = 16 * 1024;
@@ -77,12 +80,23 @@ pub enum PackProblem {
     NoSounds,
 }
 
-/// One sound file of a pack that is used.
+/// One sound of a pack that is used.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PackSound {
     /// The sound name (`user_joined` …).
     pub name: String,
+    /// Its first take: `<name>`, else the lowest numbered one.
     pub decoded: Decoded,
+    /// Its further takes, by number. Each time the sound plays, one of all its takes is picked
+    /// at random, so a sound heard often does not always sound the same.
+    pub more_takes: Vec<Decoded>,
+}
+
+impl PackSound {
+    /// Every take: the first, then the further ones.
+    pub fn takes(&self) -> impl Iterator<Item = &Decoded> {
+        std::iter::once(&self.decoded).chain(&self.more_takes)
+    }
 }
 
 /// A sound file of a pack that is left out, with the reason.
@@ -113,6 +127,28 @@ impl Pack {
             .find(|s| s.name == name)
             .map(|s| &s.decoded)
     }
+
+    /// Every take of sound `name`; none if the pack does not have it.
+    pub fn takes(&self, name: &str) -> Vec<&Decoded> {
+        self.sounds
+            .iter()
+            .find(|s| s.name == name)
+            .map(|s| s.takes().collect())
+            .unwrap_or_default()
+    }
+}
+
+/// The sound a file stem is a take of: the sound name itself, or the name with `_1` … `_9`.
+pub fn sound_of_take(stem: &str) -> Option<&'static str> {
+    if let Some(name) = SOUND_NAMES.iter().copied().find(|n| *n == stem) {
+        return Some(name);
+    }
+    let (name, number) = stem.rsplit_once('_')?;
+    let take = number.parse::<u8>().ok()?;
+    if number.len() != 1 || !(1..=MAX_TAKE).contains(&take) {
+        return None;
+    }
+    SOUND_NAMES.iter().copied().find(|n| *n == name)
 }
 
 /// Reads and checks the pack in `data`. Returns every reason it is refused, so the import
@@ -158,7 +194,7 @@ pub fn read_pack(data: &[u8]) -> Result<Pack, Vec<PackProblem>> {
             problems.push(PackProblem::Unsupported { file: name });
             continue;
         };
-        if !SOUND_NAMES.contains(&stem) {
+        if sound_of_take(stem).is_none() {
             skipped.push(name);
             continue;
         }
@@ -206,23 +242,32 @@ pub fn read_pack(data: &[u8]) -> Result<Pack, Vec<PackProblem>> {
     };
     let mut sounds = Vec::new();
     for name in SOUND_NAMES {
-        let Some((file, kind, bytes)) = files.remove(*name) else {
-            continue;
-        };
-        match decode(&bytes, kind) {
-            Ok(decoded) => sounds.push(PackSound {
+        // The stems sort as `name`, `name_1` … `name_9`: the takes in their order.
+        let mut takes = Vec::new();
+        for (stem, (file, kind, bytes)) in &files {
+            if sound_of_take(stem) != Some(*name) {
+                continue;
+            }
+            match decode(bytes, *kind) {
+                Ok(decoded) => takes.push(decoded),
+                Err(problem @ (SoundProblem::TooLong { .. } | SoundProblem::TooLarge { .. })) => {
+                    rejected.push(RejectedSound {
+                        name: stem.clone(),
+                        problem,
+                    });
+                }
+                Err(SoundProblem::Unsupported | SoundProblem::Unreadable) => {
+                    problems.push(PackProblem::Unreadable { file: file.clone() });
+                }
+            }
+        }
+        let mut takes = takes.into_iter();
+        if let Some(decoded) = takes.next() {
+            sounds.push(PackSound {
                 name: (*name).to_owned(),
                 decoded,
-            }),
-            Err(problem @ (SoundProblem::TooLong { .. } | SoundProblem::TooLarge { .. })) => {
-                rejected.push(RejectedSound {
-                    name: (*name).to_owned(),
-                    problem,
-                });
-            }
-            Err(SoundProblem::Unsupported | SoundProblem::Unreadable) => {
-                problems.push(PackProblem::Unreadable { file });
-            }
+                more_takes: takes.collect(),
+            });
         }
     }
     if sounds.is_empty() && problems.is_empty() {
@@ -230,7 +275,13 @@ pub fn read_pack(data: &[u8]) -> Result<Pack, Vec<PackProblem>> {
     }
     match manifest {
         Some(manifest) if problems.is_empty() => {
-            rejected.sort_by_key(|r| SOUND_NAMES.iter().position(|n| *n == r.name));
+            rejected.sort_by_key(|r| {
+                let sound = sound_of_take(&r.name);
+                (
+                    SOUND_NAMES.iter().position(|n| Some(*n) == sound),
+                    r.name.clone(),
+                )
+            });
             Ok(Pack {
                 manifest,
                 sounds,
@@ -406,6 +457,62 @@ pub(crate) mod tests {
             ]
         );
         assert_eq!(pack.skipped, vec!["future_event.wav".to_owned()]);
+    }
+
+    #[test]
+    fn a_sound_may_come_in_numbered_takes() {
+        let pack = read_pack(&zip_of(&[
+            ("manifest.json", MANIFEST_JSON.into()),
+            ("user_joined_3.wav", quiet(300)),
+            ("user_joined_1.wav", quiet(100)),
+            ("user_joined.wav", quiet(200)),
+            ("user_joined_2.wav", wav(4100, 8000, 0.05)),
+            ("user_left_2.wav", quiet(400)),
+            ("user_left_0.wav", quiet(100)),
+            ("user_left_10.wav", quiet(100)),
+            ("user_left_01.wav", quiet(100)),
+            ("future_event_1.wav", quiet(100)),
+        ]))
+        .unwrap();
+        let lengths = |name| -> Vec<u32> { pack.takes(name).iter().map(|d| d.ms()).collect() };
+        // The plain name first, then by number; the too long take is left out.
+        assert_eq!(lengths("user_joined"), [200, 100, 300]);
+        assert_eq!(pack.sound("user_joined").map(Decoded::ms), Some(200));
+        // A sound without the plain name starts with its lowest take.
+        assert_eq!(lengths("user_left"), [400]);
+        assert!(pack.takes("message").is_empty());
+        assert_eq!(
+            pack.rejected,
+            vec![RejectedSound {
+                name: "user_joined_2".into(),
+                problem: SoundProblem::TooLong { ms: 4100 },
+            }]
+        );
+        let mut skipped = pack.skipped.clone();
+        skipped.sort();
+        assert_eq!(
+            skipped,
+            [
+                "future_event_1.wav",
+                "user_left_0.wav",
+                "user_left_01.wav",
+                "user_left_10.wav"
+            ]
+        );
+    }
+
+    #[test]
+    fn two_files_for_one_take_are_refused() {
+        assert_eq!(
+            problems(&zip_of(&[
+                ("manifest.json", MANIFEST_JSON.into()),
+                ("user_joined_1.wav", quiet(100)),
+                ("user_joined_1.ogg", ogg_opus(100, 1)),
+            ])),
+            vec![PackProblem::Duplicate {
+                sound: "user_joined_1".into()
+            }]
+        );
     }
 
     #[test]

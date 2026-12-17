@@ -130,7 +130,7 @@ const neutral = (t: string) =>
   // "Moderation" (an event group of Settings → Notifications, #1115) the German ones;
   // "Push-to-talk" stays English in every language (ui/src/locales/GLOSSARY.md);
   // preset theme names and the bundled sound pack names (#1113) are names, not translated.
-  /^(Apps|Plugins?|Push-to-talk|Bitrate|Format|Status|Updates|Moderation|Deep Ocean|Forest|Paper|Lo-fi|Retro Arcade|Calm)$/.test(
+  /^(Apps|Plugins?|Push-to-talk|Bitrate|Format|Status|Updates|Moderation|Deep Ocean|Forest|Paper|Lo-fi|Retro Arcade|Calm|Heeey)$/.test(
     t,
   ) ||
   // "Standard" is the German default-identity badge ("Default"), which only matches the English
