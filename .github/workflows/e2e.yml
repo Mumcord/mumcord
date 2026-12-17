@@ -337,6 +337,10 @@ jobs:
         with:
           name: e2e-plugins
 
+      # Docker Hub pulls go through a mirror: the runners hit its pull limit (scripts/ci/docker-hub-mirror.sh).
+      - name: Pull Docker Hub images through a mirror
+        run: scripts/ci/docker-hub-mirror.sh
+
       - name: Load image and binaries
         shell: bash
         env:
