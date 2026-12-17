@@ -737,6 +737,13 @@ jobs:
           key: ${{ steps.keys.outputs.cargo }}
           restore-keys: freebsd-cargo-${{ env.FREEBSD_RELEASE }}-
 
+      # The VM action installs QEMU against the runner's preinstalled apt index, which goes stale
+      # when Ubuntu replaces a package (404), and its one refresh fails the job on any broken
+      # source. Installed here first, with a fresh index and a mirror fallback, its own install
+      # finds nothing left to do.
+      - name: Install QEMU for the FreeBSD VM
+        run: scripts/ci/apt-install.sh qemu-utils qemu-system-x86 ovmf
+
       # The VM image or its first boot sometimes stalls: one more try after a pause.
       - name: Start the FreeBSD VM
         id: vm
@@ -877,6 +884,13 @@ jobs:
           # shellcheck disable=SC2046
           scripts/ci/freebsd-pkg-prefetch.sh "$FREEBSD_PKG_REPO" .freebsd-pkg-cache \
             "${deps[@]}" $(sed 's/#.*//' scripts/ci/freebsd-smoke-packages.txt)
+
+      # The VM action installs QEMU against the runner's preinstalled apt index, which goes stale
+      # when Ubuntu replaces a package (404), and its one refresh fails the job on any broken
+      # source. Installed here first, with a fresh index and a mirror fallback, its own install
+      # finds nothing left to do.
+      - name: Install QEMU for the FreeBSD VM
+        run: scripts/ci/apt-install.sh qemu-utils qemu-system-x86 ovmf
 
       - name: Start the FreeBSD VM
         id: vm
