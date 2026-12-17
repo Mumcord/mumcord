@@ -58,12 +58,12 @@ export interface MockSoundSettings {
   customSounds: CustomSoundView[];
 }
 
-function builtIn(id: string, name: string): PackInfo {
+function builtIn(id: string, name: string, sounds: readonly string[] = ALL_SOUNDS): PackInfo {
   return {
     id,
     manifest: { format: 1, name, author: "Mumcord", version: "1.0", description: null },
     builtIn: true,
-    sounds: [...ALL_SOUNDS],
+    sounds: [...sounds],
     bytes: 412_000,
   };
 }
@@ -184,7 +184,7 @@ type SoundPackCommands = Pick<
 >;
 
 /**
- * Sound packs and own sounds (#1113) for the mock: the two bundled packs, the demo's imported
+ * Sound packs and own sounds (#1113) for the mock: the bundled packs, the demo's imported
  * "Lo-fi Desk", and pickers that answer with a fixed file (valid by default).
  */
 export function createMockSoundPacks({
@@ -202,6 +202,7 @@ export function createMockSoundPacks({
     builtIn("retro-arcade", "Retro Arcade"),
     builtIn("calm", "Calm"),
     builtIn("lo-fi", "Lo-fi"),
+    builtIn("heeey", "Heeey", ["user_joined"]),
     ...(demo ? [DEMO_PACK] : []),
   ];
   let packPick: MockPackPick = invalid ? "invalid" : "ok";
