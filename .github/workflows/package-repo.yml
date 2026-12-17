@@ -175,6 +175,13 @@ jobs:
           grep -E " \*?mumcord-${VERSION//./\\.}\.pkg$" SHA256SUMS > checked
           sha256sum -c checked
 
+      # The VM action installs QEMU against the runner's preinstalled apt index, which goes stale
+      # when Ubuntu replaces a package (404), and its one refresh fails the job on any broken
+      # source. Installed here first, with a fresh index and a mirror fallback, its own install
+      # finds nothing left to do.
+      - name: Install QEMU for the FreeBSD VM
+        run: scripts/ci/apt-install.sh qemu-utils qemu-system-x86 ovmf
+
       - name: Build and check in a FreeBSD VM
         uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
         env:
