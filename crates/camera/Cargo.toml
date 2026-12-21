@@ -45,7 +45,7 @@ zune-core = "0.5"
 # (#631): the device list (property bags, variants) and the capture graph (video headers need
 # GDI's BITMAPINFOHEADER). Same version as the engine's and Tauri's own `windows`;
 # `windows-core` for the Sample Grabber interfaces (`#[interface]`, `#[implement]`).
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Win32_Devices_DeviceAndDriverInstallation",
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
