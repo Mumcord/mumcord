@@ -146,7 +146,7 @@ libc.workspace = true
 tauri = { version = "2.13", features = ["test"] }
 tempfile.workspace = true
 # Signs throwaway update bundles in the updater tests (issue #168); never used to ship.
-minisign = "0.10"
+minisign = "0.11"
 # In-memory secret store for the engine in command tests (test_support.rs).
 mumcord-store = { workspace = true, features = ["test-util"] }
 # An engine without the screen share encoder probe for the command tests (test_support.rs).
