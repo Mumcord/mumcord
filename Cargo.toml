@@ -82,7 +82,7 @@ rustls-platform-verifier = "0.7"
 quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 igd-next = { version = "0.18", default-features = false, features = ["aio_tokio"] }
 crab_nat = "0.8"
-netdev = { version = "0.47", default-features = false, features = ["gateway"] }
+netdev = { version = "0.48", default-features = false, features = ["gateway"] }
 # Dual-stack UDP socket (IPv6 with IPv4 mapped) on every platform; already in the tree via tokio.
 socket2 = "0.6"
 # DNS SRV records of Mumble servers (issue #859): Mumble's own lookup of `_mumble._tcp.<host>`.
