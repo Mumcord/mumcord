@@ -213,7 +213,7 @@ wit-parser = "0.264"
 wit-bindgen = "0.63"
 # Repository and package signatures (FR-6.53): verify only in the client, sign in the CLI.
 minisign-verify = "0.3"
-minisign = "0.10"
+minisign = "0.11"
 # Peer keys for plugin messages; the HMAC version matches sha2 0.11.
 hmac = "0.13"
 # Local date and UTC offset for the plugin clock and the daily counters (FR-6.21); follows DST
