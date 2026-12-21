@@ -101,7 +101,7 @@ base64 = "0.23"
 # Import from the official Mumble client (issue #66): its 1.4 settings on macOS (property list)
 # and Windows (registry).
 plist = "1.10"
-windows-registry = "0.100"
+windows-registry = "0.101"
 rand = "0.10"
 # Direct use for file sharing and screen sharing (spec 07): AES-GCM, X25519, signatures. TLS
 # uses aws-lc-rs; ring stays for these, so stored and exchanged data keeps its exact format.
