@@ -124,7 +124,7 @@ windows-sys = { workspace = true, features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 # "Now playing" (FR-1.58): the system media session. Same version as Tauri's own `windows`.
-windows = { version = "0.62", features = ["Foundation", "Media_Control"] }
+windows = { version = "0.101", features = ["Foundation", "Media_Control"] }
 # Message notifications (FR-1.48c) with their click (issue #1006).
 tauri-winrt-notification.workspace = true
 

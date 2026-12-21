@@ -130,7 +130,7 @@ windows-registry.workspace = true
 # `screen-capture`: the system picker and frames of Windows.Graphics.Capture (Direct3D 11), and
 # the shared app's sound via WASAPI process loopback; `windows-core` for the activation callback
 # (`#[implement]`).
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
     # Other applications' audio sessions (spec 28).
