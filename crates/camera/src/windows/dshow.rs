@@ -90,7 +90,7 @@ mod qedit {
     use std::ffi::c_void;
 
     use ::windows::Win32::Media::MediaFoundation::AM_MEDIA_TYPE;
-    use ::windows::core::{BOOL, HRESULT, IUnknown, IUnknown_Vtbl, interface};
+    use ::windows::core::{BOOL, HRESULT, IUnknown, interface};
 
     #[interface("6B652FFF-11FE-4FCE-92AD-0266B5D7C78F")]
     pub unsafe trait ISampleGrabber: IUnknown {
@@ -211,7 +211,7 @@ fn property(properties: &IPropertyBag, key: PCWSTR) -> Option<String> {
     // SAFETY: the BSTR member is read only when the variant says it holds one.
     let text = unsafe {
         let value = &value.Anonymous.Anonymous;
-        (value.vt == VT_BSTR).then(|| value.Anonymous.bstrVal.to_string())
+        (value.vt == VT_BSTR).then(|| value.Anonymous.bstrVal.display().to_string())
     };
     // SAFETY: frees what `Read` put into the variant, once.
     if let Err(err) = unsafe { VariantClear(&mut value) } {

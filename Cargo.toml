@@ -82,7 +82,7 @@ rustls-platform-verifier = "0.7"
 quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 igd-next = { version = "0.18", default-features = false, features = ["aio_tokio"] }
 crab_nat = "0.8"
-netdev = { version = "0.47", default-features = false, features = ["gateway"] }
+netdev = { version = "0.48", default-features = false, features = ["gateway"] }
 # Dual-stack UDP socket (IPv6 with IPv4 mapped) on every platform; already in the tree via tokio.
 socket2 = "0.6"
 # DNS SRV records of Mumble servers (issue #859): Mumble's own lookup of `_mumble._tcp.<host>`.
@@ -101,7 +101,7 @@ base64 = "0.23"
 # Import from the official Mumble client (issue #66): its 1.4 settings on macOS (property list)
 # and Windows (registry).
 plist = "1.10"
-windows-registry = "0.100"
+windows-registry = "0.101"
 rand = "0.10"
 # Direct use for file sharing and screen sharing (spec 07): AES-GCM, X25519, signatures. TLS
 # uses aws-lc-rs; ring stays for these, so stored and exchanged data keeps its exact format.
@@ -213,7 +213,7 @@ wit-parser = "0.264"
 wit-bindgen = "0.63"
 # Repository and package signatures (FR-6.53): verify only in the client, sign in the CLI.
 minisign-verify = "0.3"
-minisign = "0.10"
+minisign = "0.11"
 # Peer keys for plugin messages; the HMAC version matches sha2 0.11.
 hmac = "0.13"
 # Local date and UTC offset for the plugin clock and the daily counters (FR-6.21); follows DST

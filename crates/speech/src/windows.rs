@@ -27,9 +27,9 @@ impl Platform for WinRtSpeech {
             .into_iter()
             .filter_map(|voice| {
                 Some(Voice {
-                    id: voice.Id().ok()?.to_string(),
-                    name: voice.DisplayName().ok()?.to_string(),
-                    language: voice.Language().ok()?.to_string(),
+                    id: voice.Id().ok()?.to_string_lossy(),
+                    name: voice.DisplayName().ok()?.to_string_lossy(),
+                    language: voice.Language().ok()?.to_string_lossy(),
                 })
             })
             .collect();
