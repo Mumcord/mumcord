@@ -18,3 +18,38 @@ reason = "zvariant_derive is unmaintained (no vulnerability); via zbus 5 (#131)"
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0543"
 reason = "chrono is unmaintained (no vulnerability); only listed in Cargo.lock as an optional dependency of serde_with (via tauri-utils) and never compiled, so cargo deny does not report it and deny.toml needs no entry"
+
+# domutils 3.2.2 only comes in through the end-to-end test runner (webdriverio -> cheerio), which
+# loads cheerio for `getHTML` alone; our tests do not call it and nothing of it ships in the app.
+# The fix is only in domutils 4.1.0, which cheerio 1.2.0 (the latest) does not work with. The
+# entries expire so that this is checked again.
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-04-01T00:00:00Z
+reason = "domutils: slow removeSubsets(); test tooling only, waiting for a cheerio release with domutils 4.1 (#1195)"
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+ignoreUntil = 2027-04-01T00:00:00Z
+reason = "domutils: stack overflow in findOne(), existsOne() and getElementById(); test tooling only, waiting for a cheerio release with domutils 4.1 (#1195)"
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+ignoreUntil = 2027-04-01T00:00:00Z
+reason = "domutils: multiplied media objects in getFeed(); test tooling only, waiting for a cheerio release with domutils 4.1 (#1195)"
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+ignoreUntil = 2027-04-01T00:00:00Z
+reason = "domutils: stack overflow in text extraction; test tooling only, waiting for a cheerio release with domutils 4.1 (#1195)"
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+ignoreUntil = 2027-04-01T00:00:00Z
+reason = "domutils: slow node position comparison; test tooling only, waiting for a cheerio release with domutils 4.1 (#1195)"
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+ignoreUntil = 2027-04-01T00:00:00Z
+reason = "domutils: slow find() and findAll(); test tooling only, waiting for a cheerio release with domutils 4.1 (#1195)"
