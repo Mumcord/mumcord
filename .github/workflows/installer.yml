@@ -149,5 +149,6 @@ jobs:
           KIND: ${{ matrix.kind }}
           SETUP: ${{ matrix.setup }}
         run: |
+          installer_sha256=$(sha256sum scripts/install.sh | cut -d' ' -f1)
           docker run --rm --network host -v "$PWD/scripts/install-test:/t:ro" "$IMAGE" sh -c \
-            "$SETUP >/dev/null && sh /t/check-install.sh $KIND http://127.0.0.1:8000/good http://127.0.0.1:8000/bad"
+            "$SETUP >/dev/null && sh /t/check-install.sh $KIND http://127.0.0.1:8000/good http://127.0.0.1:8000/bad $installer_sha256"

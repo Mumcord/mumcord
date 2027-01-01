@@ -11,7 +11,11 @@
 # check-repo.sh; here only its key check runs for real, over http. Every other install below
 # uses --method package, because the default is the repository.
 #
-# Usage: check-install.sh deb|rpm|appimage GOOD_URL BAD_URL
+# The installer is downloaded once per release and only run after its SHA-256 matches
+# INSTALLER_SHA256, the hash of scripts/install.sh in the checkout. It is then fed to `sh -s`
+# on standard input, which is what `curl | sh` does, so the test still covers that path.
+#
+# Usage: check-install.sh deb|rpm|appimage GOOD_URL BAD_URL INSTALLER_SHA256
 #   GOOD_URL serves the fake release, BAD_URL the same files with a wrong checksum.
 
 set -eu
@@ -19,6 +23,7 @@ set -eu
 expected=$1
 good=$2
 bad=$3
+installer_sha256=$4
 desktop=$HOME/Desktop/Mumcord.desktop
 appimage=$HOME/.local/bin/Mumcord.AppImage
 entry=$HOME/.local/share/applications/app.mumcord.client.desktop
@@ -38,8 +43,20 @@ assert_nothing_installed() {
     [ ! -e "$desktop" ] || fail "$desktop exists ($1)"
 }
 
+# fetch_installer URL: downloads URL/install.sh to a new temporary file, checks its SHA-256 and
+# prints the file's path.
+fetch_installer() {
+    file=$(mktemp)
+    curl -fsSL -o "$file" "$1/install.sh"
+    printf '%s  %s\n' "$installer_sha256" "$file" | sha256sum -c - >/dev/null ||
+        fail "install.sh from $1 is not scripts/install.sh"
+    printf '%s\n' "$file"
+}
+installer=$(fetch_installer "$good")
+bad_installer=$(fetch_installer "$bad")
+
 step "tampered checksum aborts"
-if out=$(curl -fsSL "$bad/install.sh" | MUMCORD_RELEASE_URL=$bad sh -s -- --yes --method package --desktop-icon 2>&1); then
+if out=$(MUMCORD_RELEASE_URL=$bad sh -s -- --yes --method package --desktop-icon 2>&1 <"$bad_installer"); then
     printf '%s\n' "$out"
     fail "installer succeeded with a wrong checksum"
 fi
@@ -48,7 +65,7 @@ printf '%s\n' "$out" | grep -q "checksum mismatch" || fail "no checksum mismatch
 assert_nothing_installed "after the checksum mismatch"
 
 step "repository key with a wrong hash aborts"
-if out=$(curl -fsSL "$bad/install.sh" | MUMCORD_REPO_URL=$bad sh -s -- --yes --method repo 2>&1); then
+if out=$(MUMCORD_REPO_URL=$bad sh -s -- --yes --method repo 2>&1 <"$bad_installer"); then
     printf '%s\n' "$out"
     fail "installer succeeded with a tampered repository key"
 fi
@@ -60,7 +77,7 @@ done
 ! grep -qs '^\[mumcord\]' /etc/pacman.conf || fail "pacman.conf changed after the key mismatch"
 
 step "install with curl | sh"
-out=$(curl -fsSL "$good/install.sh" | MUMCORD_RELEASE_URL=$good TERM=xterm-256color sh -s -- --yes --method package --desktop-icon 2>&1) || {
+out=$(MUMCORD_RELEASE_URL=$good TERM=xterm-256color sh -s -- --yes --method package --desktop-icon 2>&1 <"$installer") || {
     printf '%s\n' "$out"
     fail "the installer failed"
 }
@@ -93,8 +110,6 @@ tty_run() {
 }
 
 if [ "$expected" = appimage ]; then
-    installer=$(mktemp)
-    curl -fsSL -o "$installer" "$good/install.sh"
     export MUMCORD_RELEASE_URL="$good"
 
     step "terminal: colours and Unicode marks, no gst-libav question"
@@ -126,11 +141,11 @@ if [ "$expected" = appimage ]; then
 fi
 
 step "uninstall"
-curl -fsSL "$good/install.sh" | sh -s -- --uninstall
+sh -s -- --uninstall <"$installer"
 assert_nothing_installed "after --uninstall"
 
 step "second uninstall finds nothing"
-out=$(curl -fsSL "$good/install.sh" | sh -s -- --uninstall)
+out=$(sh -s -- --uninstall <"$installer")
 printf '%s\n' "$out"
 printf '%s\n' "$out" | grep -q "not installed" || fail "second --uninstall did not report 'not installed'"
 
