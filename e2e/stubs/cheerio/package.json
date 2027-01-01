@@ -1,0 +1,9 @@
+{
+  "name": "cheerio",
+  "version": "1.2.0",
+  "description": "Stand-in for cheerio, which WebdriverIO loads for getHTML() only",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js",
+  "license": "AGPL-3.0-only"
+}
