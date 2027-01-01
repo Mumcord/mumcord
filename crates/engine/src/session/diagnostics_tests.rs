@@ -72,8 +72,11 @@ async fn the_packet_inspector_captures_only_while_on() {
     assert!(poll.capturing);
     assert!(!poll.packets.is_empty());
     assert!(c.engine.inspector().poll(None, Vec::new()).capturing);
+    let last = poll.packets.iter().map(|p| p.id).max().expect("a packet");
     c.engine.clear_packet_capture();
-    assert!(c.engine.poll_packet_capture(None).packets.is_empty());
+    // Only what was captured before is gone: a ping may arrive right after clearing.
+    let cleared = c.engine.poll_packet_capture(None);
+    assert!(cleared.packets.iter().all(|p| p.id > last));
     c.engine.set_packet_capture(false);
     assert!(!c.engine.poll_packet_capture(None).capturing);
 }
