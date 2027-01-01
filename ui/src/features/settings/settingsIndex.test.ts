@@ -39,7 +39,7 @@ describe("settings search index", () => {
       ...(entry.terms ?? []),
     ]).filter((key): key is string => key !== undefined);
     keys.push(...SECTION_IDS.flatMap((id) => [`sections.${id}`, `sectionDescriptions.${id}`]));
-    expect(keys.filter((key) => lookup(en as Tree, key) === undefined)).toEqual([]);
+    expect(keys.filter((key) => lookup(en, key) === undefined)).toEqual([]);
   });
 
   it("finds the language picker by any language's own name", () => {
