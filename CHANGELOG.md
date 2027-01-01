@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Security
+
+- `domutils` 3.2.2 is no longer installed. Crafted HTML with very deep nesting or very many elements could tie up the processor or crash the program that reads it (GHSA-42h4-gpjh-8xhf, GHSA-5pwf-qwq7-cwxj, GHSA-67qx-9g9r-35qr, GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w) (#1197). It only came in through the end-to-end test runner (WebdriverIO and cheerio); it was never part of the app, so users are not affected.
+
+## [0.14.1] - Unreleased
+
 ### Added
 
 - A fourth built-in sound pack, Heeey: when someone joins your channel, a man calls out a long "heeey", one of five takes picked at random each time. Every other sound comes from the theme you pick, so Heeey only changes the join sound. Sound packs can now bring several takes of a sound (`user_joined_1.wav`, `user_joined_2.wav`, … up to ten), and Mumcord plays one of them at random, so a sound you hear often doesn't always sound the same.
