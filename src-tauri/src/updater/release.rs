@@ -447,7 +447,9 @@ pub(super) mod tests {
 
     impl TestKey {
         pub(crate) fn new() -> Self {
-            let pair = minisign::KeyPair::generate_unencrypted_keypair().expect("key");
+            let pair =
+                minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519)
+                    .expect("key");
             Self {
                 pk: pair.pk.to_box().expect("pk box"),
                 sk: pair.sk,

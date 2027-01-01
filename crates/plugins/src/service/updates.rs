@@ -1194,7 +1194,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_loaded_repository_records_its_sequence_and_check_time() {
-        let keys = KeyPair::generate_unencrypted_keypair().expect("keys");
+        let keys =
+            KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keys");
         let server = TestServer::start();
         publish(&server, &keys, 7);
         let fx = Fixture::new();
@@ -1220,8 +1221,10 @@ mod tests {
 
     #[tokio::test]
     async fn a_repository_with_a_changed_key_is_paused_and_an_unreachable_one_is_skipped() {
-        let old = KeyPair::generate_unencrypted_keypair().expect("keys");
-        let new = KeyPair::generate_unencrypted_keypair().expect("keys");
+        let old =
+            KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keys");
+        let new =
+            KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keys");
         let server = TestServer::start();
         publish(&server, &new, 3);
         let fx = Fixture::new();
@@ -1261,7 +1264,8 @@ mod tests {
 
     #[tokio::test]
     async fn a_check_loads_switched_on_repositories_even_when_the_registry_is_offline() {
-        let keys = KeyPair::generate_unencrypted_keypair().expect("keys");
+        let keys =
+            KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keys");
         let server = TestServer::start();
         publish(&server, &keys, 4);
         let fx = Fixture::new();

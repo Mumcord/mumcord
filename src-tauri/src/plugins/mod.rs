@@ -1136,7 +1136,10 @@ pub(crate) mod testing {
             });
             Self {
                 base,
-                key: minisign::KeyPair::generate_unencrypted_keypair().expect("key"),
+                key: minisign::KeyPair::generate_unencrypted_keypair(
+                    minisign::KeyAlgorithm::Ed25519,
+                )
+                .expect("key"),
                 files,
             }
         }
