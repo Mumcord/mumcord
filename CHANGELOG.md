@@ -6,6 +6,10 @@
 
 - A fourth built-in sound pack, Heeey: when someone joins your channel, a man calls out a long "heeey", one of five takes picked at random each time. Every other sound comes from the theme you pick, so Heeey only changes the join sound. Sound packs can now bring several takes of a sound (`user_joined_1.wav`, `user_joined_2.wav`, … up to ten), and Mumcord plays one of them at random, so a sound you hear often doesn't always sound the same.
 
+### Fixed
+
+- Chinese, Japanese and Korean names show in the in-game overlay instead of empty boxes (#1180). The overlay's own font only has Latin, Greek and Cyrillic letters; for every other character it now uses a font that is already on the computer, such as Microsoft YaHei, Yu Gothic or Malgun Gothic on Windows and Noto Sans CJK on Linux. Arabic, Hebrew, Thai, Indic scripts and emoji (in one colour) use installed fonts the same way. Thanks to @ehchhhhe for the report (#1180).
+
 ## [0.14.0] - 2026-12-16
 
 ### Added
