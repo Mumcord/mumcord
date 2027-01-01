@@ -687,12 +687,25 @@ mod tests {
     }
 
     fn cjk_fallback() -> Fallbacks {
-        Fallbacks::new(vec![fallback::Candidate {
-            path: std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("tests/fixtures/latin-and-cjk-subset.ttc"),
-            index: 1,
-            covers: fallback::cjk,
-        }])
+        Fallbacks::new(|| {
+            vec![fallback::Candidate {
+                path: std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("tests/fixtures/latin-and-cjk-subset.ttc"),
+                index: 1,
+                covers: fallback::cjk,
+            }]
+        })
+    }
+
+    #[test]
+    fn names_in_the_bundled_font_never_look_for_system_fonts() {
+        let font = font().expect("font");
+        let scene = Scene {
+            channel: "Lobby".into(),
+            people: vec![person("Zoë", true), person("Дмитрий", false)],
+        };
+        let fallbacks = Fallbacks::new(|| panic!("looked for system fonts"));
+        assert!(render_with(&config(), &scene, &font, &fallbacks, 1.0).is_some());
     }
 
     #[test]
@@ -702,7 +715,7 @@ mod tests {
             channel: "中文".into(),
             people: vec![person("小明", true), person("Ana", true)],
         };
-        let none = Fallbacks::new(Vec::new());
+        let none = Fallbacks::new(Vec::new);
         let fallbacks = cjk_fallback();
 
         let bare = Face::new(&font, &fallback_fonts(&font, &none, &["小明"]), 15.0);

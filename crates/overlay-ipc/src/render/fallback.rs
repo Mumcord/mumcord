@@ -3,9 +3,11 @@
 //! of them would add 15–20 MB to every install, while every Windows and most Linux desktops
 //! already have one.
 //!
-//! Nothing is read until a name needs it: a font file is read the first time a character that
-//! it may cover shows up, then kept for the life of the process. Rendering runs on the IPC
-//! thread when the scene changes, never per frame, so the one-time read never stalls a frame.
+//! Nothing is looked up or read until a name needs it: the font folders are searched the first
+//! time a character is missing from the bundled font, and a font file is read the first time a
+//! character that it may cover shows up. Both are kept for the life of the process. In a game,
+//! `ingame-overlay` renders on its IPC thread when the content changes, never per frame, so this
+//! does not stall a frame.
 
 #[cfg(not(windows))]
 use std::path::Path;
@@ -26,36 +28,57 @@ pub struct Candidate {
 
 /// An ordered list of fallback fonts, read lazily; the first font that has a glyph wins.
 pub struct Fallbacks {
-    candidates: Vec<Candidate>,
-    data: Vec<OnceLock<Option<Vec<u8>>>>,
+    lookup: fn() -> Vec<Candidate>,
+    fonts: OnceLock<Vec<Font>>,
+}
+
+struct Font {
+    candidate: Candidate,
+    data: OnceLock<Option<Vec<u8>>>,
 }
 
 impl Fallbacks {
-    pub fn new(candidates: Vec<Candidate>) -> Self {
-        let data = candidates.iter().map(|_| OnceLock::new()).collect();
-        Self { candidates, data }
+    /// Fonts that `lookup` names the first time a character needs one.
+    pub const fn new(lookup: fn() -> Vec<Candidate>) -> Self {
+        Self {
+            lookup,
+            fonts: OnceLock::new(),
+        }
     }
 
-    /// The fonts of this system, looked up once on first use.
+    /// The fonts of this system.
     pub fn system() -> &'static Self {
-        static SYSTEM: OnceLock<Fallbacks> = OnceLock::new();
-        SYSTEM.get_or_init(|| Self::new(system_candidates()))
+        static SYSTEM: Fallbacks = Fallbacks::new(system_candidates);
+        &SYSTEM
+    }
+
+    fn fonts(&self) -> &[Font] {
+        self.fonts.get_or_init(|| {
+            (self.lookup)()
+                .into_iter()
+                .map(|candidate| Font {
+                    candidate,
+                    data: OnceLock::new(),
+                })
+                .collect()
+        })
     }
 
     /// The first font with a glyph for `c`, with its position in the list.
     pub(super) fn find(&self, c: char) -> Option<(usize, FontRef<'_>)> {
-        self.candidates
+        self.fonts()
             .iter()
             .enumerate()
-            .filter(|(_, candidate)| (candidate.covers)(c))
-            .filter_map(|(i, _)| Some((i, self.font(i)?)))
+            .filter(|(_, font)| (font.candidate.covers)(c))
+            .filter_map(|(i, font)| Some((i, font.open()?)))
             .find(|(_, font)| font.charmap().map(c).is_some())
     }
+}
 
-    fn font(&self, i: usize) -> Option<FontRef<'_>> {
-        let candidate = &self.candidates[i];
-        let data = self.data[i].get_or_init(|| read(candidate)).as_deref()?;
-        FontRef::from_index(data, candidate.index).ok()
+impl Font {
+    fn open(&self) -> Option<FontRef<'_>> {
+        let data = self.data.get_or_init(|| read(&self.candidate)).as_deref()?;
+        FontRef::from_index(data, self.candidate.index).ok()
     }
 }
 
@@ -249,63 +272,71 @@ mod tests {
 
     #[test]
     fn finds_the_glyph_in_the_right_face_of_a_collection() {
-        let fallbacks = Fallbacks::new(vec![Candidate {
-            path: fixture(),
-            index: 1,
-            covers: cjk,
-        }]);
+        let fallbacks = Fallbacks::new(|| {
+            vec![Candidate {
+                path: fixture(),
+                index: 1,
+                covers: cjk,
+            }]
+        });
         for c in ['中', '文', '明', '日', '本', '語', '한', '국'] {
             let (i, font) = fallbacks.find(c).expect("found");
             assert_eq!(i, 0);
             assert!(font.charmap().map(c).is_some());
         }
         // Face 0 of the same file is the Latin font, without CJK.
-        let latin = Fallbacks::new(vec![Candidate {
-            path: fixture(),
-            index: 0,
-            covers: cjk,
-        }]);
+        let latin = Fallbacks::new(|| {
+            vec![Candidate {
+                path: fixture(),
+                index: 0,
+                covers: cjk,
+            }]
+        });
         assert!(latin.find('中').is_none());
     }
 
     #[test]
     fn missing_or_broken_files_and_other_scripts_are_skipped() {
-        let fallbacks = Fallbacks::new(vec![
-            Candidate {
-                path: PathBuf::from("/nonexistent/font.ttc"),
-                index: 0,
-                covers: cjk,
-            },
-            Candidate {
-                // Not a font.
-                path: Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
-                index: 0,
-                covers: cjk,
-            },
-            Candidate {
-                path: fixture(),
-                index: 5,
-                covers: cjk,
-            },
-            Candidate {
-                path: fixture(),
-                index: 1,
-                covers: cjk,
-            },
-        ]);
+        let fallbacks = Fallbacks::new(|| {
+            vec![
+                Candidate {
+                    path: PathBuf::from("/nonexistent/font.ttc"),
+                    index: 0,
+                    covers: cjk,
+                },
+                Candidate {
+                    // Not a font.
+                    path: Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
+                    index: 0,
+                    covers: cjk,
+                },
+                Candidate {
+                    path: fixture(),
+                    index: 5,
+                    covers: cjk,
+                },
+                Candidate {
+                    path: fixture(),
+                    index: 1,
+                    covers: cjk,
+                },
+            ]
+        });
         assert_eq!(fallbacks.find('中').map(|(i, _)| i), Some(3));
         // Not in any font.
         assert!(fallbacks.find('龍').is_none());
         // Not read at all for text the fonts are not listed for.
         assert!(fallbacks.find('ب').is_none());
-        assert!(fallbacks.data[3].get().is_some());
-        let only_emoji = Fallbacks::new(vec![Candidate {
-            path: fixture(),
-            index: 1,
-            covers: emoji,
-        }]);
+        assert!(fallbacks.fonts()[3].data.get().is_some());
+        let only_emoji = Fallbacks::new(|| {
+            vec![Candidate {
+                path: fixture(),
+                index: 1,
+                covers: emoji,
+            }]
+        });
         assert!(only_emoji.find('中').is_none());
-        assert!(only_emoji.data[0].get().is_none());
+        assert!(only_emoji.fonts()[0].data.get().is_none());
     }
 
     #[test]
@@ -346,7 +377,7 @@ mod tests {
     #[test]
     fn this_systems_list_only_names_font_files() {
         // Whatever is installed here; the list may be empty on a bare CI runner.
-        for candidate in &Fallbacks::system().candidates {
+        for candidate in system_candidates() {
             let name = candidate
                 .path
                 .file_name()
