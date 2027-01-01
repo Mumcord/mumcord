@@ -322,7 +322,8 @@ fn installed(fx: &Fixture, release: &Release) -> (PluginService, UnboundedReceiv
 #[test]
 fn same_permissions_and_key_update_by_themselves_and_keep_data() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     let v11 = Release::new("poll", "1.1.0", OK_START, PERMISSIONS, &key);
     let (mut service, mut events) = installed(&fx, &v1);
@@ -367,7 +368,8 @@ fn same_permissions_and_key_update_by_themselves_and_keep_data() {
 #[test]
 fn new_optional_permissions_install_but_stay_off_and_are_offered() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     let v12 = Release::new("poll", "1.2.0", OK_START, MORE_PERMISSIONS, &key);
     let (mut service, mut events) = installed(&fx, &v1);
@@ -415,7 +417,8 @@ fn new_optional_permissions_install_but_stay_off_and_are_offered() {
 #[test]
 fn a_permission_turned_off_before_is_not_offered_again() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, MORE_PERMISSIONS, &key);
     let v11 = Release::new("poll", "1.1.0", OK_START, MORE_PERMISSIONS, &key);
     // Installed with only `events.voice` on: `ui.member-badge` was asked about and left off.
@@ -432,7 +435,8 @@ fn a_permission_turned_off_before_is_not_offered_again() {
 #[test]
 fn new_permissions_or_a_new_key_wait_for_approval() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     // `ui.member-badge` becomes required (the first entry is the required one).
     let required = &["ui.member-badge", "ui.panel", "events.voice"];
@@ -481,7 +485,8 @@ fn new_permissions_or_a_new_key_wait_for_approval() {
     assert_eq!(fx.kv("poll").as_deref(), Some(b"v".as_slice()));
 
     // A different author key: the index lists both keys, but the installed one did not sign it.
-    let other = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let other =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v13 = Release::new("poll", "1.3.0", OK_START, MORE_PERMISSIONS, &other);
     service
         .plan(&index(&[&v12, &v13]), PluginUpdates::Auto)
@@ -497,7 +502,8 @@ fn new_permissions_or_a_new_key_wait_for_approval() {
 #[test]
 fn a_pinned_plugin_is_not_offered_updates() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("dice", "1.0.0", OK_START, PERMISSIONS, &key);
     let v11 = Release::new("dice", "1.1.0", OK_START, PERMISSIONS, &key);
     let (mut service, _events) = installed(&fx, &v1);
@@ -518,7 +524,8 @@ fn a_pinned_plugin_is_not_offered_updates() {
 #[test]
 fn a_skipped_version_is_not_offered_or_installed_but_a_newer_one_is() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("dice", "1.0.0", OK_START, PERMISSIONS, &key);
     let v11 = Release::new("dice", "1.1.0", OK_START, PERMISSIONS, &key);
     let v12 = Release::new("dice", "1.2.0", OK_START, PERMISSIONS, &key);
@@ -546,7 +553,8 @@ fn a_skipped_version_is_not_offered_or_installed_but_a_newer_one_is() {
 #[test]
 fn a_version_that_fails_to_start_is_rolled_back_with_its_reason() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     let broken = Release::new("poll", "1.1.0", FAILING_START, PERMISSIONS, &key);
     let (mut service, _events) = installed(&fx, &v1);
@@ -591,7 +599,8 @@ fn shows_its_page(service: &PluginService, id: &str) -> bool {
 #[test]
 fn installed_and_updated_official_plugins_serve_their_web_pages() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     // Official packages also carry a README and a LICENSE.
     let page: &[(&str, &[u8])] = &[
         ("README.md", b"# Fit"),
@@ -624,7 +633,8 @@ fn installed_and_updated_official_plugins_serve_their_web_pages() {
 #[test]
 fn web_content_turned_off_after_a_freeze_stays_off_across_restarts() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let page: &[(&str, &[u8])] = &[
         ("README.md", b"# Fit"),
         ("LICENSE", b"MIT"),
@@ -669,7 +679,8 @@ fn revocations(entries: serde_json::Value) -> RevocationList {
 #[test]
 fn a_disable_revocation_turns_the_plugin_off_and_keeps_its_data() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("echolings", "1.0.0", OK_START, PERMISSIONS, &key);
     let (mut service, _events) = installed(&fx, &v1);
 
@@ -711,7 +722,8 @@ fn a_disable_revocation_turns_the_plugin_off_and_keeps_its_data() {
 #[test]
 fn a_warn_revocation_only_shows_and_revoked_versions_are_not_offered() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("dice", "1.0.0", OK_START, PERMISSIONS, &key);
     let v11 = Release::new("dice", "1.1.0", OK_START, PERMISSIONS, &key);
     let (mut service, _events) = installed(&fx, &v1);
@@ -781,7 +793,8 @@ async fn an_offline_check_applies_the_bundled_list_and_retries_later() {
 #[test]
 fn a_paused_repository_turns_off_only_its_own_plugins_and_keeps_their_data() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let poll = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     let dice = Release::new("dice", "1.0.0", OK_START, PERMISSIONS, &key);
     let (mut service, _events) = installed(&fx, &poll);
@@ -818,7 +831,8 @@ fn files_under(dir: &Path) -> Vec<std::path::PathBuf> {
 #[test]
 fn a_package_for_a_newer_mumcord_is_refused_before_anything_is_written() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let (mut service, _events) = fx.service();
     let newer = Release::for_app("poll", "1.0.0", ">=0.8.0", &key);
 
@@ -840,7 +854,8 @@ fn a_package_for_a_newer_mumcord_is_refused_before_anything_is_written() {
 #[test]
 fn an_update_that_needs_a_newer_mumcord_waits_even_with_automatic_updates() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     let v2 = Release::new("poll", "2.0.0", OK_START, PERMISSIONS, &key).needing("0.8");
     let (mut service, mut events) = installed(&fx, &v1);
@@ -879,7 +894,8 @@ fn an_update_that_needs_a_newer_mumcord_waits_even_with_automatic_updates() {
 #[test]
 fn an_update_whose_score_rises_waits_with_its_reason_and_review() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     let riskier = &[
         "ui.panel",
@@ -912,7 +928,8 @@ fn an_update_whose_score_rises_waits_with_its_reason_and_review() {
 #[test]
 fn install_check_refuses_hard_stops_and_gates_the_first_repository_install() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     let (mut service, _events) = fx.service();
     let request = v1.request(&["events.voice"]);
@@ -953,7 +970,8 @@ fn install_check_refuses_hard_stops_and_gates_the_first_repository_install() {
 #[test]
 fn a_revoked_package_is_a_hard_stop() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let v1 = Release::new("poll", "1.0.0", OK_START, PERMISSIONS, &key);
     let (mut service, _events) = fx.service();
     service
@@ -981,7 +999,8 @@ fn a_revoked_package_is_a_hard_stop() {
 #[test]
 fn the_listing_of_a_version_an_update_check_found_is_known() {
     let fx = Fixture::new();
-    let key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let repository = fx
         .store
         .lock()

@@ -110,7 +110,8 @@ fn signed_wasm(id: &str, wasm: &[u8], extra: &str, optional: &[&str]) -> Signed 
 }
 
 fn signed_package(id: &str, manifest: &str, wasm: &[u8], optional: &[&str]) -> Signed {
-    let author = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let author =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let bytes = package(manifest, wasm);
     let signature = minisign::sign(Some(&author.pk), &author.sk, &bytes[..], None, None)
         .expect("sign")
@@ -1176,7 +1177,8 @@ const NOT_PERMITTED: &str = "0";
 fn revoking_optional_peers_messages_stops_sends_and_the_announce_at_once() {
     let fx = Fixture::new();
     // Messaging tells sources apart by the repository key, so the repository must exist.
-    let repository_key = KeyPair::generate_unencrypted_keypair().expect("keypair");
+    let repository_key =
+        KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair");
     let repository = fx
         .store
         .lock()

@@ -18,7 +18,8 @@ pub struct Signer {
 
 impl Signer {
     pub fn generate() -> Result<Self> {
-        let pair = KeyPair::generate_unencrypted_keypair().context("could not create a key")?;
+        let pair = KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519)
+            .context("could not create a key")?;
         Ok(Self {
             public: pair.pk,
             secret: pair.sk,
@@ -98,10 +99,13 @@ pub fn keygen(out: &Path, name: &str, unencrypted: bool) -> Result<()> {
             );
         }
     }
+    // minisign 0.11 defaults to post-quantum SLH-DSA keys, which Mumcord releases built with
+    // minisign 0.10 cannot verify; Ed25519 keeps new plugin signatures readable by every release.
+    let algorithm = minisign::KeyAlgorithm::Ed25519;
     let pair = if unencrypted {
-        KeyPair::generate_unencrypted_keypair()
+        KeyPair::generate_unencrypted_keypair(algorithm)
     } else {
-        KeyPair::generate_encrypted_keypair(std::env::var(PASSWORD_ENV).ok())
+        KeyPair::generate_encrypted_keypair(algorithm, std::env::var(PASSWORD_ENV).ok())
     }
     .context("could not create a key")?;
     fs::create_dir_all(out)?;

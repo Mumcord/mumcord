@@ -124,7 +124,7 @@ windows-sys = { workspace = true, features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 # "Now playing" (FR-1.58): the system media session. Same version as Tauri's own `windows`.
-windows = { version = "0.62", features = ["Foundation", "Media_Control"] }
+windows = { version = "0.101", features = ["Foundation", "Media_Control"] }
 # Message notifications (FR-1.48c) with their click (issue #1006).
 tauri-winrt-notification.workspace = true
 
@@ -146,7 +146,7 @@ libc.workspace = true
 tauri = { version = "2.13", features = ["test"] }
 tempfile.workspace = true
 # Signs throwaway update bundles in the updater tests (issue #168); never used to ship.
-minisign = "0.10"
+minisign = "0.11"
 # In-memory secret store for the engine in command tests (test_support.rs).
 mumcord-store = { workspace = true, features = ["test-util"] }
 # An engine without the screen share encoder probe for the command tests (test_support.rs).
