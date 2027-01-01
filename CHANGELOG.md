@@ -6,6 +6,13 @@
 
 - A fourth built-in sound pack, Heeey: when someone joins your channel, a man calls out a long "heeey", one of five takes picked at random each time. Every other sound comes from the theme you pick, so Heeey only changes the join sound. Sound packs can now bring several takes of a sound (`user_joined_1.wav`, `user_joined_2.wav`, … up to ten), and Mumcord plays one of them at random, so a sound you hear often doesn't always sound the same.
 
+### Security
+
+- `minimatch` 11.0.33 fixes patterns that could use a lot of CPU time or memory, and a cache that could match a pattern with the options of another call (GHSA-p9q2-3w37-w9wr, GHSA-49wm-jrhm-7jr8, GHSA-2mvf-44v5-7m6v, GHSA-69rp-mmxg-f33g, GHSA-x3pc-7mcg-p4r2) (#1191). Only Mumcord's build and test tools (the linter and the end-to-end test runner) use this package; it is not part of the app, so users are not affected.
+- `glob` 15.0.21 fixes `ignore` patterns that were skipped in some cases, so files meant to be left out could be found after all (GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553, GHSA-ph72-6qx5-m2gq, GHSA-w4g8-mp59-hhc3) (#1191). It comes in through the end-to-end test runner (WebdriverIO 10.3.0 and Mocha); it is not part of the app, so users are not affected.
+- `parse5` 8.1.1 fixes crafted HTML that could tie up the parser (GHSA-wp8c-jm64-5g84) (#1191). The vulnerable version only came in through the end-to-end test runner; the app does not use it, so users are not affected.
+- `js-yaml` 4.3.3 fixes crafted YAML that could use a lot of memory and CPU time (GHSA-2xrw-5p2q-h55j) (#1191). Only the linter uses this version; it is not part of the app, so users are not affected.
+
 ## [0.14.0] - 2026-12-16
 
 ### Added
