@@ -954,6 +954,35 @@ mod tests {
     }
 
     #[test]
+    fn a_connection_attempt_is_listed_while_it_runs() {
+        use super::super::servers::{PasswordUpdate, ServerInput, server_add};
+        let t = crate::test_support::TestApp::new();
+        t.block_on(t.engine().identity_create("Anna".into(), None))
+            .expect("identity");
+        // Takes the connection but never answers, so the attempt keeps running.
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").expect("listener");
+        let server = t
+            .block_on(server_add(
+                t.engine(),
+                ServerInput {
+                    label: "Local".into(),
+                    address: "127.0.0.1".into(),
+                    port: silent.local_addr().expect("address").port(),
+                    username: "Anna".into(),
+                    password: PasswordUpdate::Keep,
+                },
+            ))
+            .expect("add server");
+        connect(t.engine(), server.id, None, None).expect("connect starts");
+        assert!(
+            connections_list(t.engine())
+                .expect("list")
+                .iter()
+                .any(|c| c.server_id == server.id)
+        );
+    }
+
+    #[test]
     fn a_refused_connection_ends_disconnected_with_a_reason() {
         use super::super::servers::{PasswordUpdate, ServerInput, server_add};
         use mumcord_engine::EngineEvent;
@@ -978,13 +1007,6 @@ mod tests {
             ))
             .expect("add server");
         connect(t.engine(), server.id, None, None).expect("connect starts");
-        assert!(
-            connections_list(t.engine())
-                .expect("list")
-                .iter()
-                .any(|c| c.server_id == server.id),
-            "the attempt is listed while it runs"
-        );
 
         let rt = t.rt.handle().clone();
         let error = rt.block_on(async {

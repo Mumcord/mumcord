@@ -15,7 +15,7 @@ use super::*;
 use crate::verify::{RegistryKeys, VerifyFailure};
 
 fn keypair() -> KeyPair {
-    KeyPair::generate_unencrypted_keypair().expect("test step")
+    KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("test step")
 }
 
 fn public(keys: &KeyPair) -> String {

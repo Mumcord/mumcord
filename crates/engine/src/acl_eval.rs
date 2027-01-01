@@ -322,6 +322,93 @@ pub fn evaluate(acl: &ChannelAcl, subject: &Subject, root: bool) -> Vec<Cell> {
 #[allow(clippy::unwrap_used)]
 mod engine_tests;
 
+/// A row the UI asks about; people are resolved from the session (FR-10.40, FR-10.49).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RowSubject {
+    Everyone,
+    Group(String),
+    /// Someone online.
+    Session(u32),
+    /// A registered user, online or not.
+    UserId(u32),
+}
+
+impl crate::session::Engine {
+    /// The grid rows for the editor's (possibly unsaved) rules (FR-10.40, FR-10.45).
+    pub fn channel_acl_evaluate(
+        &self,
+        server_id: crate::ServerId,
+        acl: &ChannelAcl,
+        rows: &[RowSubject],
+    ) -> crate::session::EngineResult<Vec<Vec<Cell>>> {
+        let ctx = self.session_ctx_for(server_id)?;
+        let root = acl.channel_id == 0;
+        Ok(ctx.handle.with_state(|state| {
+            let person_of = |user: &mumble_client_protocol::User| Person {
+                user_id: user.user_id,
+                in_channel: Some(user.channel_id == acl.channel_id),
+                superuser: user.user_id == Some(0),
+            };
+            rows.iter()
+                .map(|row| {
+                    let subject = match row {
+                        RowSubject::Everyone => Subject::Everyone,
+                        RowSubject::Group(name) => Subject::Group(name.clone()),
+                        RowSubject::Session(session) => Subject::Person(
+                            state.users.get(session).map(person_of).unwrap_or_default(),
+                        ),
+                        RowSubject::UserId(id) => Subject::Person(
+                            state
+                                .users
+                                .values()
+                                .find(|u| u.user_id == Some(*id))
+                                .map(person_of)
+                                .unwrap_or(Person {
+                                    user_id: Some(*id),
+                                    in_channel: None,
+                                    superuser: *id == 0,
+                                }),
+                        ),
+                    };
+                    evaluate(acl, &subject, root)
+                })
+                .collect()
+        }))
+    }
+
+    /// The rights the user holds here now and would lose with these rules (FR-10.41), as
+    /// permission bits. The standard server gives a registered user back "Edit permissions" on the
+    /// channel they edit, so that one is never lost by them. Empty for the SuperUser.
+    pub fn channel_acl_lockout(
+        &self,
+        server_id: crate::ServerId,
+        acl: &ChannelAcl,
+    ) -> crate::session::EngineResult<Vec<u32>> {
+        let ctx = self.session_ctx_for(server_id)?;
+        let root = acl.channel_id == 0;
+        Ok(ctx.handle.with_state(|state| {
+            let Some(me) = state.session.and_then(|s| state.users.get(&s)) else {
+                return Vec::new();
+            };
+            if me.user_id == Some(0) {
+                return Vec::new();
+            }
+            let held = state.permissions.get(&acl.channel_id).copied().unwrap_or(0);
+            let person = Person {
+                user_id: me.user_id,
+                in_channel: Some(me.channel_id == acl.channel_id),
+                superuser: false,
+            };
+            evaluate(acl, &Subject::Person(person), root)
+                .into_iter()
+                .filter(|cell| held & cell.permission != 0 && cell.verdict == Verdict::Denied)
+                .filter(|cell| !(cell.permission == p::WRITE && me.user_id.is_some()))
+                .map(|cell| cell.permission)
+                .collect()
+        }))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -489,92 +576,5 @@ mod tests {
         });
         let cells = evaluate(&acl(rules, vec![]), &inside, false);
         assert_eq!(cell(&cells, p::MOVE).condition, Some(Condition::Presence));
-    }
-}
-
-/// A row the UI asks about; people are resolved from the session (FR-10.40, FR-10.49).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RowSubject {
-    Everyone,
-    Group(String),
-    /// Someone online.
-    Session(u32),
-    /// A registered user, online or not.
-    UserId(u32),
-}
-
-impl crate::session::Engine {
-    /// The grid rows for the editor's (possibly unsaved) rules (FR-10.40, FR-10.45).
-    pub fn channel_acl_evaluate(
-        &self,
-        server_id: crate::ServerId,
-        acl: &ChannelAcl,
-        rows: &[RowSubject],
-    ) -> crate::session::EngineResult<Vec<Vec<Cell>>> {
-        let ctx = self.session_ctx_for(server_id)?;
-        let root = acl.channel_id == 0;
-        Ok(ctx.handle.with_state(|state| {
-            let person_of = |user: &mumble_client_protocol::User| Person {
-                user_id: user.user_id,
-                in_channel: Some(user.channel_id == acl.channel_id),
-                superuser: user.user_id == Some(0),
-            };
-            rows.iter()
-                .map(|row| {
-                    let subject = match row {
-                        RowSubject::Everyone => Subject::Everyone,
-                        RowSubject::Group(name) => Subject::Group(name.clone()),
-                        RowSubject::Session(session) => Subject::Person(
-                            state.users.get(session).map(person_of).unwrap_or_default(),
-                        ),
-                        RowSubject::UserId(id) => Subject::Person(
-                            state
-                                .users
-                                .values()
-                                .find(|u| u.user_id == Some(*id))
-                                .map(person_of)
-                                .unwrap_or(Person {
-                                    user_id: Some(*id),
-                                    in_channel: None,
-                                    superuser: *id == 0,
-                                }),
-                        ),
-                    };
-                    evaluate(acl, &subject, root)
-                })
-                .collect()
-        }))
-    }
-
-    /// The rights the user holds here now and would lose with these rules (FR-10.41), as
-    /// permission bits. The standard server gives a registered user back "Edit permissions" on the
-    /// channel they edit, so that one is never lost by them. Empty for the SuperUser.
-    pub fn channel_acl_lockout(
-        &self,
-        server_id: crate::ServerId,
-        acl: &ChannelAcl,
-    ) -> crate::session::EngineResult<Vec<u32>> {
-        let ctx = self.session_ctx_for(server_id)?;
-        let root = acl.channel_id == 0;
-        Ok(ctx.handle.with_state(|state| {
-            let Some(me) = state.session.and_then(|s| state.users.get(&s)) else {
-                return Vec::new();
-            };
-            if me.user_id == Some(0) {
-                return Vec::new();
-            }
-            let held = state.permissions.get(&acl.channel_id).copied().unwrap_or(0);
-            let person = Person {
-                user_id: me.user_id,
-                in_channel: Some(me.channel_id == acl.channel_id),
-                superuser: false,
-            };
-            evaluate(acl, &Subject::Person(person), root)
-                .into_iter()
-                .filter(|cell| held & cell.permission != 0 && cell.verdict == Verdict::Denied)
-                .filter(|cell| !(cell.permission == p::WRITE && me.user_id.is_some()))
-                .map(|cell| cell.permission)
-                .collect()
-        }))
     }
 }

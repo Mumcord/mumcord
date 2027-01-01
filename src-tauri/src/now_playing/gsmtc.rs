@@ -83,12 +83,12 @@ fn read_session(session: &Session) -> windows::core::Result<Option<LocalTrack>> 
         Some(props.AlbumTitle()?.to_string_lossy().trim().to_owned()).filter(|a| !a.is_empty());
     let timeline = session.GetTimelineProperties()?;
     let ticks_ms = |ticks: i64| u64::try_from(ticks.max(0) / 10_000).unwrap_or(0);
-    let start = timeline.StartTime()?.Duration;
-    let duration_ms = Some(ticks_ms(timeline.EndTime()?.Duration - start)).filter(|d| *d > 0);
+    let start = timeline.StartTime()?.duration;
+    let duration_ms = Some(ticks_ms(timeline.EndTime()?.duration - start)).filter(|d| *d > 0);
     // The position is as of the last update; move it on while playing.
-    let mut position = timeline.Position()?.Duration - start;
+    let mut position = timeline.Position()?.duration - start;
     if playing {
-        position += (now_ticks() - timeline.LastUpdatedTime()?.UniversalTime).max(0);
+        position += (now_ticks() - timeline.LastUpdatedTime()?.universal_time).max(0);
     }
     let position_ms = ticks_ms(position);
     Ok(Some(LocalTrack {

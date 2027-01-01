@@ -737,7 +737,9 @@ mod tests {
         let url = registry.publish_index(1, vec![registry.listing("dice", vec![release])]);
         let app = t.app.handle();
 
-        let other = minisign::KeyPair::generate_unencrypted_keypair().expect("key");
+        let other =
+            minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519)
+                .expect("key");
         let wrong = t.block_on(add(app, &t.engine(), &url, Some(&other.pk.to_base64())));
         assert!(wrong.is_err(), "the expected key must match");
         let added = t

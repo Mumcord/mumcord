@@ -31,7 +31,7 @@ fn package(manifest: &str) -> Vec<u8> {
 }
 
 fn keypair() -> KeyPair {
-    KeyPair::generate_unencrypted_keypair().expect("keypair")
+    KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).expect("keypair")
 }
 
 fn sign(keys: &KeyPair, data: &[u8]) -> String {

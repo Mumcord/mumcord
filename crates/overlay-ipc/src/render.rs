@@ -12,7 +12,11 @@ use skrifa::{GlyphId, MetadataProvider};
 
 use crate::content::{Config, Person, Scene};
 
+mod fallback;
+use fallback::Fallbacks;
+
 /// Noto Sans Medium, subset to Latin, Greek and Cyrillic (SIL OFL 1.1, see `assets/OFL.txt`).
+/// Other scripts come from the system's fonts.
 const FONT: &[u8] = include_bytes!("../assets/NotoSans-Medium-subset.ttf");
 
 /// The bundled font. `None` only if the embedded file were broken (covered by a test).
@@ -20,40 +24,102 @@ pub fn font() -> Option<FontRef<'static>> {
     FontRef::new(FONT).ok()
 }
 
-/// The font at one text size. `px` is the height from descender to ascender (not the em size),
-/// which is how the overlay has always sized its text.
+/// The fonts at one text size: the bundled font first, then the system fonts that the text
+/// needs (see [`fallback`]). `px` is the height from descender to ascender of the bundled font
+/// (not the em size), which is how the overlay has always sized its text; fallback fonts are
+/// drawn at the same em size, on the same baseline.
 struct Face<'a> {
+    fonts: Vec<Style<'a>>,
+    ascent: f32,
+    descent: f32,
+}
+
+/// One font of a [`Face`].
+struct Style<'a> {
     charmap: Charmap<'a>,
     metrics: GlyphMetrics<'a>,
     outlines: OutlineGlyphCollection<'a>,
     /// Pixels per font unit.
     scale: f32,
-    ascent: f32,
-    descent: f32,
 }
 
-impl<'a> Face<'a> {
-    fn new(font: &FontRef<'a>, px: f32) -> Self {
-        let metrics = font.metrics(Size::unscaled(), LocationRef::default());
-        let scale = px / (metrics.ascent - metrics.descent);
+impl<'a> Style<'a> {
+    fn new(font: &FontRef<'a>, px_per_em: f32) -> Self {
+        let units_per_em = font
+            .metrics(Size::unscaled(), LocationRef::default())
+            .units_per_em;
         Self {
             charmap: font.charmap(),
             metrics: font.glyph_metrics(Size::unscaled(), LocationRef::default()),
             outlines: font.outline_glyphs(),
-            scale,
+            scale: px_per_em / f32::from(units_per_em.max(1)),
+        }
+    }
+}
+
+/// A glyph of one of a [`Face`]'s fonts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Glyph {
+    font: usize,
+    id: GlyphId,
+}
+
+impl<'a> Face<'a> {
+    fn new(font: &FontRef<'a>, fallbacks: &[FontRef<'a>], px: f32) -> Self {
+        let metrics = font.metrics(Size::unscaled(), LocationRef::default());
+        let scale = px / (metrics.ascent - metrics.descent);
+        let px_per_em = scale * f32::from(metrics.units_per_em);
+        Self {
+            fonts: std::iter::once(font)
+                .chain(fallbacks)
+                .map(|f| Style::new(f, px_per_em))
+                .collect(),
             ascent: metrics.ascent * scale,
             descent: metrics.descent * scale,
         }
     }
 
-    /// Missing characters draw as the font's box glyph.
-    fn glyph(&self, c: char) -> GlyphId {
-        self.charmap.map(c).unwrap_or(GlyphId::NOTDEF)
+    /// The first font with the character; missing characters draw as the bundled font's box.
+    fn glyph(&self, c: char) -> Glyph {
+        self.fonts
+            .iter()
+            .enumerate()
+            .find_map(|(font, style)| {
+                Some(Glyph {
+                    font,
+                    id: style.charmap.map(c)?,
+                })
+            })
+            .unwrap_or(Glyph {
+                font: 0,
+                id: GlyphId::NOTDEF,
+            })
     }
 
-    fn advance(&self, id: GlyphId) -> f32 {
-        self.metrics.advance_width(id).unwrap_or(0.0) * self.scale
+    fn advance(&self, glyph: Glyph) -> f32 {
+        let style = &self.fonts[glyph.font];
+        style.metrics.advance_width(glyph.id).unwrap_or(0.0) * style.scale
     }
+}
+
+/// The system fonts for the characters of `texts` that `font` lacks, in fallback order.
+fn fallback_fonts<'f>(
+    font: &FontRef<'_>,
+    fallbacks: &'f Fallbacks,
+    texts: &[&str],
+) -> Vec<FontRef<'f>> {
+    let charmap = font.charmap();
+    let mut needed: Vec<(usize, FontRef<'f>)> = Vec::new();
+    for c in texts.iter().flat_map(|t| t.chars()) {
+        if charmap.map(c).is_some() || needed.iter().any(|(_, f)| f.charmap().map(c).is_some()) {
+            continue;
+        }
+        if let Some(found) = fallbacks.find(c) {
+            needed.push(found);
+        }
+    }
+    needed.sort_by_key(|(i, _)| *i);
+    needed.into_iter().map(|(_, f)| f).collect()
 }
 
 /// Premultiplied RGBA pixels, row by row, `width * height * 4` bytes.
@@ -141,13 +207,27 @@ pub fn render(
     font: &FontRef<'_>,
     display_scale: f32,
 ) -> Option<Image> {
+    render_with(config, scene, font, Fallbacks::system(), display_scale)
+}
+
+fn render_with(
+    config: &Config,
+    scene: &Scene,
+    font: &FontRef<'_>,
+    fallbacks: &Fallbacks,
+    display_scale: f32,
+) -> Option<Image> {
     if !config.enabled || scene.people.is_empty() {
         return None;
     }
     let size = f32::from(config.size_percent.clamp(50, 200)) / 100.0;
     let u = (size * display_scale.clamp(0.5, 4.0)).max(0.25);
-    let name_font = Face::new(font, NAME_PX * u);
-    let header_font = Face::new(font, HEADER_PX * u);
+    let texts: Vec<&str> = std::iter::once(scene.channel.as_str())
+        .chain(scene.people.iter().map(|p| p.name.as_str()))
+        .collect();
+    let extra = fallback_fonts(font, fallbacks, &texts);
+    let name_font = Face::new(font, &extra, NAME_PX * u);
+    let header_font = Face::new(font, &extra, HEADER_PX * u);
     let header = !scene.channel.is_empty();
 
     let text_left = PAD * u + DOT_RADIUS * 2.0 * u + GAP * u;
@@ -240,15 +320,16 @@ fn dot_color(person: &Person) -> [u8; 3] {
 }
 
 // The bundled font has no kerning data (no `kern` or `GPOS` table), so glyphs simply follow
-// their advances; a test guards this.
+// their advances; a test guards this. Fallback fonts are not kerned either: CJK text has
+// none to speak of, and the overlay only shows short names.
 fn width(font: &Face<'_>, text: &str) -> f32 {
     text.chars().map(|c| font.advance(font.glyph(c))).sum()
 }
 
 /// `text`, shortened with an ellipsis to fit `max` pixels.
 fn fit(font: &Face<'_>, text: &str, max: f32) -> String {
-    // Control characters would draw as boxes; names are plain text anyway.
-    let clean: String = text.chars().filter(|c| !c.is_control()).collect();
+    // Control and invisible formatting characters would draw as boxes; names are plain text.
+    let clean: String = text.chars().filter(|&c| !invisible(c)).collect();
     if width(font, &clean) <= max {
         return clean;
     }
@@ -263,12 +344,27 @@ fn fit(font: &Face<'_>, text: &str, max: f32) -> String {
     String::from("…")
 }
 
+/// Characters that have no look of their own: controls, zero-width joiners and spaces,
+/// direction marks and variation selectors (e.g. the one that asks for a colour emoji).
+fn invisible(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{200B}'..='\u{200F}'
+                | '\u{202A}'..='\u{202E}'
+                | '\u{2060}'..='\u{206F}'
+                | '\u{FE00}'..='\u{FE0F}'
+                | '\u{FEFF}'
+                | '\u{E0000}'..='\u{E01EF}'
+        )
+}
+
 fn draw_text(image: &mut Image, font: &Face<'_>, text: &str, x: f32, baseline: f32, rgb: [u8; 3]) {
     let mut caret = x;
     for c in text.chars() {
-        let id = font.glyph(c);
-        draw_glyph(image, font, id, caret, baseline, rgb);
-        caret += font.advance(id);
+        let glyph = font.glyph(c);
+        draw_glyph(image, font, glyph, caret, baseline, rgb);
+        caret += font.advance(glyph);
     }
 }
 
@@ -277,12 +373,13 @@ fn draw_text(image: &mut Image, font: &Face<'_>, text: &str, x: f32, baseline: f
 fn draw_glyph(
     image: &mut Image,
     font: &Face<'_>,
-    id: GlyphId,
+    glyph: Glyph,
     x: f32,
     baseline: f32,
     rgb: [u8; 3],
 ) {
-    let Some(glyph) = font.outlines.get(id) else {
+    let style = &font.fonts[glyph.font];
+    let Some(glyph) = style.outlines.get(glyph.id) else {
         return;
     };
     let mut pen = Curves::default();
@@ -297,7 +394,7 @@ fn draw_glyph(
     if x_min >= x_max || y_min >= y_max {
         return;
     }
-    let s = font.scale;
+    let s = style.scale;
     let (x_trunc, x_fract) = (x.trunc(), x.fract());
     let (y_trunc, y_fract) = (baseline.trunc(), baseline.fract());
     let left = (x_min * s + x_fract).floor() + x_trunc;
@@ -575,7 +672,7 @@ mod tests {
     #[test]
     fn long_names_are_shortened() {
         let font = font().expect("font");
-        let scaled = Face::new(&font, 15.0);
+        let scaled = Face::new(&font, &[], 15.0);
         let name = "A very long name that does not fit into the overlay at all";
         let short = fit(&scaled, name, 100.0);
         assert!(short.ends_with('…'));
@@ -587,5 +684,66 @@ mod tests {
         };
         let image = render(&config(), &scene, &font, 1.0).expect("image");
         assert!((300..=320).contains(&image.width), "width {}", image.width);
+    }
+
+    fn cjk_fallback() -> Fallbacks {
+        Fallbacks::new(|| {
+            vec![fallback::Candidate {
+                path: std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("tests/fixtures/latin-and-cjk-subset.ttc"),
+                index: 1,
+                covers: fallback::cjk,
+            }]
+        })
+    }
+
+    #[test]
+    fn names_in_the_bundled_font_never_look_for_system_fonts() {
+        let font = font().expect("font");
+        let scene = Scene {
+            channel: "Lobby".into(),
+            people: vec![person("Zoë", true), person("Дмитрий", false)],
+        };
+        let fallbacks = Fallbacks::new(|| panic!("looked for system fonts"));
+        assert!(render_with(&config(), &scene, &font, &fallbacks, 1.0).is_some());
+    }
+
+    #[test]
+    fn cjk_names_draw_with_a_system_font_instead_of_boxes() {
+        let font = font().expect("font");
+        let scene = Scene {
+            channel: "中文".into(),
+            people: vec![person("小明", true), person("Ana", true)],
+        };
+        let none = Fallbacks::new(Vec::new);
+        let fallbacks = cjk_fallback();
+
+        let bare = Face::new(&font, &fallback_fonts(&font, &none, &["小明"]), 15.0);
+        assert_eq!(bare.glyph('小').id, GlyphId::NOTDEF);
+        let extra = fallback_fonts(&font, &fallbacks, &["小明", "Ana"]);
+        assert_eq!(extra.len(), 1);
+        let face = Face::new(&font, &extra, 15.0);
+        for c in ['小', '明'] {
+            let glyph = face.glyph(c);
+            assert_eq!(glyph.font, 1);
+            assert_ne!(glyph.id, GlyphId::NOTDEF);
+        }
+        // Latin stays with the bundled font.
+        assert_eq!(face.glyph('A').font, 0);
+        // Same em size: an ideograph is about one em wide (15 px / 1.362 ≈ 11 px).
+        let em = face.advance(face.glyph('小'));
+        assert!((10.0..12.5).contains(&em), "advance {em}");
+
+        let boxes = render_with(&config(), &scene, &font, &none, 1.0).expect("image");
+        let glyphs = render_with(&config(), &scene, &font, &fallbacks, 1.0).expect("image");
+        assert_eq!(boxes.height, glyphs.height);
+        assert_ne!(boxes.pixels, glyphs.pixels);
+    }
+
+    #[test]
+    fn invisible_characters_are_dropped() {
+        let font = font().expect("font");
+        let face = Face::new(&font, &[], 15.0);
+        assert_eq!(fit(&face, "A\u{200D}n\u{FE0F}a\u{200B}", 100.0), "Ana");
     }
 }
