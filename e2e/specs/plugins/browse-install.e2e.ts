@@ -110,7 +110,7 @@ describe("plugins: Browse, install prompt and deep links (AC-6.1, AC-6.30)", () 
       const cls = (await icon.getAttribute("class")) ?? "";
       const risk = /perm-risk-(green|yellow|red)/.exec(cls)?.[1];
       const colour = await browser.execute(
-        (el) => getComputedStyle(el as unknown as Element).color,
+        (el) => getComputedStyle(el).color,
         icon as unknown as HTMLElement,
       );
       return { risk, colour };

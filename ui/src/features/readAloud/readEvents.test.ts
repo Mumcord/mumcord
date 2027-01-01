@@ -217,7 +217,7 @@ describe("connectionEvent", () => {
     error: { code: "serverUnreachable", message: "x" },
   } as const;
   it("tells lost, back, kicked and banned apart and ignores a requested disconnect", () => {
-    expect(connectionEvent("connected", lost as ConnectionState)).toBe("lost");
+    expect(connectionEvent("connected", lost)).toBe("lost");
     expect(connectionEvent("connected", { state: "disconnected", error: null })).toBeNull();
     expect(
       connectionEvent("connected", {
