@@ -284,6 +284,9 @@ pub struct ReadAloudSettings {
     /// Only messages that mention the user; overrides the two above without changing them
     /// (FR-22.6).
     pub mentions_only: bool,
+    /// Messages that mention the user, as a switch of its own next to the two above
+    /// (specs/05, FR-5.164). Only the phones have it, see [`ReadAloudSettings::reads`].
+    pub mentions: bool,
     /// Someone joins or leaves the own channel (FR-22.11).
     pub joins: bool,
     /// A screen share or watch party starts in the own channel (FR-22.12).
@@ -303,6 +306,16 @@ pub struct ReadAloudSettings {
     pub shorten_long: bool,
 }
 
+/// Where a new chat message arrived, for [`ReadAloudSettings::reads`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReadAloudSource {
+    Private,
+    /// The channel the user's voice is in.
+    OwnChannel,
+    /// A channel the user only follows or listens to.
+    OtherChannel,
+}
+
 /// Slowest and fastest read-aloud speed in percent (FR-22.27).
 pub const MIN_READ_ALOUD_SPEED_PERCENT: u16 = 50;
 pub const MAX_READ_ALOUD_SPEED_PERCENT: u16 = 200;
@@ -314,6 +327,7 @@ impl Default for ReadAloudSettings {
             channel_chat: true,
             private_messages: true,
             mentions_only: false,
+            mentions: true,
             joins: true,
             shares: false,
             system_messages: false,
@@ -327,6 +341,18 @@ impl Default for ReadAloudSettings {
 }
 
 impl ReadAloudSettings {
+    /// Whether the switches of the phones want this message read (specs/05, FR-5.164): one that
+    /// matches it is enough. What is never read (FR-22.8 to FR-22.10) is the caller's to leave
+    /// out. `mentions_only` belongs to the desktop and is ignored.
+    pub fn reads(&self, source: ReadAloudSource, mentions_user: bool) -> bool {
+        let by_source = match source {
+            ReadAloudSource::Private => self.private_messages,
+            ReadAloudSource::OwnChannel => self.channel_chat,
+            ReadAloudSource::OtherChannel => false,
+        };
+        self.enabled && (by_source || (self.mentions && mentions_user))
+    }
+
     fn clamp(&mut self) {
         self.speed_percent = self
             .speed_percent
@@ -2201,10 +2227,38 @@ mod tests {
         let loaded = store.settings().expect("load").read_aloud;
         assert!(loaded.enabled);
         assert!(
-            loaded.sender_name,
+            loaded.sender_name && loaded.mentions,
             "missing fields fall back to their defaults"
         );
         assert_eq!((loaded.speed_percent, loaded.volume_percent), (200, 100));
+    }
+
+    #[test]
+    fn read_aloud_on_the_phones_needs_one_matching_switch() {
+        use ReadAloudSource::{OtherChannel, OwnChannel, Private};
+        let off = ReadAloudSettings::default();
+        assert!(!off.reads(Private, true));
+        let all = ReadAloudSettings {
+            enabled: true,
+            ..off
+        };
+        assert!(all.reads(Private, false) && all.reads(OwnChannel, false));
+        assert!(all.reads(OtherChannel, true) && !all.reads(OtherChannel, false));
+        let mentions = ReadAloudSettings {
+            private_messages: false,
+            channel_chat: false,
+            ..all.clone()
+        };
+        for source in [Private, OwnChannel, OtherChannel] {
+            assert!(mentions.reads(source, true));
+            assert!(!mentions.reads(source, false));
+        }
+        let no_mentions = ReadAloudSettings {
+            mentions: false,
+            ..all
+        };
+        assert!(no_mentions.reads(OwnChannel, true));
+        assert!(!no_mentions.reads(OtherChannel, true));
     }
 
     #[test]

@@ -1186,7 +1186,7 @@ impl Settings {
         s.other_apps_ducking_self = self.other_apps_ducking_self;
         s.other_apps_ducking_exclusions =
             store::normalize_app_exclusions(self.other_apps_ducking_exclusions.clone());
-        s.read_aloud = self.read_aloud.to_store();
+        s.read_aloud = self.read_aloud.to_store(&s.read_aloud);
         s.sounds.theme = self.sound_theme.into();
         s.sounds.volume_percent = self.notification_volume.min(100);
         s.sounds.pack.clone_from(&self.sound_pack);
