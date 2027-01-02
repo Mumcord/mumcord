@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "name": "Mumcord-0.14.2-1.aarch64.rpm",
+      "sha256": "d10226d64055638a2f82a5eb84753238fc4b5a37be237f305d06b9ee65352154",
+      "size": 95660781
+    },
+    {
+      "name": "Mumcord-0.14.2-1.x86_64.rpm",
+      "sha256": "057986586d46cffbf604649763cca32b29d713f9399e6a052c05a33c46afbb36",
+      "size": 97113223
+    },
+    {
+      "name": "Mumcord_0.14.2_aarch64.AppImage",
+      "sha256": "f636a25cd92aef756fab2021978936750c5c79480396217e59b9ffca26a0fafe",
+      "size": 174127624
+    },
+    {
+      "name": "Mumcord_0.14.2_aarch64.AppImage.sig",
+      "sha256": "be013e572809239095334d44e7b7cbf971a998baa66176990382647dd4201ccc",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.14.2_aarch64.app.tar.gz",
+      "sha256": "0a001f9ba080774ddf430dfe12104e68a06276a8affe0dbbbbb1609b967d2c91",
+      "size": 77387407
+    },
+    {
+      "name": "Mumcord_0.14.2_aarch64.app.tar.gz.sig",
+      "sha256": "03ef971f9e04ac082730bc067789eaea17120fcdb9e9cda618ec3f5a51917d4e",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.14.2_aarch64.dmg",
+      "sha256": "d8dce2d6d8a1079c10314b89e1fe90838c41fc5f99367f8bf64c1090182ce6f1",
+      "size": 77783351
+    },
+    {
+      "name": "Mumcord_0.14.2_amd64.AppImage",
+      "sha256": "44e5e68e96929886274281767dd812a48544ef0672134f1ee8afa40c06025413",
+      "size": 177994232
+    },
+    {
+      "name": "Mumcord_0.14.2_amd64.AppImage.sig",
+      "sha256": "067aef41721269f5293060d87bad25312add347bf10582cebf16c47f6024f7f7",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.2_amd64.deb",
+      "sha256": "22fc3eea264823e5eff0d4a9cdfa6d54fcd66596fa8d54cd523a06e1c6ed9fd5",
+      "size": 97108688
+    },
+    {
+      "name": "Mumcord_0.14.2_arm64.deb",
+      "sha256": "d32cdd7aec1d2839af6bb67808a8169f7a15de6ff3aeac3c98034a8f995963e0",
+      "size": 95659470
+    },
+    {
+      "name": "Mumcord_0.14.2_x64-portable.zip",
+      "sha256": "43743d4d688c42b0cec5481958f4fe18940315940f019ff632bd446533c82ff5",
+      "size": 73831731
+    },
+    {
+      "name": "Mumcord_0.14.2_x64-setup.exe",
+      "sha256": "fc9b5039729665c6cc58ab1045426adf5bcc81e854c0f4f48df76f5449049c29",
+      "size": 60691344
+    },
+    {
+      "name": "Mumcord_0.14.2_x64-setup.exe.sig",
+      "sha256": "13f16a26fe8811f2645cee48dcca9280ebf06724a79be18fefef59861472d3c0",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.2_x64.app.tar.gz",
+      "sha256": "6739d9764b6cc3181b558da87ed1b77439149c8d22fcec13681882804e0439a5",
+      "size": 84539547
+    },
+    {
+      "name": "Mumcord_0.14.2_x64.app.tar.gz.sig",
+      "sha256": "d1e4558dc6a26c86d0e704bdde3890a85aaf02e9e1f1d665e69414f758831013",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.2_x64.dmg",
+      "sha256": "d541852d010061e279394fccd0c7edae41741d8f4126ea735540f1d637069732",
+      "size": 84829783
+    },
+    {
+      "name": "SHA256SUMS",
+      "sha256": "825f5e9c2c7f9d934d8333a5df14efc9f7d033449d72733e0f02206fe4695d5b",
+      "size": 2726
+    },
+    {
+      "name": "install.sh",
+      "sha256": "4eb4f64581ed8ab43b48a7b1a68436d387b1119b87cf83880d6ac75e0547c052",
+      "size": 35597
+    },
+    {
+      "name": "latest.json",
+      "sha256": "376134aac0626181b78e4fb9b7cfc90726fb03c7834d7e019dc1e8cd31bed8bf",
+      "size": 3140
+    },
+    {
+      "name": "mumcord-0.14.2-appimage-aarch64.cdx.json",
+      "sha256": "e7941d96c8172b47bbb293a79ae1bdaebee7cf72a3eb5b0ce629b2005bd5f787",
+      "size": 970155
+    },
+    {
+      "name": "mumcord-0.14.2-appimage-x86_64.cdx.json",
+      "sha256": "f2ceb182f495c22b5a175ed3ac5c241decc255805e38da9cf95d35436fdeb0a8",
+      "size": 971302
+    },
+    {
+      "name": "mumcord-0.14.2-deb-rpm-aarch64.cdx.json",
+      "sha256": "66da1ec224a3f3f3fdf543b0d81a15a306f8cbb5aabfa140963af5542a2f6ab9",
+      "size": 919266
+    },
+    {
+      "name": "mumcord-0.14.2-deb-rpm-x86_64.cdx.json",
+      "sha256": "b7afd00aa29dc057930b9a66f422438a1d54a105233d3f020bcdcc153614f8d0",
+      "size": 920413
+    },
+    {
+      "name": "mumcord-0.14.2-freebsd-pkg-x86_64.cdx.json",
+      "sha256": "57e4424135895c3cc4484346315e9d0d5a20c3b3a7d34f3d207b1efa5cbd2ca0",
+      "size": 880523
+    },
+    {
+      "name": "mumcord-0.14.2-macos-aarch64.cdx.json",
+      "sha256": "6369ee90fb81c9b4d63151dba884fe26ce86bf32628a20691db5e41200e3e554",
+      "size": 797520
+    },
+    {
+      "name": "mumcord-0.14.2-macos-x86_64.cdx.json",
+      "sha256": "23e9af4492a1aa11603cc7e73d6120255516f9d3faf773ce940aa26eb9dc8eed",
+      "size": 798668
+    },
+    {
+      "name": "mumcord-0.14.2-windows-x86_64.cdx.json",
+      "sha256": "ab57b1a47b3447f884f47bd11fe7c2bb147376fb355ceee3d03ae0802107d8c6",
+      "size": 776000
+    },
+    {
+      "name": "mumcord-0.14.2.intoto.jsonl",
+      "sha256": "5d9b7528a74afa1934c2af38d861a80338866c51454b5f6a6b19f3df053e616d",
+      "size": 15278
+    },
+    {
+      "name": "mumcord-0.14.2.pkg",
+      "sha256": "e3ede4e10bcf6a2796853f2d4065e3ca6234a3891e8f92ce3ca11c05f6aa5242",
+      "size": 56869661
+    }
+  ],
+  "changelog": {
+    "sha256": "6eeba4cc933f6486a0ba780908e40c1fc24762acc2ec864bb8a9672eaf90429c",
+    "text": "## [0.14.2] - 2027-01-02\n\n### Fixed\n\n- When the certificate of a server that Mumcord connects at start has changed, the question whether you trust it now appears right away. Before, the connection hung until you disconnected and connected again. If several servers ask at once, you now get every question, one after the other (#1199).\n- The choice where the missing sounds of a sound pack come from now lists every complete pack, built in or imported, not only Rich and Classic (#1199).\n\n### Security\n\n- `domutils` 3.2.2 is no longer installed. Crafted HTML with very deep nesting or very many elements could tie up the processor or crash the program that reads it (GHSA-42h4-gpjh-8xhf, GHSA-5pwf-qwq7-cwxj, GHSA-67qx-9g9r-35qr, GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w) (#1197). It only came in through the end-to-end test runner (WebdriverIO and cheerio); it was never part of the app, so users are not affected."
+  },
+  "commit": "58036a0077124e3d00c0a583722a7949aabafed7",
+  "crates.io": {
+    "mumcord-audio": {
+      "cksum": "d87ce7b3fa15ce33d9fd20160cd9346a7b9e2d9a76b74c28bfa293e85049a939",
+      "yanked": false
+    },
+    "mumcord-codec": {
+      "cksum": "a722d266d52c0d3f0156af40c4720601a93ff566e3830c757501e881a0221bed",
+      "yanked": false
+    },
+    "mumcord-p2p": {
+      "cksum": "4155d906125a1ce2da168ed2126cc3c6a1526f821d9a62b74b73a128eec971e3",
+      "yanked": false
+    },
+    "mumcord-protocol": null,
+    "mumcord-store": {
+      "cksum": "44d10fb73d81cd9ea8e4f50226d52eabd596a1168a26478b896e15fd6f267ff5",
+      "yanked": false
+    }
+  },
+  "sha256sums": "825f5e9c2c7f9d934d8333a5df14efc9f7d033449d72733e0f02206fe4695d5b",
+  "tag": "v0.14.2"
+}
