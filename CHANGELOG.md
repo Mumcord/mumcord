@@ -6,7 +6,7 @@
 
 - `domutils` 3.2.2 is no longer installed. Crafted HTML with very deep nesting or very many elements could tie up the processor or crash the program that reads it (GHSA-42h4-gpjh-8xhf, GHSA-5pwf-qwq7-cwxj, GHSA-67qx-9g9r-35qr, GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w) (#1197). It only came in through the end-to-end test runner (WebdriverIO and cheerio); it was never part of the app, so users are not affected.
 
-## [0.14.1] - Unreleased
+## [0.14.1] - 2027-01-01
 
 ### Added
 
@@ -1045,6 +1045,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.14.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.14.1
 [0.14.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.14.0
 [0.13.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.13.0
 [0.12.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.12.1
