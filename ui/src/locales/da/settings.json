@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} lyd var for høj og blev gjort lavere.",
     "madeQuieterNote_other": "{{count}} lyde var for høje og blev gjort lavere.",
     "inPack": "Lyde i denne pakke",
-    "notInPack": "Ikke i denne pakke · bruger dit indbyggede tema",
+    "notInPack": "Ikke i denne pakke",
     "previewSound": "Hør {{sound}}",
     "badge": {
       "quieter": "Gjort lavere",

@@ -3,7 +3,7 @@ import { getApi, type PackInfo, type Settings, type SoundTheme } from "../../../
 import { ModalDialog } from "../../components/ModalDialog";
 import { PlayButton } from "./PlayButton";
 import { preview } from "./soundPacks";
-import { SOUND_COUNT } from "./soundSources";
+import { choosePack, SOUND_COUNT } from "./soundSources";
 import { fileSize, packMeta, SOUND_THEMES, THEME_LABELS } from "./soundTexts";
 
 const THEME_INFO: Record<SoundTheme, string> = {
@@ -83,7 +83,9 @@ export function ManagePacksDialog({
   settings: Settings;
   packs: readonly PackInfo[];
   error: string | null;
-  onChoose: (choice: { soundPack: string } | { soundTheme: SoundTheme; soundPack: null }) => void;
+  onChoose: (
+    choice: ReturnType<typeof choosePack> | { soundTheme: SoundTheme; soundPack: null },
+  ) => void;
   onRemove: (pack: PackInfo) => void;
   onResetAll: () => void;
   onImport: () => void;
@@ -114,7 +116,7 @@ export function ManagePacksDialog({
         preview(() => getApi().soundPackPreview(pack.id), "a sound pack");
       }}
       onUse={() => {
-        onChoose({ soundPack: pack.id });
+        onChoose(choosePack(settings, pack.id));
       }}
       {...(pack.builtIn
         ? {}

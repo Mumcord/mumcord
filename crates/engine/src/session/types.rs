@@ -563,6 +563,15 @@ pub struct OwnMuteState {
     pub deafened: bool,
 }
 
+/// A server certificate waiting for the user's decision (FR-1.10).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CertQuestion {
+    pub server_id: ServerId,
+    pub fingerprint: String,
+    /// Set when the server presented a different certificate than the one trusted before.
+    pub previous_fingerprint: Option<String>,
+}
+
 /// Everything the engine reports to the UI.
 #[derive(Debug, Clone, PartialEq)]
 pub enum EngineEvent {

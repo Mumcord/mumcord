@@ -6,6 +6,7 @@ import { errorText } from "../../errors";
 import type { UpdateSettings } from "../../useSettings";
 import { ImportPackDialog, InvalidPackDialog } from "./ImportPackDialog";
 import { syncSoundSettings, useSoundPacks } from "./soundPacks";
+import { fallbackPack } from "./soundSources";
 import { THEME_LABELS } from "./soundTexts";
 
 /**
@@ -18,7 +19,7 @@ export function usePackImport(
   update: UpdateSettings,
 ): { start: () => void; dialog: ReactNode; failure: string | null } {
   const { t } = useTranslation("settings");
-  const { reload } = useSoundPacks();
+  const { packs, reload } = useSoundPacks();
   const [report, setReport] = useState<PackReport | null>(null);
   const [installing, setInstalling] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,11 +66,13 @@ export function usePackImport(
 
   let dialog: ReactNode = null;
   if (report?.status === "ok") {
+    // Installing chooses the pack, so this is what fills its gaps then.
+    const fallback = fallbackPack({ ...settings, soundPack: report.preview.id }, packs);
     dialog = (
       <ImportPackDialog
         fileName={report.file_name}
         pack={report.preview}
-        fallback={t(THEME_LABELS[settings.soundTheme])}
+        fallback={fallback?.manifest.name ?? t(THEME_LABELS[settings.soundTheme])}
         installing={installing}
         error={error}
         onInstall={() => {

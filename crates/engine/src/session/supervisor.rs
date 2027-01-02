@@ -222,7 +222,7 @@ impl Inner {
                             slot.machine.connect(server_id);
                             slot.pending_trust = Some(PendingTrust {
                                 fingerprint: fingerprint.clone(),
-                                changed: previous.is_some(),
+                                previous: previous.clone(),
                                 channel_path: path.take(),
                                 rejoin: rejoin.take(),
                             });

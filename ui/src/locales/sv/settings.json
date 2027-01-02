@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} ljud var för högt och har sänkts i volym.",
     "madeQuieterNote_other": "{{count}} ljud var för höga och har sänkts i volym.",
     "inPack": "Ljud i det här paketet",
-    "notInPack": "Finns inte i det här paketet · använder ditt inbyggda tema",
+    "notInPack": "Finns inte i det här paketet",
     "previewSound": "Förhandslyssna på {{sound}}",
     "badge": {
       "quieter": "Sänkt volym",

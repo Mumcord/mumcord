@@ -9,7 +9,9 @@ use std::time::Duration;
 use mumcord_store::{SavedServer, ServerId};
 
 use super::convert::resolve_path;
-use super::{ConnState, Engine, EngineError, EngineResult, ErrorKind, Slot, lock, store_error};
+use super::{
+    CertQuestion, ConnState, Engine, EngineError, EngineResult, ErrorKind, Slot, lock, store_error,
+};
 
 /// Longest wait on quit for the connections to send what is still queued (they drain in parallel,
 /// each bounded by the protocol's own drain timeout), so quitting never hangs.
@@ -267,6 +269,25 @@ impl Engine {
         self.disconnect(server_id);
     }
 
+    /// The certificate questions still waiting for an answer, in connect order. The servers
+    /// connected at app start can ask before the UI listens to `CertTrustRequired`.
+    pub fn cert_trust_pending(&self) -> Vec<CertQuestion> {
+        let core = lock(&self.inner.core);
+        let mut slots: Vec<(&ServerId, &Slot)> = core.slots.iter().collect();
+        slots.sort_by_key(|(_, slot)| slot.generation);
+        slots
+            .into_iter()
+            .filter_map(|(server_id, slot)| {
+                let pending = slot.pending_trust.as_ref()?;
+                Some(CertQuestion {
+                    server_id: *server_id,
+                    fingerprint: pending.fingerprint.clone(),
+                    previous_fingerprint: pending.previous.clone(),
+                })
+            })
+            .collect()
+    }
+
     /// Answers a `CertTrustRequired` event.
     pub fn cert_trust_decide(
         &self,
@@ -288,7 +309,7 @@ impl Engine {
             let pending = slot.pending_trust.take().expect("checked above");
             if !trust {
                 let error = EngineError::new(
-                    declined_kind(pending.changed),
+                    declined_kind(pending.previous.is_some()),
                     "server certificate not trusted",
                 );
                 self.inner.end_slot(&mut core, server_id, Some(error));

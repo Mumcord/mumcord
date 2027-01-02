@@ -96,6 +96,11 @@ export const commands = {
 	 * device runs. Includes the voice server's ping while connected.
 	 */
 	latencyEstimate: (options?: InvokeOptions) => typedError<LatencyEstimate | null, ApiError>(__TAURI_INVOKE("latency_estimate", undefined, options)),
+	/**
+	 * The certificate questions still waiting for an answer: servers connected at app start can ask
+	 * before the UI listens to `CertTrustRequired`.
+	 */
+	certTrustPending: (options?: InvokeOptions) => typedError<CertTrustRequired[], ApiError>(__TAURI_INVOKE("cert_trust_pending", undefined, options)),
 	/** Answers a `CertTrustRequired`; trusting is remembered for the server. */
 	certTrustDecide: (serverId: number, fingerprint: string, trust: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("cert_trust_decide", { serverId, fingerprint, trust }, options)),
 	/** Unmuting while deafened also undeafens. */
@@ -4729,7 +4734,7 @@ export type PackPreview = {
 	rejected: RejectedSound[],
 	/**  Files with an unknown sound name. */
 	skipped: string[],
-	/**  Sounds the pack does not have; they come from the fallback theme. */
+	/**  Sounds the pack does not have; they come from the fallback pack or theme. */
 	missing: string[],
 	/**  The version of the installed pack this one replaces. */
 	replaces: string | null,
@@ -6765,6 +6770,11 @@ export type Settings = {
 	 *  also the fallback of a pack.
 	 */
 	soundPack: string | null,
+	/**
+	 *  The pack that brings the sounds the chosen pack does not have; `null` takes them from the
+	 *  sound theme.
+	 */
+	soundFallbackPack: string | null,
 	/**  The own sounds (#1113). Read-only here: the `custom_sound_*` commands change them. */
 	customSounds: CustomSoundView[],
 	/**  Read aloud (spec 22). */

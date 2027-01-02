@@ -124,6 +124,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             session::session_snapshot,
             session::connection_stats,
             session::latency_estimate,
+            session::cert_trust_pending,
             session::cert_trust_decide,
             session::set_self_mute,
             session::set_self_deaf,

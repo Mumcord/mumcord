@@ -578,7 +578,7 @@
     "madeQuieterNote_few": "{{count}} sunete erau prea tari și au fost reduse ca volum.",
     "madeQuieterNote_other": "{{count}} de sunete erau prea tari și au fost reduse ca volum.",
     "inPack": "Sunetele din acest pachet",
-    "notInPack": "Nu există în acest pachet · folosește tema ta încorporată",
+    "notInPack": "Nu există în acest pachet",
     "previewSound": "Previzualizează {{sound}}",
     "badge": {
       "quieter": "Volum redus",

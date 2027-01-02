@@ -592,7 +592,7 @@
     "madeQuieterNote_many": "Bhí {{count}} fuaim ró-ard agus rinneadh níos ciúine iad.",
     "madeQuieterNote_other": "Bhí {{count}} fuaim ró-ard agus rinneadh níos ciúine iad.",
     "inPack": "Fuaimeanna sa phacáiste seo",
-    "notInPack": "Níl sa phacáiste seo · úsáideann sé do théama ionsuite",
+    "notInPack": "Níl sa phacáiste seo",
     "previewSound": "Éist le réamhamharc ar {{sound}}",
     "badge": {
       "quieter": "Níos ciúine",

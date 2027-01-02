@@ -578,7 +578,7 @@
     "madeQuieterNote_few": "{{count}} звука су била прегласна и утишана су.",
     "madeQuieterNote_other": "{{count}} звукова је било прегласно и утишани су.",
     "inPack": "Звукови у овом пакету",
-    "notInPack": "Није у овом пакету · користи твоју уграђену тему",
+    "notInPack": "Није у овом пакету",
     "previewSound": "Преслушај {{sound}}",
     "badge": {
       "quieter": "Утишано",

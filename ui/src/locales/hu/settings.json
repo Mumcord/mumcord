@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} hang túl hangos volt, ezért halkabbra vettük.",
     "madeQuieterNote_other": "{{count}} hang túl hangos volt, ezért halkabbra vettük.",
     "inPack": "A csomag hangjai",
-    "notInPack": "Nincs a csomagban · a beépített témát használja",
+    "notInPack": "Nincs a csomagban",
     "previewSound": "{{sound}} meghallgatása",
     "badge": {
       "quieter": "Halkítva",

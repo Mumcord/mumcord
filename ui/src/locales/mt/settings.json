@@ -592,7 +592,7 @@
     "madeQuieterNote_many": "{{count}} ħoss kienu għoljin wisq u ngħataw volum aktar baxx.",
     "madeQuieterNote_other": "{{count}} ħoss kienu għoljin wisq u ngħataw volum aktar baxx.",
     "inPack": "Ħsejjes f'dan il-pakkett",
-    "notInPack": "Mhux f'dan il-pakkett · juża t-tema inkorporata tiegħek",
+    "notInPack": "Mhux f'dan il-pakkett",
     "previewSound": "Ippreviżwa {{sound}}",
     "badge": {
       "quieter": "Volum imnaqqas",

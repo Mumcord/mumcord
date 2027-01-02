@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} ääni oli liian kova, ja sitä hiljennettiin.",
     "madeQuieterNote_other": "{{count}} ääntä oli liian kovia, ja niitä hiljennettiin.",
     "inPack": "Tämän paketin äänet",
-    "notInPack": "Ei tässä paketissa · käyttää sisäänrakennettua teemaasi",
+    "notInPack": "Ei tässä paketissa",
     "previewSound": "Esikuuntele: {{sound}}",
     "badge": {
       "quieter": "Hiljennetty",

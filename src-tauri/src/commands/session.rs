@@ -659,6 +659,21 @@ pub fn latency_estimate(engine: State<'_, Engine>) -> ApiResult<Option<LatencyEs
     Ok(engine.latency_estimate().map(LatencyEstimate::from))
 }
 
+/// The certificate questions still waiting for an answer: servers connected at app start can ask
+/// before the UI listens to `CertTrustRequired`.
+#[tauri::command]
+pub fn cert_trust_pending(engine: State<'_, Engine>) -> ApiResult<Vec<CertTrustRequired>> {
+    Ok(engine
+        .cert_trust_pending()
+        .into_iter()
+        .map(|question| CertTrustRequired {
+            server_id: to_api_server_id(question.server_id),
+            fingerprint: question.fingerprint,
+            previous_fingerprint: question.previous_fingerprint,
+        })
+        .collect())
+}
+
 /// Answers a `CertTrustRequired`; trusting is remembered for the server.
 #[tauri::command]
 pub fn cert_trust_decide(
@@ -922,6 +937,11 @@ mod tests {
         let t = crate::test_support::TestApp::new();
         assert!(connections_list(t.engine()).expect("list").is_empty());
         assert_eq!(voice_server_get(t.engine()).expect("voice server"), None);
+        assert!(
+            cert_trust_pending(t.engine())
+                .expect("questions")
+                .is_empty()
+        );
         assert_eq!(session_snapshot(t.engine(), 1).expect("snapshot"), None);
         assert_eq!(connection_stats(t.engine(), 1).expect("stats"), None);
         disconnect(t.engine(), 1).expect("disconnecting nothing is fine");

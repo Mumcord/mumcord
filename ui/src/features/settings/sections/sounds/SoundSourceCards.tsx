@@ -5,8 +5,11 @@ import { Select } from "../../../../components/Select";
 import type { SettingsSectionProps } from "../types";
 import { PlayButton } from "./PlayButton";
 import { preview } from "./soundPacks";
-import { chosenPack, DEFAULT_PACK } from "./soundSources";
+import { choosePack, chosenPack, DEFAULT_PACK, fallbackPack, fallbackPacks } from "./soundSources";
 import { packMeta, SOUND_THEMES, THEME_LABELS } from "./soundTexts";
+
+/** Marks a pack among the fallback options; an imported pack may be called "rich". */
+const PACK_VALUE = "pack:";
 
 interface CardProps {
   group: string;
@@ -77,7 +80,7 @@ export function SoundSourceCards({
       meta={packMeta(pack, t)}
       on={settings.soundPack === pack.id}
       onChoose={() => {
-        update({ soundPack: pack.id });
+        update(choosePack(settings, pack.id));
       }}
       onPreview={() => {
         preview(() => getApi().soundPackPreview(pack.id), "a sound pack");
@@ -119,7 +122,10 @@ export function SoundSourceCards({
   );
 }
 
-/** "Sounds that <pack> doesn't have come from [Rich | Classic]", while a pack is chosen. */
+/**
+ * "Sounds that <pack> doesn't have come from […]", while a pack is chosen: Rich, Classic or any
+ * other complete pack.
+ */
 export function FallbackLine({
   settings,
   update,
@@ -131,6 +137,7 @@ export function FallbackLine({
   const id = useId();
   const pack = chosenPack(settings, packs);
   if (pack === null) return null;
+  const fallback = fallbackPack(settings, packs);
   return (
     <div className="settings-control-row snd-fallback">
       <span className="snd-fallback__text">
@@ -143,10 +150,20 @@ export function FallbackLine({
       <Select
         id={id}
         className="snd-fallback__select"
-        value={settings.soundTheme}
-        options={SOUND_THEMES.map((theme) => ({ value: theme, label: t(THEME_LABELS[theme]) }))}
-        onChange={(theme) => {
-          update({ soundTheme: theme as SoundTheme });
+        value={fallback === null ? settings.soundTheme : PACK_VALUE + fallback.id}
+        options={[
+          ...SOUND_THEMES.map((theme) => ({ value: theme, label: t(THEME_LABELS[theme]) })),
+          ...fallbackPacks(settings, packs).map((other) => ({
+            value: PACK_VALUE + other.id,
+            label: other.manifest.name,
+          })),
+        ]}
+        onChange={(value) => {
+          update(
+            value.startsWith(PACK_VALUE)
+              ? { soundFallbackPack: value.slice(PACK_VALUE.length) }
+              : { soundTheme: value as SoundTheme, soundFallbackPack: null },
+          );
         }}
       />
     </div>

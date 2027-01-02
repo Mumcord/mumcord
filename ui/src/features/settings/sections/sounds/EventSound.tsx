@@ -25,7 +25,7 @@ export function SoundSourceNote({ source }: { source: SoundSource }) {
       <span className="snd-source__dot" aria-hidden="true" />
       {source.kind === "custom" ? (
         t("sounds.source.custom", { file: name })
-      ) : source.kind === "theme" && source.notIn !== null ? (
+      ) : source.notIn !== null ? (
         <Trans
           t={t}
           i18nKey="sounds.source.themeNotIn"

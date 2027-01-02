@@ -585,7 +585,7 @@
     "madeQuieterNote_few": "{{count}} zvoki so bili preglasni in so bili utišani.",
     "madeQuieterNote_other": "{{count}} zvokov je bilo preglasnih in so bili utišani.",
     "inPack": "Zvoki v tem paketu",
-    "notInPack": "Ni v tem paketu · uporablja tvojo vgrajeno temo",
+    "notInPack": "Ni v tem paketu",
     "previewSound": "Predogled: {{sound}}",
     "badge": {
       "quieter": "Utišano",

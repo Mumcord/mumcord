@@ -397,11 +397,7 @@ async fn a_default_avatar_too_large_for_the_server_is_skipped_once() {
             .default_avatar_sent(c.server_id)
             .unwrap()
     };
-    restore_avatar(
-        c.engine.session_ctx_for(c.server_id).unwrap(),
-        default_file.clone(),
-    )
-    .await;
+    restore_avatar(c.engine.session_ctx_for(c.server_id).unwrap(), default_file).await;
     assert!(!sent(&c));
 
     // The server allows only tiny images; the text message after it marks the moment the
@@ -426,9 +422,11 @@ async fn a_default_avatar_too_large_for_the_server_is_skipped_once() {
         _ => None,
     })
     .await;
-    std::fs::remove_dir(&default_file).unwrap();
-    std::fs::write(&default_file, png(64, 64)).unwrap();
-    restore_avatar(c.engine.session_ctx_for(c.server_id).unwrap(), default_file).await;
+    // A file of its own: the check the engine runs itself after the connect may still be on its
+    // way, and a default avatar missing for a moment would mark the server as done.
+    let too_large = c.dir.path().join("too-large.png");
+    std::fs::write(&too_large, png(64, 64)).unwrap();
+    restore_avatar(c.engine.session_ctx_for(c.server_id).unwrap(), too_large).await;
     let skipped = c
         .event(|e| match e {
             EngineEvent::DefaultAvatarSkipped { server_id } => Some(server_id),

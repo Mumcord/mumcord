@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} sound was too loud and was made quieter.",
     "madeQuieterNote_other": "{{count}} sounds were too loud and were made quieter.",
     "inPack": "Sounds in this pack",
-    "notInPack": "Not in this pack · uses your built-in theme",
+    "notInPack": "Not in this pack",
     "previewSound": "Preview {{sound}}",
     "badge": {
       "quieter": "Made quieter",

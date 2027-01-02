@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- When the certificate of a server that Mumcord connects at start has changed, the question whether you trust it now appears right away. Before, the connection hung until you disconnected and connected again. If several servers ask at once, you now get every question, one after the other (#1199).
+- The choice where the missing sounds of a sound pack come from now lists every complete pack, built in or imported, not only Rich and Classic (#1199).
+
 ### Security
 
 - `domutils` 3.2.2 is no longer installed. Crafted HTML with very deep nesting or very many elements could tie up the processor or crash the program that reads it (GHSA-42h4-gpjh-8xhf, GHSA-5pwf-qwq7-cwxj, GHSA-67qx-9g9r-35qr, GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w) (#1197). It only came in through the end-to-end test runner (WebdriverIO and cheerio); it was never part of the app, so users are not affected.

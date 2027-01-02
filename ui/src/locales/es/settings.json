@@ -578,7 +578,7 @@
     "madeQuieterNote_many": "{{count}} de sonidos sonaban demasiado fuerte y se bajó su volumen.",
     "madeQuieterNote_other": "{{count}} sonidos sonaban demasiado fuerte y se bajó su volumen.",
     "inPack": "Sonidos de este paquete",
-    "notInPack": "No está en este paquete · usa tu tema integrado",
+    "notInPack": "No está en este paquete",
     "previewSound": "Escuchar {{sound}}",
     "badge": {
       "quieter": "Volumen bajado",

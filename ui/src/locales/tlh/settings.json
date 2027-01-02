@@ -564,7 +564,7 @@
     "leftOut_other": "wab {{count}} 3 s Dung ret pagh 1 MB tIn law'; mejlu'pu'. wanI'mey {{theme}} lo'.",
     "madeQuieterNote_other": "wab {{count}} chuS law'; tam choHlu'pu'.",
     "inPack": "ghom vamDaq wabmey",
-    "notInPack": "ghom vamDaq tu'lu'be' · wab chenmoHlu'pu'bogh lo'lu'",
+    "notInPack": "ghom vamDaq tu'lu'be'",
     "previewSound": "{{sound}} yIQoy",
     "badge": {
       "quieter": "tam choHlu'",

@@ -585,7 +585,7 @@
     "madeQuieterNote_many": "{{count}} zvuku bylo příliš hlasitých a bylo ztišeno.",
     "madeQuieterNote_other": "{{count}} zvuků bylo příliš hlasitých a bylo ztišeno.",
     "inPack": "Zvuky v tomto balíčku",
-    "notInPack": "Není v tomto balíčku · použije se tvůj vestavěný motiv",
+    "notInPack": "Není v tomto balíčku",
     "previewSound": "Přehrát ukázku: {{sound}}",
     "badge": {
       "quieter": "Ztišeno",

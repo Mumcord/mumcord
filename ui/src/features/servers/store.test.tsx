@@ -393,7 +393,7 @@ describe("passwords and certificates", () => {
     api.mock.requireCertTrust(1);
     requestConnect(1);
     await waitFor(() => {
-      expect(result.current.certPrompt).not.toBeNull();
+      expect(result.current.certPrompts).toHaveLength(1);
     });
     api.mock.failNext("certTrustDecide", "internal");
     await act(async () => {

@@ -89,7 +89,7 @@ function ChannelPasswordHost() {
 /** Content of the server bar mount: the bar plus the server, confirmation and trust dialogs. */
 export function ServersRoot(props: ServerBarProps) {
   const state = useServers();
-  const prompt = state.certPrompt;
+  const prompt = state.certPrompts[0];
   const firstPrompt = state.passwordPrompts[0];
   return (
     <>
@@ -108,7 +108,7 @@ export function ServersRoot(props: ServerBarProps) {
       )}
       {prompt && (
         <CertTrustDialog
-          key={prompt.fingerprint}
+          key={`${String(prompt.serverId)}-${prompt.fingerprint}`}
           prompt={prompt}
           serverName={nameOf(state, prompt.serverId)}
           onDecide={(trust) => void decideTrust(trust)}

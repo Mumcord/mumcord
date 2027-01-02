@@ -769,6 +769,9 @@ pub struct Settings {
     /// The chosen sound pack's id (#1113); `null` plays the sound theme alone, which is then
     /// also the fallback of a pack.
     pub sound_pack: Option<String>,
+    /// The pack that brings the sounds the chosen pack does not have; `null` takes them from the
+    /// sound theme.
+    pub sound_fallback_pack: Option<String>,
     /// The own sounds (#1113). Read-only here: the `custom_sound_*` commands change them.
     pub custom_sounds: Vec<CustomSoundView>,
     /// Read aloud (spec 22).
@@ -1006,6 +1009,7 @@ impl Settings {
             sound_theme: s.sounds.theme.into(),
             notification_volume: s.sounds.volume_percent,
             sound_pack: s.sounds.pack.clone(),
+            sound_fallback_pack: s.sounds.fallback_pack.clone(),
             custom_sounds: s.sounds.custom.iter().map(Into::into).collect(),
             events: (&s.events).into(),
             keep_activity_history: s.keep_activity_history,
@@ -1190,6 +1194,7 @@ impl Settings {
         s.sounds.theme = self.sound_theme.into();
         s.sounds.volume_percent = self.notification_volume.min(100);
         s.sounds.pack.clone_from(&self.sound_pack);
+        s.sounds.fallback_pack.clone_from(&self.sound_fallback_pack);
         s.events = self.events.into();
         s.keep_activity_history = self.keep_activity_history;
         s.close_behaviour = match self.close_behaviour {
@@ -1713,6 +1718,7 @@ mod tests {
         ui.notification_volume = 140;
         ui.sound_theme = SoundTheme::Classic;
         ui.sound_pack = Some("calm".into());
+        ui.sound_fallback_pack = Some("lo-fi".into());
         ui.log_level = LogLevel::Debug;
         assert!(ui.log_to_disk && ui.durable_saves);
         assert!(ui.link_previews_on_disk && ui.plugin_registry_cache);
@@ -1775,6 +1781,7 @@ mod tests {
         assert_eq!(stored.sounds.theme, store::SoundTheme::Classic);
         assert_eq!(stored.sounds.volume_percent, 100, "clamped");
         assert_eq!(stored.sounds.pack.as_deref(), Some("calm"));
+        assert_eq!(stored.sounds.fallback_pack.as_deref(), Some("lo-fi"));
         assert_eq!(stored.log_level, store::LogLevel::Debug);
         assert_eq!(
             stored.input_device, None,
