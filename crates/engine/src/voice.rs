@@ -456,6 +456,42 @@ pub(crate) fn spawn_meter(
     })
 }
 
+/// Passes on from the playback thread whether others are heard; nobody is once playback ended.
+struct OthersHeard(Arc<DspControls>);
+
+impl OthersHeard {
+    fn set(&self, heard: bool) {
+        self.0.set_others_heard(heard);
+    }
+}
+
+impl Drop for OthersHeard {
+    fn drop(&mut self) {
+        self.set(false);
+    }
+}
+
+/// Reports changes of "Paused while others talk" (FR-5.169), and its end when voice ends.
+struct PausedNotice {
+    events: Events,
+    shown: bool,
+}
+
+impl PausedNotice {
+    fn set(&mut self, paused: bool) {
+        if paused != self.shown {
+            self.shown = paused;
+            self.events.emit(EngineEvent::HalfDuplexPaused(paused));
+        }
+    }
+}
+
+impl Drop for PausedNotice {
+    fn drop(&mut self) {
+        self.set(false);
+    }
+}
+
 /// The per-connection audio pipeline.
 pub(crate) struct VoicePipeline {
     playback: Playback,
@@ -501,7 +537,9 @@ impl VoicePipeline {
         // The second reference: what the whole output device plays (specs/20). Its ring exists
         // for every pipeline; whether a capture feeds it is the supervisor's business.
         let (system_producer, system_consumer) = echo_reference();
+        let others_heard = OthersHeard(controls.clone());
         let config = PlaybackConfig {
+            voice_heard_tap: Some(Box::new(move |heard| others_heard.set(heard))),
             far_end_tap: Some(Box::new(move |frame: &Frame| {
                 // A full reference queue only degrades echo cancellation briefly.
                 let _ = echo_producer.push(frame);
@@ -582,6 +620,10 @@ impl VoicePipeline {
         let talk_task = rt.spawn(async move {
             // Rate-limited per person so busy channels do not flood the UI (FR-2.23).
             let mut batch = TalkBatch::default();
+            let mut paused = PausedNotice {
+                events: events.clone(),
+                shown: false,
+            };
             let mut tick = tokio::time::interval(TALK_POLL);
             tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
@@ -607,8 +649,9 @@ impl VoicePipeline {
                         .realtime_threads
                         .store(threads.saturating_sub(demoted), Ordering::Relaxed);
                 }
-                let talking = (controls.transmitting() || controls.voice_target() != 0)
-                    && !shared.muted.load(Ordering::Relaxed);
+                let muted = shared.muted.load(Ordering::Relaxed);
+                paused.set(controls.half_duplex_paused() && !muted);
+                let talking = (controls.transmitting() || controls.voice_target() != 0) && !muted;
                 batch.set(own_session, talking, now);
                 for (session, talking) in batch.take_due(now) {
                     events.emit(EngineEvent::TalkStateChanged { session, talking });
@@ -698,6 +741,13 @@ impl VoicePipeline {
                 session,
                 "playback command queue full; person setting not applied"
             );
+        }
+    }
+
+    /// Marks a person as a bot: its sound does not pause the microphone in half duplex.
+    pub fn apply_bot(&mut self, session: u32, bot: bool) {
+        if !self.playback.set_bot(session, bot) {
+            tracing::warn!(session, "playback command queue full; bot not marked");
         }
     }
 

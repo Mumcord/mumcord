@@ -491,6 +491,13 @@ pub(crate) fn on_tick(state: &ServerPeers, ctx: &SessionCtx) {
     send(&ctx.handle, &due, true);
 }
 
+/// Whether `session` said in its hello that it is a bot.
+pub(crate) fn is_bot(state: &ServerPeers, server_id: ServerId, session: u32) -> bool {
+    lock(state)
+        .get(&server_id)
+        .is_some_and(|peers| peers.bot(session).is_some())
+}
+
 /// The oldest Mumbot version on `server_id`, for the usage report (issue #908); `None` without
 /// a Mumbot that announced one.
 pub(crate) fn mumbot_version(state: &ServerPeers, server_id: ServerId) -> Option<String> {

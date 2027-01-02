@@ -372,6 +372,9 @@ impl Inner {
                             crate::blocking::voice_muted(setting.local_mute, blocked),
                         );
                     }
+                    if crate::mumcord::is_bot(&self.mumcord, server_id, user.session) {
+                        pipeline.apply_bot(user.session, true);
+                    }
                 }
                 drop(blocks);
                 drop(store);

@@ -51,6 +51,7 @@ pub(crate) fn apply_dsp(controls: &DspControls, settings: &Settings, echo: EchoC
     controls.set_input_gain_percent(settings.input_gain_percent);
     controls.set_music_quality(settings.music_quality);
     controls.set_low_latency(settings.low_latency);
+    controls.set_half_duplex(settings.half_duplex);
     controls.set_bitrate_cap_kbps(settings.bitrate_kbps);
     controls.set_manual_threshold(settings.voice_activation == VoiceActivation::Manual);
     controls.set_threshold_dbfs(settings.voice_threshold_dbfs as f32);
