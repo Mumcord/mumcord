@@ -165,13 +165,14 @@ async fn half_duplex_pauses_the_microphone_while_someone_talks() {
     tokio::time::sleep(Duration::from_millis(500)).await;
     assert_eq!(packets_sent(&c), before, "sent while Alex talks");
     assert!(!c.engine.voice_shared().muted.load(Ordering::Relaxed));
-    assert!(
-        c.server
-            .drain()
-            .iter()
-            .all(|f| f.kind != MessageType::UserState as u16),
-        "the own state must not change"
-    );
+    // Joining voice sends its own state (not muted), which a slow machine may deliver only now.
+    for f in c.server.drain() {
+        if f.kind == MessageType::UserState as u16 {
+            let state = <proto::UserState as prost::Message>::decode(f.payload).expect("state");
+            assert_ne!(state.self_mute, Some(true), "others must not see a mute");
+            assert_ne!(state.self_deaf, Some(true), "others must not see a deafen");
+        }
+    }
 
     drop(alex);
     let stopped = Instant::now();
