@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.14.1] - 2027-01-01
+
 ### Added
 
 - A fourth built-in sound pack, Heeey: when someone joins your channel, a man calls out a long "heeey", one of five takes picked at random each time. Every other sound comes from the theme you pick, so Heeey only changes the join sound. Sound packs can now bring several takes of a sound (`user_joined_1.wav`, `user_joined_2.wav`, … up to ten), and Mumcord plays one of them at random, so a sound you hear often doesn't always sound the same.
@@ -1039,6 +1041,7 @@ _**License change:** Mumcord is licensed under the GNU AGPL-3.0 only from this v
 
 _First release._
 
+[0.14.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.14.1
 [0.14.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.14.0
 [0.13.0]: https://github.com/Mumcord/mumcord/releases/tag/v0.13.0
 [0.12.1]: https://github.com/Mumcord/mumcord/releases/tag/v0.12.1

@@ -1,0 +1,180 @@
+{
+  "assets": [
+    {
+      "name": "Mumcord-0.14.1-1.aarch64.rpm",
+      "sha256": "3b8ff0e82cc59a11d3127f7f4ec90502449dd7a250146a8257adcf1036bf34c9",
+      "size": 95676556
+    },
+    {
+      "name": "Mumcord-0.14.1-1.x86_64.rpm",
+      "sha256": "dc43b7bd2fe2c761fc206fc33947cdfcc94c9b5d5d1241f680014f64ab35c4f5",
+      "size": 97133973
+    },
+    {
+      "name": "Mumcord_0.14.1_aarch64.AppImage",
+      "sha256": "9dac6cf8ec1f424cc0e936da8f4ae37ad3e908afbc3e46adf3b5d42455ee09ce",
+      "size": 174098952
+    },
+    {
+      "name": "Mumcord_0.14.1_aarch64.AppImage.sig",
+      "sha256": "94a4138a921238d8e93803b94d61bbd05b72897b15a2a007f65b0c60430138f2",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.14.1_aarch64.app.tar.gz",
+      "sha256": "4969b0c65dfe4b2c9ec35f95975a2551e583819b4702d5fcb694aa90859ab989",
+      "size": 77439133
+    },
+    {
+      "name": "Mumcord_0.14.1_aarch64.app.tar.gz.sig",
+      "sha256": "dc9ec742681b0e8001babfdb63db99ba9ae7779a96491c2f8b37127261c150f2",
+      "size": 444
+    },
+    {
+      "name": "Mumcord_0.14.1_aarch64.dmg",
+      "sha256": "ab52d1285fb4712fc10cb909a8ac1a996ba7814f1868c1750cfc5baf67e04cc1",
+      "size": 77828030
+    },
+    {
+      "name": "Mumcord_0.14.1_amd64.AppImage",
+      "sha256": "23a93c5d61a23af247541b7b884ac7d19c595b0367e07b04567938409da3f534",
+      "size": 177990136
+    },
+    {
+      "name": "Mumcord_0.14.1_amd64.AppImage.sig",
+      "sha256": "7ba7fa3c9858d49d53e9a405283cd5da584200e2bbc4a483b027f459938ef4aa",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.1_amd64.deb",
+      "sha256": "6539faf0b022de1a55a01f5b775e48d0905a92664a81ff9a9c20e3383f106ece",
+      "size": 97113854
+    },
+    {
+      "name": "Mumcord_0.14.1_arm64.deb",
+      "sha256": "6e021238f202298e7091c70abb7077d74b829a507667c94aea8bd7da5789c8eb",
+      "size": 95675426
+    },
+    {
+      "name": "Mumcord_0.14.1_x64-portable.zip",
+      "sha256": "dbe61a55a38fb61788a51893b2d184094b841c6d55d237719ff4c7514f4e7120",
+      "size": 73853299
+    },
+    {
+      "name": "Mumcord_0.14.1_x64-setup.exe",
+      "sha256": "2c44d545ffe02f17afdb374048218b450606451b5261fd1e2fdbf3d3410b6ff3",
+      "size": 60727704
+    },
+    {
+      "name": "Mumcord_0.14.1_x64-setup.exe.sig",
+      "sha256": "8d01a98f521310844bb7bf72ede34b8fb90500ab0b4ff083c4454b1869a2b74a",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.1_x64.app.tar.gz",
+      "sha256": "1400aa3c79892004dc5912a851c56c3aa8208354977e12599474db591645d371",
+      "size": 84572860
+    },
+    {
+      "name": "Mumcord_0.14.1_x64.app.tar.gz.sig",
+      "sha256": "fa01bf235e9db9fe1276c150f6c0fd1a87ea8711bebbf42aac6644ec52a6e2af",
+      "size": 440
+    },
+    {
+      "name": "Mumcord_0.14.1_x64.dmg",
+      "sha256": "91a9d6227b00d6d2f733a3e465df13783103b14fa5d99c579e03d6093eb62049",
+      "size": 84865029
+    },
+    {
+      "name": "SHA256SUMS",
+      "sha256": "bfc9fd9d985f4fc373966f7d054c59f42b382b4ada68bef055c807505af40517",
+      "size": 2726
+    },
+    {
+      "name": "install.sh",
+      "sha256": "4eb4f64581ed8ab43b48a7b1a68436d387b1119b87cf83880d6ac75e0547c052",
+      "size": 35597
+    },
+    {
+      "name": "latest.json",
+      "sha256": "c3647c15be36de5d120d5e4aaddffc058c9b9cdcea29e44c49f60d41a4b51d5a",
+      "size": 3140
+    },
+    {
+      "name": "mumcord-0.14.1-appimage-aarch64.cdx.json",
+      "sha256": "f055e9355f6330c3dba81847e925d629d631644a7b0c4233ef70e29580a5d041",
+      "size": 970155
+    },
+    {
+      "name": "mumcord-0.14.1-appimage-x86_64.cdx.json",
+      "sha256": "54af2c5ceeae89d94d5d5e148de40e637377933da94f6a5a4d01cb54cb759264",
+      "size": 971302
+    },
+    {
+      "name": "mumcord-0.14.1-deb-rpm-aarch64.cdx.json",
+      "sha256": "6fdc3b9bfe20352f07b641a5489a669b9adcb370714e6758376192a45c4136f6",
+      "size": 919266
+    },
+    {
+      "name": "mumcord-0.14.1-deb-rpm-x86_64.cdx.json",
+      "sha256": "3ca7d9d6d6556d0306bb9969f0a6e8a0486f83608e7e78d99e88976e942355af",
+      "size": 920413
+    },
+    {
+      "name": "mumcord-0.14.1-freebsd-pkg-x86_64.cdx.json",
+      "sha256": "6f706c928ad6a0bdf9d837a46d260ff4ace4099815ac1684f30181b5fda68bb9",
+      "size": 880523
+    },
+    {
+      "name": "mumcord-0.14.1-macos-aarch64.cdx.json",
+      "sha256": "359ac59eda3360df77d121c1307e4178372dcaefedb614e719059fbd207574c7",
+      "size": 797520
+    },
+    {
+      "name": "mumcord-0.14.1-macos-x86_64.cdx.json",
+      "sha256": "4428cd525e5f041c5836dc7e3b6984a8146a9581f41fa21b16b5f19e37fe0c74",
+      "size": 798668
+    },
+    {
+      "name": "mumcord-0.14.1-windows-x86_64.cdx.json",
+      "sha256": "3458530f38ec01c6d0165d4ebf510e71bc930cfd34202f73fc410e0dbb8d1da1",
+      "size": 776000
+    },
+    {
+      "name": "mumcord-0.14.1.intoto.jsonl",
+      "sha256": "7f961b3fd7b10fd7eb644ffe7cce06f2f1f51211d86e32f2986b349dbf4fff32",
+      "size": 15231
+    },
+    {
+      "name": "mumcord-0.14.1.pkg",
+      "sha256": "31b678d1b1e38ca0b871da5eb0c331b2d61e7f8743a2f8e15c611bbe5779b6e4",
+      "size": 56816188
+    }
+  ],
+  "changelog": {
+    "sha256": "229ecac46f42741100a1fd6ea57f56db9d0ac1b859a7669f79ce8c863c20cc2f",
+    "text": "## [0.14.1] - 2027-01-01\n\n### Added\n\n- A fourth built-in sound pack, Heeey: when someone joins your channel, a man calls out a long \"heeey\", one of five takes picked at random each time. Every other sound comes from the theme you pick, so Heeey only changes the join sound. Sound packs can now bring several takes of a sound (`user_joined_1.wav`, `user_joined_2.wav`, … up to ten), and Mumcord plays one of them at random, so a sound you hear often doesn't always sound the same.\n\n### Fixed\n\n- Chinese, Japanese and Korean names show in the in-game overlay instead of empty boxes (#1180). The overlay's own font only has Latin, Greek and Cyrillic letters; for every other character it now uses a font that is already on the computer, such as Microsoft YaHei, Yu Gothic or Malgun Gothic on Windows and Noto Sans CJK on Linux. Arabic, Hebrew, Thai, Indic scripts and emoji (in one colour) use installed fonts the same way. Thanks to @ehchhhhe for the report (#1180).\n\n### Security\n\n- `ammonia` 4.2.9 fixes a cleaning mistake that let a link with a `javascript:` address through inside a MathML `set` tag (RUSTSEC-2026-0716, GHSA-ghm4-992v-x4fj) (#1189). Mumcord uses ammonia to clean chat messages and comments from the server and the icons of plugins. Neither allows `math` or `set` tags, so the faulty rule never ran and users were not affected. The same update fixes a crash on deeply nested CSS in a `style` attribute (RUSTSEC-2026-0756, CVE-2026-163707). It only happens when ammonia filters single CSS properties, which Mumcord does not use, so users were not affected by this either.\n- `wasmtime` 51.0.2 fixes three problems in the plugin sandbox (RUSTSEC-2026-0691, RUSTSEC-2026-0692, RUSTSEC-2026-0693) (#1189). A plugin could crash Mumcord through a nested call on an async stack, corrupt memory through table instructions in the Winch compiler, or crash it through garbage collection on another thread. Mumcord runs plugins without async support, compiles them with Cranelift instead of Winch, and has garbage collection switched off, so users were not affected.\n- `zbus` 5.19.3 and 6.12.0 fix a problem where one message with an unknown header field stopped a program from reading the D-Bus connection (RUSTSEC-2026-0724, GHSA-pw6x-mf6v-82h4) (#1189). On Linux, Mumcord uses D-Bus for the tray icon, the system keyring, notifications, push-to-talk, remote control, the media player display, the screen reader and the screen sharing portals. Another program in the same desktop session could have cut these features off until Mumcord was restarted, so Linux users were affected; nothing could be read or changed this way. Windows and macOS do not use D-Bus.\n- `zbus` 5.19.3 and 6.12.0 also fix two more D-Bus problems (#1189). With RUSTSEC-2026-0740 (GHSA-v9rf-3vmw-55xv), one message could make a program use up to 3 GiB of memory, drop its connection to the bus, or crash it; another program in the same desktop session could have done this to Mumcord on Linux, so Linux users were affected. With RUSTSEC-2026-0752 (GHSA-jpqc-cvpm-8cx4), a service could lock up when it registers or removes objects while answering a call. Mumcord's D-Bus remote control registers its object once at start, so users were not affected by this one.\n- `zvariant` 5.15.3, the part of zbus that reads D-Bus data, fixes the same memory and crash problem on the reading side (RUSTSEC-2026-0741, GHSA-v9rf-3vmw-55xv): 1 MiB of crafted data could take up 1 GiB of memory, and some conversions could crash the program (#1189). Linux users were affected in the same way as above; Windows and macOS do not use D-Bus.\n- `field-offset` is updated from the withdrawn 0.3.6 to 0.3.8. It is part of the Linux window toolkit bindings; no security problem is known in the withdrawn version (#1189).\n- `minimatch` 11.0.33 fixes patterns that could use a lot of CPU time or memory, and a cache that could match a pattern with the options of another call (GHSA-p9q2-3w37-w9wr, GHSA-49wm-jrhm-7jr8, GHSA-2mvf-44v5-7m6v, GHSA-69rp-mmxg-f33g, GHSA-x3pc-7mcg-p4r2) (#1189). Only Mumcord's build and test tools (the linter and the end-to-end test runner) use this package; it is not part of the app, so users are not affected.\n- `glob` 15.0.21 fixes `ignore` patterns that were skipped in some cases, so files meant to be left out could be found after all (GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553, GHSA-ph72-6qx5-m2gq, GHSA-w4g8-mp59-hhc3) (#1189). It comes in through the end-to-end test runner (WebdriverIO 10.3.0 and Mocha); it is not part of the app, so users are not affected.\n- `parse5` 8.1.1 fixes crafted HTML that could tie up the parser (GHSA-wp8c-jm64-5g84) (#1189). The vulnerable version only came in through the end-to-end test runner; the app does not use it, so users are not affected.\n- `js-yaml` 4.3.3 fixes crafted YAML that could use a lot of memory and CPU time (GHSA-2xrw-5p2q-h55j) (#1189). Only the linter uses this version; it is not part of the app, so users are not affected."
+  },
+  "commit": "afdfceeae66306dba888c9127c68a9c221a48de1",
+  "crates.io": {
+    "mumcord-audio": {
+      "cksum": "8332b3b7ecc050cd41d2ec0026072b2e75f37942a8384b6f11aecf9b54fc21bf",
+      "yanked": false
+    },
+    "mumcord-codec": {
+      "cksum": "2b1b6ac591924a4d147d52e9bcf707df09a1cc097cfa2bfd8d0c77ee5eb6ca55",
+      "yanked": false
+    },
+    "mumcord-p2p": {
+      "cksum": "ab54b96fccba31ca12e30fe41cb3bd64246bee53a0f683a20a5ac29acd7f0930",
+      "yanked": false
+    },
+    "mumcord-protocol": null,
+    "mumcord-store": {
+      "cksum": "3738ec7d8ffff6e0c45fdffb44dda613c6965e60a8638069cf66cf402e2bc1ec",
+      "yanked": false
+    }
+  },
+  "sha256sums": "bfc9fd9d985f4fc373966f7d054c59f42b382b4ada68bef055c807505af40517",
+  "tag": "v0.14.1"
+}
