@@ -91,6 +91,30 @@ impl PttGate {
     }
 }
 
+/// Frames half duplex keeps the microphone closed after the others fell silent (300 ms): covers
+/// short pauses between words, the sound still queued for the device and the room's echo.
+pub(super) const HALF_DUPLEX_HOLD_FRAMES: u32 = 30;
+
+/// Half duplex: tells whether the microphone is paused because others are heard.
+#[derive(Debug, Default)]
+pub(super) struct HalfDuplexGate {
+    hold: u32,
+}
+
+impl HalfDuplexGate {
+    pub(super) fn update(&mut self, others_heard: bool) -> bool {
+        if others_heard {
+            self.hold = HALF_DUPLEX_HOLD_FRAMES;
+            true
+        } else if self.hold > 0 {
+            self.hold -= 1;
+            true
+        } else {
+            false
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

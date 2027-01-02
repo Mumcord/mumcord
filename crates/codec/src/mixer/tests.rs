@@ -444,6 +444,51 @@ fn talk_events_follow_bursts_within_budget() {
     assert_eq!(events.len(), 4);
 }
 
+/// Who counts as talking for half duplex (FR-5.169): only people the user really hears.
+#[test]
+fn only_audible_people_count_as_heard() {
+    let packets = tone_packets(25, 0);
+    let heard = |setup: &dyn Fn(&mut Mixer), via_listener: bool| {
+        let mut mixer = Mixer::new().expect("mixer");
+        setup(&mut mixer);
+        let (mut left, mut right) = ([0.0; FRAME_SAMPLES], [0.0; FRAME_SAMPLES]);
+        for (i, p) in packets.iter().take(5).enumerate() {
+            mixer.push_packet(&packet(3, p, via_listener), i as u64 * 20);
+        }
+        mixer.mix(&mut left, &mut right, None, 100, &mut |_| {});
+        mixer.voice_heard()
+    };
+    assert!(heard(&|_| {}, false));
+    assert!(!heard(&|m| assert!(m.set_muted(3, true)), false));
+    assert!(!heard(&|m| assert!(m.set_volume(3, 0.0)), false));
+    assert!(!heard(&|m| assert!(m.set_bot(3, true)), false));
+    // A merely followed channel is silent; a listened one counts.
+    assert!(!heard(&|_| {}, true));
+    assert!(heard(&|m| assert!(m.set_listen_gain(3, 1.0, false)), true));
+
+    // Notification sounds are no talking, and it ends with the burst.
+    let mut mixer = Mixer::new().expect("mixer");
+    let (mut left, mut right) = ([0.0; FRAME_SAMPLES], [0.0; FRAME_SAMPLES]);
+    mixer.mix(
+        &mut left,
+        &mut right,
+        Some(&[0.25; FRAME_SAMPLES]),
+        0,
+        &mut |_| {},
+    );
+    assert!(!mixer.voice_heard());
+    let speech = [Speech {
+        session: 3,
+        packets: &packets,
+        start_ms: 0,
+        via_listener: false,
+    }];
+    run(&mut mixer, &speech, None, 300);
+    assert!(mixer.voice_heard());
+    run_from(&mut mixer, &speech, 300, 1_500);
+    assert!(!mixer.voice_heard());
+}
+
 #[test]
 fn forget_speaker_frees_slot_with_stop_event() {
     let packets = tone_packets(50, 0);

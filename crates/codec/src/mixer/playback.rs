@@ -73,11 +73,17 @@ pub type ThreadStart = Box<dyn FnOnce() -> Box<dyn std::any::Any> + Send>;
 /// frame (mono mix) right before it is written to the sink. Must not block or allocate.
 pub type FarEndTap = Box<dyn FnMut(&Frame) + Send>;
 
+/// Called on the playback thread after every mixed frame with [`Mixer::voice_heard`]. Must not
+/// block or allocate.
+pub type VoiceHeardTap = Box<dyn FnMut(bool) + Send>;
+
 pub struct PlaybackConfig {
     /// Output latency the sink queue is kept at, in ms (20–30 recommended).
     pub target_queue_ms: u32,
     /// Receives every played frame, e.g. as echo-cancellation reference.
     pub far_end_tap: Option<FarEndTap>,
+    /// Learns with every frame whether the user hears a person talk (half duplex).
+    pub voice_heard_tap: Option<VoiceHeardTap>,
     /// Places voices that carry a position around this listener (positional audio).
     pub listener: Option<Arc<Listener>>,
     /// Gain of watched screen shares' sound (auto-ducking, FR-2.76).
@@ -95,6 +101,7 @@ impl Default for PlaybackConfig {
         Self {
             target_queue_ms: 25,
             far_end_tap: None,
+            voice_heard_tap: None,
             listener: None,
             share_gain: Arc::default(),
             listen_duck: Arc::default(),
@@ -272,6 +279,7 @@ impl FrameTime {
 enum Command {
     SetVolume(u32, f32),
     SetMuted(u32, bool),
+    SetBot(u32, bool),
     Forget(u32),
     ListenGain(u32, f32, bool),
     MixInGain(f32),
@@ -381,6 +389,11 @@ impl Playback {
 
     pub fn set_muted(&mut self, session: u32, muted: bool) -> bool {
         self.send(Command::SetMuted(session, muted))
+    }
+
+    /// Marks a session as a bot, which does not count as someone talking.
+    pub fn set_bot(&mut self, session: u32, bot: bool) -> bool {
+        self.send(Command::SetBot(session, bot))
     }
 
     /// The person left: drop their settings and buffer.
@@ -547,6 +560,9 @@ impl<S: PlaybackSink> Worker<S> {
                     },
                 );
                 self.counters.mix_time.record(mix_start.elapsed());
+                if let Some(tap) = &mut self.config.voice_heard_tap {
+                    tap(self.mixer.voice_heard());
+                }
                 if let Some(tap) = &mut self.config.far_end_tap {
                     downmix(&left, &right, &mut mono);
                     tap(&mono);
@@ -571,6 +587,9 @@ impl<S: PlaybackSink> Worker<S> {
                 }
                 Command::SetMuted(session, muted) => {
                     self.mixer.set_muted(session, muted);
+                }
+                Command::SetBot(session, bot) => {
+                    self.mixer.set_bot(session, bot);
                 }
                 Command::Forget(session) => self.mixer.forget_speaker(session),
                 Command::ListenGain(session, gain, lower) => {

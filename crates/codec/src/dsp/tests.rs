@@ -6,7 +6,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
-use super::gate::{PTT_TAIL_FRAMES, PttGate, VAD_HANGOVER_FRAMES, VoiceDetector};
+use super::gate::{
+    HALF_DUPLEX_HOLD_FRAMES, PTT_TAIL_FRAMES, PttGate, VAD_HANGOVER_FRAMES, VoiceDetector,
+};
 use super::*;
 
 /// Counts allocations per thread so the no-allocation check is not
@@ -350,6 +352,66 @@ fn chain_gates_by_mode() {
         assert_eq!(chain.process(&[0.0; FRAME_SAMPLES], &mut out), Gate::Open);
     }
     assert!(controls.transmitting());
+}
+
+/// FR-5.169: while others are heard nothing is sent, and the gate opens again shortly after.
+#[test]
+fn half_duplex_closes_the_gate_while_others_are_heard() {
+    let (mut chain, _) = chain_with(false, false, false);
+    let controls = chain.controls().clone();
+    controls.set_mode(TalkMode::Continuous);
+    let frame = [0.1; FRAME_SAMPLES];
+    let mut out = [0.0; FRAME_SAMPLES];
+
+    // Off by default: both are heard at once.
+    controls.set_others_heard(true);
+    assert_eq!(chain.process(&frame, &mut out), Gate::Open);
+    assert!(!controls.half_duplex_paused());
+
+    controls.set_half_duplex(true);
+    assert_eq!(chain.process(&frame, &mut out), Gate::Closed);
+    assert!(controls.half_duplex_paused());
+    assert!(!controls.transmitting());
+
+    controls.set_others_heard(false);
+    for held in 0..HALF_DUPLEX_HOLD_FRAMES {
+        assert_eq!(chain.process(&frame, &mut out), Gate::Closed, "hold {held}");
+    }
+    assert_eq!(chain.process(&frame, &mut out), Gate::Open);
+    assert!(!controls.half_duplex_paused());
+
+    // Voice activity is gated the same way.
+    controls.set_mode(TalkMode::VoiceActivation);
+    controls.set_manual_threshold(true);
+    assert_eq!(chain.process(&frame, &mut out), Gate::Open);
+    controls.set_others_heard(true);
+    assert_eq!(chain.process(&frame, &mut out), Gate::Closed);
+
+    // Without a chain nothing is paused.
+    drop(chain);
+    assert!(!controls.half_duplex_paused());
+}
+
+/// Holding a key is a deliberate act: push-to-talk and whisper are never paused.
+#[test]
+fn half_duplex_leaves_push_to_talk_and_whisper_alone() {
+    let (mut chain, _) = chain_with(false, false, false);
+    let controls = chain.controls().clone();
+    let frame = [0.1; FRAME_SAMPLES];
+    let mut out = [0.0; FRAME_SAMPLES];
+    controls.set_half_duplex(true);
+    controls.set_others_heard(true);
+
+    controls.set_mode(TalkMode::PushToTalk);
+    controls.set_ptt_pressed(true);
+    assert_eq!(chain.process(&frame, &mut out), Gate::Open);
+    assert!(!controls.half_duplex_paused());
+
+    controls.set_mode(TalkMode::Continuous);
+    assert_eq!(chain.process(&frame, &mut out), Gate::Closed);
+    controls.set_voice_target(1);
+    chain.process(&frame, &mut out);
+    assert!(!controls.half_duplex_paused());
 }
 
 #[test]

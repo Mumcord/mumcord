@@ -79,6 +79,9 @@ pub struct DspControls {
     threshold_dbfs: AtomicF32,
     ptt_pressed: AtomicBool,
     voice_target: AtomicU8,
+    half_duplex: AtomicBool,
+    others_heard: AtomicBool,
+    half_duplex_paused: AtomicBool,
     voice_active: AtomicBool,
     transmitting: AtomicBool,
     peak: AtomicF32,
@@ -114,6 +117,9 @@ impl Default for DspControls {
             threshold_dbfs: AtomicF32::new(THRESHOLD_DEFAULT_DBFS),
             ptt_pressed: AtomicBool::new(false),
             voice_target: AtomicU8::new(0),
+            half_duplex: AtomicBool::new(false),
+            others_heard: AtomicBool::new(false),
+            half_duplex_paused: AtomicBool::new(false),
             voice_active: AtomicBool::new(false),
             transmitting: AtomicBool::new(false),
             peak: AtomicF32::new(0.0),
@@ -386,6 +392,35 @@ impl DspControls {
 
     pub fn voice_target(&self) -> u8 {
         self.voice_target.load(Ordering::Relaxed)
+    }
+
+    /// Half duplex (specs/05, FR-5.169): the gate stays closed while others are heard and shortly
+    /// after. Holding the push-to-talk key or a whisper target is a deliberate act and still
+    /// transmits. The mute state is not involved.
+    pub fn set_half_duplex(&self, on: bool) {
+        self.half_duplex.store(on, Ordering::Relaxed);
+    }
+
+    pub fn half_duplex(&self) -> bool {
+        self.half_duplex.load(Ordering::Relaxed)
+    }
+
+    /// Whether the user hears someone talk right now; written by the playback side every frame.
+    pub fn set_others_heard(&self, heard: bool) {
+        self.others_heard.store(heard, Ordering::Relaxed);
+    }
+
+    pub fn others_heard(&self) -> bool {
+        self.others_heard.load(Ordering::Relaxed)
+    }
+
+    /// Whether half duplex keeps the gate closed right now ("Paused while others talk").
+    pub fn half_duplex_paused(&self) -> bool {
+        self.half_duplex_paused.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn publish_half_duplex_paused(&self, paused: bool) {
+        self.half_duplex_paused.store(paused, Ordering::Relaxed);
     }
 
     /// Whether voice activity detection currently hears speech (including
