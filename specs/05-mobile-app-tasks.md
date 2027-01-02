@@ -1,6 +1,6 @@
 # Epic 5 – Android and iOS app · Task list
 
-> Spec: `specs/05-mobile-app-specification.md` · As of: 2026-12-06 · Only the team lead edits this file.
+> Spec: `specs/05-mobile-app-specification.md` · As of: 2027-01-02 · Only the team lead edits this file.
 > Status values: `open` / `in progress` / `done` / `blocked` / `paused` / `deferred`. `paused`: iOS work stopped on 2026-11-15 until Android is finished (spec decision D-2); what is left is listed in the mobile repository's `docs/ios-backlog.md`. `deferred`: taken out of Epic 5 for now (spec decision D-5).
 > Implementation report: `specs/05-mobile-app-implementation.md`. Complexity follows the rule in `.claude/skills/dev/SKILL.md`.
 
@@ -253,16 +253,36 @@ Added by the product manager's scope decisions D-9 … D-13 for the first versio
 | 11.9 | Chat search and "Load earlier messages" | open | | | complex | FR-5.124, FR-5.125, AC-5.47 | mumcord-mobile · `bridge/**`, `android/app` (chat), `ios/**` |
 | 11.10 | Listening to a channel without joining it, with the volume sheet per listened channel and the lowered level in the voice settings | open | | | complex | FR-5.126, FR-5.127, AC-5.48 | mumcord-mobile · `bridge/**`, `android/app` (channels, voice), `ios/**` |
 | 11.11 | Server actions in the person sheet, channel actions and server menu; messages from the server shown as "Server" | open | | | complex | FR-5.128, FR-5.129, AC-5.49 | mumcord-mobile · `bridge/**`, `android/app` (channels, chat), `ios/**` |
-| 11.12 | Notice when someone else moves the user | open (a system notification in the background is an open point) | | | simple | FR-5.130, AC-5.50 | mumcord-mobile · `bridge/**`, `android/app`, `ios/**` |
-| 11.13 | Plain connection error when a Mumble 1.6 server takes no new connections | open | | | simple | FR-5.7, FR-5.131, AC-5.51 | mumcord-mobile · `bridge/**`, `android/app` (connect), `ios/**` |
+| 11.12 | Notice when someone else moves the user | done | | | simple | FR-5.130, AC-5.50 | mumcord-mobile · `bridge/**`, `android/app`, `ios/**` |
+| 11.13 | Plain connection error when a Mumble 1.6 server takes no new connections | done | | | simple | FR-5.7, FR-5.131, AC-5.51 | mumcord-mobile · `bridge/**`, `android/app` (connect), `ios/**` |
 | 11.14 | Ban scope (certificate and IP address / IP address only / certificate only) in the ban sheet on Mumble 1.6 servers | open | | | simple | FR-5.93, FR-5.132, AC-5.52 | mumcord-mobile · `bridge/**`, `android/app` (moderation), `ios/**` |
-| 11.15 | "REC" marker for people who are recording, in the channel tree and the voice view | open | | | simple | FR-5.133, AC-5.53 | mumcord-mobile · `bridge/**`, `android/app` (channels, voice), `ios/**` |
+| 11.15 | "REC" marker for people who are recording, in the channel tree and the voice view | done | | | simple | FR-5.133, AC-5.53 | mumcord-mobile · `bridge/**`, `android/app` (channels, voice), `ios/**` |
 | 11.16 | Server info additions: recent-window packet loss of Mumble 1.6 servers in a person's connection details, "Mumpeer version" in the server info | open (the place of both screens on the phone is an open point) | | | complex | FR-5.134, AC-5.54 | mumcord-mobile · `bridge/**`, `android/app`, `ios/**` |
-| 11.17 | Access tokens per server in the edit-server form | open | | | simple | FR-5.135, AC-5.55 | mumcord-mobile · `bridge/**`, `android/app` (servers), `ios/**` |
-| 11.18 | SRV-record addresses on the phone: take over the engine work of E14 with the pin and check it against a local DNS fixture | open (needs E14) | | E14 | simple | FR-5.136, AC-5.56 | mumcord-mobile · `bridge/**`, `e2e/**` |
+| 11.17 | Access tokens per server in the edit-server form | done | | | simple | FR-5.135, AC-5.55 | mumcord-mobile · `bridge/**`, `android/app` (servers), `ios/**` |
+| 11.18 | SRV-record addresses on the phone: take over the engine work of E14 with the pin and check it against a local DNS fixture | done | | E14 | simple | FR-5.136, AC-5.56 | mumcord-mobile · `bridge/**`, `e2e/**` |
+| E15 | Half duplex: close the send gate while someone else is heard and reopen it shortly after, without touching the mute state; off by default | done | | | simple | FR-5.169, AC-5.74 | Mumcord · `crates/codec` send gate, `crates/engine` voice, `crates/store` settings |
+| E16 | Read aloud on phones: a way for the apps to supply the phone's voices to the engine's reader, which has no speech service in Android and iOS builds; separate switch for mentions | done | | | complex | FR-5.164 … FR-5.166, AC-5.72 | Mumcord · `crates/speech`, `crates/engine` read aloud, `crates/store` settings |
 | 11.19 | Languages: offer the 37 UI languages of desktop v0.12.0 by adding `bs`, `hi`, `is`, `ja`, `ko`, `nb`, `sr`, `tlh`, `tr`, `uk`, `zh`, `zh-HK`, `zh-TW` from the desktop translation files, with the desktop's rules for following the phone language and English as fallback for mobile-only texts | open | | | simple | FR-5.82, AC-5.57 | mumcord-mobile · `i18n/**`, `android/app` (resources, settings), `ios/**` |
-| 11.20 | Translate the mobile-only texts (`i18n/mobile/en.json`) into all 37 languages; runs at the end of the first version, when the texts of the other tasks are final | open (last task of the first version) | | 11.1 … 11.19 | complex | FR-5.82 | mumcord-mobile · `i18n/**`; Mumcord · desktop translation files where mobile-only texts are kept |
+| 11.20 | Translate the mobile-only texts (`i18n/mobile/en.json`) into all 37 languages; runs at the end of the first version, when the texts of the other tasks are final | done | | 11.1 … 11.19 | complex | FR-5.82 | mumcord-mobile · `i18n/**`; Mumcord · desktop translation files where mobile-only texts are kept |
 | V11 | Verification of the scope decisions on the local test server with the local relay and a Mumble 1.6 test server | open | | 11.1 … 11.19 | complex | AC-5.39 … AC-5.57 | mumcord-mobile · `e2e/**` |
+
+## Phase 12 – Mumcord Mobile 0.3.0 (decisions of 2027-01-02)
+
+Added by the product manager's decisions D-33 … D-38 (specification section 12.6). The sound tasks need an engine pin of desktop 0.14.1 or newer. Open points of specification section 13 are named in the status; until they are decided the recommended default is built.
+
+| ID | Title | Status | Owner | Depends on | Complexity | Covers | Repo · owned files/areas |
+|---|---|---|---|---|---|---|---|
+| 12.1 | Android: volume key as push-to-talk while the app is open | done | | | simple | FR-5.153, AC-5.66, m#67 | mumcord-mobile · `android/app` (voice, settings) |
+| 12.2 | Headset button as push-to-talk: press and press again on Android and iOS | done | | | complex | FR-5.154, FR-5.35, AC-5.67, AC-5.12, m#67 | mumcord-mobile · `android/platform`, `android/app`, `ios/**` |
+| 12.3 | Transmit tone and push-to-talk time limit with warning | done | | 12.2 | simple | FR-5.155, FR-5.156, AC-5.68, m#67 | mumcord-mobile · `bridge/**`, `android/app`, `ios/**` |
+| 12.4 | Engine pin of desktop 0.14.1 or newer; bridge for sound sources, previews, events and notices, message sounds and Do Not Disturb | done | | | complex | FR-5.157 … FR-5.160, m#78 | mumcord-mobile · `Cargo.toml`, `bridge/**` |
+| 12.5 | Notifications page: sound sources and the list of events; no double sound with system notifications; update from 0.2.0 | done | | 12.4 | complex | FR-5.157 … FR-5.160, AC-5.69, AC-5.70, m#78 | mumcord-mobile · `android/app`, `ios/**` |
+| 12.6 | Android: quick settings tile, home screen widget, lock screen check of the call notification | done | | | complex | FR-5.161 … FR-5.163, AC-5.71, m#83 | mumcord-mobile · `android/**` |
+| 12.7 | Read aloud with the phone's voices: settings, bar with "Skip" and "Stop all", audio output and echo check | done | | E16, 12.4 | complex | FR-5.164 … FR-5.166, AC-5.70, AC-5.72, m#85 | mumcord-mobile · `bridge/**`, `android/**`, `ios/**` |
+| 12.8 | Keep the screen on; size and hiding of the talk button | done | | 12.1, 12.2 | simple | FR-5.167, FR-5.168, AC-5.73, m#86 | mumcord-mobile · `android/app`, `ios/**` |
+| 12.9 | Half duplex: setting, hint and the state in the voice view | done | | E15 | simple | FR-5.169, AC-5.74, m#87 | mumcord-mobile · `bridge/**`, `android/app`, `ios/**` |
+| 12.10 | Device checklist: talk keys, tile, widget, lock screen, sounds, read aloud, half duplex | done | | | simple | section 10 | mumcord-mobile · `docs/device-checklist.md` |
+| V12 | Verification of 0.3.0 on the local test server; what needs a real phone goes to the device checklist | open | | 12.1 … 12.10 | complex | AC-5.66 … AC-5.74 | mumcord-mobile · `e2e/**` |
 
 ## Follow-up: engine gaps found by the bridge work
 
@@ -283,7 +303,7 @@ The engine and desktop part of this epic was merged into `milestone/0.9.0` with 
 | E11 | SuperUser rights in subchannels | deferred (decision D-5) | | | simple | FR-5.90 … FR-5.93 | Mumcord · `crates/engine` |
 | E12 | Keep a whisper target across a reconnect | deferred (decision D-5) | | | simple | FR-5.24 | Mumcord · `crates/engine` |
 | E13 | Deep Ocean theme: contrast 4.40, the rule asks for 4.5 | open | | | simple | section 5 design | Mumcord · desktop theme tokens |
-| E14 | SRV-record lookup in phone builds: the engine fix in progress leaves the system's DNS lookup out of phone builds, so the engine needs a way to resolve `_mumble._tcp` records on Android and iOS (decision D-12) | open | | | complex | FR-5.136, AC-5.56 | Mumcord · `crates/engine` connect and address lookup code |
+| E14 | SRV-record lookup in phone builds: the engine fix in progress leaves the system's DNS lookup out of phone builds, so the engine needs a way to resolve `_mumble._tcp` records on Android and iOS (decision D-12) | done | | | complex | FR-5.136, AC-5.56 | Mumcord · `crates/engine` connect and address lookup code |
 
 ## Acceptance criteria coverage
 
@@ -301,6 +321,7 @@ The engine and desktop part of this epic was merged into `milestone/0.9.0` with 
 | V9 | AC-5.31, AC-5.33 |
 | V10 | AC-5.34, AC-5.35 |
 | V11 | AC-5.39 … AC-5.57 |
+| V12 | AC-5.66 … AC-5.74 |
 
 Criteria that need a real phone (AC-5.8 for 30 minutes, AC-5.10 with a real call, AC-5.11 and AC-5.12 with real headsets, the iOS half of every criterion beyond the simulator) are checked as far as an emulator allows and are then listed on the manual device checklist (10.5).
 
@@ -331,3 +352,7 @@ The product manager's decisions D-1 … D-8 of this period are recorded in secti
 ## Scope decisions for the first version (2026-12-06)
 
 The product manager's decisions D-9 … D-13 of 2026-12-06 are recorded in section 12.2 of the specification. In short: iOS gets the update notice (opening the TestFlight page) and the opt-in crash reports like Android; file sharing is in the first version in both directions; the own camera picture is visible while sharing; the desktop features of 0.10.0 … 0.12.0 listed in specification section 4.13 are part of the first version, while overlay, plugins, positional audio, remote control, tray, read aloud, call recording and lowering other apps stay desktop only; the apps offer all 37 UI languages of desktop v0.12.0, with mobile-only texts in English until task 11.20 translates them at the end of the first version. The work is phase 11 above plus the engine task E14. The open product questions that came with these decisions, each with a recommended default, are in section 13 of the specification: the TestFlight link target, where downloads are kept, file sharing on mobile data, the place of the own camera picture, "Always on" on the first-start screen, emoji beyond reactions, a notification for moves in the background, and the place of server info and connection details.
+
+## Decisions for 0.3.0 and 0.4.0 (2027-01-02)
+
+The product manager's decisions D-33 … D-40 are recorded in section 12.6 of the specification. 0.3.0 is phase 12 above plus the engine tasks E15 and E16. Decided for 0.4.0, without tasks until they are specified: volume key in the background (m#67), floating talk button on Android (m#84), Live Activity, widget and Control Center control on iOS (m#88). Not planned: data donation (m#80) and Tor; later: CarPlay and Android Auto (m#53, m#54). The open questions with their recommended defaults are in section 13 of the specification.
