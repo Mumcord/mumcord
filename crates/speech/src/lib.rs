@@ -1,7 +1,8 @@
 //! Read aloud (spec 22): hands plain text to the operating system's own speech service.
 //!
 //! One thin backend per system: Speech Dispatcher over its local socket on Linux and FreeBSD,
-//! the WinRT `SpeechSynthesizer` on Windows and `AVSpeechSynthesizer` on macOS. Debug builds can
+//! the WinRT `SpeechSynthesizer` on Windows and `AVSpeechSynthesizer` on macOS. Android and iOS
+//! have none; there the app supplies the phone's voices with [`set_host_speech`]. Debug builds can
 //! swap in a fake backend that records every utterance (section 8.6). The crate knows nothing
 //! about chat: it speaks one utterance at a time and reports how it ended.
 //!
@@ -10,6 +11,7 @@
 //! Text, names and voices are never logged (FR-22.52).
 
 mod fake;
+mod host;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 mod linux;
 #[cfg(target_os = "macos")]
@@ -20,6 +22,7 @@ mod screen_reader;
 #[cfg(target_os = "windows")]
 mod windows;
 
+pub use host::{HostFuture, HostSpeech, clear_host_speech, set_host_speech};
 pub use screen_reader::screen_reader_running;
 
 use tokio::runtime::Handle;
@@ -32,20 +35,8 @@ pub const MAX_SPEED_PERCENT: u16 = 200;
 pub const MAX_VOLUME_PERCENT: u8 = 100;
 
 /// How long one request to the system may take before the service counts as not answering.
-#[cfg(any(
-    target_os = "linux",
-    target_os = "freebsd",
-    target_os = "windows",
-    target_os = "macos"
-))]
 const CALL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 /// Longest time one utterance may take: 1,000 characters at half speed fit easily.
-#[cfg(any(
-    target_os = "linux",
-    target_os = "freebsd",
-    target_os = "windows",
-    target_os = "macos"
-))]
 const SPEAK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(240);
 
 /// One voice the system offers.
@@ -126,8 +117,9 @@ pub struct Speech {
 }
 
 impl Speech {
-    /// Starts the worker on `rt` with the backend of this system, or the fake backend when a
-    /// debug build runs with `MUMCORD_TEST_SPEECH` set.
+    /// Starts the worker on `rt` with the voices of the application ([`set_host_speech`]) or else
+    /// the backend of this system. A debug build with `MUMCORD_TEST_SPEECH` set uses the fake
+    /// backend instead of both.
     pub fn new(rt: &Handle) -> Self {
         let backend = fake::Fake::from_env().map_or_else(Backend::system, Backend::Fake);
         Self::with_backend(rt, backend)
@@ -208,6 +200,9 @@ impl Backend {
     }
 
     fn name(&self) -> &'static str {
+        if self.host().is_some() {
+            return "host";
+        }
         match self {
             Self::Fake(_) => "fake",
             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -226,7 +221,18 @@ impl Backend {
         }
     }
 
+    /// The application's voices, which go before the system's; tests keep the fake backend.
+    fn host(&self) -> Option<std::sync::Arc<dyn HostSpeech>> {
+        match self {
+            Self::Fake(_) => None,
+            _ => host::current(),
+        }
+    }
+
     async fn check(&mut self) -> Availability {
+        if let Some(host) = self.host() {
+            return host::check(&*host).await;
+        }
         match self {
             Self::Fake(fake) => fake.check(),
             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -244,6 +250,9 @@ impl Backend {
     }
 
     async fn speak(&mut self, utterance: &Utterance, stop: &mut watch::Receiver<u64>) -> Outcome {
+        if let Some(host) = self.host() {
+            return host::speak(&*host, utterance, stop).await;
+        }
         match self {
             Self::Fake(fake) => fake.speak(utterance, stop).await,
             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -293,12 +302,6 @@ async fn run(
 }
 
 /// Runs one call to the system with [`CALL_TIMEOUT`]; a timeout counts as not answering.
-#[cfg(any(
-    target_os = "linux",
-    target_os = "freebsd",
-    target_os = "windows",
-    target_os = "macos"
-))]
 async fn timed<T>(call: impl Future<Output = Result<T, Unavailable>>) -> Result<T, Unavailable> {
     tokio::time::timeout(CALL_TIMEOUT, call)
         .await
@@ -306,13 +309,6 @@ async fn timed<T>(call: impl Future<Output = Result<T, Unavailable>>) -> Result<
 }
 
 /// Sorts voices by language, then name (FR-22.24).
-#[cfg(any(
-    test,
-    target_os = "linux",
-    target_os = "freebsd",
-    target_os = "windows",
-    target_os = "macos"
-))]
 fn sorted(mut voices: Vec<Voice>) -> Vec<Voice> {
     voices.sort_by(|a, b| {
         a.language
