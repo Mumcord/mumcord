@@ -629,6 +629,10 @@ pub enum EngineEvent {
         session: u32,
         talking: bool,
     },
+    /// Half duplex (`Settings::half_duplex`) started or stopped holding the microphone back
+    /// because others talk. The own mute state is not touched. Never `true` while muted, with
+    /// push-to-talk or during a whisper; `false` also when voice ends.
+    HalfDuplexPaused(bool),
     FollowedChannelsChanged(Vec<u32>),
     /// The channels heard through listening changed (spec 17).
     ListenedChannelsChanged(Vec<ListenedChannelView>),

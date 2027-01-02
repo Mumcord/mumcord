@@ -52,12 +52,14 @@ impl From<&store::ReadAloudSettings> for ReadAloudSettings {
 }
 
 impl ReadAloudSettings {
-    pub fn to_store(&self) -> store::ReadAloudSettings {
+    /// `base` keeps what only the phones have a switch for.
+    pub fn to_store(&self, base: &store::ReadAloudSettings) -> store::ReadAloudSettings {
         store::ReadAloudSettings {
             enabled: self.enabled,
             channel_chat: self.channel_chat,
             private_messages: self.private_messages,
             mentions_only: self.mentions_only,
+            mentions: base.mentions,
             joins: self.joins,
             shares: self.shares,
             system_messages: self.system_messages,
@@ -233,15 +235,18 @@ mod tests {
 
     #[test]
     fn settings_round_trip_and_are_clamped() {
-        let stored = store::ReadAloudSettings::default();
+        let stored = store::ReadAloudSettings {
+            mentions: false,
+            ..Default::default()
+        };
         let api = ReadAloudSettings::from(&stored);
-        assert_eq!(api.to_store(), stored);
+        assert_eq!(api.to_store(&stored), stored);
         let wild = ReadAloudSettings {
             speed_percent: 999,
             volume_percent: 200,
             ..api
         };
-        let back = wild.to_store();
+        let back = wild.to_store(&stored);
         assert_eq!((back.speed_percent, back.volume_percent), (200, 100));
     }
 

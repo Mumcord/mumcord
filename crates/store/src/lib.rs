@@ -97,10 +97,10 @@ pub use settings::{
     MIN_CUSTOM_SOUND_TRIM_DB, MIN_MAX_CONNECTED_SERVERS, MIN_READ_ALOUD_SPEED_PERCENT,
     MIN_UPDATE_INTERVAL_HOURS, MIN_VIDEO_DUCKING_PERCENT, MobileSettings, NoiseBackend,
     NotificationMode, OverlayCorner, OwnVoice, P2pMode, PluginUpdates, PmRule, PositionalSettings,
-    PrivateMessageSettings, ReadAloudSettings, RecordingFormat, RecordingMode, ScreenCodec,
-    ScreenFps, ScreenOptimize, ScreenResolution, ScreenUploadLimit, Settings, SetupPreset,
-    SoundSettings, SoundTheme, TalkMode, TelemetryInstallEvent, TelemetryInstallKind, Theme,
-    ThemePreference, UpdateChannel, ViewerOrientation, VoiceActivation, WhisperReceivers,
+    PrivateMessageSettings, ReadAloudSettings, ReadAloudSource, RecordingFormat, RecordingMode,
+    ScreenCodec, ScreenFps, ScreenOptimize, ScreenResolution, ScreenUploadLimit, Settings,
+    SetupPreset, SoundSettings, SoundTheme, TalkMode, TelemetryInstallEvent, TelemetryInstallKind,
+    Theme, ThemePreference, UpdateChannel, ViewerOrientation, VoiceActivation, WhisperReceivers,
     WhisperTarget, normalize_app_exclusions,
 };
 pub use social::{FollowedChannel, ListenedChannel, MAX_LISTEN_VOLUME_PERCENT, PersonSetting};

@@ -287,6 +287,15 @@ impl Inner {
                 crate::now_gaming::on_plugin_data(&self.now_gaming, ctx, data);
                 if let Some(session) = crate::mumcord::on_plugin_data(&self.mumcord, ctx, data) {
                     self.republish_user(ctx, session);
+                    {
+                        let bot = crate::mumcord::is_bot(&self.mumcord, server_id, session);
+                        let mut core = lock(&self.core);
+                        if core.audio_server == Some(server_id)
+                            && let Some(pipeline) = core.pipeline.as_mut()
+                        {
+                            pipeline.apply_bot(session, bot);
+                        }
+                    }
                     self.message_changes.on_peer_known(ctx, session);
                     self.reactions.on_peer_known(ctx, session);
                     crate::plugins::on_peer_known(

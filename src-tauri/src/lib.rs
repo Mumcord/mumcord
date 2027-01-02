@@ -1374,6 +1374,8 @@ fn emit_ui_event<R: tauri::Runtime>(
             }
             .emit(app)
         }
+        // Half duplex is a setting of the phone apps; the desktop has no switch for it.
+        EngineEvent::HalfDuplexPaused(_) => Ok(()),
         EngineEvent::MicLevel(level) => audio::MicLevel { level }.emit(app),
         EngineEvent::ReadAloudChanged(status) => commands::read_aloud::ReadAloudChanged {
             status: status.into(),

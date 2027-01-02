@@ -155,6 +155,11 @@ impl FakeServer {
         self.outgoing.send(frame(kind, m)).expect("server running");
     }
 
+    /// The way to the client for a thread of its own, e.g. one that keeps talking.
+    pub fn outgoing(&self) -> Sender<Frame> {
+        self.outgoing.clone()
+    }
+
     /// The client's `Authenticate` message.
     pub fn authenticate(&self) -> proto::Authenticate {
         self.authenticated.recv_timeout(WAIT).expect("authenticate")

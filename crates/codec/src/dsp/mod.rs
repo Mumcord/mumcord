@@ -1,6 +1,6 @@
 //! Send-side audio processing (spec §6):
 //! capture → echo cancellation → noise suppression (selected backend) → automatic gain
-//! (with "Music quality": slow loudness leveler instead) → voice-activity detection or push-to-talk gate → (Opus encoder).
+//! (with "Music quality": slow loudness leveler instead) → voice-activity detection or push-to-talk gate → half duplex, if on → (Opus encoder).
 //!
 //! # Wiring
 //!
@@ -56,7 +56,7 @@ pub use noise_suppression::{
     Backend, BackendBuilder, Outcome, SuppressionBackend, SuppressionLevel, build_backend,
 };
 
-use gate::{PttGate, ThresholdGate, VoiceDetector};
+use gate::{HalfDuplexGate, PttGate, ThresholdGate, VoiceDetector};
 use leveler::Leveler;
 use system_ref::{Source, SystemReference};
 
@@ -143,6 +143,7 @@ pub struct DspChain {
     vad: VoiceDetector,
     ptt: PttGate,
     threshold: ThresholdGate,
+    half_duplex: HalfDuplexGate,
     /// Set by the microphone test of `mumcord-audio`: the wizard always demonstrates noise suppression.
     force_noise_suppression: bool,
     scratch: Frame,
@@ -194,6 +195,7 @@ impl DspChain {
             vad: VoiceDetector::default(),
             ptt: PttGate::default(),
             threshold: ThresholdGate::default(),
+            half_duplex: HalfDuplexGate::default(),
             force_noise_suppression: false,
             scratch: [0.0; FRAME_SAMPLES],
             render: [0.0; FRAME_SAMPLES],
@@ -362,13 +364,29 @@ impl DspChain {
         } else {
             automatic
         };
-        let open = match controls.mode() {
+        let mode = controls.mode();
+        let open = match mode {
             TalkMode::VoiceActivation => voice,
             TalkMode::PushToTalk => self.ptt.update(controls.ptt_pressed()),
             TalkMode::Continuous => true,
         };
+        // Updated every frame like the detectors, so switching it on starts from the current state.
+        let others_talk = self.half_duplex.update(controls.others_heard());
+        let paused = others_talk
+            && controls.half_duplex()
+            && mode != TalkMode::PushToTalk
+            && controls.voice_target() == 0;
+        controls.publish_half_duplex_paused(paused);
+        let open = open && !paused;
         controls.publish_frame(peak, rms, voice, open);
         if open { Gate::Open } else { Gate::Closed }
+    }
+}
+
+impl Drop for DspChain {
+    /// Nothing is paused once no microphone is processed.
+    fn drop(&mut self) {
+        self.controls.publish_half_duplex_paused(false);
     }
 }
 

@@ -3,7 +3,10 @@
 use mumble_client_protocol::framing::MessageType;
 use mumble_client_protocol::proto;
 
-use crate::read_aloud::{NotRead, ReadAloudItem};
+use crate::read_aloud::{
+    Availability, HostFuture, HostSpeech, NotRead, ReadAloudAvailability, ReadAloudItem,
+    Unavailable, Utterance, Voice, clear_host_speech, set_host_speech,
+};
 use crate::session::test_support::connected_with_audio;
 use crate::store::{CameraShow, Consent, FilesMaxSize, P2pMode, TalkMode};
 use crate::test_server::Welcome;
@@ -99,4 +102,85 @@ async fn read_aloud_says_nothing_while_it_is_off() {
     // "Check again" asks the system and the card shows that answer from then on.
     let (checked, _voices) = engine.read_aloud_check().await;
     assert_eq!(engine.read_aloud_status(), checked);
+}
+
+/// A phone whose utterances never end by themselves; notes what it was asked to do.
+#[derive(Clone, Default)]
+struct Phone(std::sync::Arc<std::sync::Mutex<Vec<String>>>);
+
+impl Phone {
+    async fn did(&self, calls: &[&str]) {
+        let deadline = tokio::time::Instant::now() + crate::test_server::WAIT;
+        while *self.0.lock().expect("calls") != calls {
+            assert!(
+                tokio::time::Instant::now() < deadline,
+                "{:?} instead of {calls:?}",
+                self.0.lock().expect("calls")
+            );
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+    }
+}
+
+impl HostSpeech for Phone {
+    fn voices(&self) -> HostFuture<Availability> {
+        Box::pin(async {
+            Ok(vec![Voice {
+                id: "phone".into(),
+                name: "Phone".into(),
+                language: "en-US".into(),
+            }])
+        })
+    }
+
+    fn speak(&self, utterance: Utterance) -> HostFuture<Result<(), Unavailable>> {
+        self.0.lock().expect("calls").push(utterance.text);
+        Box::pin(std::future::pending())
+    }
+
+    fn stop(&self) {
+        self.0.lock().expect("calls").push("<stop>".into());
+    }
+}
+
+/// The app's voices speak through the engine's queue and obey Do Not Disturb (FR-5.165,
+/// FR-5.166).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn read_aloud_speaks_with_the_voices_of_the_application() {
+    let phone = Phone::default();
+    set_host_speech(phone.clone());
+    let dir = tempfile::tempdir().expect("tempdir");
+    let (engine, _events) = Engine::new(
+        dir.path(),
+        SecretStore::in_memory(),
+        tokio::runtime::Handle::current(),
+    )
+    .expect("engine");
+    let mut settings = engine.settings().expect("settings");
+    settings.read_aloud.enabled = true;
+    engine.update_settings(settings).await.expect("save");
+    let (status, voices) = engine.read_aloud_check().await;
+    assert_eq!(status.availability, ReadAloudAvailability::Available);
+    assert_eq!(voices[0].id, "phone");
+
+    let say = |line: &str| {
+        engine.read_aloud_say(ReadAloudItem {
+            line: line.into(),
+            ..ReadAloudItem::default()
+        })
+    };
+    say("one").expect("queued");
+    phone.did(&["one"]).await;
+    say("two").expect("queued");
+    say("three").expect("queued");
+    engine.read_aloud_skip();
+    phone.did(&["one", "<stop>", "two"]).await;
+    // Stops at once and drops what waits.
+    engine.set_do_not_disturb(true);
+    phone.did(&["one", "<stop>", "two", "<stop>"]).await;
+    assert_eq!(say("four"), Err(NotRead::Silenced));
+    engine.set_do_not_disturb(false);
+    say("five").expect("queued");
+    phone.did(&["one", "<stop>", "two", "<stop>", "five"]).await;
+    clear_host_speech();
 }

@@ -153,6 +153,8 @@ struct Settings {
     listen_gain: f32,
     /// Whether that audio also follows the mixer's listen duck level (auto-lower, FR-17.24).
     listen_lower: bool,
+    /// A bot does not count as someone talking (see [`Mixer::voice_heard`]).
+    bot: bool,
 }
 
 const DEFAULT_SETTINGS: Settings = Settings {
@@ -160,6 +162,7 @@ const DEFAULT_SETTINGS: Settings = Settings {
     muted: false,
     listen_gain: 0.0,
     listen_lower: false,
+    bot: false,
 };
 
 /// Gain for a slider volume (0.0–2.0). Loudness is heard logarithmically, so a
@@ -206,6 +209,7 @@ pub struct Mixer {
     /// Hands each recorded voice to the recording writer while a recording runs (spec 26).
     record: Option<RecordTap>,
     hook: Option<Box<dyn MixHook>>,
+    voice_heard: bool,
 }
 
 impl Mixer {
@@ -239,6 +243,7 @@ impl Mixer {
             stats: MixerStats::default(),
             record: None,
             hook: None,
+            voice_heard: false,
         })
     }
 
@@ -273,6 +278,18 @@ impl Mixer {
     /// Mutes or unmutes a person locally. Returns `false` if the settings table is full.
     pub fn set_muted(&mut self, session: u32, muted: bool) -> bool {
         self.update_settings(session, |s| s.muted = muted)
+    }
+
+    /// Marks a session as a bot. Returns `false` if the settings table is full.
+    pub fn set_bot(&mut self, session: u32, bot: bool) -> bool {
+        self.update_settings(session, |s| s.bot = bot)
+    }
+
+    /// Whether the last mixed frame let the user hear a person talk (half duplex, FR-5.169):
+    /// listened channels and whispers count; people who are muted locally or turned down to
+    /// zero, bots, and everything mixed in (notification sounds, screen shares) do not.
+    pub fn voice_heard(&self) -> bool {
+        self.voice_heard
     }
 
     /// Forgets a session (the person left the server): settings and buffer.
@@ -345,6 +362,7 @@ impl Mixer {
         self.ramp_listen_duck();
         let mut jitter_delay_ms = None;
         let mut audible = mix_in.is_some();
+        self.voice_heard = false;
         let recording_at = self
             .record
             .as_ref()
@@ -362,7 +380,11 @@ impl Mixer {
                 continue;
             }
             let target_gain = self.target_gain(idx, session);
-            let locally_muted = self.settings_of(session).muted;
+            let Settings {
+                muted: locally_muted,
+                bot,
+                ..
+            } = self.settings_of(session);
             let speaker = &mut self.speakers[idx];
             let pull = speaker.jitter.pull(&mut self.scratch, now_ms);
             if speaker.jitter.is_playing() != speaker.talking {
@@ -372,6 +394,7 @@ impl Mixer {
                     talking: speaker.talking,
                 });
             }
+            self.voice_heard |= speaker.talking && target_gain > 0.0 && !bot;
             if pull == Pull::Silent {
                 speaker.spatial.silence();
             } else {
