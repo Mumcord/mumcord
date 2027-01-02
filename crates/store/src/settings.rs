@@ -825,6 +825,10 @@ pub struct Settings {
     /// low-delay Opus packets, a minimal jitter buffer, small device buffers, and echo
     /// cancellation, noise suppression and automatic gain bypassed. Off by default.
     pub low_latency: bool,
+    /// "Mute my microphone while others talk" on the phones (specs/05, FR-5.169): nothing is sent
+    /// while someone is heard, without touching the mute state. Off by default; the desktop app
+    /// has no switch for it.
+    pub half_duplex: bool,
     /// Own bitrate cap in kbit/s (Settings → Audio, FR-2.64), independent of `music_quality`;
     /// `None` is "Max": the highest bitrate the server and the packet size allow. Defaults to
     /// 96 kbit/s (lower if the server allows less). Automatic lowering on packet loss works below it.
@@ -1318,6 +1322,7 @@ impl Default for Settings {
             output_volume_percent: 100,
             music_quality: false,
             low_latency: false,
+            half_duplex: false,
             bitrate_kbps: Some(DEFAULT_BITRATE_KBPS),
             video_ducking: true,
             video_ducking_percent: DEFAULT_VIDEO_DUCKING_PERCENT,
@@ -2360,6 +2365,26 @@ mod tests {
         };
         store.save_settings(&settings).expect("save");
         assert!(store.settings().expect("reload").low_latency);
+    }
+
+    #[test]
+    fn half_duplex_is_off_by_default_and_for_older_records_and_persists() {
+        let (_dir, store) = temp_store();
+        assert!(!store.settings().expect("load").half_duplex);
+        store
+            .conn
+            .execute(
+                "INSERT INTO settings (id, data) VALUES (1, '{\"low_latency\":true}')",
+                [],
+            )
+            .expect("insert");
+        assert!(!store.settings().expect("older record").half_duplex);
+        let settings = Settings {
+            half_duplex: true,
+            ..Settings::default()
+        };
+        store.save_settings(&settings).expect("save");
+        assert!(store.settings().expect("reload").half_duplex);
     }
 
     #[test]
