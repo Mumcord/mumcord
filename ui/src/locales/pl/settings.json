@@ -585,7 +585,7 @@
     "madeQuieterNote_many": "{{count}} dźwięków było zbyt głośnych i zostało wyciszonych.",
     "madeQuieterNote_other": "{{count}} dźwięku było zbyt głośnych i zostało wyciszonych.",
     "inPack": "Dźwięki w tym pakiecie",
-    "notInPack": "Brak w tym pakiecie · używa Twojego wbudowanego motywu",
+    "notInPack": "Brak w tym pakiecie",
     "previewSound": "Podgląd: {{sound}}",
     "badge": {
       "quieter": "Ściszony",

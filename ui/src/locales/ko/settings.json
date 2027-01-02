@@ -564,7 +564,7 @@
     "leftOut_other": "소리 {{count}}개가 3초보다 길거나 1 MB보다 커서 제외되었습니다. 해당 이벤트에는 {{theme}}이(가) 사용됩니다.",
     "madeQuieterNote_other": "소리 {{count}}개가 너무 커서 볼륨을 낮췄습니다.",
     "inPack": "이 팩의 소리",
-    "notInPack": "이 팩에 없음 · 기본 제공 테마 사용",
+    "notInPack": "이 팩에 없음",
     "previewSound": "{{sound}} 미리 듣기",
     "badge": {
       "quieter": "볼륨 낮춤",

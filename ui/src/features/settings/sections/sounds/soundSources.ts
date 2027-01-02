@@ -54,12 +54,35 @@ export function eventOfSound(name: string): NotifyEvent | null {
 /** Where the sound of one event comes from, by the engine's priority. */
 export type SoundSource =
   | { kind: "custom"; own: CustomSoundView }
-  | { kind: "pack"; pack: PackInfo }
+  | { kind: "pack"; pack: PackInfo; notIn: PackInfo | null }
   | { kind: "theme"; theme: SoundTheme; notIn: PackInfo | null };
 
 /** The chosen pack, if it is still installed. */
 export function chosenPack(settings: Settings, packs: readonly PackInfo[]): PackInfo | null {
   return packs.find((pack) => pack.id === settings.soundPack) ?? null;
+}
+
+/** Packs that can fill the gaps of the chosen one: complete, and not the chosen one itself. */
+export function fallbackPacks(settings: Settings, packs: readonly PackInfo[]): PackInfo[] {
+  return packs.filter(
+    (pack) => pack.sounds.length === SOUND_COUNT && pack.id !== settings.soundPack,
+  );
+}
+
+/** The pack that fills the gaps of the chosen one; `null` while the sound theme does. */
+export function fallbackPack(settings: Settings, packs: readonly PackInfo[]): PackInfo | null {
+  return (
+    fallbackPacks(settings, packs).find((pack) => pack.id === settings.soundFallbackPack) ?? null
+  );
+}
+
+/** The settings change that chooses a pack; a pack cannot fill its own gaps. */
+export function choosePack(
+  settings: Settings,
+  id: string,
+): { soundPack: string; soundFallbackPack: string | null } {
+  const { soundFallbackPack } = settings;
+  return { soundPack: id, soundFallbackPack: soundFallbackPack === id ? null : soundFallbackPack };
 }
 
 export function sourceOf(
@@ -70,6 +93,10 @@ export function sourceOf(
   const own = settings.customSounds.find((entry) => entry.event === event);
   if (own !== undefined) return { kind: "custom", own };
   const pack = chosenPack(settings, packs);
-  if (pack?.sounds.includes(EVENT_PREVIEW_SOUND[event])) return { kind: "pack", pack };
+  if (pack?.sounds.includes(EVENT_PREVIEW_SOUND[event])) {
+    return { kind: "pack", pack, notIn: null };
+  }
+  const fallback = pack && fallbackPack(settings, packs);
+  if (fallback) return { kind: "pack", pack: fallback, notIn: pack };
   return { kind: "theme", theme: settings.soundTheme, notIn: pack };
 }

@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} ses çok yüksekti ve kısıldı.",
     "madeQuieterNote_other": "{{count}} ses çok yüksekti ve kısıldı.",
     "inPack": "Bu paketteki sesler",
-    "notInPack": "Bu pakette yok · yerleşik temanı kullanır",
+    "notInPack": "Bu pakette yok",
     "previewSound": "Önizle: {{sound}}",
     "badge": {
       "quieter": "Kısıldı",

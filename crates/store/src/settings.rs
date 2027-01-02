@@ -353,6 +353,10 @@ pub struct SoundSettings {
     /// a stored record without it predates packs and keeps playing its theme.
     #[serde(default)]
     pub pack: Option<String>,
+    /// The id of the pack that brings the sounds the chosen [`pack`](Self::pack) does not have;
+    /// `None` takes them from the theme, as does a sound this pack does not have either.
+    #[serde(default)]
+    pub fallback_pack: Option<String>,
     /// Own sound files replacing the sounds of single events (#1113), at most one per event.
     pub custom: Vec<CustomSound>,
 }
@@ -368,6 +372,7 @@ impl Default for SoundSettings {
             theme: SoundTheme::Rich,
             volume_percent: 100,
             pack: Some(DEFAULT_SOUND_PACK.to_owned()),
+            fallback_pack: None,
             custom: Vec::new(),
         }
     }
@@ -2531,6 +2536,7 @@ mod tests {
             serde_json::from_str(r#"{"sounds":{"theme":"rich","volume_percent":60}}"#)
                 .expect("parse");
         assert_eq!(old.sounds.pack, None);
+        assert_eq!(old.sounds.fallback_pack, None);
         assert!(old.sounds.custom.is_empty());
         assert_eq!(old.sounds.theme, SoundTheme::Rich);
 

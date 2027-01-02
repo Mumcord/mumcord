@@ -578,7 +578,7 @@
     "madeQuieterNote_many": "{{count}} de sons estavam demasiado altos e foram baixados.",
     "madeQuieterNote_other": "{{count}} sons estavam demasiado altos e foram baixados.",
     "inPack": "Sons deste pacote",
-    "notInPack": "Não está neste pacote · usa o teu tema integrado",
+    "notInPack": "Não está neste pacote",
     "previewSound": "Pré-ouvir {{sound}}",
     "badge": {
       "quieter": "Baixado",

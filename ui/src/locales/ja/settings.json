@@ -564,7 +564,7 @@
     "leftOut_other": "{{count}}個のサウンドが3秒を超えているか1 MBより大きいため、除外されました。該当するイベントでは{{theme}}が使われます。",
     "madeQuieterNote_other": "{{count}}個のサウンドは音が大きすぎたため、音量を下げました。",
     "inPack": "このパックのサウンド",
-    "notInPack": "このパックにはありません · 内蔵テーマを使用",
+    "notInPack": "このパックにはありません",
     "previewSound": "{{sound}}を試聴",
     "badge": {
       "quieter": "音量を下げました",

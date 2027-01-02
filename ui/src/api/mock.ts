@@ -461,6 +461,7 @@ const DEFAULT_SETTINGS: Settings = {
   soundTheme: "rich",
   notificationVolume: 100,
   soundPack: "lo-fi",
+  soundFallbackPack: null,
   customSounds: [],
   events: defaultEvents(),
 
@@ -3559,7 +3560,6 @@ export function createMockApi(options: MockOptions = {}): MockApi {
             }
           : null,
       ),
-    certTrustDecide: (serverId, _fingerprint, trust) => {
     certTrustPending: () =>
       Promise.resolve(
         pendingConnect !== null && certPrompts.has(pendingConnect.serverId)
@@ -3572,6 +3572,7 @@ export function createMockApi(options: MockOptions = {}): MockApi {
             ]
           : [],
       ),
+    certTrustDecide: (serverId, _fingerprint, trust) => {
       const pending = pendingConnect;
       if (pending?.serverId !== serverId) fail("invalidInput", "no trust decision pending");
       pendingConnect = null;

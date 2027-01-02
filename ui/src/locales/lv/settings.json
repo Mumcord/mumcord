@@ -578,7 +578,7 @@
     "madeQuieterNote_one": "{{count}} skaņa bija pārāk skaļa, un tā tika padarīta klusāka.",
     "madeQuieterNote_other": "{{count}} skaņas bija pārāk skaļas, un tās tika padarītas klusākas.",
     "inPack": "Šīs paketes skaņas",
-    "notInPack": "Nav šajā paketē · tiek izmantots iebūvētais motīvs",
+    "notInPack": "Nav šajā paketē",
     "previewSound": "Noklausīties: {{sound}}",
     "badge": {
       "quieter": "Padarīta klusāka",

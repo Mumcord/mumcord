@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} heli oli liiga vali ja tehti vaiksemaks.",
     "madeQuieterNote_other": "{{count}} heli oli liiga valjud ja tehti vaiksemaks.",
     "inPack": "Selle paketi helid",
-    "notInPack": "Pole selles paketis · kasutab sinu sisseehitatud teemat",
+    "notInPack": "Pole selles paketis",
     "previewSound": "Kuula eelvaadet: {{sound}}",
     "badge": {
       "quieter": "Tehtud vaiksemaks",

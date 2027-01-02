@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} lyd var for høy og ble gjort svakere.",
     "madeQuieterNote_other": "{{count}} lyder var for høye og ble gjort svakere.",
     "inPack": "Lyder i denne pakken",
-    "notInPack": "Ikke i denne pakken · bruker ditt innebygde tema",
+    "notInPack": "Ikke i denne pakken",
     "previewSound": "Forhåndslytt til {{sound}}",
     "badge": {
       "quieter": "Gjort svakere",

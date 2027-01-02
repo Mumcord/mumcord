@@ -26,6 +26,7 @@ export async function syncSoundSettings(update: UpdateSettings): Promise<void> {
   const fresh = await getApi().settingsGet();
   update({
     soundPack: fresh.soundPack,
+    soundFallbackPack: fresh.soundFallbackPack,
     soundTheme: fresh.soundTheme,
     customSounds: fresh.customSounds,
   });

@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} Ton war zu laut und wurde leiser gemacht.",
     "madeQuieterNote_other": "{{count}} Töne waren zu laut und wurden leiser gemacht.",
     "inPack": "Töne in diesem Paket",
-    "notInPack": "Nicht in diesem Paket · nutzt dein integriertes Soundschema",
+    "notInPack": "Nicht in diesem Paket",
     "previewSound": "{{sound}} anhören",
     "badge": {
       "quieter": "Leiser gemacht",

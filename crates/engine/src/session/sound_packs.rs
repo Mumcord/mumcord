@@ -73,19 +73,28 @@ impl Engine {
             .await?
             .map_err(library_error)?;
         let chosen = id.clone();
-        self.change_sounds(move |sounds| sounds.pack = Some(chosen))?;
+        self.change_sounds(move |sounds| {
+            // A pack cannot fill its own gaps, and its new version may have some.
+            if sounds.fallback_pack.as_ref() == Some(&chosen) {
+                sounds.fallback_pack = None;
+            }
+            sounds.pack = Some(chosen);
+        })?;
         Ok(id)
     }
 
-    /// Removes an imported pack; if it was in use, its fallback theme plays from now on.
+    /// Removes an imported pack; if it was in use, its fallback plays from now on.
     pub async fn sound_pack_remove(&self, id: String) -> EngineResult<()> {
         let removed = id.clone();
         self.with_library(move |library| library.remove(&removed))
             .await?
             .map_err(library_error)?;
         self.change_sounds(|sounds| {
+            if sounds.fallback_pack.as_deref() == Some(id.as_str()) {
+                sounds.fallback_pack = None;
+            }
             if sounds.pack.as_deref() == Some(id.as_str()) {
-                sounds.pack = None;
+                sounds.pack = sounds.fallback_pack.take();
             }
         })
     }
@@ -206,11 +215,47 @@ mod tests {
         assert!(engine.settings().unwrap().sounds.custom.is_empty());
 
         assert!(engine.sound_pack_remove("calm".into()).await.is_err());
+        let mut with_fallback = engine.settings().unwrap();
+        with_fallback.sounds.fallback_pack = Some("calm".into());
+        engine.update_settings(with_fallback).await.unwrap();
         engine.sound_pack_remove(id).await.unwrap();
         let after = engine.settings().unwrap().sounds;
-        assert_eq!(after.pack, None);
+        assert_eq!(after.pack.as_deref(), Some("calm"), "its fallback plays on");
+        assert_eq!(after.fallback_pack, None);
         assert_eq!(after.theme, SoundTheme::Rich);
         assert_eq!(engine.sound_packs().await.unwrap().len(), 4);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_fallback_pack_that_is_replaced_or_removed_is_no_longer_the_fallback() {
+        let (dir, engine) = super::super::local::tests::engine().await;
+        let path = dir.path().join("test.mcsounds");
+        let pack = zip_of(&[
+            ("manifest.json", MANIFEST_JSON.into()),
+            ("message.wav", wav(200, 48_000, 0.05)),
+        ]);
+        std::fs::write(&path, pack).unwrap();
+        engine.sound_pack_inspect(path.clone()).await.unwrap();
+        let id = engine.sound_pack_install().await.unwrap();
+        let use_as_fallback = || {
+            engine.change_sounds(|sounds| {
+                sounds.pack = Some("heeey".into());
+                sounds.fallback_pack = Some(id.clone());
+            })
+        };
+
+        use_as_fallback().unwrap();
+        engine.sound_pack_inspect(path).await.unwrap();
+        engine.sound_pack_install().await.unwrap();
+        let sounds = engine.settings().unwrap().sounds;
+        assert_eq!(sounds.pack.as_deref(), Some(id.as_str()));
+        assert_eq!(sounds.fallback_pack, None);
+
+        use_as_fallback().unwrap();
+        engine.sound_pack_remove(id.clone()).await.unwrap();
+        let sounds = engine.settings().unwrap().sounds;
+        assert_eq!(sounds.pack.as_deref(), Some("heeey"));
+        assert_eq!(sounds.fallback_pack, None);
     }
 
     #[test]

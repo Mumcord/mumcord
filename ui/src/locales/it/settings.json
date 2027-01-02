@@ -578,7 +578,7 @@
     "madeQuieterNote_many": "{{count}} di suoni erano troppo forti e sono stati abbassati.",
     "madeQuieterNote_other": "{{count}} suoni erano troppo forti e sono stati abbassati.",
     "inPack": "Suoni in questo pacchetto",
-    "notInPack": "Non presente in questo pacchetto · usa il tuo tema integrato",
+    "notInPack": "Non presente in questo pacchetto",
     "previewSound": "Anteprima di {{sound}}",
     "badge": {
       "quieter": "Abbassato",

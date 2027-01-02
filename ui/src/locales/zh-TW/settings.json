@@ -564,7 +564,7 @@
     "leftOut_other": "有 {{count}} 個音效長於 3 秒或大於 1 MB，已略過。它們的事件改用 {{theme}}。",
     "madeQuieterNote_other": "有 {{count}} 個音效太大聲，已調低音量。",
     "inPack": "此音效包中的音效",
-    "notInPack": "不在此音效包中 · 使用內建主題",
+    "notInPack": "不在此音效包中",
     "previewSound": "試聽 {{sound}}",
     "badge": {
       "quieter": "已調低音量",

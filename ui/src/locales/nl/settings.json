@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} geluid was te luid en is zachter gemaakt.",
     "madeQuieterNote_other": "{{count}} geluiden waren te luid en zijn zachter gemaakt.",
     "inPack": "Geluiden in dit pakket",
-    "notInPack": "Niet in dit pakket · gebruikt je ingebouwde thema",
+    "notInPack": "Niet in dit pakket",
     "previewSound": "{{sound}} beluisteren",
     "badge": {
       "quieter": "Zachter gemaakt",

@@ -585,7 +585,7 @@
     "madeQuieterNote_many": "{{count}} garso buvo per garsūs, todėl jie patylinti.",
     "madeQuieterNote_other": "{{count}} garsų buvo per garsūs, todėl jie patylinti.",
     "inPack": "Šio paketo garsai",
-    "notInPack": "Nėra šiame pakete · naudojama įtaisyta tema",
+    "notInPack": "Nėra šiame pakete",
     "previewSound": "Peržiūrėti: {{sound}}",
     "badge": {
       "quieter": "Patylinta",

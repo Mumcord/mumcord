@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { getApi, type PackPreview, type PackProblem } from "../../../../api";
 import { ModalDialog } from "../../components/ModalDialog";
 import { PlayButton } from "./PlayButton";
@@ -30,7 +30,7 @@ function Footer({ hint, children }: { hint?: string; children: ReactNode }) {
 
 /**
  * "Import sound pack" for a readable pack (FR-1.27b): what it brings, what was left out or made
- * quieter, which sounds come from the fallback theme, then Cancel or Install.
+ * quieter, which sounds come from the fallback, then Cancel or Install.
  */
 export function ImportPackDialog({
   fileName,
@@ -129,7 +129,15 @@ export function ImportPackDialog({
       {pack.missing.length > 0 && (
         <>
           <p className="snd-list-title">
-            <span>{t("sounds.notInPack")}</span>
+            <span>
+              {t("sounds.notInPack")} ·{" "}
+              <Trans
+                t={t}
+                i18nKey="sounds.source.from"
+                values={{ source: fallback }}
+                components={{ b: <b /> }}
+              />
+            </span>
             <span>{pack.missing.length}</span>
           </p>
           <ul className="snd-chips" aria-label={t("sounds.notInPack")}>

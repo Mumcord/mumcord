@@ -125,7 +125,7 @@ pub struct PackPreview {
     pub rejected: Vec<RejectedSound>,
     /// Files with an unknown sound name.
     pub skipped: Vec<String>,
-    /// Sounds the pack does not have; they come from the fallback theme.
+    /// Sounds the pack does not have; they come from the fallback pack or theme.
     pub missing: Vec<String>,
     /// The version of the installed pack this one replaces.
     pub replaces: Option<String>,
@@ -326,7 +326,8 @@ impl SoundLibrary {
     }
 
     /// The samples `sound` plays with `settings`: the event's own file, else the chosen pack's
-    /// sound, else the built-in theme's.
+    /// sound, else the fallback pack's, else the built-in theme's. Without a chosen pack the
+    /// theme plays alone.
     pub fn samples(&self, sound: Sound, settings: &SoundSettings) -> Arc<[f32]> {
         let event = sound.event();
         if settings.custom(event).is_some()
@@ -335,7 +336,10 @@ impl SoundLibrary {
             return samples;
         }
         if let Some(id) = settings.pack.as_deref()
-            && let Some(samples) = self.pack_samples(id, sound.file())
+            && let Some(samples) = self.pack_samples(id, sound.file()).or_else(|| {
+                let fallback = settings.fallback_pack.as_deref()?;
+                self.pack_samples(fallback, sound.file())
+            })
         {
             return samples;
         }
@@ -806,6 +810,26 @@ mod tests {
         let partial = settings(Some(&id), SoundTheme::Classic);
         assert_eq!(&*library.samples(Sound::Quit, &partial), classic.as_slice());
         assert_eq!(library.samples(Sound::Message, &partial).len(), 9600);
+    }
+
+    #[test]
+    fn a_missing_sound_comes_from_the_fallback_pack_before_the_theme() {
+        let library = SoundLibrary::built_in_only();
+        let calm = library.samples(Sound::Quit, &settings(Some("calm"), SoundTheme::Classic));
+        let classic = Sound::Quit.samples(SoundTheme::Classic);
+        assert_ne!(&*calm, classic.as_slice());
+
+        // Heeey has only the join sound.
+        let mut heeey = settings(Some("heeey"), SoundTheme::Classic);
+        heeey.fallback_pack = Some("calm".into());
+        assert_eq!(library.samples(Sound::Quit, &heeey), calm);
+        heeey.fallback_pack = Some("not-installed".into());
+        assert_eq!(&*library.samples(Sound::Quit, &heeey), classic.as_slice());
+
+        // Without a chosen pack the theme plays alone.
+        heeey.pack = None;
+        heeey.fallback_pack = Some("calm".into());
+        assert_eq!(&*library.samples(Sound::Quit, &heeey), classic.as_slice());
     }
 
     #[test]

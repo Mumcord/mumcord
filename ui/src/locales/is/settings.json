@@ -571,7 +571,7 @@
     "madeQuieterNote_one": "{{count}} hljóð var of hátt og var gert lægra.",
     "madeQuieterNote_other": "{{count}} hljóð voru of há og voru gerð lægri.",
     "inPack": "Hljóð í þessum pakka",
-    "notInPack": "Ekki í þessum pakka · notar innbyggða þemað þitt",
+    "notInPack": "Ekki í þessum pakka",
     "previewSound": "Forskoða {{sound}}",
     "badge": {
       "quieter": "Gert lægra",

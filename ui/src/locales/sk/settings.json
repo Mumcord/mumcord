@@ -585,7 +585,7 @@
     "madeQuieterNote_many": "{{count}} zvuku bolo príliš hlasných a boli stíšené.",
     "madeQuieterNote_other": "{{count}} zvukov bolo príliš hlasných a boli stíšené.",
     "inPack": "Zvuky v tomto balíku",
-    "notInPack": "Nie je v tomto balíku · používa tvoj vstavaný motív",
+    "notInPack": "Nie je v tomto balíku",
     "previewSound": "Náhľad: {{sound}}",
     "badge": {
       "quieter": "Stíšené",

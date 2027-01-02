@@ -54,6 +54,7 @@ export function soundPacksVariant(search: string): "default" | "invalid" {
 /** The sound settings the pack commands change; the mock's settings record keeps them. */
 export interface MockSoundSettings {
   soundPack: string | null;
+  soundFallbackPack: string | null;
   soundTheme: SoundTheme;
   customSounds: CustomSoundView[];
 }
@@ -246,7 +247,10 @@ export function createMockSoundPacks({
       };
       packs = [...packs.filter((pack) => pack.id !== installed.id), installed];
       pending = null;
-      setSound({ soundPack: installed.id });
+      setSound({
+        soundPack: installed.id,
+        ...(sound().soundFallbackPack === installed.id ? { soundFallbackPack: null } : {}),
+      });
       return Promise.resolve(installed.id);
     },
     soundPackRemove: (id) => {
@@ -255,7 +259,10 @@ export function createMockSoundPacks({
         return Promise.reject(new EngineError("invalidInput", "this pack cannot be removed"));
       }
       packs = packs.filter((entry) => entry.id !== id);
-      if (sound().soundPack === id) setSound({ soundPack: null });
+      if (sound().soundFallbackPack === id) setSound({ soundFallbackPack: null });
+      if (sound().soundPack === id) {
+        setSound({ soundPack: sound().soundFallbackPack, soundFallbackPack: null });
+      }
       return Promise.resolve(null);
     },
     soundPackPreview: () => Promise.resolve(null),

@@ -75,6 +75,46 @@ describe("SoundsCard sources", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
+  it("offers every complete pack as the fallback, never the chosen or a partial one", async () => {
+    await renderCard();
+    const combobox = (pack: string) =>
+      screen.getByRole("combobox", { name: `Sounds that ${pack} doesn't have come from` });
+    fireEvent.click(combobox("Lo-fi Desk"));
+    // Heeey and Lo-fi Desk do not have all sounds.
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Rich",
+      "Classic",
+      "Retro Arcade",
+      "Calm",
+      "Lo-fi",
+    ]);
+    fireEvent.click(screen.getByRole("option", { name: "Calm" }));
+    await waitFor(async () => {
+      expect((await api.settingsGet()).soundFallbackPack).toBe("calm");
+    });
+    expect(combobox("Lo-fi Desk")).toHaveTextContent("Calm");
+
+    // Choosing the fallback itself: it cannot fill its own gaps.
+    fireEvent.click(within(sources()).getByRole("radio", { name: "Calm" }));
+    await waitFor(async () => {
+      const saved = await api.settingsGet();
+      expect([saved.soundPack, saved.soundFallbackPack]).toEqual(["calm", null]);
+    });
+    expect(combobox("Calm")).toHaveTextContent("Rich");
+  });
+
+  it("plays the fallback pack after the chosen pack was removed", async () => {
+    await renderCard();
+    chooseOption(screen.getByRole("combobox"), "Calm");
+    await waitFor(async () => {
+      expect((await api.settingsGet()).soundFallbackPack).toBe("calm");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Remove Lo-fi Desk" }));
+    await waitFor(() => {
+      expect(within(sources()).getByRole("radio", { name: "Calm" })).toBeChecked();
+    });
+  });
+
   it("previews themes and packs", async () => {
     await renderCard();
     const theme = vi.spyOn(api, "audioPreviewSoundTheme");
@@ -149,7 +189,7 @@ describe("Import sound pack", () => {
     );
     expect(dialog).toHaveTextContent("Skipped files Mumcord doesn't know: fanfare.ogg");
     const missing = within(dialog).getByRole("list", {
-      name: "Not in this pack · uses your built-in theme",
+      name: "Not in this pack",
     });
     expect(within(missing).getByText("You quit Mumcord while in a voice channel")).toBeTruthy();
     expect(dialog).toHaveTextContent("Your own replaced sounds stay as they are.");

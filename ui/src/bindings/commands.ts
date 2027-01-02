@@ -4734,7 +4734,7 @@ export type PackPreview = {
 	rejected: RejectedSound[],
 	/**  Files with an unknown sound name. */
 	skipped: string[],
-	/**  Sounds the pack does not have; they come from the fallback theme. */
+	/**  Sounds the pack does not have; they come from the fallback pack or theme. */
 	missing: string[],
 	/**  The version of the installed pack this one replaces. */
 	replaces: string | null,
@@ -6770,6 +6770,11 @@ export type Settings = {
 	 *  also the fallback of a pack.
 	 */
 	soundPack: string | null,
+	/**
+	 *  The pack that brings the sounds the chosen pack does not have; `null` takes them from the
+	 *  sound theme.
+	 */
+	soundFallbackPack: string | null,
 	/**  The own sounds (#1113). Read-only here: the `custom_sound_*` commands change them. */
 	customSounds: CustomSoundView[],
 	/**  Read aloud (spec 22). */
