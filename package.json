@@ -53,6 +53,7 @@
     "@wdio/mocha-framework": "^10.3.0",
     "@wdio/spec-reporter": "^10.3.0",
     "axe-core": "^4.14.1",
+    "cheerio": "file:./e2e/stubs/cheerio",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -68,7 +69,6 @@
     "webdriverio": "^10.3.0"
   },
   "overrides": {
-    "css-what": "^8.1.0",
     "mocha": {
       "glob": "^15.0.21",
       "minimatch": "^11.0.33"
@@ -79,6 +79,7 @@
     },
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.33"
-    }
+    },
+    "cheerio": "$cheerio"
   }
 }
