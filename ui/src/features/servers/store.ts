@@ -77,7 +77,8 @@ export interface ServersState {
   actionError: { context: ActionContext; error: ApiError } | null;
   /** Servers waiting for a password, in the order they failed; the dialog shows the first. */
   passwordPrompts: readonly PasswordPrompt[];
-  certPrompt: CertTrustRequired | null;
+  /** Certificate questions in the order they came, at most one per server. */
+  certPrompts: readonly CertTrustRequired[];
   dialog: DialogRequest | null;
   /** The connected-servers limit, read from the settings when the engine refused one (FR-2.1). */
   serverLimit: number | null;
@@ -97,7 +98,7 @@ const INITIAL: ServersState = {
   ended: null,
   actionError: null,
   passwordPrompts: [],
-  certPrompt: null,
+  certPrompts: [],
   dialog: null,
   serverLimit: null,
 };
@@ -142,7 +143,10 @@ function serverName(state: ServersState, id: number): string {
  */
 const passwordsToSave = new Map<number, string>();
 
-function withoutPrompt(prompts: readonly PasswordPrompt[], serverId: number): PasswordPrompt[] {
+function withoutPrompt<T extends { serverId: number }>(
+  prompts: readonly T[],
+  serverId: number,
+): T[] {
   return prompts.filter((p) => p.serverId !== serverId);
 }
 
@@ -217,9 +221,7 @@ function onConnection(serverId: number, next: ConnectionState): void {
       break;
     case "disconnected": {
       patch.transport = null;
-      // Another server's trust question stays: with two servers connecting at once, the first
-      // one failing must not leave the second waiting for an answer nobody can give.
-      if (state.certPrompt?.serverId === serverId) patch.certPrompt = null;
+      patch.certPrompts = withoutPrompt(state.certPrompts, serverId);
       const prevServer = prev.state === "disconnected" ? null : prev.serverId;
       const afterLoss = prev.state === "reconnecting";
       if (
@@ -269,7 +271,9 @@ function start(api: MumcordApi): Store {
       onTransport(transport);
     }),
     api.on("certTrustRequired", (prompt) => {
-      setState({ certPrompt: prompt });
+      setState({
+        certPrompts: [...withoutPrompt(created.state.certPrompts, prompt.serverId), prompt],
+      });
     }),
     api.on("deepLinkOpened", (opened) => {
       openLink(opened);
@@ -284,6 +288,18 @@ function start(api: MumcordApi): Store {
       if (connection) setState({ connection });
     }),
   ];
+  // The servers connected at app start may have asked before these listeners existed.
+  void api.certTrustPending().then(
+    (questions) => {
+      if (store !== created) return;
+      const heard = created.state.certPrompts;
+      const missed = questions.filter((q) => !heard.some((p) => p.serverId === q.serverId));
+      if (missed.length > 0) setState({ certPrompts: [...missed, ...heard] });
+    },
+    (error: unknown) => {
+      console.error("Reading the open certificate questions failed", error);
+    },
+  );
   // A link that launched the app arrived before these listeners existed (B25).
   void api.deepLinkTakePending().then(
     (opened) => {
@@ -678,9 +694,9 @@ export function cancelPasswordPrompt(serverId: number): void {
 /** Answers a certificate prompt; trusting is remembered by the engine (FR-1.10). */
 export async function decideTrust(trust: boolean): Promise<void> {
   const { api, state } = ensure();
-  const prompt = state.certPrompt;
+  const prompt = state.certPrompts[0];
   if (!prompt) return;
-  setState({ certPrompt: null });
+  setState({ certPrompts: state.certPrompts.slice(1) });
   try {
     await api.certTrustDecide(prompt.serverId, prompt.fingerprint, trust);
   } catch (error) {

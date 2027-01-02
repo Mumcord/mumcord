@@ -96,6 +96,11 @@ export const commands = {
 	 * device runs. Includes the voice server's ping while connected.
 	 */
 	latencyEstimate: (options?: InvokeOptions) => typedError<LatencyEstimate | null, ApiError>(__TAURI_INVOKE("latency_estimate", undefined, options)),
+	/**
+	 * The certificate questions still waiting for an answer: servers connected at app start can ask
+	 * before the UI listens to `CertTrustRequired`.
+	 */
+	certTrustPending: (options?: InvokeOptions) => typedError<CertTrustRequired[], ApiError>(__TAURI_INVOKE("cert_trust_pending", undefined, options)),
 	/** Answers a `CertTrustRequired`; trusting is remembered for the server. */
 	certTrustDecide: (serverId: number, fingerprint: string, trust: boolean, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("cert_trust_decide", { serverId, fingerprint, trust }, options)),
 	/** Unmuting while deafened also undeafens. */

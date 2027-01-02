@@ -976,6 +976,32 @@ describe("certificate trust", () => {
     });
   });
 
+  it("asks at start about certificates that came before the window listened", async () => {
+    setup();
+    const other = await addServer("Other", "other.example.org");
+    vi.spyOn(api, "certTrustPending").mockResolvedValue([
+      { serverId: 1, fingerprint: "AA:BB", previousFingerprint: "00:11" },
+      { serverId: other.id, fingerprint: "CC:DD", previousFingerprint: "22:33" },
+    ]);
+    const decide = vi.spyOn(api, "certTrustDecide").mockResolvedValue(null);
+    await renderAll();
+    // Both servers ask, one after the other.
+    for (const [serverId, fingerprint] of [
+      [1, "AA:BB"],
+      [other.id, "CC:DD"],
+    ] as const) {
+      const dialog = await screen.findByRole("alertdialog");
+      expect(dialog).toHaveTextContent(fingerprint);
+      fireEvent.click(within(dialog).getByRole("button", { name: "Trust the new certificate" }));
+      await waitFor(() => {
+        expect(decide).toHaveBeenCalledWith(serverId, fingerprint, true);
+      });
+    }
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+  });
+
   it("keeps one server's trust question when another server's connection ends", async () => {
     setup();
     const other = await addServer("Other", "other.example.org");

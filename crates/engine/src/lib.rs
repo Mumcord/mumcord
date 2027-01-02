@@ -104,14 +104,14 @@ pub use registered::{RegisteredOutcome, RegisteredView};
 pub use server_query::{QueryOutcome, ServerQueries, ServerQuery};
 pub use session::Engine;
 pub use session::{
-    ActiveAudioProfile, AudioDeviceList, AudioDeviceView, AudioHealthView, CertificateState,
-    ChannelAudioView, ChannelPasswordChannel, ChannelPasswordState, ChannelPasswordView,
-    ChannelPermissions, ChannelView, ConnState, ConnectionStatsView, ConversationRef,
-    EchoCancellationMode, EngineError, EngineEvent, EngineResult, ErrorKind, EventReceiver, Events,
-    HistoryImageState, HistorySyncEnd, IdentityView, ListenedChannelView, MAX_RECONNECT_ATTEMPTS,
-    MicTestDevices, MicTestPhase, OwnMuteState, PasswordChange, ProfileView, ServerFields,
-    ServerInfoView, ServerTestInput, ServerView, SessionCtx, Snapshot, TaggedEvent,
-    TestConnectionView, UnreadView, UserView, VoiceTransportKind,
+    ActiveAudioProfile, AudioDeviceList, AudioDeviceView, AudioHealthView, CertQuestion,
+    CertificateState, ChannelAudioView, ChannelPasswordChannel, ChannelPasswordState,
+    ChannelPasswordView, ChannelPermissions, ChannelView, ConnState, ConnectionStatsView,
+    ConversationRef, EchoCancellationMode, EngineError, EngineEvent, EngineResult, ErrorKind,
+    EventReceiver, Events, HistoryImageState, HistorySyncEnd, IdentityView, ListenedChannelView,
+    MAX_RECONNECT_ATTEMPTS, MicTestDevices, MicTestPhase, OwnMuteState, PasswordChange,
+    ProfileView, ServerFields, ServerInfoView, ServerTestInput, ServerView, SessionCtx, Snapshot,
+    TaggedEvent, TestConnectionView, UnreadView, UserView, VoiceTransportKind,
 };
 pub use session::{DenialKind, Right};
 #[cfg(feature = "mumble-import")]

@@ -5,7 +5,7 @@ use super::lock;
 use super::test_support::connected_with_audio;
 use crate::chat::test_support::connect;
 use crate::test_server::{Connected, Welcome};
-use crate::{ConnState, EngineEvent};
+use crate::{CertQuestion, ConnState, EngineEvent};
 
 fn welcome() -> Welcome {
     Welcome::default().channel(1, 0, "Lobby")
@@ -54,10 +54,20 @@ async fn a_changed_certificate_asks_again_and_a_refusal_ends_the_connection() {
         .await;
     assert_eq!(previous.as_deref(), Some("AA:BB"));
     assert_ne!(fingerprint, "AA:BB");
+    // A UI that was not listening yet can still ask for the question.
+    assert_eq!(
+        c.engine.cert_trust_pending(),
+        vec![CertQuestion {
+            server_id: c.server_id,
+            fingerprint: fingerprint.clone(),
+            previous_fingerprint: Some("AA:BB".into()),
+        }]
+    );
     c.engine
         .cert_trust_decide(c.server_id, &fingerprint, false)
         .expect("refuse");
     disconnected(&mut c).await;
+    assert!(c.engine.cert_trust_pending().is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

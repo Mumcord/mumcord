@@ -3560,6 +3560,18 @@ export function createMockApi(options: MockOptions = {}): MockApi {
           : null,
       ),
     certTrustDecide: (serverId, _fingerprint, trust) => {
+    certTrustPending: () =>
+      Promise.resolve(
+        pendingConnect !== null && certPrompts.has(pendingConnect.serverId)
+          ? [
+              {
+                serverId: pendingConnect.serverId,
+                fingerprint: MOCK_FINGERPRINT,
+                previousFingerprint: certPrompts.get(pendingConnect.serverId) ?? null,
+              },
+            ]
+          : [],
+      ),
       const pending = pendingConnect;
       if (pending?.serverId !== serverId) fail("invalidInput", "no trust decision pending");
       pendingConnect = null;

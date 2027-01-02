@@ -470,8 +470,8 @@ enum PumpCmd {
 
 struct PendingTrust {
     fingerprint: String,
-    /// The server presented a different certificate than the one trusted before.
-    changed: bool,
+    /// The certificate trusted before, if the server now presents a different one.
+    previous: Option<String>,
     channel_path: Option<Vec<String>>,
     rejoin: Option<String>,
 }
