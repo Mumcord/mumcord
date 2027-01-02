@@ -12,7 +12,13 @@ pub mod text;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use mumcord_speech::{Outcome, Speech, Unavailable, Utterance, Voice};
+/// For an application that supplies the voices itself (Android and iOS), see
+/// [`set_host_speech`].
+pub use mumcord_speech::{
+    Availability, HostFuture, HostSpeech, Unavailable, Utterance, Voice, clear_host_speech,
+    set_host_speech,
+};
+use mumcord_speech::{Outcome, Speech};
 use mumcord_store::{ReadAloudSettings, ServerId};
 use tokio::runtime::Handle;
 use tokio::sync::Notify;
